@@ -34,6 +34,8 @@ const patchRequest = (url, { arg: { id, ...data } }) => {
 const Index = () => {
   const { t } = useTranslation();
 
+  const [isUserLogin, setIsUserLogin] = useState('')
+
   const { dataMe } = useUser()
 
   const router = useRouter()
@@ -76,7 +78,7 @@ const Index = () => {
 
 
   return (
-    <MainLayout menuDefault={true}>
+    <MainLayout menuDefault={true} isUserLogin={isUserLogin} setIsUserLogin={setIsUserLogin}>
       <Box
         w="100%"
         alignItems={"center"}

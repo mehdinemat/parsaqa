@@ -35,6 +35,7 @@ const Index = () => {
 
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
 
+  const [isUserLogin, setIsUserLogin] = useState('')
 
   const { dataMe } = useUser()
 
@@ -71,7 +72,7 @@ const Index = () => {
   }
 
   return (
-    <MainLayout menuDefault={true}>
+    <MainLayout menuDefault={true} isUserLogin={isUserLogin} setIsUserLogin={setIsUserLogin}>
       <Box
         scrollSnapAlign="start"
         w={{ base: '100%', md: "100%" }}
