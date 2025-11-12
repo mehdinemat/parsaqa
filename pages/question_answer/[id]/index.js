@@ -178,6 +178,7 @@ const Index = () => {
       onSuccess: () => {
         mutateQuestion();
         muatteAnswer();
+        mutateAnswerLike()
         mutateLike();
       },
     });
@@ -189,6 +190,7 @@ const Index = () => {
     onSuccess: () => {
       mutateQuestion();
       muatteAnswer();
+      mutateAnswerLike()
       mutateLike();
       resetComment();
     },
@@ -211,7 +213,7 @@ const Index = () => {
       type_param: action,
     });
   };
-  const handleUpdateAction = (type, action, action_id) => {
+  const handleUpdateAction = (action_id) => {
     triggerUpdateLike({
       action_id,
     });
@@ -711,7 +713,7 @@ const Index = () => {
                                   </HStack>
                                   <Button
                                     bgColor={"white"}
-                                    color={!like ? "#CCCCCC" : "green.300"}
+                                    color={dataAnswerLike?.data?.result?.find((like) => (like?.user__username == dataMe?.data?.[0]?.username))?.id ? "green.300" : "#CCCCCC"}
                                     fontWeight={"500"}
                                     fontSize={"16px"}
                                     borderRadius={"18px"}
@@ -720,7 +722,7 @@ const Index = () => {
                                         fontSize={"25px"}
                                       />
                                     }
-                                    onClick={(e) => handleLikeQuestion()}
+                                    onClick={(e) => { dataAnswerLike?.data?.result?.find((like) => (like?.user__username == dataMe?.data?.[0]?.username))?.id ? handleUpdateAction(dataAnswerLike?.data?.result?.find((like) => (like?.user__username == dataMe?.data?.[0]?.username))?.id) : handleAddAction('answer', 'like', answer?.id) }}
                                   >
                                     پسند
                                   </Button>
