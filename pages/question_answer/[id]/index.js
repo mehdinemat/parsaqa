@@ -207,7 +207,7 @@ const Index = () => {
   };
 
   const handleAddAction = (type, action, id, content = false) => {
-    if (comment) {
+    if (!content) {
       triggerAddLike({
         table_id: id || query?.id,
         table_type: type,
