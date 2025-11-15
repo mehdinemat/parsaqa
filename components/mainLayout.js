@@ -478,7 +478,6 @@ const MainLayout = ({
           height={"calc( 100vh )"}
           w={"100%"}
           gap={0}
-          scrollSnapAlign="start"
           scrollSnapStop="always"
           display="flex"
           flexDirection="column"
