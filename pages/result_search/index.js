@@ -629,6 +629,10 @@ const Index = ({
   }, [chatHistory, isStreaming]);
 
   const handleLikeChat = (like, id) => {
+     if (!isUserLogin) {
+      router.push('/login')
+      return
+    }
     setChatHistory((prev) =>
       prev.map((msg) => (msg.id === id ? { ...msg, is_like: like } : msg))
     );
