@@ -558,6 +558,11 @@ const Index = ({
           }
 
           if (parsed.done) {
+             setChatHistory((prev) =>
+              prev.map((msg) =>
+                msg.id === streamId ? { ...msg, is_like: 'null' } : msg
+              )
+            );
             setChatDone(true);
             done = true;
             break;
