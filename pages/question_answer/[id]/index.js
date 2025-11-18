@@ -19,7 +19,7 @@ import {
   Stack,
   Text,
   useBreakpointValue,
-  VStack,
+  VStack
 } from "@chakra-ui/react";
 import axios from "axios";
 import moment from "moment-jalaali";
@@ -31,11 +31,12 @@ import { useTranslation } from "react-i18next";
 import {
   IoIosArrowBack,
   IoIosArrowForward,
-  IoMdCheckmarkCircleOutline,
+  IoMdCheckmarkCircleOutline
 } from "react-icons/io";
 import { TbBookmark } from "react-icons/tb";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
+
 
 const answer = [
   "لورم ایپسوم متن ساختگی با تولید سادگی از صنعت چاپ، و  متن از صنعت چاپ، و با استفاده از طراحان گرافیــک اســت، لورم ایپسوم ساختگی با تولید سادگی از",
@@ -84,6 +85,10 @@ const Index = () => {
 
   const [showMore, setShowMore] = useState(false);
   const [like, setLike] = useState(false);
+  const [answerPage, setAnswerPage] = useState(0)
+
+  const [summerize ,setSummerize] = useState('')
+  const [loadingSummerize , setLoadingSummerize ] = useState(false)
 
   const [contentTest, setContentTest] = useState(
     "لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرهنگ پیشرو در زبان فارسی ایجاد کرد، در این صورت می توان امید داشت که تمام و دشواری موجود در ارائه راهکارها، و شرایط سخت تایپ به پایان رسد و زمان مورد نیاز شامل حروفچینی ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرن گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی،"
@@ -127,13 +132,97 @@ const Index = () => {
     data: dataQuestion,
     isLoading: isLoadingQuestion,
     mutate: mutateQuestion,
-  } = useSWR(query?.id && `user/question?id=${query?.id}`);
+  } = useSWR(query?.id && `user/question?id=${query?.id}` , null , {
+    
+  });
 
   const {
     data: dataQuestionAnswer,
     isLoading: isLoadingQuestionAnswer,
     mutate: muatteAnswer,
-  } = useSWR(query?.id && `user/question/answer?question_id=${query?.id}`);
+  } = useSWR(query?.id && `user/question/answer?question_id=${query?.id}` , null , {
+     onSuccess:async(data)=>{
+
+      if(data?.data?.[0]?.content?.length < 700) return
+
+      setLoadingSummerize(true)
+      const res = await fetch(
+      `https://parsa.api.t.etratnet.ir/user/general/summerize`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: JSON.stringify({
+          content: data?.data?.[0]?.content
+        }),
+      }
+    );
+
+      if (!res.body) {
+      console.error("No streaming body in response");
+      return;
+    }
+let botMessage = "";
+     const reader = res.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buffer = "";
+    let done = false;
+
+    while (!done) {
+      const { value, done: doneReading } = await reader.read();
+      done = !!doneReading;
+      if (value) buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split(/\r?\n/);
+      buffer = lines.pop() ?? "";
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line.startsWith("data:")) continue;
+
+        const jsonStr = line.replace(/^data:\s*/, "");
+        if (jsonStr === "[DONE]") {
+          done = true;
+          break;
+        }
+
+        try {
+          const parsed = JSON.parse(jsonStr);
+          if (parsed.error) {
+            console.error("Stream error:", parsed.error);
+            done = true;
+            break;
+          }
+
+          if (!parsed?.chunk) {
+            // setConditionStream(parsed?.state);
+          }
+
+          if (parsed.token) {
+            setLoadingSummerize(false)
+            botMessage += parsed.token;
+            setSummerize(botMessage);
+          }
+
+          if (parsed?.state == "is_metadata") {
+            setMetaData(parsed.metadata);
+          }
+
+          if (parsed.done) {
+            setChatDone(true);
+            done = true;
+            break;
+          }
+        } catch (err) {
+          console.error("Could not parse stream JSON:", jsonStr, err);
+        }
+      }
+    }
+
+    } , refreshInterval:false , revalidateOnFocus:false 
+  });
 
   const { data: dataQuestionComment, isLoading: isLoadingComment } = useSWR(
     query?.id &&
@@ -207,6 +296,7 @@ const Index = () => {
   };
 
   const handleAddAction = (type, action, id, content = false) => {
+    setLike(true)
     if (!content) {
       triggerAddLike({
         table_id: id || query?.id,
@@ -222,10 +312,10 @@ const Index = () => {
       });
     }
   };
-
   const handleUpdateAction = (action_id) => {
+    setLike(!like);
     triggerUpdateLike({
-      action_id,
+      action_id
     });
   };
 
@@ -273,25 +363,29 @@ const Index = () => {
     setIsUserLogin(!!localStorage.getItem("token"));
   }, []);
 
+  useEffect(() => {
+    console.log(dataAnswerLike?.data?.result?.find((like) => (like?.user__username == dataMe?.data?.[0]?.username))?.id);
+  }, [dataMe, dataAnswerLike]);
 
   const handleLikeQuestion = () => {
     setLike(!like);
   };
+
 
   return (
     <MainLayout
       menuDefault={true}
       register={registerSearch}
       watchSearch={watchSearch}
-      isUserLogin={isUserLogin}
       setIsUserLogin={setIsUserLogin}
+      isUserLogin={isUserLogin}
     >
       <Head>
         <title>
           {dataQuestion?.data?.result?.[0]?.title ||
             dataQuestion?.data?.result?.[0]?.content}
         </title>
-        <link rel="icon" href="/question.png" />
+        <link rel="icon" href="/logoheader.png" />
       </Head>
       <Box
         marginTop={{ base: "0px", md: "10px" }}
@@ -305,6 +399,7 @@ const Index = () => {
       >
         <HStack w={"100%"} alignItems={"start"} gap={"20px"}>
           <VStack w={"100%"}>
+
             <Grid
               templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(3, 1fr)" }}
               gap={{ base: "10px", md: "20px" }}
@@ -318,15 +413,17 @@ const Index = () => {
                 colSpan={"3"}
                 w={"100%"}
               >
+
+
                 {isLoadingQuestion ? (
                   <Spinner />
                 ) : (
                   <VStack w={"100%"} alignItems={"start"}>
                     <HStack alignItems={"start"} w={"100%"}>
-                   
+
                       <HStack
                         alignItems={"start"}
-                        bgColor={"#3646B31A"}
+                        bgColor={"#EBEDF8"}
                         padding={"8px"}
                         borderRadius={"10px"}
                         w={"100%"}
@@ -341,7 +438,7 @@ const Index = () => {
                           <Text
                             lineHeight={"taller"}
                             textAlign={"justify"}
-                            fontSize={{ base: "16px", md: "21px" }}
+                            fontSize={{ base: "16px", md: "22px" }}
                             fontWeight={"700"}
                           >
                             {dataQuestion?.data?.result?.[0]?.content}
@@ -354,6 +451,7 @@ const Index = () => {
                           color={"#999999"}
                           fontSize={"16px"}
                           display={{ base: "none", md: "block" }}
+                          mt={'5px'}
                         >
                           {dataQuestionAnswer?.data &&
                             dataQuestionAnswer?.data?.length}{" "}
@@ -401,6 +499,25 @@ const Index = () => {
                         />
                       </HStack>
                     </HStack>
+
+                    {loadingSummerize ? <Spinner/>:  summerize &&<VStack
+                        alignItems={"start"}
+                        bgColor={"#EBEDF8"}
+                        padding={"20px"}
+                        borderRadius={"10px"}
+                        w={"100%"}
+                      >
+                        <Badge bgColor={'white'} color={'#3646B3'}borderRadius={'5px'} mb={'20px'}>
+                         <HStack padding={'5px'}>
+                           <svg width="13" height="14" viewBox="0 0 13 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M6.5 0L7.09264 2.68791C7.49455 4.5087 8.81335 5.92895 10.5041 6.36177L13 7L10.5041 7.63823C8.81335 8.07105 7.49455 9.4913 7.09264 11.3121L6.5 14L5.90736 11.3121C5.50545 9.4913 4.18665 8.07105 2.49591 7.63823L0 7L2.49591 6.36177C4.18665 5.92895 5.50545 4.5087 5.90736 2.68791L6.5 0Z" fill="#3646B3"/>
+</svg>
+<Text fontSize={'16px'} >پاسخ خلاصه شده</Text>
+                         </HStack>
+                        </Badge>
+                        <Text fontSize={{base:'12px' ,md:'18px'}} fontWeight={"600"}>{summerize}</Text>
+                      </VStack>}
+
                     <Box
                       w={{ base: "100%", md: "100%" }}
                       padding={{ base: "none", md: "0px" }}
@@ -410,135 +527,158 @@ const Index = () => {
                       mb={"10px"}
                       mr={{ base: "0px", md: "0px" }}
                     >
-                      {/* <HStack
-                        w={"100%"}
-                        justifyContent={"space-between"}
-                        my={"10px"}
-                      >
-                        <Text fontWeight={"bold"} fontSize={"18px"}>
-                          {t(dataQuestionAnswer?.data?.length == 1 ? "answer_one" : "answers")}
-                        </Text>
-                      </HStack> */}
-                      {dataQuestionAnswer?.data?.map((answer) => (
-                        <HStack alignItems={"start"} gap={"10px"} w={"100%"}>
-                       
-                          <VStack
-                            w={"100%"}
-                            alignItems={"start"}
-                            px={"2px"}
-                            pt={"25px"}
-                          >
-                            <Flex
-                              flexDir={{ base: "column", md: "row" }}
-                              w={"100%"}
-                              justifyContent={"space-between"}
-                            >
-                              <HStack>
-                                <Avatar w={"28px"} h={"28px"} />
-                                <Text fontSize={"16px"} color={"#999999"}>
-                                  {answer?.source}
+
+                      <HStack alignItems={"start"} gap={"10px"} w={"100%"}>
+
+                        <VStack
+                          w={"100%"}
+                          alignItems={"start"}
+                          px={"2px"}
+                          pt={"25px"}
+                        >
+                          <Box position="relative" w="100%">
+                            <HStack w="100%" justifyContent="space-between" position="relative">
+                              {/* Left section */}
+                              {dataQuestionAnswer?.data?.[answerPage]?.source && <HStack cursor={'pointer'} onClick={e=>window?.open(dataQuestionAnswer?.data?.[answerPage]?.source)}>
+                                <Avatar w="28px" h="28px" />
+                                <Text fontSize="16px" color="#999999">
+                                  {dataQuestionAnswer?.data?.[answerPage]?.source}
                                 </Text>
-                              </HStack>
-                              <Text
-                                mt={{ base: "15px", md: "0px" }}
-                                fontSize={"16px"}
-                                color={"#999999"}
-                                fontWeight={"100"}
+                              </HStack>}
+
+                              {/* Center section */}
+                              {dataQuestionAnswer?.data?.length > 1 && <Box
+                                as={HStack}
+                                bgColor="white"
+                                borderRadius="10px"
+                                position="absolute"
+                                left="50%"
+                                transform="translateX(-50%)"
                               >
-                                {moment(answer?.created_at).format(
-                                  "jYYYY/jMM/jDD"
-                                )}
-                              </Text>
-                            </Flex>
-                            <Collapse startingHeight={80} in={showMore}>
-                              <Text
-                                lineHeight="190%"
-                                w="fit-content"
-                                textAlign="justify"
-                                fontSize={{ base: "14px", md: "17px" }}
-                                fontWeight="400"
-                                whiteSpace="pre-wrap"
-                                mt="20px"
-                                color="#333333"
-                              >
-                                {answer?.content}
-                              </Text>
-                            </Collapse>
-                            <HStack
-                              w={"100%"}
-                              justifyContent={{
-                                base: "start",
-                                md: "space-between",
-                              }}
-                              mt={"10px"}
+                                <IconButton isDisabled={answerPage == 0} icon={<IoIosArrowForward />} color="#006A71" onClick={e => setAnswerPage(answerPage - 1)} />
+                                <Text color="#006A71" fontWeight={'600'} fontSize={'16px'}>پاسخ شماره {answerPage + 1}</Text>
+                                <IconButton isDisabled={answerPage == (dataQuestionAnswer?.data?.length - 1)} icon={<IoIosArrowBack />} color="#006A71" onClick={e => setAnswerPage(answerPage + 1)} />
+                              </Box>}
+
+                              {/* Optional right filler (for symmetry) */}
+                              <Box w="28px" /> {/* empty box to balance layout if needed */}
+                            </HStack>
+                          </Box>
+
+                          <Collapse startingHeight={80} in={showMore}>
+                            <Text
+                              lineHeight="190%"
+                              w="fit-content"
+                              textAlign="justify"
+                              fontSize={{ base: "14px", md: "16px" }}
+                              fontWeight="400"
+                              whiteSpace="pre-wrap"
+                              mt="20px"
+                              color="#333333"
                             >
-                              {(showMore || answer?.content?.length < 200) && (
+                              {dataQuestionAnswer?.data?.[answerPage]?.content}
+                            </Text>
+                          </Collapse>
+                          <HStack
+                            w={"100%"}
+                            justifyContent={{
+                              base: "start",
+                              md: "space-between",
+                            }}
+                            mt={"10px"}
+                          >
+                            {(showMore || dataQuestionAnswer?.data?.[answerPage]?.content?.length < 200) && (
+                              <HStack
+                                order={{ base: 1 }}
+                                w={"100%"}
+                                justifyContent={"space-between"}
+                              >
+
                                 <HStack
-                                  order={{ base: 1 }}
-                                  w={"100%"}
-                                  justifyContent={"space-between"}
+                                  w={{ base: "140px", md: "100%" }}
+                                  justifyContent={{ base: "start" }}
+                                  flexWrap="wrap"
                                 >
-                                  <HStack
-                                    w={{ base: "140px", md: "100%" }}
-                                    justifyContent={{ base: "start" }}
-                                    flexWrap="wrap"
-                                  >
-                                    {dataQuestion?.data?.result?.[0]?.tags?.map(
-                                      (tag) => (
-                                        <Badge
-                                          bgColor={"#29CCCC1A"}
-                                          color={"#16A6A6"}
-                                          padding={"5px"}
-                                          borderRadius={"5px"}
-                                          w={{ base: "min-content" }}
-                                          textAlign={"center"}
-                                          fontWeight={'400'}
-                                        >
-                                          {tag?.name}
-                                        </Badge>
-                                      )
-                                    )}
-                                  </HStack>
                                   <Button
                                     bgColor={"white"}
                                     color={dataAnswerLike?.data?.result?.find((like) => (like?.user__username == dataMe?.data?.[0]?.username))?.id ? "green.300" : "#CCCCCC"}
                                     fontWeight={"500"}
                                     fontSize={"16px"}
                                     borderRadius={"18px"}
+                                    h={'37px'}
                                     leftIcon={
                                       <IoMdCheckmarkCircleOutline
                                         fontSize={"25px"}
                                       />
                                     }
-                                    onClick={(e) => { dataAnswerLike?.data?.result?.find((like) => (like?.user__username == dataMe?.data?.[0]?.username))?.id ? handleUpdateAction(dataAnswerLike?.data?.result?.find((like) => (like?.user__username == dataMe?.data?.[0]?.username))?.id) : handleAddAction('answer', 'like', answer?.id) }}
+                                    onClick={(e) => { dataAnswerLike?.data?.result?.find((like) => (like?.user__username == dataMe?.data?.[0]?.username))?.id ? handleUpdateAction(dataAnswerLike?.data?.result?.find((like) => (like?.user__username == dataMe?.data?.[0]?.username))?.id) : handleAddAction('answer', 'like', dataQuestionAnswer?.data?.[answerPage]?.id) }}
                                   >
                                     پسند
                                   </Button>
+                                  {dataQuestion?.data?.result?.[0]?.tags?.map(
+                                    (tag) => (
+                                      <Badge
+                                        bgColor={"#E6F1F1"}
+                                        color={"#006A71"}
+                                        padding={"15px"}
+                                        borderRadius={"21px"}
+                                        w={{ base: "min-content" }}
+                                        textAlign={"center"}
+                                        fontWeight={'400'}
+                                        fontSize={'17px'}
+                                        height={'37px'}
+                                        display="flex"
+                                        alignItems="center"
+                                        justifyContent="center"
+
+                                      >
+                                        {tag?.name}
+                                      </Badge>
+                                    )
+                                  )}
                                 </HStack>
-                              )}
-                            </HStack>
-                            {!showMore && answer?.content?.length > 200 && (
-                              <Stack
-                                flexDir={"row"}
-                                color={"#3646B3"}
-                                alignItems={"center"}
-                                cursor={"pointer"}
-                                onClick={(e) => setShowMore(true)}
-                                mt={"13px"}
-                              >
-                                <Text
-                                  fontWeight={"500"}
-                                  fontSize={"14px"}
-                                  lineHeight={"176%"}
+
+                                <Flex
+                                  flexDir={{ base: "column", md: "row" }}
+                                  justifyContent={"space-between"}
                                 >
-                                  مشاهده کامل
-                                </Text>
-                                <IoIosArrowBack />
-                              </Stack>
+
+                                  <Text
+                                    mt={{ base: "15px", md: "0px" }}
+                                    fontSize={"16px"}
+                                    color={"#999999"}
+                                    fontWeight={"100"}
+                                  >
+                                    {moment(dataQuestionAnswer?.data?.[answerPage]?.created_at).format(
+                                      "jYYYY/jMM/jDD"
+                                    )}
+                                  </Text>
+                                </Flex>
+                              </HStack>
                             )}
-                          </VStack>
-                        </HStack>
-                      ))}
+                          </HStack>
+                          {!showMore && dataQuestionAnswer?.data?.[answerPage]?.content?.length > 200 && (
+                            <Stack
+                              flexDir={"row"}
+                              color={"#3646B3"}
+                              alignItems={"center"}
+                              cursor={"pointer"}
+                              onClick={(e) => setShowMore(true)}
+                              mt={"13px"}
+                            >
+                              <Text
+                                fontWeight={"500"}
+                                fontSize={"14px"}
+                                lineHeight={"176%"}
+                              >
+                                مشاهده کامل
+                              </Text>
+                              <IoIosArrowBack />
+                            </Stack>
+                          )}
+                        </VStack>
+                      </HStack>
+                      {/* ))} */}
 
                       <Divider mt={"20px"} borderColor={"gray.200"} />
                     </Box>
@@ -592,7 +732,7 @@ const Index = () => {
                         >
                           <Input
                             w={"100%"}
-                            borderRadius={"5px"}
+                            borderRadius={"10px"}
                             height={{ base: "35px", md: "61px" }}
                             placeholder="نوشتن متن..."
                             border={"1px"}
@@ -602,8 +742,8 @@ const Index = () => {
                           />
                           <Button
                             isLoading={isMutatingQuestionAnswer}
-                            bgColor={"#F9C96D"}
-                            borderRadius={"5px"}
+                            bgColor={"#00D2A1"}
+                            borderRadius={"10px"}
                             color={"black"}
                             width={{ base: "72px", md: "220px" }}
                             height={{ base: "32px", md: "61px" }}
@@ -617,14 +757,14 @@ const Index = () => {
                         </HStack>
                         {/* <QuestionAnswerCard handleSubmitAnswer={handleSubmitAnswer} handleAddAnswer={handleAddAnswer} isMutatingQuestionAnswer={isMutatingQuestionAnswer} registerAnswer={registerAnswer} t={t} /> */}
                       </VStack>
-                     
+
                     )}
                     <Grid
                       templateColumns={{
                         base: "repeat(1, 1fr)",
                         md: "repeat(5, 1fr)",
                       }}
-                      mt={"90px"}
+                      mt={{ base: '20px', md: "90px" }}
                       gap={"25px"}
                       w={"100%"}
                     >
@@ -651,7 +791,7 @@ const Index = () => {
                             {/* {t("show_all")} */}
                           </Text>
                         </HStack>
-                        <CommentCard t={t} handleAddAction={handleAddAction} id={dataQuestionAnswer?.data?.[0]?.id} />
+                        <CommentCard t={t} handleAddAction={handleAddAction} id={dataQuestionAnswer?.data?.[answerPage]?.id} />
                       </GridItem>
                       <GridItem
                         colSpan={{ base: 3, md: 2 }}
@@ -744,7 +884,6 @@ const Index = () => {
                 )}
               </GridItem>
 
-             
             </Grid>
           </VStack>
         </HStack>
