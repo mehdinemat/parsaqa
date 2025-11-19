@@ -87,8 +87,8 @@ const Index = () => {
   const [like, setLike] = useState(false);
   const [answerPage, setAnswerPage] = useState(0)
 
-  const [summerize ,setSummerize] = useState('')
-  const [loadingSummerize , setLoadingSummerize ] = useState(false)
+  const [summerize, setSummerize] = useState('')
+  const [loadingSummerize, setLoadingSummerize] = useState(false)
 
   const [contentTest, setContentTest] = useState(
     "لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرهنگ پیشرو در زبان فارسی ایجاد کرد، در این صورت می توان امید داشت که تمام و دشواری موجود در ارائه راهکارها، و شرایط سخت تایپ به پایان رسد و زمان مورد نیاز شامل حروفچینی ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرن گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی،"
@@ -132,96 +132,96 @@ const Index = () => {
     data: dataQuestion,
     isLoading: isLoadingQuestion,
     mutate: mutateQuestion,
-  } = useSWR(query?.id && `user/question?id=${query?.id}` , null , {
-    
+  } = useSWR(query?.id && `user/question?id=${query?.id}`, null, {
+
   });
 
   const {
     data: dataQuestionAnswer,
     isLoading: isLoadingQuestionAnswer,
     mutate: muatteAnswer,
-  } = useSWR(query?.id && `user/question/answer?question_id=${query?.id}` , null , {
-     onSuccess:async(data)=>{
+  } = useSWR(query?.id && `user/question/answer?question_id=${query?.id}`, null, {
+    onSuccess: async (data) => {
 
-      if(data?.data?.[0]?.content?.length < 700) return
+      if (data?.data?.[0]?.content?.length < 700) return
 
       setLoadingSummerize(true)
       const res = await fetch(
-      `https://parsa.api.t.etratnet.ir/user/general/summerize`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify({
-          content: data?.data?.[0]?.content
-        }),
-      }
-    );
+        `https://parsa.api.t.etratnet.ir/user/general/summerize`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          body: JSON.stringify({
+            content: data?.data?.[0]?.content
+          }),
+        }
+      );
 
       if (!res.body) {
-      console.error("No streaming body in response");
-      return;
-    }
-let botMessage = "";
-     const reader = res.body.getReader();
-    const decoder = new TextDecoder("utf-8");
-    let buffer = "";
-    let done = false;
+        console.error("No streaming body in response");
+        return;
+      }
+      let botMessage = "";
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+      let done = false;
 
-    while (!done) {
-      const { value, done: doneReading } = await reader.read();
-      done = !!doneReading;
-      if (value) buffer += decoder.decode(value, { stream: true });
+      while (!done) {
+        const { value, done: doneReading } = await reader.read();
+        done = !!doneReading;
+        if (value) buffer += decoder.decode(value, { stream: true });
 
-      const lines = buffer.split(/\r?\n/);
-      buffer = lines.pop() ?? "";
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() ?? "";
 
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line.startsWith("data:")) continue;
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line.startsWith("data:")) continue;
 
-        const jsonStr = line.replace(/^data:\s*/, "");
-        if (jsonStr === "[DONE]") {
-          done = true;
-          break;
-        }
-
-        try {
-          const parsed = JSON.parse(jsonStr);
-          if (parsed.error) {
-            console.error("Stream error:", parsed.error);
+          const jsonStr = line.replace(/^data:\s*/, "");
+          if (jsonStr === "[DONE]") {
             done = true;
             break;
           }
 
-          if (!parsed?.chunk) {
-            // setConditionStream(parsed?.state);
-          }
+          try {
+            const parsed = JSON.parse(jsonStr);
+            if (parsed.error) {
+              console.error("Stream error:", parsed.error);
+              done = true;
+              break;
+            }
 
-          if (parsed.token) {
-            setLoadingSummerize(false)
-            botMessage += parsed.token;
-            setSummerize(botMessage);
-          }
+            if (!parsed?.chunk) {
+              // setConditionStream(parsed?.state);
+            }
 
-          if (parsed?.state == "is_metadata") {
-            setMetaData(parsed.metadata);
-          }
+            if (parsed.token) {
+              setLoadingSummerize(false)
+              botMessage += parsed.token;
+              setSummerize(botMessage);
+            }
 
-          if (parsed.done) {
-            setChatDone(true);
-            done = true;
-            break;
+            if (parsed?.state == "is_metadata") {
+              setMetaData(parsed.metadata);
+            }
+
+            if (parsed.done) {
+              setChatDone(true);
+              done = true;
+              break;
+            }
+          } catch (err) {
+            console.error("Could not parse stream JSON:", jsonStr, err);
           }
-        } catch (err) {
-          console.error("Could not parse stream JSON:", jsonStr, err);
         }
       }
-    }
 
-    } , refreshInterval:false , revalidateOnFocus:false 
+    }, refreshInterval: false, revalidateOnFocus: false
   });
 
   const { data: dataQuestionComment, isLoading: isLoadingComment } = useSWR(
@@ -430,7 +430,7 @@ let botMessage = "";
                       >
                         <IoIosArrowForward
                           cursor={"pointer"}
-                          style={{ marginRight: "10px", marginTop: "10px" }}
+                          style={{ marginRight: "10px", marginTop: "15px" }}
                           onClick={(e) => router.back()}
                         />
 
@@ -451,7 +451,7 @@ let botMessage = "";
                           color={"#999999"}
                           fontSize={"16px"}
                           display={{ base: "none", md: "block" }}
-                          mt={'5px'}
+                          mt={'10px'}
                         >
                           {dataQuestionAnswer?.data &&
                             dataQuestionAnswer?.data?.length}{" "}
@@ -500,28 +500,28 @@ let botMessage = "";
                       </HStack>
                     </HStack>
 
-                    {loadingSummerize ? <Spinner/>:  summerize &&<VStack
-                        alignItems={"start"}
-                        bgColor={"#EBEDF8"}
-                        padding={"20px"}
-                        borderRadius={"10px"}
-                        w={"100%"}
-                      >
-                        <Badge bgColor={'white'} color={'#3646B3'}borderRadius={'5px'} mb={'20px'}>
-                         <HStack padding={'5px'}>
-                           <svg width="13" height="14" viewBox="0 0 13 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M6.5 0L7.09264 2.68791C7.49455 4.5087 8.81335 5.92895 10.5041 6.36177L13 7L10.5041 7.63823C8.81335 8.07105 7.49455 9.4913 7.09264 11.3121L6.5 14L5.90736 11.3121C5.50545 9.4913 4.18665 8.07105 2.49591 7.63823L0 7L2.49591 6.36177C4.18665 5.92895 5.50545 4.5087 5.90736 2.68791L6.5 0Z" fill="#3646B3"/>
-</svg>
-<Text fontSize={'16px'} >پاسخ خلاصه شده</Text>
-                         </HStack>
-                        </Badge>
-                        <Text fontSize={{base:'12px' ,md:'18px'}} fontWeight={"600"}>{summerize}</Text>
-                      </VStack>}
+                    {loadingSummerize ? <Spinner /> : summerize && <VStack
+                      alignItems={"start"}
+                      bgColor={"#EBEDF8"}
+                      padding={"20px"}
+                      borderRadius={"10px"}
+                      w={"100%"}
+                    >
+                      <Badge bgColor={'white'} color={'#3646B3'} borderRadius={'5px'} mb={'20px'}>
+                        <HStack padding={'5px'}>
+                          <svg width="13" height="14" viewBox="0 0 13 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6.5 0L7.09264 2.68791C7.49455 4.5087 8.81335 5.92895 10.5041 6.36177L13 7L10.5041 7.63823C8.81335 8.07105 7.49455 9.4913 7.09264 11.3121L6.5 14L5.90736 11.3121C5.50545 9.4913 4.18665 8.07105 2.49591 7.63823L0 7L2.49591 6.36177C4.18665 5.92895 5.50545 4.5087 5.90736 2.68791L6.5 0Z" fill="#3646B3" />
+                          </svg>
+                          <Text fontSize={'16px'} >پاسخ خلاصه شده</Text>
+                        </HStack>
+                      </Badge>
+                      <Text fontSize={{ base: '12px', md: '18px' }} fontWeight={"600"} textAlign="justify">{summerize}</Text>
+                    </VStack>}
 
                     <Box
                       w={{ base: "100%", md: "100%" }}
                       padding={{ base: "none", md: "0px" }}
-                      px={{ base: "5px", md: "20px" }}
+                      px={{ base: "5px", md: "15px" }}
                       bgColor={"#F7F7F7"}
                       borderRadius={"10px"}
                       mb={"10px"}
@@ -536,10 +536,10 @@ let botMessage = "";
                           px={"2px"}
                           pt={"25px"}
                         >
-                          <Box position="relative" w="100%">
+                          <Box position="relative" w="100%" mb={'30px'}>
                             <HStack w="100%" justifyContent="space-between" position="relative">
                               {/* Left section */}
-                              {dataQuestionAnswer?.data?.[answerPage]?.source && <HStack cursor={'pointer'} onClick={e=>window?.open(dataQuestionAnswer?.data?.[answerPage]?.source)}>
+                              {dataQuestionAnswer?.data?.[answerPage]?.source && <HStack cursor={'pointer'} onClick={e => window?.open(dataQuestionAnswer?.data?.[answerPage]?.source)}>
                                 <Avatar w="28px" h="28px" />
                                 <Text fontSize="16px" color="#999999">
                                   {dataQuestionAnswer?.data?.[answerPage]?.source}
@@ -565,19 +565,28 @@ let botMessage = "";
                             </HStack>
                           </Box>
 
-                          <Collapse startingHeight={80} in={showMore}>
-                            <Text
-                              lineHeight="190%"
-                              w="fit-content"
-                              textAlign="justify"
-                              fontSize={{ base: "14px", md: "16px" }}
-                              fontWeight="400"
-                              whiteSpace="pre-wrap"
-                              mt="20px"
-                              color="#333333"
-                            >
-                              {dataQuestionAnswer?.data?.[answerPage]?.content}
-                            </Text>
+
+                          <Collapse startingHeight={80} in={showMore} >
+                            <VStack w={'100%'} bgColor={'#EBEDF8'} borderRadius={'15px'} p={'14px'} alignItems={'start'}>
+                              <Text
+                                lineHeight="190%"
+                                w="fit-content"
+                                textAlign="justify"
+                                fontSize={{ base: "14px", md: "16px" }}
+                                fontWeight="400"
+                                whiteSpace="pre-wrap"
+                                color="#333333"
+                              >
+                                {dataQuestionAnswer?.data?.[answerPage]?.content}
+                              </Text>
+                              {!dataQuestionAnswer?.data?.[answerPage]?.other_contents?.[0]?.is_origin && <HStack>
+                                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                  <path d="M6.79545 4L7.41504 6.68791C7.83521 8.5087 9.21396 9.92895 10.9815 10.3618L13.5909 11L10.9815 11.6382C9.21396 12.0711 7.83521 13.4913 7.41504 15.3121L6.79545 18L6.17587 15.3121C5.7557 13.4913 4.37695 12.0711 2.60936 11.6382L0 11L2.60936 10.3618C4.37695 9.92895 5.7557 8.5087 6.17587 6.68791L6.79545 4Z" fill="#3646B3" />
+                                  <path d="M14.1142 0L14.4478 1.34395C14.674 2.25435 15.4164 2.96447 16.3682 3.18088L17.7733 3.5L16.3682 3.81912C15.4164 4.03553 14.674 4.74565 14.4478 5.65605L14.1142 7L13.7805 5.65605C13.5543 4.74565 12.8119 4.03553 11.8601 3.81912L10.4551 3.5L11.8601 3.18088C12.8119 2.96447 13.5543 2.25435 13.7805 1.34395L14.1142 0Z" fill="#3646B3" />
+                                </svg>
+                                <Text fontWeight={'600'} fontSize={'8px'} color={'#3646B3'}>ترجمه هوش‌مصنوعی</Text>
+                              </HStack>}
+                            </VStack>
                           </Collapse>
                           <HStack
                             w={"100%"}
