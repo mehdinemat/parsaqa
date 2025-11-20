@@ -385,7 +385,7 @@ const Index = () => {
           {dataQuestion?.data?.result?.[0]?.title ||
             dataQuestion?.data?.result?.[0]?.content}
         </title>
-        <link rel="icon" href="/logoheader.png" />
+        <link rel="icon" href="/question.png" />
       </Head>
       <Box
         marginTop={{ base: "0px", md: "10px" }}
@@ -613,7 +613,7 @@ const Index = () => {
                                     color={dataAnswerLike?.data?.result?.find((like) => (like?.user__username == dataMe?.data?.[0]?.username))?.id ? "green.300" : "#CCCCCC"}
                                     fontWeight={"500"}
                                     fontSize={"16px"}
-                                    borderRadius={"18px"}
+                                    borderRadius={"8px"}
                                     h={'37px'}
                                     leftIcon={
                                       <IoMdCheckmarkCircleOutline
@@ -627,10 +627,10 @@ const Index = () => {
                                   {dataQuestion?.data?.result?.[0]?.tags?.map(
                                     (tag) => (
                                       <Badge
-                                        bgColor={"#E6F1F1"}
-                                        color={"#006A71"}
+                                        bgColor={"#29CCCC2B"}
+                                        color={"#16A6A6"}
                                         padding={"15px"}
-                                        borderRadius={"21px"}
+                                        borderRadius={"8px"}
                                         w={{ base: "min-content" }}
                                         textAlign={"center"}
                                         fontWeight={'400'}
@@ -751,7 +751,7 @@ const Index = () => {
                           />
                           <Button
                             isLoading={isMutatingQuestionAnswer}
-                            bgColor={"#00D2A1"}
+                            bgColor={"#F9C96D"}
                             borderRadius={"10px"}
                             color={"black"}
                             width={{ base: "72px", md: "220px" }}
