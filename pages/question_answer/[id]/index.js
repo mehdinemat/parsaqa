@@ -241,6 +241,7 @@ const Index = () => {
     dataQuestionAnswer?.data &&
     `user/action?table_id=${dataQuestionAnswer?.data?.[0]?.id}&table_type=answer&type_param=like`
   );
+  
 
   // const { data: dataQuestionSave, isLoading: isLoadingSave } = useSWR(
   //   query?.id &&
