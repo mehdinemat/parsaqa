@@ -38,7 +38,7 @@ const Index = () => {
   const router = useRouter();
 
   const [fullNumber, setFullNumber] = useState("");
-  const [phoneError, setPhoneError] = useState(false)
+  const [phoneError, setPhoneError] = useState(false);
 
   const { register, setValue, getValues, handleSubmit } = useForm();
 
@@ -50,11 +50,13 @@ const Index = () => {
         if (data?.data?.status) {
           if (data?.data?.data?.otp_sended) {
             router.push(
-              `/two_step_login/verify_code?username=${encodeURIComponent(fullNumber)}`
+              `/two_step_login/verify_code?username=${encodeURIComponent(
+                fullNumber
+              )}`
             );
           } else {
             localStorage.setItem("token", data?.data?.data?.access_token);
-            router.push('/')
+            router.push("/");
           }
         } else {
           toast({
@@ -69,10 +71,10 @@ const Index = () => {
     }
   );
   const handleLogin = (e) => {
-    const clean = fullNumber.replace(/\D/g, ''); // remove non-digits
+    const clean = fullNumber.replace(/\D/g, ""); // remove non-digits
 
-    if (clean[2] === '0') {
-      setPhoneError(true)
+    if (clean[2] === "0") {
+      setPhoneError(true);
       return;
     }
     trigger({ ...e, username: fullNumber });
@@ -83,8 +85,8 @@ const Index = () => {
   };
 
   const handleForgetPasswordClick = () => {
-    router.push('forget_password')
-  }
+    router.push("forget_password");
+  };
 
   return (
     <Box
@@ -118,7 +120,7 @@ const Index = () => {
               width={{ base: "120px", md: "165px" }}
               height={{ base: "50px", md: "68px" }}
             />
-            <Text fontFamily={'morabba'} fontSize={'24px'} fontWeight={'800'}>
+            <Text fontFamily={"morabba"} fontSize={"24px"} fontWeight={"800"}>
               شـبکه اجتماعی پرسش و پاسخ دیـنی
             </Text>
             {/* <Image
@@ -138,21 +140,31 @@ const Index = () => {
             >
               {t("religious")}
             </Text> */}
-            <Divider w={"350px"} h={"2px"} bgColor={"#ADADAD"} my={'10px'} />
-            <Text fontSize={{ base: "20px", md: "18px" }} mb={"10px"} fontWeight={'extrabold'} color={'#979797'} letterSpacing={'-2%'} alignItems={'start'} w={'100%'}>
+            <Divider w={"350px"} h={"2px"} bgColor={"#ADADAD"} my={"10px"} />
+            <Text
+              fontSize={{ base: "20px", md: "18px" }}
+              mb={"10px"}
+              fontWeight={"extrabold"}
+              color={"#979797"}
+              letterSpacing={"-2%"}
+              alignItems={"start"}
+              w={"100%"}
+            >
               {t("log_in_to_your_account")}
             </Text>
             <PhoneInput setFullNumber={setFullNumber} fullNumber={fullNumber} />
-            {phoneError && <p
-              style={{
-                fontSize: "10px",
-                color: "#e4002b",
-                width: "100%",
-                textAlign: "start",
-              }}
-            >
-              فرمت شماره تلفن با صفر اشتباست (فرمت نمونه 9111111111)
-            </p>}
+            {phoneError && (
+              <p
+                style={{
+                  fontSize: "10px",
+                  color: "#e4002b",
+                  width: "100%",
+                  textAlign: "start",
+                }}
+              >
+                فرمت شماره تلفن با صفر اشتباست (فرمت نمونه 9111111111)
+              </p>
+            )}
             {/* <Input
               border={'1px'}
               borderColor={'#B7B7B7'}
@@ -169,10 +181,10 @@ const Index = () => {
               }}
             /> */}
             <Input
-              border={'1px'}
-              borderColor={'#B7B7B7'}
+              border={"1px"}
+              borderColor={"#B7B7B7"}
               height={"46px"}
-              borderRadius={'10px'}
+              borderRadius={"10px"}
               type="password"
               placeholder={t("password")}
               mt={"10px"}
@@ -190,7 +202,13 @@ const Index = () => {
                   {t("remember_me")}
                 </Text>
               </HStack>
-              <Text color={"#29CCCC"} fontSize={{ base: "15px", md: "16px" }} fontWeight={'extrabold'} cursor={'pointer'} onClick={handleForgetPasswordClick}>
+              <Text
+                color={"#29CCCC"}
+                fontSize={{ base: "15px", md: "16px" }}
+                fontWeight={"extrabold"}
+                cursor={"pointer"}
+                onClick={handleForgetPasswordClick}
+              >
                 {t("forgot_password")}
               </Text>
             </HStack>
@@ -211,9 +229,20 @@ const Index = () => {
               onClick={(e) => router.push("/register")}
             >
               {/* <Text>{t("no_account")}</Text> */}
-              <HStack w={'100%'} justifyContent={'end'} alignItems={'center'} style={{ fontWeight: 'bold' }} gap={0}>
-                <IoAdd fontSize={'16px'} color={"#29CCCC"} />
-                <Text fontSize={'16px'} cursor={"pointer"} color={"#29CCCC"} fontWeight={'extrabold'} >
+              <HStack
+                w={"100%"}
+                justifyContent={"end"}
+                alignItems={"center"}
+                style={{ fontWeight: "bold" }}
+                gap={0}
+              >
+                <IoAdd fontSize={"16px"} color={"#29CCCC"} />
+                <Text
+                  fontSize={"16px"}
+                  cursor={"pointer"}
+                  color={"#29CCCC"}
+                  fontWeight={"extrabold"}
+                >
                   {t("create_account")}
                 </Text>
               </HStack>
