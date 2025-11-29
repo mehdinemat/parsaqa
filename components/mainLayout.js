@@ -113,7 +113,7 @@ const MainLayout = ({
   const [showMenu, setShowMenu] = useState(false);
 
   const router = useRouter();
-  const { locale, asPath  , query} = router;
+  const { locale, asPath, query } = router;
 
   const [filters, setFilters] = useQueryParams({
     search: withDefault(StringParam, ""),
@@ -212,8 +212,7 @@ const MainLayout = ({
     handler: () => setShowInput(false),
   });
 
-   useEffect(() => {
-
+  useEffect(() => {
     const container = scrollContainerRef.current;
 
     if (container) {
@@ -226,7 +225,6 @@ const MainLayout = ({
       }, 50);
     }
   }, [query?.id]);
-
 
   return (
     <VStack
@@ -350,7 +348,12 @@ const MainLayout = ({
                   />
                 </HStack>
               ) : (
-                <Avatar fontSize={"46px"} src="/avatar.png" />
+                <Avatar
+                  fontSize={"46px"}
+                  src="/avatar.png"
+                  onClick={(e) => router.replace("/dashboard/profile")}
+                  cursor={"pointer"}
+                />
               )}
 
               <Menu

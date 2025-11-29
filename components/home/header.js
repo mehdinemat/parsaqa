@@ -369,7 +369,12 @@ const Header = ({
               />
             </HStack>
           ) : (
-            <Avatar fontSize={"46px"} src="/avatar.png" />
+            <Avatar
+              fontSize={"46px"}
+              src="/avatar.png"
+              onClick={(e) => router.replace("/dashboard/profile")}
+              cursor={"pointer"}
+            />
           )}
           <Menu
             isOpen={isOpen}
