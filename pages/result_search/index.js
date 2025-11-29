@@ -49,11 +49,13 @@ import {
   IoMenuOutline,
   IoOptionsOutline,
   IoSearch,
+  IoSend,
 } from "react-icons/io5";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
+import DontLogin from "@/components/dontLogin";
 
 export const fetcherWithTiming = async (url) => {
   const startTime = performance.now();
@@ -146,15 +148,15 @@ const Index = ({
   const [isRecording, setIsRecording] = useState(false);
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
 
-  const { register, setValue, watch } = useForm();
+  const { register, setValue, watch, reset } = useForm();
 
   const [searchActive, setSearchActive] = useState(false);
 
   const sourceParams =
     filters?.source?.length > 0
       ? filters.source
-        .map((src) => `&source_list=${encodeURIComponent(src)}`)
-        .join("")
+          .map((src) => `&source_list=${encodeURIComponent(src)}`)
+          .join("")
       : "";
 
   const {
@@ -162,18 +164,28 @@ const Index = ({
     error: errorQuestionSearch,
     isLoading: isLoadingQuestionSearch,
   } = useSWR(
-    `user/question/search?page=${(page - 1) * 10}` +
-    `&search_type=${filters?.search_type || ""}` +
-    `&content=${filters?.search || ""}` +
-    `&lang=${locale}` +
-    `${filters?.order_by ? `&order_by=${filters.order_by}` : ""}` +
-    `&model_name=${filters?.model || ""}` +
-    `${sourceParams}`,
+    `user/question/search?k=20` +
+      `&type=${
+        filters?.search_type == "semantic_search" ? "semantic" : "lexical"
+      }&query=${filters?.search || ""}` +
+      `&lang=${locale}` +
+      `${filters?.order_by ? `&order_by=${filters.order_by}` : ""}` +
+      `&model_name=${filters?.model || ""}` +
+      `${sourceParams}`,
     fetcherWithTiming
   );
 
+  const offset = 20;
+  const items = dataQuestionSearch?.data?.data ?? [];
+  const count = items.length;
+
+  const visibleItems = items.slice(0, 5);
+
+  const scaleBase = 0.9; // smallest card size
+  const scaleStep = 0.02;
+
   const { trigger: triggerLike, isLoading: isLoadingLike } = useSWRMutation(
-    `user/chat/`,
+    isUserLogin && `user/chat/`,
     postRequest1
   );
 
@@ -223,6 +235,7 @@ const Index = ({
             role: 3,
             content: "",
             level: (chatHistory?.length ?? 0) + 2,
+            is_like: "null",
           },
         ]);
 
@@ -232,7 +245,7 @@ const Index = ({
         setInput("");
 
         const res = await fetch(
-          `https://parsa.api.t.etratnet.ir/user/chat/${data?.data?.data?.id}`,
+          `https://parsa.api.t.etratnet.ir/user/chat/${data?.data?.data?.id}?project_name=porsyab`,
           {
             method: "POST",
             headers: {
@@ -308,7 +321,7 @@ const Index = ({
               if (parsed.done) {
                 setChatHistory((prev) =>
                   prev.map((msg) =>
-                    msg.id === streamId ? { ...msg, is_like: 'null' } : msg
+                    msg.id === streamId ? { ...msg, is_like: "null" } : msg
                   )
                 );
                 setChatDone(true);
@@ -326,10 +339,6 @@ const Index = ({
       },
     }
   );
-
-  useEffect(() => {
-    console.log(chatHistory);
-  }, [chatHistory]);
 
   const handleSubmit = async (type = "") => {
     setInput("");
@@ -360,6 +369,7 @@ const Index = ({
         role: 3,
         content: "",
         level: (chatHistory?.length ?? 0) + 2,
+        is_like: "null",
       },
     ]);
 
@@ -368,7 +378,8 @@ const Index = ({
 
     // make request
     const res = await fetch(
-      `https://parsa.api.t.etratnet.ir/user/chat/${chatSession}${type == "deep" ? `?always_search=false&deeper_search=true` : ""
+      `https://parsa.api.t.etratnet.ir/user/chat/${chatSession}?project_name=porsyab${
+        type == "deep" ? `&always_search=false&deeper_search=true` : ""
       }`,
       {
         method: "POST",
@@ -429,6 +440,7 @@ const Index = ({
             setConditionStream("");
             setIsStreaming(false);
             botMessage += parsed.chunk;
+            console.log(parsed);
             // update assistant message in history
             setChatHistory((prev) =>
               prev.map((msg) =>
@@ -487,11 +499,12 @@ const Index = ({
         role: 3,
         content: "",
         level: (chatHistory?.length ?? 0) + 2,
+        is_like: "null",
       },
     ]);
 
     const res = await fetch(
-      `https://parsa.api.t.etratnet.ir/user/chat/anonymous`,
+      `https://parsa.api.t.etratnet.ir/user/chat/anonymous?project_name=porsyab`,
       {
         method: "PATCH",
         headers: {
@@ -558,9 +571,9 @@ const Index = ({
           }
 
           if (parsed.done) {
-             setChatHistory((prev) =>
+            setChatHistory((prev) =>
               prev.map((msg) =>
-                msg.id === streamId ? { ...msg, is_like: 'null' } : msg
+                msg.id === streamId ? { ...msg, is_like: "null" } : msg
               )
             );
             setChatDone(true);
@@ -583,6 +596,7 @@ const Index = ({
 
   useEffect(() => {
     if (filters?.type == "ai") {
+      console.log(isUserLogin, chatType);
       setAiMessage("");
       if (isUserLogin) {
         if (chatType == 1) {
@@ -602,6 +616,7 @@ const Index = ({
 
   const handleAiResponse = () => {
     handleClickAiSearch(2, watch("search"));
+    reset();
   };
 
   useEffect(() => {
@@ -629,28 +644,14 @@ const Index = ({
   }, [chatHistory, isStreaming]);
 
   const handleLikeChat = (like, id) => {
-     if (!isUserLogin) {
-      router.push('/login')
-      return
+    if (!isUserLogin) {
+      router.push("/login");
+      return;
     }
     setChatHistory((prev) =>
       prev.map((msg) => (msg.id === id ? { ...msg, is_like: like } : msg))
     );
-
     triggerLike({ is_like: like, id: chatSession });
-  };
-
-  const continueConversation = () => {
-    setContinueQuestion(true);
-    setTimeout(() => {
-      const element = document.getElementById("search_box");
-      if (element) {
-        element.scrollIntoView({
-          behavior: "smooth",
-          block: "center", // or "center" depending on where you want it
-        });
-      }
-    }, 500);
   };
 
   const copyToClipboard = async (text) => {
@@ -669,6 +670,19 @@ const Index = ({
     }
   };
 
+  const continueConversation = () => {
+    setContinueQuestion(true);
+    setTimeout(() => {
+      const element = document.getElementById("search_box");
+      if (element) {
+        element.scrollIntoView({
+          behavior: "smooth",
+          block: "center", // or "center" depending on where you want it
+        });
+      }
+    }, 500);
+  };
+
   return (
     <Stack w={"100%"} scrollSnapAlign="start">
       <Head>
@@ -681,7 +695,7 @@ const Index = ({
           )}{" "}
           :{filters?.search}
         </title>
-        <link rel="icon" href="/question.png" />
+        <link rel="icon" href="/logoheader.png" />
       </Head>
       <Box
         w="100%"
@@ -723,31 +737,36 @@ const Index = ({
                 {/* <Text fontSize={{ base: "11px", md: "16px" }} color={"#C2C2C2"}>
                   {filters?.search}
                 </Text> */}
-                <Tabs colorScheme="blue" variant="unstyled" w={"100%"}>
-                  <TabList w={"100%"}>
-                    <Tab
-                      _selected={{
-                        borderBottom: "3px solid #3646B3", // active border
-                        color: "#3646B3", // active text color
-                      }}
-                    >
-                      {showHistory ? (
+                <Tabs colorScheme="green" variant="unstyled" w={"100%"}>
+                  <TabList w={"100%"} as={HStack}>
+                    {showHistory ? (
+                      <Icon
+                        cursor={"pointer"}
+                        fontSize={"25px"}
+                        as={IoClose}
+                        onClick={(e) => setShowHistory(false)}
+                        ml={"20px"}
+                        color={"#3646B3"}
+                      />
+                    ) : (
+                      isUserLogin && (
                         <Icon
+                          color={"#3646B3"}
+                          cursor={"pointer"}
                           fontSize={"25px"}
-                          as={IoClose}
-                          onClick={(e) => setShowHistory(false)}
+                          as={IoMenuOutline}
+                          onClick={(e) => setShowHistory(true)}
                           ml={"20px"}
                         />
-                      ) : (
-                        isUserLogin && (
-                          <Icon
-                            fontSize={"25px"}
-                            as={IoMenuOutline}
-                            onClick={(e) => setShowHistory(true)}
-                            ml={"20px"}
-                          />
-                        )
-                      )}
+                      )
+                    )}
+                    <Tab
+                      _selected={{
+                        color: "#3646B3", // active text color
+                        borderBottom: "2px",
+                        borderBottomColor: "#3646B3",
+                      }}
+                    >
                       <HStack w={"100%"} alignItems={"center"}>
                         <svg
                           width={size == "base" ? "14" : "21"}
@@ -767,12 +786,15 @@ const Index = ({
                           fontWeight={"700"}
                           width={"max-content"}
                         >
-                          نتایج جستجو هوشمند
+                          {t("smart_summary_answer")}
                         </Text>
                       </HStack>
                     </Tab>
                     <HStack w={"100%"} alignItems={"center"} color={"#B8B8B8"}>
-                      <IoIosList fontSize={{ base: "12px", md: "20px" }} />
+                      <IoIosList
+                        fontSize={{ base: "12px", md: "25px" }}
+                        size={"25px"}
+                      />
                       <Text
                         fontSize={{ base: "14px", md: "22px" }}
                         fontWeight={"700"}
@@ -784,7 +806,7 @@ const Index = ({
                         }}
                         cursor={"pointer"}
                       >
-                        نتایج بین سوالات پارسا
+                        {t("results_between_query_questions")}
                       </Text>
                     </HStack>
                   </TabList>
@@ -864,9 +886,9 @@ const Index = ({
                                   >
                                     {item?.title
                                       ? `${item?.title?.slice(
-                                        0,
-                                        showHistory ? 10 : 20
-                                      )}...`
+                                          0,
+                                          showHistory ? 10 : 20
+                                        )}...`
                                       : "بدون نام"}
                                   </Text>
                                 </HStack>
@@ -946,6 +968,14 @@ const Index = ({
                                                 as="h2"
                                                 size="lg"
                                                 my={2}
+                                                {...props}
+                                              />
+                                            ),
+                                            strong: (props) => (
+                                              <Text
+                                                as="strong"
+                                                fontSize="17px"
+                                                fontWeight="700"
                                                 {...props}
                                               />
                                             ),
@@ -1033,12 +1063,12 @@ const Index = ({
                                                   base: "129px",
                                                   md: "180px",
                                                 }}
-                                                fontWeight={"500"}
+                                                fontWeight={"600"}
                                                 onClick={(e) =>
                                                   handleSubmitDeep()
                                                 }
                                               >
-                                                بررسی عمیق‌تر
+                                                {t("a_deeper_review")}
                                               </Button>
                                               <Button
                                                 onClick={(e) =>
@@ -1082,12 +1112,13 @@ const Index = ({
                                                 }
                                                 borderRadius={"18px"}
                                               >
-                                                کپی
+                                                {t("copy")}
                                               </Button>
                                               <Button
                                                 bgColor={"white"}
                                                 color={
-                                                  (chat?.is_like != 'null' && chat?.is_like) 
+                                                  chat?.is_like != "null" &&
+                                                  chat?.is_like
                                                     ? "green"
                                                     : "#CCCCCC"
                                                 }
@@ -1119,13 +1150,15 @@ const Index = ({
                                                     md: "14px",
                                                   }}
                                                 >
-                                                  مفید بود
+                                                  {t("it_was_useful")}
                                                 </Text>
+                                                {console.log(chat)}
                                               </Button>
                                               <Button
                                                 bgColor={"white"}
                                                 color={
-                                                  (chat?.is_like != 'null' && !chat?.is_like) 
+                                                  chat?.is_like != "null" &&
+                                                  !chat?.is_like
                                                     ? "red"
                                                     : "#CCCCCC"
                                                 }
@@ -1149,7 +1182,9 @@ const Index = ({
                                                       <path
                                                         d="M10.1855 10.459L18.8438 19.349"
                                                         stroke={
-                                                          (chat?.is_like != 'null' && !chat?.is_like)  
+                                                          chat?.is_like !=
+                                                            "null" &&
+                                                          !chat?.is_like
                                                             ? "red"
                                                             : "#999999"
                                                         }
@@ -1160,7 +1195,9 @@ const Index = ({
                                                       <path
                                                         d="M18.8457 10.459L10.1875 19.349"
                                                         stroke={
-                                                          (chat?.is_like != 'null' && !chat?.is_like)  
+                                                          chat?.is_like !=
+                                                            "null" &&
+                                                          !chat?.is_like
                                                             ? "red"
                                                             : "#999999"
                                                         }
@@ -1173,7 +1210,9 @@ const Index = ({
                                                       opacity="0.5"
                                                       d="M14.2607 1.50098C21.2711 1.50103 27.0215 7.34769 27.0215 14.6436C27.0213 21.9393 21.271 27.7851 14.2607 27.7852C7.25041 27.7852 1.50014 21.9393 1.5 14.6436C1.5 7.34766 7.25033 1.50098 14.2607 1.50098Z"
                                                       stroke={
-                                                        (chat?.is_like != 'null' && !chat?.is_like)  
+                                                        chat?.is_like !=
+                                                          "null" &&
+                                                        !chat?.is_like
                                                           ? "red"
                                                           : "#A1A1A1"
                                                       }
@@ -1198,11 +1237,11 @@ const Index = ({
                                                   )
                                                 }
                                               >
-                                                اشتباه بود
+                                                {t("it_was_wrong")}
                                               </Button>
                                             </HStack>
                                           </Stack>
-                                          {!continueQuestion && (
+                                          {!continueQuestion && isUserLogin && (
                                             <Button
                                               bgColor={"#3646B3"}
                                               color={"white"}
@@ -1246,6 +1285,7 @@ const Index = ({
                         </Box>
                       </VStack>
                     </TabPanel>
+                    {!isUserLogin && chatDone && <DontLogin />}
                     {continueQuestion && (
                       <VStack
                         mb={{ base: "80px", md: "15px" }}
@@ -1316,130 +1356,13 @@ const Index = ({
                           w={"100%"}
                           justifyContent={"end"}
                           alignItems={"end"}
-                          mt={{ base: "0px", md: "0px" }}
+                          mt={{ base: "0px", md: "7px" }}
                         >
                           <HStack
                             height={"100%"}
                             alignItems={"center"}
                             paddingY={"3px"}
                           >
-                            {searchActive && (
-                              <Box
-                                height={"fit-content"}
-                                display={"flex"}
-                                flexDir={"row"}
-                                alignItems={"center"}
-                                gap={"5px"}
-                                bgColor={"#FFFFFF0D"}
-                                border={"1px"}
-                                borderColor={"#3646B3"}
-                                borderRadius={"10px"}
-                                padding={"5px"}
-                              >
-                                <Button
-                                  leftIcon={
-                                    <IoSearch
-                                      fontSize={{ base: "1px", md: "20px" }}
-                                      size={
-                                        currentSize == "base" ? "14px" : "22px"
-                                      }
-                                      color="#3646B3"
-                                    />
-                                  }
-                                  bgColor={"#3646B333"}
-                                  color={"#081438"}
-                                  borderRadius={"6px"}
-                                  onClick={(e) => handleClickSearch()}
-                                  fontSize={{ base: "6px", md: "14px" }}
-                                  height={{ base: "22px", md: "30px" }}
-                                  width={{ base: "50px", md: "auto" }}
-                                >
-                                  معمولی
-                                </Button>
-                                <Button
-                                  height={{ base: "22px", md: "30px" }}
-                                  fontSize={{ base: "6px", md: "14px" }}
-                                  borderRadius={"6px"}
-                                  onClick={(e) => handleClickSemanticSearch()}
-                                  leftIcon={
-                                    <svg
-                                      width={
-                                        currentSize == "base" ? "13" : "17"
-                                      }
-                                      height={
-                                        currentSize == "base" ? "13" : "18"
-                                      }
-                                      viewBox="0 0 17 18"
-                                      fill="none"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                      <path
-                                        d="M15.5129 16.6387L12.0137 13.2129L15.5129 16.6387Z"
-                                        fill="black"
-                                      />
-                                      <path
-                                        d="M15.5129 16.6387L12.0137 13.2129"
-                                        stroke="#3646B3"
-                                        stroke-width="1.5"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                      />
-                                      <path
-                                        d="M13.9003 8.745C13.9003 12.2326 11.0124 15.0598 7.45013 15.0598C3.88782 15.0598 1 12.2326 1 8.745C1 5.25742 3.88782 2.43018 7.45013 2.43018"
-                                        stroke="#3646B3"
-                                        stroke-width="1.5"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                      />
-                                      <path
-                                        d="M11.1696 0.232422L11.61 2.01061C11.9087 3.21516 12.8889 4.15473 14.1454 4.44107L16.0003 4.86329L14.1454 5.28552C12.8889 5.57185 11.9087 6.51142 11.61 7.71597L11.1696 9.49416L10.7292 7.71597C10.4305 6.51142 9.45034 5.57185 8.1938 5.28552L6.33887 4.86329L8.1938 4.44107C9.45034 4.15473 10.4305 3.21516 10.7292 2.01061L11.1696 0.232422Z"
-                                        fill="#3646B3"
-                                      />
-                                    </svg>
-                                  }
-                                  bgColor={"#3646B333"}
-                                  color={"#081438"}
-                                  width={{ base: "50px", md: "auto" }}
-                                >
-                                  معنایی
-                                </Button>
-                              </Box>
-                            )}
-                            {!searchActive && (
-                              <Box
-                                height={"fit-content"}
-                                display={"flex"}
-                                flexDir={"row"}
-                                alignItems={"center"}
-                                gap={"5px"}
-                                bgColor={"#FFFFFF0D"}
-                                borderRadius={"10px"}
-                                padding={"5px"}
-                              >
-                                <Button
-                                  w={{ base: "87px", md: "109px" }}
-                                  height={{ base: "32px", md: "40px" }}
-                                  color={"#3646B3"}
-                                  borderRadius="8px"
-                                  rightIcon={
-                                    <IoSearch
-                                      fontSize={{
-                                        base: "10px",
-                                        md: "25px",
-                                      }}
-                                      size={
-                                        currentSize == "base" ? "18px" : "25px"
-                                      }
-                                    />
-                                  }
-                                  fontSize={{ base: "12px", md: "14px" }}
-                                  onClick={(e) => setSearchActive(true)}
-                                  variant={"outline"}
-                                >
-                                  جستجو
-                                </Button>
-                              </Box>
-                            )}
                             <Tooltip
                               label="پاسخ معنایی با استفاده از هوش مصنوعی"
                               bgColor={"#D9D9D9"}
@@ -1455,81 +1378,19 @@ const Index = ({
                               }}
                               hasArrow
                             >
-                              <Button
-                                bgColor={"#081438"}
-                                w={{ base: "80px", md: "179px" }}
+                              <IconButton
+                                bgColor={"white"}
+                                w={{ base: "fit-content", md: "fit-content" }}
                                 height={{ base: "32px", md: "40px" }}
                                 width={{ base: "150px" }}
-                                fontSize={{ base: "12px", md: "14px" }}
+                                fontSize={{ base: "12px", md: "17px" }}
                                 fontWeight={"700"}
                                 color={"white"}
-                                borderRadius="10px"
-                                leftIcon={
-                                  currentSize != "base" ? (
-                                    <svg
-                                      width="13"
-                                      height="14"
-                                      viewBox="0 0 13 14"
-                                      fill="none"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                      <path
-                                        d="M6.5 0L7.09264 2.68791C7.49455 4.5087 8.81335 5.92895 10.5041 6.36177L13 7L10.5041 7.63823C8.81335 8.07105 7.49455 9.4913 7.09264 11.3121L6.5 14L5.90736 11.3121C5.50545 9.4913 4.18665 8.07105 2.49591 7.63823L0 7L2.49591 6.36177C4.18665 5.92895 5.50545 4.5087 5.90736 2.68791L6.5 0Z"
-                                        fill="#29CCCC"
-                                      />
-                                    </svg>
-                                  ) : (
-                                    <svg
-                                      width="12"
-                                      height="11"
-                                      viewBox="0 0 6 7"
-                                      fill="none"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                      <path
-                                        d="M2.89814 0.694336L3.15614 1.86452C3.33111 2.6572 3.90526 3.2755 4.64132 3.46393L5.72791 3.74179L4.64132 4.01964C3.90526 4.20807 3.33111 4.82638 3.15614 5.61906L2.89814 6.78924L2.64013 5.61906C2.46516 4.82638 1.89102 4.20807 1.15496 4.01964L0.0683594 3.74179L1.15496 3.46393C1.89102 3.2755 2.46516 2.6572 2.64013 1.86452L2.89814 0.694336Z"
-                                        fill="#29CCCC"
-                                      />
-                                    </svg>
-                                  )
-                                }
-                                rightIcon={
-                                  currentSize != "base" ? (
-                                    <svg
-                                      width="18"
-                                      height="18"
-                                      viewBox="0 0 18 18"
-                                      fill="none"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                      <path
-                                        fill-rule="evenodd"
-                                        clip-rule="evenodd"
-                                        d="M0.720694 7.78459L16.2645 0.12078C17.0776 -0.28007 18 0.365831 18 1.33614V5.32419C18 6.16725 17.4516 6.89296 16.6905 7.05663L11.0017 8.28076C10.2766 8.43656 10.2766 9.56335 11.0017 9.71937L16.6905 10.9435C17.4516 11.1072 18 11.8327 18 12.676L18 16.6638C18 17.6341 17.0776 18.2802 16.2645 17.8791L0.720694 10.2155C-0.240232 9.74163 -0.240232 8.25828 0.720694 7.78459Z"
-                                        fill="white"
-                                      />
-                                    </svg>
-                                  ) : (
-                                    <svg
-                                      width="14"
-                                      height="14"
-                                      viewBox="0 0 9 9"
-                                      fill="none"
-                                      xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                      <path
-                                        fill-rule="evenodd"
-                                        clip-rule="evenodd"
-                                        d="M0.950104 4.21324L7.71712 0.8768C8.07107 0.70229 8.47266 0.983484 8.47266 1.40591V3.14211C8.47266 3.50913 8.2339 3.82507 7.90256 3.89633L5.42594 4.42925C5.11027 4.49708 5.11027 4.98763 5.42594 5.05555L7.90256 5.58848C8.2339 5.65973 8.47266 5.97557 8.47266 6.3427V8.0788C8.47266 8.50122 8.07107 8.78251 7.71712 8.60791L0.950104 5.27156C0.531765 5.06524 0.531765 4.41947 0.950104 4.21324"
-                                        fill="white"
-                                      />
-                                    </svg>
-                                  )
-                                }
+                                transform={`rotate(180deg)`}
+                                borderRadius="20px"
+                                icon={<IoSend color="#0A3B3F" />}
                                 onClick={(e) => handleAiResponse()}
-                              >
-                                پاسخ هوش‌مصنوعی
-                              </Button>
+                              />
                             </Tooltip>
                           </HStack>
                         </HStack>
@@ -1557,14 +1418,14 @@ const Index = ({
                   color={"#3646B3"}
                   whiteSpace={"nowrap"}
                 >
-                  نتایج جستجو بین سوالات
+                  {t("search_results_between_questions")}
                 </Text>
                 <Text
                   color={"#C2C2C2"}
                   fontSize={{ base: "11px", md: "16px" }}
                   whiteSpace={"nowrap"}
                 >
-                  {dataQuestionSearch?.data?.data?.total_count} سوال
+                  {dataQuestionSearch?.data?.data?.total_count} {t("question")}
                 </Text>
               </HStack>
               {!filter ? (
@@ -1632,7 +1493,7 @@ const Index = ({
                   as={HStack}
                   justifyContent={"space-between"}
                   w={"calc( 100% - 40px )"}
-                  bgColor={"#3646B31A"}
+                  bgColor={"#006A7133"}
                   overflow={"hidden"}
                   height={"60px"}
                   borderRadius={"10px"}
@@ -1673,38 +1534,38 @@ const Index = ({
                 </HStack>
               ) : (
                 <VStack display={{ base: "none", md: "flex" }} w={"100%"}>
-                  {dataQuestionSearch?.data?.data?.result?.map(
-                    (item, index) => (
-                      <QuestionCard
-                        key={index}
-                        data={item}
-                        t={t}
-                        bgColor={"#F7F7F7"}
-                      />
-                    )
-                  )}
-                  <Stack
-                    w={"100%"}
-                    justifyContent={"center"}
-                    alignItems={"center"}
-                  >
-                    <Pagination
-                      totalPages={
-                        Math?.ceil(
-                          dataQuestionSearch?.data?.data?.total_count / 10
-                        ) - 1
-                      }
-                      currentPage={page}
-                      onPageChange={setPage}
+                  {dataQuestionSearch?.data?.data?.map((item, index) => (
+                    <QuestionCard
+                      key={index}
+                      data={item}
                       t={t}
+                      bgColor={"#F7F7F7"}
                     />
-                  </Stack>
+                  ))}
+                  {filters?.search_type != "semantic_search" && (
+                    <Stack
+                      w={"100%"}
+                      justifyContent={"center"}
+                      alignItems={"center"}
+                    >
+                      <Pagination
+                        totalPages={
+                          Math?.ceil(
+                            dataQuestionSearch?.data?.data?.total_count / 10
+                          ) - 1
+                        }
+                        currentPage={page}
+                        onPageChange={setPage}
+                        t={t}
+                      />
+                    </Stack>
+                  )}
                 </VStack>
               )}
             </VStack>
 
             <VStack display={{ base: "flex", md: "none" }} width={"100%"}>
-              {dataQuestionSearch?.data?.data?.result?.map((item, index) => (
+              {dataQuestionSearch?.data?.result?.map((item, index) => (
                 <QuestionMCard key={index} data={item} t={t} />
               ))}
             </VStack>

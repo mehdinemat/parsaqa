@@ -3,6 +3,7 @@ import MainLayout from "@/components/mainLayout";
 import {
   Box,
   Button,
+  Center,
   Grid,
   GridItem,
   HStack,
@@ -55,6 +56,7 @@ export default function Home({ children }) {
     model: withDefault(StringParam, "e5"),
     source: withDefault(ArrayParam, []),
     category_id: withDefault(StringParam, "28"),
+    tag: withDefault(StringParam, ""),
   });
 
   const router = useRouter();
@@ -85,11 +87,11 @@ export default function Home({ children }) {
 
     return `user/question?lang=${locale}&page=${pageIndex + 1}${
       categoryId ? `&categories__id=${categoryId}` : ""
-    }`;
+    }${filters?.tag ? `&tags__id=${filters?.tag}` : ""}`;
   };
 
   const { data, size, setSize, error, isLoading, isValidating } =
-    useSWRInfinite(getKey);
+    useSWRInfinite(getKey, null, { keepPreviousData: true });
 
   const questions = data ? data?.flatMap((page) => page?.data?.result) : [];
 
@@ -179,7 +181,7 @@ export default function Home({ children }) {
         <title>
           {t("parsa")} | {t("main_page")}
         </title>
-        <link rel="icon" href="/question.png" />
+        <link rel="icon" href="/headerparsalogo2.png" />
       </Head>
       <Header
         data={dataGeneral?.data}
@@ -229,7 +231,7 @@ export default function Home({ children }) {
             area={{ base: "main", md: "auto" }}
           >
             {!filters?.search ? (
-              isValidating ? (
+              false ? (
                 <HStack
                   w={"100%"}
                   alignItems={"center"}
@@ -240,18 +242,25 @@ export default function Home({ children }) {
               ) : (
                 <VStack display={{ base: "none", md: "flex" }} mt={"70px"}>
                   {questions?.map((item, index) => (
-                    <QuestionCard key={index} data={item} t={t} />
+                    <QuestionCard
+                      key={index}
+                      data={item}
+                      t={t}
+                      setFilters={setFilters}
+                      filters={filters}
+                    />
                   ))}
                   <Stack
                     w={"100%"}
                     justifyContent={"center"}
                     alignItems={"center"}
-                    mt={"45px"}
+                    mt={"5px"}
                   >
                     {isValidating && (
-                      <Box w="200px" mx="auto">
-                        <Lottie animationData={animationData} loop={true} />
-                      </Box>
+                      <Center>
+                        {/* <Lottie animationData={animationData} loop={true} /> */}
+                        <Spinner />
+                      </Center>
                     )}
                     <HStack>
                       <Button
@@ -262,9 +271,9 @@ export default function Home({ children }) {
                         fontSize={"16px"}
                         onClick={() => setSize(size + 1)}
                       >
-                        مشاهده بیشتر
+                        {t("view_more")}
                       </Button>
-                      <Button
+                      {/* <Button
                         height={"32px"}
                         width={"178px"}
                         bgColor={"#3646B31A"}
@@ -276,7 +285,7 @@ export default function Home({ children }) {
                         isDisabled={isValidating}
                       >
                         سوال خود را بپرسید
-                      </Button>
+                      </Button> */}
                     </HStack>
                   </Stack>
                 </VStack>
