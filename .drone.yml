@@ -6,9 +6,9 @@ trigger:
   event:
     - push
     - custom
-    - develop
   branch:
     - main
+    - develop
 
 clone:
   disable: true
