@@ -56,6 +56,7 @@ steps:
         from_secret: deploy-env-dev
     commands:
       - cd ${DRONE_REPO_NAME}/
+
       - |
         if [ "$DRONE_BRANCH" = "develop" ]; then
           echo "$DEV_ENV_FILE" > .env
