@@ -6,9 +6,10 @@ trigger:
   event:
     - push
     - custom
+    - develop
   branch:
     - main
-    
+
 clone:
   disable: true
 
@@ -23,7 +24,7 @@ steps:
       - git config --global credential.helper store
       - echo $GITEA_DEPLOY_TOKEN
       - GIT_SSL_NO_VERIFY=true git clone https://drone-deploy:$GITEA_DEPLOY_TOKEN@git.t.etratnet.ir/${DRONE_REPO_OWNER}/${DRONE_REPO_NAME}.git
-  
+
   - name: build-image
     image: docker.arvancloud.ir/docker
     volumes:
@@ -31,7 +32,17 @@ steps:
         path: /var/run/docker.sock
     commands:
       - cd ${DRONE_REPO_NAME}/
-      - docker build -t ${DRONE_REPO_NAME}:latest .
+      - |
+        if [ "$DRONE_BRANCH" = "develop" ]; then
+          echo "$DEV_ENV_FILE" > .env
+          CNAME="${DRONE_REPO_NAME}-dev"
+          PORT=3333
+        else
+          echo "$ENV_FILE" > .env
+          CNAME="${DRONE_REPO_NAME}"
+          PORT=3000
+        fi
+      - docker build -t $CNAME:latest .
 
   - name: deploy
     image: docker.arvancloud.ir/docker
@@ -41,12 +52,24 @@ steps:
     environment:
       ENV_FILE:
         from_secret: deploy-env
+      DEV_ENV_FILE:
+        from_secret: deploy-env-dev
     commands:
       - cd ${DRONE_REPO_NAME}/
-      - echo "$ENV_FILE" > .env
-      - docker stop ${DRONE_REPO_NAME} || true
-      - docker rm ${DRONE_REPO_NAME} || true
-      - docker run -d --name ${DRONE_REPO_NAME} --env-file .env --restart unless-stopped -p 3000:3000 ${DRONE_REPO_NAME}:latest
+      - |
+        if [ "$DRONE_BRANCH" = "develop" ]; then
+          echo "$DEV_ENV_FILE" > .env
+          CNAME="${DRONE_REPO_NAME}-dev"
+          PORT=3333
+        else
+          echo "$ENV_FILE" > .env
+          CNAME="${DRONE_REPO_NAME}"
+          PORT=3000
+        fi
+
+      - docker stop $CNAME || true
+      - docker rm $CNAME || true
+      - docker run -d --name $CNAME --env-file .env --restart unless-stopped -p $PORT:3000 $CNAME:latest
       - docker image prune -f
       - rm .env
 
