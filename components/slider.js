@@ -10,11 +10,67 @@ import {
 } from "@chakra-ui/react";
 import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
+import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick-theme.css";
 import "slick-carousel/slick/slick.css";
 
-const SliderCom = ({ items, height, borderRadius, width = "auto", title, link, bgColor = 'white' }) => {
+const NextArrow = ({ onClick }) => (
+  <Box
+    onClick={onClick}
+    position="absolute"
+    left="-80px"
+    top="50%"
+    transform="translateY(-50%)"
+    cursor="pointer"
+    bg="#EBEDF8"
+    borderRadius="50%"
+    p="8px"
+    boxShadow="
+      0px 1px 2px #0000000D,
+      0px 4px 4px #0000000A,
+      0px 10px 6px #00000008,
+      0px 17px 7px #00000003,
+      0px 26px 7px #00000000
+    "
+  >
+    {/* your custom icon */}
+    <IoIosArrowBack color="#3646B3" w="24px" h="24px" />
+  </Box>
+);
+
+const PrevArrow = ({ onClick }) => (
+  <Box
+    onClick={onClick}
+    position="absolute"
+    right="-80px"
+    top="50%"
+    transform="translateY(-50%)"
+    cursor="pointer"
+    bg="#EBEDF8"
+    borderRadius="50%"
+    p="8px"
+    boxShadow="
+      0px 1px 2px #0000000D,
+      0px 4px 4px #0000000A,
+      0px 10px 6px #00000008,
+      0px 17px 7px #00000003,
+      0px 26px 7px #00000000
+    "
+  >
+    <IoIosArrowForward color="#3646B3" w="24px" h="24px" />
+  </Box>
+);
+
+const SliderCom = ({
+  items,
+  height,
+  borderRadius,
+  width = "auto",
+  title,
+  link,
+  bgColor = "white",
+}) => {
   const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
 
   const sliderSettings = {
@@ -25,10 +81,12 @@ const SliderCom = ({ items, height, borderRadius, width = "auto", title, link, b
     slidesToScroll: 2,
     rtl: false, // for RTL support
 
+    nextArrow: <NextArrow />,
+    prevArrow: <PrevArrow />,
   };
 
   const handlePublicFiqure = (item) => {
-    window.open(item?.link, '_blank')
+    window.open(item?.link, "_blank");
     // router.push(`/questions/public_fiqure/${item?.id}/${item?.title}`);
   };
 
@@ -41,25 +99,29 @@ const SliderCom = ({ items, height, borderRadius, width = "auto", title, link, b
       border={"1px"}
       borderColor={"#3646B3"}
       borderRadius={"16px"}
-      p={'30px'}
+      p={"30px"}
       alignItems={"start"}
       height={height}
       my={"20px"}
-      position={'relative'}
+      position={"relative"}
     >
-      <HStack w={"100%"} justifyContent={"space-between"} >
-        <Text fontWeight={"700"} color={'#3646B3'} fontSize={"22px"} fontFamily={'morabba'} bgColor={bgColor} position={'absolute'} top={'-20px'} px={'10px'} mx={'10px'} right={'20px'}>
+      <HStack w={"100%"} justifyContent={"space-between"}>
+        <Text
+          fontWeight={"700"}
+          color={"#3646B3"}
+          fontSize={"22px"}
+          fontFamily={"morabba"}
+          bgColor={bgColor}
+          position={"absolute"}
+          top={"-20px"}
+          px={"10px"}
+          mx={"10px"}
+          right={"20px"}
+        >
           {title}
         </Text>
       </HStack>
-      <Box w="100%" alignItems={"center"} justifyContent={"center"} mx="auto" sx={{
-
-        ".slick-prev::before, .slick-next::before": {
-          color: "#29cccc77",
-          fontSize: "20px",
-          opacity: 1,
-        },
-      }}>
+      <Box w="100%" alignItems={"center"} justifyContent={"center"} mx="auto">
         <Slider {...sliderSettings}>
           {items.map((item, index) => (
             <Flex
@@ -70,10 +132,14 @@ const SliderCom = ({ items, height, borderRadius, width = "auto", title, link, b
               direction="column"
               justifyContent="space-between"
               alignItems="center"
-
-              w={'50px'}
+              w={"50px"}
             >
-              <Box bgColor={'#EBEBEB4D'} padding={'6px'} w={'min-content'} borderRadius={'10px'} >
+              <Box
+                bgColor={"#EBEBEB4D"}
+                padding={"6px"}
+                w={"min-content"}
+                borderRadius={"10px"}
+              >
                 <Avatar
                   w="128px"
                   h="128px"
@@ -81,7 +147,12 @@ const SliderCom = ({ items, height, borderRadius, width = "auto", title, link, b
                   src={item?.image}
                 />
                 {item.title && (
-                  <Text fontWeight="bold" my={"20px"} fontSize={'8px'} onClick={(e) => handlePublicFiqure(item)}>
+                  <Text
+                    fontWeight="bold"
+                    my={"20px"}
+                    fontSize={"8px"}
+                    onClick={(e) => handlePublicFiqure(item)}
+                  >
                     {item.title}
                   </Text>
                 )}

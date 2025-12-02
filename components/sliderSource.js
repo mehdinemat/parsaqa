@@ -9,9 +9,58 @@ import {
 } from "@chakra-ui/react";
 import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
+import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
+import { IoArrowBack } from "react-icons/io5";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick-theme.css";
 import "slick-carousel/slick/slick.css";
+
+const NextArrow = ({ onClick }) => (
+  <Box
+    onClick={onClick}
+    position="absolute"
+    left="-80px"
+    top="50%"
+    transform="translateY(-50%)"
+    cursor="pointer"
+    bg="#EBEDF8"
+    borderRadius="50%"
+    p="8px"
+    boxShadow="
+      0px 1px 2px #0000000D,
+      0px 4px 4px #0000000A,
+      0px 10px 6px #00000008,
+      0px 17px 7px #00000003,
+      0px 26px 7px #00000000
+    "
+  >
+    {/* your custom icon */}
+    <IoIosArrowBack color="#3646B3" w="24px" h="24px" />
+  </Box>
+);
+
+const PrevArrow = ({ onClick }) => (
+  <Box
+    onClick={onClick}
+    position="absolute"
+    right="-160px"
+    top="50%"
+    transform="translateY(-50%)"
+    cursor="pointer"
+    bg="#EBEDF8"
+    borderRadius="50%"
+    p="8px"
+    boxShadow="
+      0px 1px 2px #0000000D,
+      0px 4px 4px #0000000A,
+      0px 10px 6px #00000008,
+      0px 17px 7px #00000003,
+      0px 26px 7px #00000000
+    "
+  >
+    <IoIosArrowForward color="#3646B3" w="24px" h="24px" />
+  </Box>
+);
 
 const SliderSource = ({
   items,
@@ -28,7 +77,9 @@ const SliderSource = ({
     speed: 500,
     slidesToShow: slidesToShow == 1 ? 1 : 5, // or 1 or 2
     slidesToScroll: 2,
-    rtl: false, // for RTL support
+    rtl: false, // for RTL support,
+    nextArrow: <NextArrow />,
+    prevArrow: <PrevArrow />,
   };
 
   const handlePublicFiqure = (item) => {
@@ -65,13 +116,6 @@ const SliderSource = ({
         justifyContent={"center"}
         mx="auto"
         mr={"20px"}
-        sx={{
-          ".slick-prev::before, .slick-next::before": {
-            color: "#29cccc77",
-            fontSize: "20px",
-            opacity: 1,
-          },
-        }}
       >
         <Slider {...sliderSettings}>
           {items.map((item, index) => (
