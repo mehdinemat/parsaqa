@@ -2,7 +2,7 @@ import { Box, Button, HStack, Text } from "@chakra-ui/react";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-const dontLogin = () => {
+const dontLogin = ({redirectPath='/'}) => {
   const router = useRouter();
   const { t } = useTranslation();
   return (
@@ -34,7 +34,7 @@ const dontLogin = () => {
           h={{ base: "25px", md: "50px" }}
           fontSize={{ base: "9", md: "18px" }}
           fontWeight={"700"}
-          onClick={(e) => router.push("/login")}
+          onClick={(e) => router.push(`/login?redirect=${redirectPath}`)}
         >
           {t("login_to_user_account")}
         </Button>

@@ -36,7 +36,7 @@ const Index = () => {
   const toast = useToast();
 
   const router = useRouter();
-
+const redirectPath = router.query.redirect || "/"
   const [fullNumber, setFullNumber] = useState("");
   const [phoneError, setPhoneError] = useState(false);
 
@@ -56,7 +56,7 @@ const Index = () => {
             );
           } else {
             localStorage.setItem("token", data?.data?.data?.access_token);
-            router.push("/");
+            router.push(redirectPath);
           }
         } else {
           toast({

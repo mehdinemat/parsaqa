@@ -35,6 +35,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import _ from "lodash";
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { CiSearch } from "react-icons/ci";
 import { FaTelegram } from "react-icons/fa";
@@ -102,8 +103,6 @@ const MainLayout = ({
   children,
   questionsRef,
   menuDefault = false,
-  register,
-  watchSearch,
   setIsUserLogin,
   isUserLogin,
 }) => {
@@ -130,6 +129,8 @@ const MainLayout = ({
   const [showInput, setShowInput] = useState(false);
   const inputRef = useRef(null);
 
+  const {register:registerSearch , setValue:setValueSearch , reset , watch:watchSearch} = useForm() 
+
   useEffect(() => {
     window.addEventListener("scroll", handleScroll);
 
@@ -151,6 +152,7 @@ const MainLayout = ({
   };
 
   const handleClickSearch = () => {
+    console.log('that run ')
     setFilters({
       search_type: "search",
       search: watchSearch("search"),
@@ -293,7 +295,7 @@ const MainLayout = ({
                       placeholder="جستجو..."
                       bg="white"
                       borderRadius="10px"
-                      {...register("search")}
+                      {...registerSearch("search")}
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           handleClickSearch();

@@ -447,7 +447,7 @@ const Index = () => {
   };
 
   const handleAddAction = (type, action, id, content = false) => {
-    if (!isUserLogin) return router.push("/login");
+    if (!isUserLogin) return router.push(`/login?redirect=${router.asPath}`);
     setLike(true);
     if (!content) {
       triggerAddLike({
@@ -981,7 +981,7 @@ const Index = () => {
                       <Divider mt={"20px"} borderColor={"gray.200"} />
                     </Box>
                     {!isUserLogin ? (
-                      <DontLogin />
+                      <DontLogin redirectPath={router.asPath}/>
                     ) : (
                       <VStack w={"100%"} alignItems={"start"} mt={"40px"}>
                         <Text

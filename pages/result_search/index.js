@@ -1285,7 +1285,7 @@ const Index = ({
                         </Box>
                       </VStack>
                     </TabPanel>
-                    {!isUserLogin && chatDone && <DontLogin />}
+                    {!isUserLogin && chatDone && <DontLogin redirectPath={router.asPath}/>}
                     {continueQuestion && (
                       <VStack
                         mb={{ base: "80px", md: "15px" }}
