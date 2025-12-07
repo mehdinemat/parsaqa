@@ -46,9 +46,9 @@ function MyApp({ Component, pageProps }) {
   useEffect(() => {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
-        .then(() => console.log("SW OK"))
-        .catch((err) => console.log("SW FAIL:", err));
+        .register("/sw.js")
+        .then(() => console.log("SW REGISTERED"))
+        .catch((err) => console.log("SW ERROR:", err));
     }
   }, []);
 
