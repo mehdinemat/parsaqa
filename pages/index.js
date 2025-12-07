@@ -303,7 +303,40 @@ export default function Home({ children }) {
                       w={"100%"}
                       justifyContent={"center"}
                       alignItems={"center"}
-                    ></Stack>
+                      mt={"5px"}
+                    >
+                      {isValidating && (
+                        <Center>
+                          {/* <Lottie animationData={animationData} loop={true} /> */}
+                          <Spinner />
+                        </Center>
+                      )}
+                      <HStack>
+                        <Button
+                          height={"32px"}
+                          width={"178px"}
+                          bgColor={"#3646B3"}
+                          borderRadius={"15px"}
+                          fontSize={"16px"}
+                          onClick={() => setSize(size + 1)}
+                        >
+                          {t("view_more")}
+                        </Button>
+                        {/* <Button
+                        height={"32px"}
+                        width={"178px"}
+                        bgColor={"#3646B31A"}
+                        color={"#3646B3"}
+                        variant={"outline"}
+                        borderRadius={"15px"}
+                        fontSize={"16px"}
+                        onClick={(e) => router.push("/new_question")}
+                        isDisabled={isValidating}
+                      >
+                        سوال خود را بپرسید
+                      </Button> */}
+                      </HStack>
+                    </Stack>
                   </VStack>
                 </>
               )
