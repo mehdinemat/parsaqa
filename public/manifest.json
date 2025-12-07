@@ -1,6 +1,7 @@
 {
-  "name": "Parsaqa",
+  "name": "Parsaqa App",
   "short_name": "Parsaqa",
+  "description": "The installable PWA version of Parsaqa website",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -8,12 +9,17 @@
   "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "/medal.png",
+      "src": "/11.png",
+      "sizes": "144x144",
+      "type": "image/png"
+    },
+    {
+      "src": "/11.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/medal.png",
+      "src": "/11.png",
       "sizes": "512x512",
       "type": "image/png"
     }
