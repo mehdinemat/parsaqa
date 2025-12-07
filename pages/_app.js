@@ -43,15 +43,27 @@ function MyApp({ Component, pageProps }) {
     }
   }, [router.locale]); // Re-run the effect when locale changes
 
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("/sw.js")
+          .then(() => console.log("Service worker registered"))
+          .catch((err) => console.error("SW registration failed", err));
+      });
+    }
+  }, []);
+
   const isLoading = !isLanguageSet || !ready;
 
-
   if (isLoading) {
-    return <Center h={'100vh'}>
-      <Box w="200px" mx="auto">
-        <Lottie animationData={animationData} loop={true} />
-      </Box>
-    </Center>;
+    return (
+      <Center h={"100vh"}>
+        <Box w="200px" mx="auto">
+          <Lottie animationData={animationData} loop={true} />
+        </Box>
+      </Center>
+    );
   }
 
   return (

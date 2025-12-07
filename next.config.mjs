@@ -1,7 +1,8 @@
-import withPWA from "@ducanh2912/next-pwa";
-
+/** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+
+  // i18n MUST stay simple & top-level
   i18n: {
     locales: ["fa", "en", "fr", "ar"],
     defaultLocale: "fa",
@@ -9,12 +10,4 @@ const nextConfig = {
   },
 };
 
-export default withPWA({
-  ...nextConfig,
-  pwa: {
-    dest: "public",
-    register: true,
-    skipWaiting: true,
-    disable: process.env.NODE_ENV === "development",
-  },
-});
+export default nextConfig;

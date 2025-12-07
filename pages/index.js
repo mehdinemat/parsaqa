@@ -169,6 +169,10 @@ export default function Home({ children }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [setHoveredIndex]);
 
+  useEffect(() => {
+    console.log(useRouter);
+  }, [useRouter]);
+
   return (
     <MainLayout
       questionsRef={questionsRef}
@@ -240,40 +244,41 @@ export default function Home({ children }) {
                   <Spinner />
                 </HStack>
               ) : (
-                <VStack display={{ base: "none", md: "flex" }} mt={"70px"}>
-                  {questions?.map((item, index) => (
-                    <QuestionCard
-                      key={index}
-                      data={item}
-                      t={t}
-                      setFilters={setFilters}
-                      filters={filters}
-                    />
-                  ))}
-                  <Stack
-                    w={"100%"}
-                    justifyContent={"center"}
-                    alignItems={"center"}
-                    mt={"5px"}
-                  >
-                    {isValidating && (
-                      <Center>
-                        {/* <Lottie animationData={animationData} loop={true} /> */}
-                        <Spinner />
-                      </Center>
-                    )}
-                    <HStack>
-                      <Button
-                        height={"32px"}
-                        width={"178px"}
-                        bgColor={"#3646B3"}
-                        borderRadius={"15px"}
-                        fontSize={"16px"}
-                        onClick={() => setSize(size + 1)}
-                      >
-                        {t("view_more")}
-                      </Button>
-                      {/* <Button
+                <>
+                  <VStack display={{ base: "none", md: "flex" }} mt={"70px"}>
+                    {questions?.map((item, index) => (
+                      <QuestionCard
+                        key={index}
+                        data={item}
+                        t={t}
+                        setFilters={setFilters}
+                        filters={filters}
+                      />
+                    ))}
+                    <Stack
+                      w={"100%"}
+                      justifyContent={"center"}
+                      alignItems={"center"}
+                      mt={"5px"}
+                    >
+                      {isValidating && (
+                        <Center>
+                          {/* <Lottie animationData={animationData} loop={true} /> */}
+                          <Spinner />
+                        </Center>
+                      )}
+                      <HStack>
+                        <Button
+                          height={"32px"}
+                          width={"178px"}
+                          bgColor={"#3646B3"}
+                          borderRadius={"15px"}
+                          fontSize={"16px"}
+                          onClick={() => setSize(size + 1)}
+                        >
+                          {t("view_more")}
+                        </Button>
+                        {/* <Button
                         height={"32px"}
                         width={"178px"}
                         bgColor={"#3646B31A"}
@@ -286,9 +291,21 @@ export default function Home({ children }) {
                       >
                         سوال خود را بپرسید
                       </Button> */}
-                    </HStack>
-                  </Stack>
-                </VStack>
+                      </HStack>
+                    </Stack>
+                  </VStack>
+                  <VStack display={{ base: "flex", md: "none" }} mt={"50px"}>
+                    {questions?.map((item, index) => (
+                      <QuestionMCard key={index} data={item} t={t} />
+                    ))}
+
+                    <Stack
+                      w={"100%"}
+                      justifyContent={"center"}
+                      alignItems={"center"}
+                    ></Stack>
+                  </VStack>
+                </>
               )
             ) : (
               <ResultSearch
@@ -303,18 +320,6 @@ export default function Home({ children }) {
                 chatType={chatType}
               />
             )}
-
-            <VStack display={{ base: "flex", md: "none" }} mt={"50px"}>
-              {questions?.map((item, index) => (
-                <QuestionMCard key={index} data={item} t={t} />
-              ))}
-
-              <Stack
-                w={"100%"}
-                justifyContent={"center"}
-                alignItems={"center"}
-              ></Stack>
-            </VStack>
           </GridItem>
 
           <GridItem
