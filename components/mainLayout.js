@@ -43,6 +43,7 @@ import { IoLogoInstagram, IoLogoTwitter } from "react-icons/io";
 import { IoCall, IoLocation } from "react-icons/io5";
 import { TfiClose } from "react-icons/tfi";
 import { StringParam, useQueryParams, withDefault } from "use-query-params";
+import { installPWA } from "./utils/pwa";
 
 const menuList = [
   // {
@@ -127,6 +128,7 @@ const MainLayout = ({
   const [isSticky, setIsSticky] = useState(false);
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [showInput, setShowInput] = useState(false);
+
   const inputRef = useRef(null);
 
   const {
@@ -477,6 +479,7 @@ const MainLayout = ({
                         bgColor="#3646B30D"
                         my="5px"
                         h="35px"
+                        onClick={installPWA}
                       >
                         اخبار
                       </MenuItem>
