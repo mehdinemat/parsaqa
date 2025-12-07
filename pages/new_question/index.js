@@ -157,7 +157,11 @@ const Index = () => {
   }, [dataSearchQuestion]);
 
   return (
-    <MainLayout menuDefault={true}>
+    <MainLayout
+      menuDefault={true}
+      setIsUserLogin={setIsUserLogin}
+      isUserLogin={isUserLogin}
+    >
       <Head>
         <title>{t("submit_your_question")}</title>
         <link rel="icon" href="/question.png" />
@@ -495,7 +499,11 @@ const Index = () => {
                   />
 
                   <HStack w={"100%"} justifyContent={"end"} mt={"20px"}>
-                    <Button bgColor={"#3646B3"} type={"submit"} leftIcon={<GoArrowLeft />}>
+                    <Button
+                      bgColor={"#3646B3"}
+                      type={"submit"}
+                      leftIcon={<GoArrowLeft />}
+                    >
                       {t("submit_your_question")}
                     </Button>
                   </HStack>
@@ -591,8 +599,8 @@ const Index = () => {
               as={VStack}
               alignItems={"start"}
               px={"20px"}
-              justifyContent={'space-between'}
-              pb={'20px'}
+              justifyContent={"space-between"}
+              pb={"20px"}
             >
               <Text
                 fontWeight={"800"}
@@ -619,14 +627,16 @@ const Index = () => {
               borderRadius={"15px"}
               padding={"20px"}
             >
-              <Text color={'#171E4D'} fontSize={'14px'} fontWeight={'400'}>مراحل</Text>
+              <Text color={"#171E4D"} fontSize={"14px"} fontWeight={"400"}>
+                مراحل
+              </Text>
               <UnorderedList
                 width={"100%"}
                 display="grid"
                 gridTemplateColumns="repeat(1, 1fr)" // 🔥 two columns
                 gap="10px" // spacing between items
                 textAlign="start"
-                mt={'10px'}
+                mt={"10px"}
                 sx={{
                   li: {
                     color: "black",
@@ -636,12 +646,23 @@ const Index = () => {
                   },
                 }}
               >
-                <ListItem cursor="pointer" fontSize={'15px'} fontWeight={'400'}>مشکل خود را در یک عنوان یک خطی خلاصه کنید.</ListItem>
-                <ListItem cursor="pointer" fontSize={'15px'} fontWeight={'400'}>مشکل خود را با جزئیات بیشتر توضیح دهید</ListItem>
-                <ListItem cursor="pointer" fontSize={'15px'} fontWeight={'400'}>آنچه را که تلاش کردید و انتظار داشتید چه اتفاقی بیفتد را توصیف کنید.</ListItem>
-                <ListItem cursor="pointer" fontSize={'15px'} fontWeight={'400'}>«برچسب‌هایی» را اضافه کنید که به نمایان شدن سؤال شما برای اعضای انجمن کمک می‌کند.</ListItem>
-                <ListItem cursor="pointer" fontSize={'15px'} fontWeight={'400'}>
-                  سوال خود را بررسی کنید و آن را در سایت ارسال کنید.</ListItem>
+                <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
+                  مشکل خود را در یک عنوان یک خطی خلاصه کنید.
+                </ListItem>
+                <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
+                  مشکل خود را با جزئیات بیشتر توضیح دهید
+                </ListItem>
+                <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
+                  آنچه را که تلاش کردید و انتظار داشتید چه اتفاقی بیفتد را توصیف
+                  کنید.
+                </ListItem>
+                <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
+                  «برچسب‌هایی» را اضافه کنید که به نمایان شدن سؤال شما برای
+                  اعضای انجمن کمک می‌کند.
+                </ListItem>
+                <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
+                  سوال خود را بررسی کنید و آن را در سایت ارسال کنید.
+                </ListItem>
                 {/* add more items */}
               </UnorderedList>
             </GridItem>
