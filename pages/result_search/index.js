@@ -56,6 +56,7 @@ import remarkBreaks from "remark-breaks";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import DontLogin from "@/components/dontLogin";
+import useSWRInfinite from "swr/infinite";
 
 export const fetcherWithTiming = async (url) => {
   const startTime = performance.now();
@@ -160,11 +161,11 @@ const Index = ({
       : "";
 
   const {
-    data: dataQuestionSearch,
+    data: dataQuestionSearch1,
     error: errorQuestionSearch,
-    isLoading: isLoadingQuestionSearch,
+    isLoading: isLoadingQuestionSearch1,
   } = useSWR(
-    `user/question/search?k=20` +
+    `user/question/search?page=${page}` +
       `&type=${
         filters?.search_type == "semantic_search" ? "semantic" : "lexical"
       }&query=${filters?.search || ""}` +
@@ -174,6 +175,35 @@ const Index = ({
       `${sourceParams}`,
     fetcherWithTiming
   );
+
+  const getKey = (pageIndex, previousPageData) => {
+    // stop if no more data
+    if (previousPageData && !previousPageData?.data?.length) return null;
+
+    return (
+      `user/question/search?page=${pageIndex + 1}` +
+      `&type=${
+        filters?.search_type == "semantic_search" ? "semantic" : "lexical"
+      }&query=${filters?.search || ""}` +
+      `&lang=${locale}` +
+      `${filters?.order_by ? `&order_by=${filters.order_by}` : ""}` +
+      `&model_name=${filters?.model || ""}` +
+      `${sourceParams}`
+    );
+  };
+
+  const {
+    data: dataQuestionSearch,
+    size: sizeQuestion,
+    setSize,
+    error,
+    isLoading: isLoadingQuestionSearch,
+    isValidating,
+  } = useSWRInfinite(getKey, null, { keepPreviousData: true });
+
+  const questions = dataQuestionSearch
+    ? dataQuestionSearch?.flatMap((page) => page?.data)
+    : [];
 
   const offset = 20;
   const items = dataQuestionSearch?.data?.data ?? [];
@@ -1535,41 +1565,49 @@ const Index = ({
                   <Spinner />
                 </HStack>
               ) : (
-                <VStack display={{ base: "none", md: "flex" }} w={"100%"}>
-                  {dataQuestionSearch?.data?.data?.map((item, index) => (
-                    <QuestionCard
-                      key={index}
-                      data={item}
-                      t={t}
-                      bgColor={"#F7F7F7"}
-                    />
-                  ))}
-                  {filters?.search_type != "semantic_search" && (
-                    <Stack
-                      w={"100%"}
-                      justifyContent={"center"}
-                      alignItems={"center"}
-                    >
-                      <Pagination
-                        totalPages={
-                          Math?.ceil(
-                            dataQuestionSearch?.data?.data?.total_count / 10
-                          ) - 1
-                        }
-                        currentPage={page}
-                        onPageChange={setPage}
+                <>
+                  <VStack display={{ base: "none", md: "flex" }} w={"100%"}>
+                    {questions?.map((item, index) => (
+                      <QuestionCard
+                        key={index}
+                        data={item}
                         t={t}
+                        bgColor={"#F7F7F7"}
                       />
-                    </Stack>
-                  )}
-                </VStack>
+                    ))}
+                  </VStack>
+                  <VStack display={{ base: "flex", md: "none" }} width={"100%"}>
+                    {questions?.map((item, index) => (
+                      <QuestionMCard key={index} data={item} t={t} />
+                    ))}
+                  </VStack>
+                  <HStack>
+                    <Button
+                      height={"32px"}
+                      width={"178px"}
+                      bgColor={"#3646B3"}
+                      borderRadius={"15px"}
+                      fontSize={"16px"}
+                      onClick={() => setSize(sizeQuestion + 1)}
+                    >
+                      {t("view_more")}
+                    </Button>
+                    {/* <Button
+                        height={"32px"}
+                        width={"178px"}
+                        bgColor={"#3646B31A"}
+                        color={"#3646B3"}
+                        variant={"outline"}
+                        borderRadius={"15px"}
+                        fontSize={"16px"}
+                        onClick={(e) => router.push("/new_question")}
+                        isDisabled={isValidating}
+                      >
+                        سوال خود را بپرسید
+                      </Button> */}
+                  </HStack>
+                </>
               )}
-            </VStack>
-
-            <VStack display={{ base: "flex", md: "none" }} width={"100%"}>
-              {dataQuestionSearch?.data?.result?.map((item, index) => (
-                <QuestionMCard key={index} data={item} t={t} />
-              ))}
             </VStack>
           </Box>
         </Grid>

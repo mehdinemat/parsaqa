@@ -479,7 +479,7 @@ const MainLayout = ({
                         bgColor="#3646B30D"
                         my="5px"
                         h="35px"
-                        onClick={installPWA}
+                        // onClick={installPWA}
                       >
                         اخبار
                       </MenuItem>

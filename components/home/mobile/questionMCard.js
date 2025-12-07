@@ -62,6 +62,11 @@ const QuestionMCard = ({ data, t, type = "question", bgColor }) => {
         >
           {data?.content}
         </Text>
+        <Text fontWeight={"300"} fontSize={"12px"}>
+          {data?.highlight?.length > 150
+            ? `${data?.highlight?.split("پاسخ:")?.[1]?.slice(0, 150)}...`
+            : data?.highlight?.split("پاسخ:")?.[1]}
+        </Text>
         <Divider />
         <HStack w={"100%"} justifyContent={"space-between"}>
           <HStack w={"140px"} flexWrap="wrap">
