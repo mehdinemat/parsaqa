@@ -780,6 +780,17 @@ const Index = () => {
                               )}
                               {/* Optional right filler (for symmetry) */}
                               <Box w="28px" />{" "}
+                              {dataQuestion?.data?.result?.[0]?.categories?.map(
+                                (cat) => (
+                                  <Text
+                                    color={"#999999"}
+                                    fontSize={"14px"}
+                                    fontWeight={"400"}
+                                  >
+                                    {cat?.name}
+                                  </Text>
+                                )
+                              )}
                               {/* empty box to balance layout if needed */}
                             </HStack>
                           </Box>
@@ -981,7 +992,7 @@ const Index = () => {
                       <Divider mt={"20px"} borderColor={"gray.200"} />
                     </Box>
                     {!isUserLogin ? (
-                      <DontLogin redirectPath={router.asPath}/>
+                      <DontLogin redirectPath={router.asPath} />
                     ) : (
                       <VStack w={"100%"} alignItems={"start"} mt={"40px"}>
                         <Text
