@@ -129,7 +129,12 @@ const MainLayout = ({
   const [showInput, setShowInput] = useState(false);
   const inputRef = useRef(null);
 
-  const {register:registerSearch , setValue:setValueSearch , reset , watch:watchSearch} = useForm() 
+  const {
+    register: registerSearch,
+    setValue: setValueSearch,
+    reset,
+    watch: watchSearch,
+  } = useForm();
 
   useEffect(() => {
     window.addEventListener("scroll", handleScroll);
@@ -152,7 +157,7 @@ const MainLayout = ({
   };
 
   const handleClickSearch = () => {
-    console.log('that run ')
+    console.log("that run ");
     setFilters({
       search_type: "search",
       search: watchSearch("search"),
@@ -276,6 +281,36 @@ const MainLayout = ({
               />
             </HStack>
             <HStack>
+              <Box
+                position="relative"
+                cursor="pointer"
+                borderRadius="15px"
+                overflow="hidden"
+                role="group"
+                ml={"10px"}
+                h={"60px"}
+                alignItems={"center"}
+                justifyContent={"center"}
+                onClick={(e) => router.push("/new_question")}
+              >
+                <Box
+                  position="absolute"
+                  top={0}
+                  left={0}
+                  width="0" // default: no background
+                  height="100%"
+                  bgColor="#EBEDF8"
+                  transition="width 0.4s ease" // collapse smoothly on leave
+                  _groupHover={{
+                    width: "100%", // appear instantly on hover
+                    transition: "none", // no animation on hover enter
+                  }}
+                  zIndex={0}
+                />
+                <Button color={"#3646B3"} borderRadius={"10px"} h={"60px"}>
+                  {t("ask_your_question")}
+                </Button>
+              </Box>
               <Box height="60px" display="flex" alignItems="center" ml={"0px"}>
                 {!showInput ? (
                   <Icon
