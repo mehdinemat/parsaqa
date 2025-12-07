@@ -245,7 +245,7 @@ const Index = ({
         setInput("");
 
         const res = await fetch(
-          `https://parsa.api.t.etratnet.ir/user/chat/${data?.data?.data?.id}?project_name=porsyab`,
+          `https://parsa.api.t.etratnet.ir/user/chat/${data?.data?.data?.id}?project_name=parsaqa`,
           {
             method: "POST",
             headers: {
@@ -378,7 +378,7 @@ const Index = ({
 
     // make request
     const res = await fetch(
-      `https://parsa.api.t.etratnet.ir/user/chat/${chatSession}?project_name=porsyab${
+      `https://parsa.api.t.etratnet.ir/user/chat/${chatSession}?project_name=parsaqa${
         type == "deep" ? `&always_search=false&deeper_search=true` : ""
       }`,
       {
@@ -504,7 +504,7 @@ const Index = ({
     ]);
 
     const res = await fetch(
-      `https://parsa.api.t.etratnet.ir/user/chat/anonymous?project_name=porsyab`,
+      `https://parsa.api.t.etratnet.ir/user/chat/anonymous?project_name=parsaqa`,
       {
         method: "PATCH",
         headers: {
@@ -1285,7 +1285,9 @@ const Index = ({
                         </Box>
                       </VStack>
                     </TabPanel>
-                    {!isUserLogin && chatDone && <DontLogin redirectPath={router.asPath}/>}
+                    {!isUserLogin && chatDone && (
+                      <DontLogin redirectPath={router.asPath} />
+                    )}
                     {continueQuestion && (
                       <VStack
                         mb={{ base: "80px", md: "15px" }}
