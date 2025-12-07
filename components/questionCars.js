@@ -73,14 +73,8 @@ const QuestionCard = ({
 
           <Text fontWeight={"300"} fontSize={"12px"}>
             {data?.highlight?.length > 200
-              ? `${data?.highlight?.slice(
-                  data?.content?.length + 15,
-                  data?.content?.length + 404
-                )}...`
-              : data?.highlight?.slice(
-                  data?.content?.length + 15,
-                  data?.content?.length + 400
-                )}
+              ? `${data?.highlight?.split("پاسخ:")?.[1]?.slice(0, 350)}...`
+              : data?.highlight?.split("پاسخ:")?.[1]}
           </Text>
         </VStack>
         <Divider borderColor={"#00000017"} />
