@@ -45,12 +45,10 @@ function MyApp({ Component, pageProps }) {
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("/sw.js")
-          .then(() => console.log("Service worker registered"))
-          .catch((err) => console.error("SW registration failed", err));
-      });
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/" })
+        .then(() => console.log("SW OK"))
+        .catch((err) => console.log("SW FAIL:", err));
     }
   }, []);
 

@@ -1,12 +1,13 @@
 {
-  "name": "Parsaqa App",
+  "name": "Parsaqa",
   "short_name": "Parsaqa",
-  "lang": "fa",
-  "start_url": "/",
+  "description": "PWA version of Parsaqa website",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#ffffff",
   "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "orientation": "portrait",
   "icons": [
     {
       "src": "/icons/icon-192.png",
