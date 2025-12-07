@@ -149,14 +149,14 @@ const SliderSource = ({
                   {item.title && (
                     <Text
                       fontWeight="500"
-                      fontSize={"18px"}
+                      fontSize={"11px"}
                       textAlign={"end"}
                       onClick={(e) => handlePublicFiqure(item)}
                     >
-                      {item.title?.substring(0, 12)}
+                      {item.title}
                     </Text>
                   )}
-                  <Text fontWeight="300" fontSize={"15px"} color={"#999999"}>
+                  <Text fontWeight="300" fontSize={"10px"} color={"#999999"}>
                     {item.count}پرسش
                   </Text>
                 </VStack>
