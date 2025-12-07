@@ -226,7 +226,7 @@ export default function Home({ children }) {
             order={{ base: 1, md: 2 }}
             as={GridItem}
             colSpan={{ md: 4 }}
-            w="100%"
+            w="calc( 100% - 10px )"
             overflowWrap="break-word"
             wordBreak="break-word"
             maxW="100vw"
@@ -294,7 +294,11 @@ export default function Home({ children }) {
                       </HStack>
                     </Stack>
                   </VStack>
-                  <VStack display={{ base: "flex", md: "none" }} mt={"50px"}>
+                  <VStack
+                    display={{ base: "flex", md: "none" }}
+                    mt={"50px"}
+                    mx={"10px"}
+                  >
                     {questions?.map((item, index) => (
                       <QuestionMCard key={index} data={item} t={t} />
                     ))}
@@ -358,10 +362,9 @@ export default function Home({ children }) {
           <GridItem
             order={4}
             colSpan={{ md: 4 }}
-            w={"100%"}
-            maxW={{ base: "calc( 100vw - 50px )", md: "100vw" }}
+            w={"calc( 100% - 20px )"}
+            maxW={{ base: "calc( 100vw - 0px )", md: "100vw" }}
             whiteSpace="normal"
-            overflowWrap="break-word"
           >
             {dataReferences?.data && (
               <SliderCom
