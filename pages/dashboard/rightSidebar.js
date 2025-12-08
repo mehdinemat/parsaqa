@@ -1,22 +1,51 @@
 import Scores from "@/components/dashboard/scores";
+import { baseUrl } from "@/components/lib/api";
 import {
   Avatar,
   Box,
   Button,
   Card,
+  Grid,
   HStack,
+  Icon,
   IconButton,
   Image,
+  Modal,
+  ModalBody,
+  ModalCloseButton,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  ModalOverlay,
+  Switch,
   Text,
+  useDisclosure,
+  useToast,
   VStack,
 } from "@chakra-ui/react";
 import _ from "lodash";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import { FaQuestion } from "react-icons/fa";
-import { IoPencil, IoPersonOutline } from "react-icons/io5";
+import { FaCheck, FaQuestion } from "react-icons/fa";
+import { GoPencil, GoUpload } from "react-icons/go";
+import {
+  IoCloseOutline,
+  IoPencil,
+  IoPersonOutline,
+  IoPersonSharp,
+} from "react-icons/io5";
 import { RxExit } from "react-icons/rx";
 import useSWR from "swr";
+
+const avatarList = [
+  "/p1.png",
+  "/p2.png",
+  "/p3.png",
+  "/p4.png",
+  "/p5.png",
+  "/p6.png",
+  "/p7.png",
+];
 
 const menuList = [
   { title: "سوالات", icon: <IoPersonOutline />, link: "questions" },
@@ -74,11 +103,21 @@ const menuList = [
 ];
 
 const RightSidebar = () => {
+  const toast = useToast();
+
   const { data: dataMe, isLoading: isLoadingMe } = useSWR(`user/client/me`);
+
+  const { isOpen, onOpen, onClose } = useDisclosure();
 
   const [type, setType] = useState(false);
 
   const [activePage, setActivePage] = useState("");
+  const [isEdit, setIsEdit] = useState(false);
+  const [profileSelected, setProfileSelected] = useState("");
+  const [fileSelected, setFileSelected] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [profileSelectedActive, setProfileSelectedActive] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -105,6 +144,84 @@ const RightSidebar = () => {
     router.push(`/dashboard/followers`);
   };
 
+  const getImageFile = async (url) => {
+    const response = await fetch(url); // fetch local image file
+    const blob = await response.blob(); // convert to Blob
+    const file = new File([blob], "avatar.png", { type: blob.type });
+    return file;
+  };
+
+  const handleUpload = async () => {
+    const formData = new FormData();
+
+    if (fileSelected) {
+      // User uploaded file manually
+      formData.append("file", fileSelected);
+    } else if (profileSelected) {
+      // User selected a local avatar
+      const file = await getImageFile(profileSelected);
+      formData.append("file", file);
+    }
+    setIsLoading(true);
+
+    const res = await fetch(
+      baseUrl +
+        "user/general/upload-file?bucket_name=parsaqa&action_type=image",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: formData,
+      }
+    );
+    setIsLoading(false);
+    toast({
+      position: "top",
+      duration: 6000,
+      isClosable: true,
+      render: () => (
+        <Box
+          bg="#2EB8B8"
+          color="white"
+          p={4}
+          borderRadius="50px"
+          height={"52px"}
+          width={"250px"}
+        >
+          <HStack alignItems={"center"} justifyContent={"center"}>
+            <svg
+              width="27"
+              height="26"
+              viewBox="0 0 27 26"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M21.1614 18V11.3333C21.1614 7.24 18.9748 3.81333 15.1614 2.90667V2C15.1614 0.893333 14.2548 0 13.1481 0C12.0414 0 11.1614 0.893333 11.1614 2V2.90667C7.33476 3.81333 5.16143 7.22667 5.16143 11.3333V18L3.42809 19.72C2.58809 20.56 3.17476 22 4.36143 22H21.9214C23.1081 22 23.7081 20.56 22.8681 19.72L21.1614 18ZM13.1481 26C14.6148 26 15.8148 24.8 15.8148 23.3333H10.4814C10.4814 24.0406 10.7624 24.7189 11.2625 25.219C11.7626 25.719 12.4409 26 13.1481 26ZM6.18809 2.97333C6.74809 2.46667 6.76143 1.6 6.2281 1.06667C5.98295 0.822738 5.65261 0.683601 5.30682 0.678626C4.96102 0.67365 4.62682 0.803225 4.37476 1.04C2.04777 3.16142 0.510454 6.0104 0.0147613 9.12C-0.105239 9.93333 0.521428 10.6667 1.34809 10.6667C1.98809 10.6667 2.54809 10.2 2.65476 9.56C3.04769 7.026 4.29427 4.7022 6.18809 2.97333ZM21.9614 1.04C21.4281 0.546667 20.6014 0.56 20.0948 1.06667C19.5614 1.6 19.5881 2.45333 20.1348 2.96C21.9748 4.65333 23.2681 6.96 23.6681 9.54667C23.7614 10.1867 24.3214 10.6533 24.9748 10.6533C25.7881 10.6533 26.4281 9.92 26.2948 9.10667C25.7881 5.94667 24.2281 3.13333 21.9614 1.04Z"
+                fill="white"
+              />
+            </svg>
+            <Text
+              textShadow="
+                0px 1px 3px #00000026,
+                0px 5px 5px #00000021,
+                0px 11px 7px #00000014,
+                0px 20px 8px #00000005,
+                0px 31px 9px #00000000
+              "
+              fontSize={"17px"}
+              fontWeight={"800"}
+            >
+              اطلاعات ارسال شد.
+            </Text>
+          </HStack>
+        </Box>
+      ),
+    });
+    onClose();
+  };
+
   return (
     <VStack
       w={"100%"}
@@ -119,7 +236,7 @@ const RightSidebar = () => {
     >
       <Card
         bgColor={"#F7F7F71A"}
-        height={"360px"}
+        height={"fit-content"}
         width={"100%"}
         borderRadius={"10px"}
         position={"relative"}
@@ -142,146 +259,323 @@ const RightSidebar = () => {
           >
             سطح مبتدی
           </Button>
-          <IconButton
-            icon={<IoPencil />}
-            bgColor={"#3646B3"}
+          <HStack
             position={"absolute"}
-            top={"10px"}
+            top={"8px"}
             left={"10px"}
-            height={"25px"}
-            width={"22px"}
-            borderRadius={"5px"}
-          />
+            zIndex={9}
+            gap={"4px"}
+          >
+            {isEdit && (
+              <Button
+                height={"25px"}
+                w={"65px"}
+                fontSize={"7px"}
+                bgColor={"#3646B3"}
+                borderRadius={"5px"}
+                leftIcon={<FaCheck />}
+              >
+                ذخیره تغییرات
+              </Button>
+            )}
+            <IconButton
+              icon={isEdit ? <IoCloseOutline /> : <GoPencil />}
+              bgColor={"#3646B3"}
+              height={"25px"}
+              minW={"25px"}
+              borderRadius={"5px"}
+              onClick={(e) => setIsEdit(!isEdit)}
+            />
+          </HStack>
         </HStack>
         <Box
           border={"5px solid #F9C96D"}
           borderRadius={"100%"}
-          mt={"30px"}
+          mt={"40px"}
           boxShadow="0px 0px 133.2px 2px #F9C96D"
+          position={"relative"}
         >
           <Avatar
             height={"109"}
             width={"109"}
             onClick={(e) => handleClickProfile()}
           />
+          {isEdit && (
+            <IconButton
+              icon={<GoPencil />}
+              position={"absolute"}
+              left="50%"
+              transform="translateX(-50%)"
+              bottom={"5px"}
+              bgColor={"white"}
+              color={"#3646B3"}
+              borderRadius={"50%"}
+              onClick={onOpen}
+            />
+          )}
         </Box>
         {/* <Image src="/start.png" position={'absolute'} top={'120px'} onClick={e => handleClickProfile()} /> */}
-        <Text
-          color={"white"}
-          fontSize={"15px"}
-          fontWeight={"900"}
-          onClick={(e) => handleClickProfile()}
-        >
-          {dataMe?.data?.[0]?.first_name} {dataMe?.data?.[0]?.last_name}
-        </Text>
-        <Text
-          fontWeight={"300"}
-          fontSize={"10px"}
-          color={"white"}
-          onClick={(e) => handleClickProfile()}
-        >
-          {dataMe?.data?.[0]?.email}
-        </Text>
-        <Box px={"10px"} w={"100%"}>
-          <Scores
-            subBgColor="#3646B3"
-            color="white"
-            showDetails1={false}
-            bgColor="#3646B3"
-            shadow="none"
-            padding={"0px"}
-            h="fit-content"
-          />
-        </Box>
-        <HStack w={"100%"} padding={"10px"}>
-          <Button
+        <VStack w={"100%"} p={"10px"}>
+          <Text
+            color={"white"}
+            fontSize={"15px"}
+            fontWeight={"900"}
+            onClick={(e) => handleClickProfile()}
             bgColor={"#3646B3"}
-            fontSize={"10px"}
             w={"100%"}
-            onClick={(e) => handleClickFollower()}
+            p={"5px"}
+            borderRadius={"5px"}
           >
-            دنبال کننده‌ها
-          </Button>
-          <Button
+            {dataMe?.data?.[0]?.first_name} {dataMe?.data?.[0]?.last_name}
+          </Text>
+          <Text
+            fontWeight={"300"}
+            fontSize={"10px"}
+            color={"white"}
+            onClick={(e) => handleClickProfile()}
             bgColor={"#3646B3"}
-            fontSize={"10px"}
             w={"100%"}
-            onClick={(e) => handleClickFollowing()}
+            p={"5px"}
+            borderRadius={"5px"}
           >
-            دنبال شونده‌ها
-          </Button>
-        </HStack>
+            {dataMe?.data?.[0]?.email}
+          </Text>
+          {isEdit && (
+            <VStack w={"100%"}>
+              <HStack w={"100%"} justifyContent={"start"}>
+                <Switch size="sm" />
+                <Text color={"white"} fontSize={"7px"}>
+                  نمایش شماره تماس در پروفایل
+                </Text>
+              </HStack>
+              <HStack w={"100%"} justifyContent={"start"}>
+                <Switch size="sm" />
+                <Text color={"white"} fontSize={"7px"}>
+                  نمایش ایمیل در پروفایل
+                </Text>
+              </HStack>
+            </VStack>
+          )}
+        </VStack>
+        {!isEdit && (
+          <Box px={"10px"} w={"100%"}>
+            <Scores
+              subBgColor="#3646B3"
+              color="white"
+              showDetails1={false}
+              bgColor="#3646B3"
+              shadow="none"
+              padding={"0px"}
+              h="fit-content"
+            />
+          </Box>
+        )}
+        {!isEdit && (
+          <HStack w={"100%"} padding={"10px"}>
+            <Button
+              bgColor={"#3646B3"}
+              fontSize={"10px"}
+              w={"100%"}
+              onClick={(e) => handleClickFollower()}
+            >
+              دنبال کننده‌ها
+            </Button>
+            <Button
+              bgColor={"#3646B3"}
+              fontSize={"10px"}
+              w={"100%"}
+              onClick={(e) => handleClickFollowing()}
+            >
+              دنبال شونده‌ها
+            </Button>
+          </HStack>
+        )}
       </Card>
       {/* <Text fontWeight={'bold'} fontSize={'20px'}>حسن الماسی</Text>
       <Text fontSize={'sm'}>مدیر</Text> */}
       {/* <Text fontSize={'sm'}>آخرین فعالیت: ۳ روز پیش</Text> */}
       {/* <Divider my={'20px'} /> */}
-      <VStack
-        w={"100%"}
-        alignItems={"start"}
-        padding={"0px"}
-        mt={"24px"}
-        height={"100%"}
-        justifyContent={"space-between"}
-      >
-        <VStack w={"100%"} gap={"10px"}>
-          {menuList?.map((item, index) => (
-            <HStack
-              position={"relative"}
-              cursor={"pointer"}
-              onClick={(e) => handleClickLink(item?.link)}
-              bgColor={
-                getLastPathSegment(activePage) == item?.link
-                  ? "white"
-                  : "#F7F7F71A"
-              }
-              w={"100%"}
-              borderRadius={"10px"}
-            >
-              <IconButton
-                icon={item?.icon}
-                color={
-                  getLastPathSegment(activePage) == item?.link
-                    ? "#3646B3"
-                    : "white"
-                }
-                fontSize={"20px"}
-              />
-              <Text
-                fontWeight={"extrabold"}
-                color={
-                  getLastPathSegment(activePage) == item?.link
-                    ? "#3646B3"
-                    : "white"
-                }
-                fontSize={"10px"}
-              >
-                {item?.title}
-              </Text>
-            </HStack>
-          ))}
-        </VStack>
-        <HStack
-          position={"relative"}
-          cursor={"pointer"}
-          // onClick={(e) => handleClickLink(item?.link)}
+      {!isEdit && (
+        <VStack
           w={"100%"}
-          borderRadius={"10px"}
-          bgColor={"#F7F7F71A"}
-          justifyContent={"center"}
-          gap={0}
+          alignItems={"start"}
+          padding={"0px"}
+          mt={"24px"}
+          height={"100%"}
+          justifyContent={"space-between"}
         >
-          <IconButton icon={<RxExit />} fontSize={"20px"} />
-          <Text
-            color={"white"}
-            textAlign={"center"}
-            fontWeight={"800"}
-            fontSize={"10px"}
+          <VStack w={"100%"} gap={"10px"}>
+            {menuList?.map((item, index) => (
+              <HStack
+                position={"relative"}
+                cursor={"pointer"}
+                onClick={(e) => handleClickLink(item?.link)}
+                bgColor={
+                  getLastPathSegment(activePage) == item?.link
+                    ? "white"
+                    : "#F7F7F71A"
+                }
+                w={"100%"}
+                borderRadius={"10px"}
+              >
+                <IconButton
+                  icon={item?.icon}
+                  color={
+                    getLastPathSegment(activePage) == item?.link
+                      ? "#3646B3"
+                      : "white"
+                  }
+                  fontSize={"20px"}
+                />
+                <Text
+                  fontWeight={"extrabold"}
+                  color={
+                    getLastPathSegment(activePage) == item?.link
+                      ? "#3646B3"
+                      : "white"
+                  }
+                  fontSize={"10px"}
+                >
+                  {item?.title}
+                </Text>
+              </HStack>
+            ))}
+          </VStack>
+          <HStack
+            position={"relative"}
+            cursor={"pointer"}
+            // onClick={(e) => handleClickLink(item?.link)}
+            w={"100%"}
+            borderRadius={"10px"}
+            bgColor={"#F7F7F71A"}
+            justifyContent={"center"}
+            gap={0}
           >
-            خروج از حساب
-          </Text>
-        </HStack>
-      </VStack>
+            <IconButton icon={<RxExit />} fontSize={"20px"} />
+            <Text
+              color={"white"}
+              textAlign={"center"}
+              fontWeight={"800"}
+              fontSize={"10px"}
+            >
+              خروج از حساب
+            </Text>
+          </HStack>
+        </VStack>
+      )}
+
+      <Modal isCentered isOpen={isOpen} onClose={onClose} size={"5xl"}>
+        <ModalOverlay
+          bg="#3646B380"
+          backdropFilter="auto"
+          backdropInvert="80%"
+          sx={{
+            backdropFilter: "blur(30.5px)",
+          }}
+        />
+        <ModalContent borderRadius={"15px"}>
+          <ModalBody>
+            <HStack h={"100%"} alignItems={"start"}>
+              <VStack
+                padding={"20px"}
+                h={"100%"}
+                justifyContent={"space-between"}
+                gap={"40px"}
+              >
+                <Avatar w={"344px"} h={"344px"} src={previewUrl} />
+                <Button
+                  w={"344px"}
+                  bgColor={"#EBEDF8"}
+                  color={"#3646B3"}
+                  borderRadius={"10px"}
+                  h={"48px"}
+                  leftIcon={<FaCheck />}
+                  onClick={handleUpload}
+                  isLoading={isLoading}
+                >
+                  ذخیره در پروفایل
+                </Button>
+              </VStack>
+              <VStack w={"100%"} h={"100%"} justifyContent={"start"}>
+                <HStack w={"100%"} padding={"20px"}>
+                  <input
+                    type="file"
+                    id="hiddenFileInput"
+                    style={{ display: "none" }}
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files[0];
+
+                      setFileSelected(file);
+                      const url = URL.createObjectURL(file);
+                      setPreviewUrl(url);
+                    }}
+                  />
+                  <Button
+                    bgColor={"#3646B3"}
+                    w={"100%"}
+                    h={"48px"}
+                    leftIcon={<GoUpload />}
+                    borderRadius={"10px"}
+                    onClick={() =>
+                      document.getElementById("hiddenFileInput").click()
+                    }
+                  >
+                    آپلود عکس
+                  </Button>
+                  <Button
+                    bgColor={"#EBEDF8"}
+                    w={"100%"}
+                    h={"48px"}
+                    color={"#3646B3"}
+                    leftIcon={<IoPersonSharp />}
+                    borderRadius={"10px"}
+                    onClick={(e) => {
+                      setPreviewUrl(profileSelected);
+                    }}
+                  >
+                    انتخاب آواتار
+                  </Button>
+                </HStack>
+                <Grid
+                  w="100%"
+                  templateColumns="repeat(3, 1fr)"
+                  gap={6}
+                  h="400px" // set a fixed height or maxHeight
+                  overflowY="auto" // allow vertical scroll
+                >
+                  {avatarList?.map((item) => (
+                    <Box
+                      w="100%"
+                      h="fit-content"
+                      borderRadius="full"
+                      overflow="visible"
+                      boxShadow="
+        0px 6px 12px 0px #6969690D,
+        0px 22px 22px 0px #6969690A,
+        0px 50px 30px 0px #69696908,
+        0px 89px 36px 0px #69696903,
+        0px 139px 39px 0px #69696900
+      "
+                      border={profileSelected == item && "4px"}
+                      borderColor={profileSelected == item && "#3646B3"}
+                      onClick={(e) => setProfileSelected(item)}
+                      cursor={"pointer"}
+                    >
+                      <Avatar
+                        w="100%"
+                        h="auto"
+                        borderRadius="full"
+                        src={item}
+                      />
+                    </Box>
+                  ))}
+                </Grid>
+              </VStack>
+            </HStack>
+          </ModalBody>
+        </ModalContent>
+      </Modal>
     </VStack>
   );
 };
