@@ -732,8 +732,7 @@ const Header = ({
               textIndent="5px"
               placeholder={isRecording ? t("listening") : displayed}
               color="black"
-              border="none" // removes the border completely
-              _placeholder={{ color: "#000000" }}
+              border="none"
               {...register("search")}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
