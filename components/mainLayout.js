@@ -159,11 +159,21 @@ const MainLayout = ({
   };
 
   const handleClickSearch = () => {
-    console.log("that run ");
-    setFilters({
+    const value = watchSearch("search");
+
+    const newFilters = {
       search_type: "search",
-      search: watchSearch("search"),
+      search: value,
       type: undefined,
+    };
+
+    // update query params
+    setFilters(newFilters);
+
+    // force navigation to '/'
+    router.push({
+      pathname: "/",
+      query: newFilters,
     });
   };
 
