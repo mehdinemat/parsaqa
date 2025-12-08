@@ -725,8 +725,7 @@ const Index = () => {
                                   cursor={"pointer"}
                                   onClick={(e) =>
                                     window.open(
-                                      dataQuestionAnswer?.data?.[answerPage]
-                                        ?.source,
+                                      `http://${dataQuestionAnswer?.data?.[answerPage]?.source_link}`,
                                       "_blank"
                                     )
                                   }
