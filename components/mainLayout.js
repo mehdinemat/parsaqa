@@ -296,11 +296,11 @@ const MainLayout = ({
               <Box
                 position="relative"
                 cursor="pointer"
-                borderRadius="15px"
+                borderRadius={{ base: "10px", md: "15px" }}
                 overflow="hidden"
                 role="group"
                 ml={"10px"}
-                h={"60px"}
+                h={{ base: "30px", md: "60px" }}
                 alignItems={"center"}
                 justifyContent={"center"}
                 onClick={(e) => router.push("/new_question")}
@@ -319,7 +319,11 @@ const MainLayout = ({
                   }}
                   zIndex={0}
                 />
-                <Button color={"#3646B3"} borderRadius={"10px"} h={"60px"}>
+                <Button
+                  color={"#3646B3"}
+                  borderRadius={"10px"}
+                  h={{ base: "30px", md: "60px" }}
+                >
                   {t("ask_your_question")}
                 </Button>
               </Box>
@@ -333,12 +337,16 @@ const MainLayout = ({
                     onClick={() => setShowInput(true)}
                   />
                 ) : (
-                  <InputGroup width="490px" height="60px" ref={inputRef}>
+                  <InputGroup
+                    width={{ base: "180px", md: "490px" }}
+                    height={{ base: "30px", md: "60px" }}
+                    ref={inputRef}
+                  >
                     <Input
                       border="1px"
-                      borderColor="#3646B366"
-                      height="60px"
-                      width="490px"
+                      borderColor="#3647b381"
+                      width={{ base: "180px", md: "490px" }}
+                      height={{ base: "30px", md: "60px" }}
                       placeholder="جستجو..."
                       bg="white"
                       borderRadius="10px"
@@ -350,7 +358,10 @@ const MainLayout = ({
                       }}
                       _focus={{ borderColor: "blue.400" }}
                     />
-                    <InputRightElement height="60px" ml={"16px"}>
+                    <InputRightElement
+                      height={{ base: "30px", md: "60px" }}
+                      ml={{ base: "0px", md: "16px" }}
+                    >
                       <Icon
                         as={CiSearch}
                         cursor="pointer"
