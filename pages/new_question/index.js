@@ -5,7 +5,9 @@ import MainLayout from "@/components/mainLayout";
 import {
   Box,
   Button,
+  Center,
   CloseButton,
+  Container,
   Divider,
   Flex,
   FormControl,
@@ -16,9 +18,11 @@ import {
   Input,
   List,
   ListItem,
+  Select,
   Spinner,
   Text,
   UnorderedList,
+  useToast,
   VStack,
 } from "@chakra-ui/react";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -32,6 +36,7 @@ import { GoArrowLeft } from "react-icons/go";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import * as Yup from "yup";
+import DontLogin from "@/components/dontLogin";
 
 const data = [
   {
@@ -85,8 +90,12 @@ const postRequest = (url, { arg }) => {
 
 const Index = () => {
   const [selectedOptions, setSelectedOptions] = useState([]);
+  const [selectedTags, setSelectedTags] = useState([]);
   const [inputValue, setInputValue] = useState("");
+  const [inputValueTags, setInputValueTags] = useState("");
   const [queryToSearch, setQueryToSearch] = useState("");
+
+  const toast = useToast();
 
   const router = useRouter();
   const { locale } = router;
@@ -101,6 +110,10 @@ const Index = () => {
   const { data: dataTag, isLoading: isLoadingTag } = useSWR(
     `user/category/tag?name__icontains=${inputValue}`
   );
+
+  const { data: dataReferences, error: errorReferences } =
+    useSWR("user/public-figure");
+
   const { data: dataSearchQuestion, isLoading: isLoadingSearchQuestion } =
     useSWR(
       `user/question/search?content=${encodeURIComponent(
@@ -111,9 +124,6 @@ const Index = () => {
     useSWRMutation(`user/question`, postRequest);
 
   const validationSchema = Yup.object({
-    title: Yup.string()
-      .required("عنوان الزامی است") // Persian: "Title is required"
-      .min(3, "عنوان باید حداقل ۳ کاراکتر باشد"), // "Title must be at least 3 characters"
     content: Yup.string()
       .required("محتوا الزامی است") // "Content is required"
       .min(10, "محتوا باید حداقل ۱۰ کاراکتر باشد"), // "Content must be at least 10 characters"
@@ -168,7 +178,11 @@ const Index = () => {
       </Head>
 
       {!isUserLogin ? (
-        <IsLogin type="question" />
+        <Box h={"100%"} as={Container} maxW="container.sm">
+          <Center h={"100%"}>
+            <DontLogin />
+          </Center>
+        </Box>
       ) : (
         <VStack scrollSnapAlign="start">
           <Grid
@@ -177,14 +191,14 @@ const Index = () => {
             w={"100%"}
             maxW="container.xl"
             bgColor={"#F3F3F3"}
-            borderRadius={"15px"}
+            borderRadius={"30px"}
             mx="auto"
             mt={{ base: "80px", md: "120px" }}
             mb={"20px"}
           >
             <Box
               as={GridItem}
-              colSpan={4}
+              colSpan={{ base: 8, md: 4 }}
               padding={"20px"}
               w="100%"
               alignItems={"center"}
@@ -193,7 +207,7 @@ const Index = () => {
             >
               <form>
                 <Text fontWeight={"800"} fontSize={"22px"} mb={"15px"}>
-                  سوال خود را بنویسید
+                  {t("write_your_question")}
                 </Text>
                 {/* <Masonry
           width={"100%"}
@@ -207,7 +221,7 @@ const Index = () => {
                   paddingX={"20px"}
                   color={"black"}
                 >
-                  <FormControl isInvalid={!!errors.title} mb="10px">
+                  <FormControl isInvalid={!!errors.content} mb="10px">
                     {/* <Text fontWeight={"bold"} fontSize={"16px"} mb={"10px"}>
                 {t("question_title")}
               </Text> */}
@@ -217,7 +231,7 @@ const Index = () => {
                         bgColor={"#FBFBFB"}
                         border={"1px"}
                         borderColor={"#B7B7B7"}
-                        {...registerQuestion("title")}
+                        {...registerQuestion("content")}
                         onBlur={(e) => {
                           setQueryToSearch(e?.target.value);
                           setTimeout(() => setShowSuggestions(true), 200); // delay to allow click
@@ -284,74 +298,11 @@ const Index = () => {
                         </Box>
                       )}
                       <FormErrorMessage colorScheme="blue">
-                        {errors.title?.message}
+                        {errors.content?.message}
                       </FormErrorMessage>
                     </Box>
                   </FormControl>
-                  {/* <Text fontWeight={"bold"} mt={"20px"}>
-              {t("related_questions")}
-            </Text> */}
-                  {/* <HStack>
-              <Text>{t("question_title")}</Text>
-              <Badge
-                bgColor={"#23D9D7"}
-                padding={"5px"}
-                borderRadius={"5px"}
-                color={"white"}
-              >
-                3 {t("answer")}
-              </Badge>
-            </HStack> */}
-                  {/* <HStack w={"100%"} justifyContent={"end"} mt={"20px"}> */}
-                  {/* <Button bgColor={"#23D9D7"}>{t("next_step")}</Button> */}
-                  {/* </HStack> */}
                 </VStack>
-                {/* <VStack
-            w={"calc( 100% - 20px )"}
-            alignItems={"start"}
-            borderRadius={"15px"}
-            padding={"20px"}
-            bgColor={"#3646B3"}
-          >
-            <Text fontWeight={"bold"} color={"white"} fontSize={"18px"}>
-              {t("how_to_ask_a_better_question")}
-            </Text>
-            <Text color={"white"}>{t("youre_ready")}</Text>
-            <Text color={"white"} my={"20px"}>
-              {t("looking_to_ask")}
-            </Text>
-            <Text fontWeight={"bold"} color={"white"}>
-              {t("steps")}
-            </Text>
-            <UnorderedList
-              textAlign={"start"}
-              spacing={"10px"}
-              sx={{
-                li: {
-                  color: "black", // text color
-                  "::marker": {
-                    color: "white", // 🔵 your custom bullet color
-                  },
-                },
-              }}
-            >
-              <ListItem>
-                <Text color={"white"}>{t("summarize_your_problem")}</Text>
-              </ListItem>
-              <ListItem>
-                <Text color={"white"}>{t("explain_your_problem")}</Text>
-              </ListItem>
-              <ListItem>
-                <Text color={"white"}>{t("describe_what_you_tried")}</Text>
-              </ListItem>
-              <ListItem>
-                <Text color={"white"}>{t("add_tags_to_help")}</Text>
-              </ListItem>
-              <ListItem>
-                <Text color={"white"}>{t("review_your_question")}</Text>
-              </ListItem>
-            </UnorderedList>
-          </VStack> */}
                 <VStack
                   w={"calc( 100% - 20px )"}
                   alignItems={"start"}
@@ -361,117 +312,26 @@ const Index = () => {
                 >
                   <FormControl mt={4} isInvalid={!!errors.content}>
                     <Text fontWeight={"bold"} fontSize={"16px"} mb={"10px"}>
-                      {/* {t("question_content")} */}
-                      مرجع مورد نظر خود را انتخاب کنید
+                      {t("select_your_desired_reference")}
                     </Text>
-                    <Input
-                      {...registerQuestion("content")}
-                      bgColor={"#FBFBFB"}
-                      border={"1px"}
-                      borderColor={"#B7B7B7"}
-                      placeholder="انتخاب مرجع"
+
+                    <MultiSelectComboBox
+                      selectedOptions={selectedTags}
+                      setSelectedOptions={setSelectedTags}
+                      optionsList={
+                        dataReferences?.data?.result?.map((it) => ({
+                          value: it?.id,
+                          label: it?.full_name,
+                        })) || []
+                      }
+                      setInputValue={setInputValueTags}
+                      inputValue={inputValueTags}
                     />
                     <FormErrorMessage>
-                      {errors.content?.message}
+                      {/* {errors.content?.message}qu */}
                     </FormErrorMessage>
                   </FormControl>
                 </VStack>
-                {/* <VStack
-            w={"calc( 100% - 20px )"}
-            alignItems={"start"}
-            borderRadius={"15px"}
-            padding={"20px"}
-            bgColor={"#fef4e2"}
-          >
-            <Text fontWeight={"bold"} color={"black"}>
-              {t("suggested_questions")}
-            </Text>
-            <VStack
-              w={"100%"}
-              border={"1px"}
-              borderColor={"#F9C96D"}
-              padding={"10px"}
-              borderRadius={"15px"}
-            >
-              <HStack>
-                <Text color={"black"}>
-                  اگر نتوانیم آن را انجام دهیم، آیا می‌توان فطریه را به یک
-                  بدهکار ورشکسته داد؟
-                </Text>
-                <Badge
-                  bgColor={"#23D9D7"}
-                  padding={"5px"}
-                  borderRadius={"5px"}
-                  color={"white"}
-                >
-                  3 پاسخ
-                </Badge>
-              </HStack>
-              <Divider borderColor={"gray.200"} />
-              <HStack>
-                <Text color={"black"}>
-                  اگر نتوانیم آن را انجام دهیم، آیا می‌توان فطریه را به یک
-                  بدهکار ورشکسته داد؟
-                </Text>
-                <Badge
-                  bgColor={"#23D9D7"}
-                  padding={"5px"}
-                  borderRadius={"5px"}
-                  color={"white"}
-                >
-                  3 پاسخ
-                </Badge>
-              </HStack>
-              <Divider borderColor={"gray.200"} />
-              <HStack>
-                <Text color={"black"}>
-                  اگر نتوانیم آن را انجام دهیم، آیا می‌توان فطریه را به یک
-                  بدهکار ورشکسته داد؟
-                </Text>
-                <Badge
-                  bgColor={"#23D9D7"}
-                  padding={"5px"}
-                  borderRadius={"5px"}
-                  color={"white"}
-                >
-                  3 پاسخ
-                </Badge>
-              </HStack>
-              <Divider borderColor={"gray.200"} />
-              <HStack>
-                <Text color={"black"}>
-                  اگر نتوانیم آن را انجام دهیم، آیا می‌توان فطریه را به یک
-                  بدهکار ورشکسته داد؟
-                </Text>
-                <Badge
-                  bgColor={"#23D9D7"}
-                  padding={"5px"}
-                  borderRadius={"5px"}
-                  color={"white"}
-                >
-                  3 پاسخ
-                </Badge>
-              </HStack>
-              <Divider borderColor={"gray.200"} />
-              <HStack>
-                <Text color={"black"}>
-                  اگر نتوانیم آن را انجام دهیم، آیا می‌توان فطریه را به یک
-                  بدهکار ورشکسته داد؟
-                </Text>
-                <Badge
-                  bgColor={"#23D9D7"}
-                  padding={"5px"}
-                  borderRadius={"5px"}
-                  color={"white"}
-                >
-                  3 {t("answer")}
-                </Badge>
-              </HStack>
-            </VStack>
-            <HStack w={"100%"} justifyContent={"end"} mt={"20px"}>
-              <Button bgColor={"#23D9D7"}>{t("next_step")}</Button>
-            </HStack>
-          </VStack> */}
 
                 <VStack
                   w={"calc( 100% - 20px )"}
@@ -481,7 +341,7 @@ const Index = () => {
                   mt={"20px"}
                 >
                   <Text fontWeight={"bold"} fontSize={"16px"} mb={"0px"}>
-                    موضوع خود را وارد کنید
+                    {t("enter_your_topic")}
                     {/* {t("question_tags")} */}
                   </Text>
 
@@ -503,6 +363,7 @@ const Index = () => {
                       bgColor={"#3646B3"}
                       type={"submit"}
                       leftIcon={<GoArrowLeft />}
+                      borderRadius={"15px"}
                     >
                       {t("submit_your_question")}
                     </Button>
@@ -511,87 +372,16 @@ const Index = () => {
                 {/* </Masonry> */}
               </form>
             </Box>
-            <GridItem
-              colSpan={3}
-              paddingTop={"20px"}
-              mb={"10px"}
-              height="456px"
-            >
-              <VStack w="100%" h="100%" spacing="0" align="stretch">
-                <Text fontSize={"22px"} fontWeight={"800"}>
-                  پرسش‌های مرتبط
-                </Text>
-                <Box
-                  w="100%"
-                  h="100%"
-                  p="20px"
-                  borderRadius="10px"
-                  as="form"
-                  display="flex"
-                  flexDirection="column"
-                  overflowY="auto"
-                >
-                  {/* Scrollable area: calculate height dynamically */}
-                  <VStack
-                    w="100%"
-                    gap="10px"
-                    flex="1"
-                    minH="0" // important for scroll inside flex container
-                    pb="10px"
-                  >
-                    {answer?.map((item, idx) => (
-                      <HStack
-                        key={idx}
-                        bgColor="white"
-                        padding="10px"
-                        borderRadius="10px"
-                        w="100%"
-                      >
-                        <HStack w="100%" alignItems="start">
-                          <Text fontSize="14px" fontWeight={"400"}>
-                            {item}
-                          </Text>
-                        </HStack>
-                        <Divider orientation="vertical" />
-                        <VStack
-                          w="100%"
-                          justifyContent="end"
-                          flex={1}
-                          alignItems={"start"}
-                          fontSize={"12px"}
-                          fontWeight={"400"}
-                        >
-                          <Text
-                            whiteSpace={"nowrap"}
-                            color="#999999"
-                            lineHeight={"192%"}
-                          >
-                            5 پاسخ
-                          </Text>
-                          <Text
-                            whiteSpace={"nowrap"}
-                            color="#999999"
-                            lineHeight={"192%"}
-                          >
-                            اسلام کوئست
-                          </Text>
-                        </VStack>
-                      </HStack>
-                    ))}
-                  </VStack>
-                </Box>
-              </VStack>
-            </GridItem>
           </Grid>
           <Box
             as={Grid}
             maxW="container.xl"
-            templateColumns="repeat(6, 1fr)"
-            height={"255px"}
+            templateColumns={{ base: "repeat(3, 1fr)", md: "repeat(6, 1fr)" }}
+            height={"fit-content"}
             w={"100%"}
             bgColor={"#3646B31A"}
             mb={"20px"}
-            borderRadius={"15px"}
+            borderRadius={"30px"}
             padding={"20px"}
           >
             <GridItem
@@ -637,14 +427,6 @@ const Index = () => {
                 gap="10px" // spacing between items
                 textAlign="start"
                 mt={"10px"}
-                sx={{
-                  li: {
-                    color: "black",
-                    "::marker": {
-                      color: "#29CCCC", // custom bullet color
-                    },
-                  },
-                }}
               >
                 <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
                   مشکل خود را در یک عنوان یک خطی خلاصه کنید.
