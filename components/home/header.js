@@ -254,6 +254,34 @@ const Header = ({
   };
 
   useEffect(() => {
+    const current =
+      locale == "en"
+        ? texten[index]
+        : locale == "ar"
+        ? textsar[index]
+        : texts[index];
+
+    // finished typing this text
+    if (charIndex > current.length) {
+      const pause = setTimeout(() => {
+        // reset and go to next text
+        setDisplayed("");
+        setCharIndex(0);
+        setIndex((prev) => (prev + 1) % texts.length);
+      }, 300);
+      return () => clearTimeout(pause);
+    }
+
+    // typing loop
+    const timeout = setTimeout(() => {
+      setDisplayed(current.slice(0, charIndex));
+      setCharIndex(charIndex + 1);
+    }, 40); // typing speed
+
+    return () => clearTimeout(timeout);
+  }, [charIndex, index]);
+
+  useEffect(() => {
     setIsUserLogin(!!localStorage.getItem("token"));
   }, []);
 
