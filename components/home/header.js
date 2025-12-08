@@ -66,6 +66,34 @@ const dataTranslate = {
   مرجع: "public_figure_count",
 };
 
+const texts = [
+  "سکه‌هاى طلاى رایج آیا زکات دارند یا خیر؟",
+  "در چه مواردى با شهادت یک زن جرم ثابت مى شود؟",
+  "بعد از گذشتن نصف شب، نماز مغرب و عشا را به چه نیتی می‌توان بجا آورد؟",
+  "آیا اسراف در آب، غسل را باطل می کند؟",
+  "چرا خداوند کعبه را در سرزمینی خشک و بی آب و علف قرار داده است؟",
+  "دلایل عقلی بر اثبات وجود خدا را بیان کنید.",
+  "پسر بزرگ در قضاى نماز و روزۀ پدرش به فتواى مرجع خودش عمل نماید یا مرجع پدرش؟",
+];
+const textsar = [
+  "هل للعملات الذهبية المتداولة زكاة أم لا؟",
+  "في أي الحالات يثبت الجُرم بشهادة امرأة واحدة؟",
+  "بعد تجاوز منتصف الليل، بأي نية يمكن أداء صلاتي المغرب والعشاء؟",
+  "هل يُبطل الإسراف في الماء الغُسل؟",
+  "لماذا وضع الله الكعبة في أرضٍ جافةٍ خالية من الماء والزرع؟",
+  "اذكر الأدلة العقلية على إثبات وجود الله.",
+  "هل يجب على الابن الأكبر في قضاء صلاة وصيام والده أن يعمل بفتوى مرجعه هو أم مرجع والده؟",
+];
+const texten = [
+  "Do commonly circulated gold coins have zakat or not?",
+  "In what cases is a crime proven by the testimony of one woman?",
+  "After midnight has passed, with what intention may Maghrib and Isha prayers be performed?",
+  "Does extravagance in using water invalidate the ritual bath (ghusl)?",
+  "Why did God place the Kaaba in a dry and barren land?",
+  "State the rational arguments for proving the existence of God.",
+  "Should the eldest son follow his own marja‘ (religious authority) or his father's marja‘ in making up his father's missed prayers and fasts?",
+];
+
 const MotionMenuList = chakra(motion(MenuList));
 
 const MotionBox = motion(Box);
