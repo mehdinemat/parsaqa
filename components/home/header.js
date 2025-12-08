@@ -34,6 +34,7 @@ import { TfiClose } from "react-icons/tfi";
 import Recorder from "recorder-js";
 import useSWRMutation from "swr/mutation";
 import { baseUrl } from "../lib/api";
+import { useUser } from "@/context/UserContext";
 
 const siteData = [
   {
@@ -132,6 +133,8 @@ const Header = ({
 }) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+
+  const { dataMe } = useUser();
 
   const [displayed, setDisplayed] = useState("");
   const [index, setIndex] = useState(0); // which string
@@ -431,7 +434,7 @@ const Header = ({
           ) : (
             <Avatar
               fontSize={"46px"}
-              src="/avatar.png"
+              src={`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`}
               onClick={(e) => router.replace("/dashboard/profile")}
               cursor={"pointer"}
             />

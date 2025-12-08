@@ -23,6 +23,7 @@ import {
   useToast,
   VStack,
 } from "@chakra-ui/react";
+import axios from "axios";
 import _ from "lodash";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -36,6 +37,7 @@ import {
 } from "react-icons/io5";
 import { RxExit } from "react-icons/rx";
 import useSWR from "swr";
+import useSWRMutation from "swr/mutation";
 
 const avatarList = [
   "/p1.png",
@@ -102,10 +104,21 @@ const menuList = [
   // { title: "حسنات", icon: <BsReply />, link: "users" },
 ];
 
+const patchRequest = (url, { arg }) => {
+  return axios.patch(baseUrl + url, arg);
+};
+
 const RightSidebar = () => {
   const toast = useToast();
 
-  const { data: dataMe, isLoading: isLoadingMe } = useSWR(`user/client/me`);
+  const {
+    data: dataMe,
+    isLoading: isLoadingMe,
+    mutate: mutateMe,
+  } = useSWR(`user/client/me`);
+
+  const { trigger: triggerUpdateProfile, isLoading: isLoadingUpdateProfile } =
+    useSWRMutation(`user/client/update`, patchRequest);
 
   const { isOpen, onOpen, onClose } = useDisclosure();
 
@@ -116,6 +129,7 @@ const RightSidebar = () => {
   const [profileSelected, setProfileSelected] = useState("");
   const [fileSelected, setFileSelected] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
+  const [profileUrlImage, setProfileUrlImage] = useState("");
   const [profileSelectedActive, setProfileSelectedActive] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -219,7 +233,16 @@ const RightSidebar = () => {
         </Box>
       ),
     });
+    const data = await res.json();
+    triggerUpdateProfile({
+      username: dataMe?.data?.[0]?.username,
+      profile_image_url: data?.data?.file_name,
+    });
     onClose();
+    setIsEdit(false);
+    setPreviewUrl("");
+    setProfileSelected("");
+    mutateMe();
   };
 
   return (
@@ -274,6 +297,8 @@ const RightSidebar = () => {
                 bgColor={"#3646B3"}
                 borderRadius={"5px"}
                 leftIcon={<FaCheck />}
+                onClick={handleUpload}
+                isLoading={isLoading}
               >
                 ذخیره تغییرات
               </Button>
@@ -284,7 +309,12 @@ const RightSidebar = () => {
               height={"25px"}
               minW={"25px"}
               borderRadius={"5px"}
-              onClick={(e) => setIsEdit(!isEdit)}
+              onClick={(e) => {
+                setProfileUrlImage("");
+                setPreviewUrl("");
+                setProfileSelected("");
+                setIsEdit(!isEdit);
+              }}
             />
           </HStack>
         </HStack>
@@ -299,6 +329,10 @@ const RightSidebar = () => {
             height={"109"}
             width={"109"}
             onClick={(e) => handleClickProfile()}
+            src={
+              profileUrlImage ||
+              `https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`
+            }
           />
           {isEdit && (
             <IconButton
@@ -490,8 +524,10 @@ const RightSidebar = () => {
                   borderRadius={"10px"}
                   h={"48px"}
                   leftIcon={<FaCheck />}
-                  onClick={handleUpload}
-                  isLoading={isLoading}
+                  onClick={(e) => {
+                    setProfileUrlImage(previewUrl);
+                    onClose();
+                  }}
                 >
                   ذخیره در پروفایل
                 </Button>

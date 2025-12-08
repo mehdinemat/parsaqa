@@ -169,10 +169,6 @@ export default function Home({ children }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [setHoveredIndex]);
 
-  useEffect(() => {
-    console.log(useRouter);
-  }, [useRouter]);
-
   return (
     <MainLayout
       questionsRef={questionsRef}
