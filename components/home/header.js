@@ -133,6 +133,10 @@ const Header = ({
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
 
+  const [displayed, setDisplayed] = useState("");
+  const [index, setIndex] = useState(0); // which string
+  const [charIndex, setCharIndex] = useState(0);
+
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
 
   const { locale, asPath } = router;
