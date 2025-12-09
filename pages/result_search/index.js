@@ -1006,6 +1006,7 @@ const Index = ({
                                                 as="strong"
                                                 fontSize="17px"
                                                 fontWeight="700"
+                                                textAlign="justify"
                                                 {...props}
                                               />
                                             ),
@@ -1030,6 +1031,7 @@ const Index = ({
                                                 fontSize="20px"
                                                 fontWeight="400"
                                                 my={1}
+                                                textAlign="justify"
                                                 {...props}
                                               />
                                             ),
