@@ -1394,8 +1394,10 @@ const Index = ({
                         >
                           <HStack
                             height={"100%"}
-                            alignItems={"center"}
+                            alignItems={"end"}
+                            justifyContent={"end"}
                             paddingY={"3px"}
+                            w={"100%"}
                           >
                             <Tooltip
                               label="پاسخ معنایی با استفاده از هوش مصنوعی"
@@ -1416,13 +1418,13 @@ const Index = ({
                                 bgColor={"white"}
                                 w={{ base: "fit-content", md: "fit-content" }}
                                 height={{ base: "32px", md: "40px" }}
-                                width={{ base: "150px" }}
+                                width={{ base: "fit-content" }}
                                 fontSize={{ base: "12px", md: "17px" }}
                                 fontWeight={"700"}
                                 color={"white"}
                                 transform={`rotate(180deg)`}
                                 borderRadius="20px"
-                                icon={<IoSend color="#0A3B3F" />}
+                                icon={<IoSend color="#3646B3" />}
                                 onClick={(e) => handleAiResponse()}
                               />
                             </Tooltip>
