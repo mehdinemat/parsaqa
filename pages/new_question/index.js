@@ -178,8 +178,13 @@ const Index = () => {
       </Head>
 
       {!isUserLogin ? (
-        <Box h={"100%"} as={Container} maxW="container.sm">
-          <Center h={"100%"}>
+        <Box
+          minH={"200px"}
+          as={Container}
+          maxW="container.xl"
+          scrollSnapAlign="start"
+        >
+          <Center h={"100%"} scrollSnapAlign="start">
             <DontLogin />
           </Center>
         </Box>

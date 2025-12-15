@@ -2,7 +2,7 @@ import { Box, Button, HStack, Text } from "@chakra-ui/react";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-const dontLogin = ({redirectPath='/'}) => {
+const dontLogin = ({ redirectPath = "/" }) => {
   const router = useRouter();
   const { t } = useTranslation();
   return (
