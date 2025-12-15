@@ -396,6 +396,7 @@ const Header = ({
         <HStack align="center">
           {!isUserLogin ? (
             <HStack
+              zIndex={99}
               height={"60px"}
               width={"fit-content"}
               cursor="pointer"
