@@ -164,13 +164,13 @@ const Header = ({
   const recorderRef = useRef(null);
 
   const { trigger: uploadAudio, isMutating } = useSWRMutation(
-    "user/general/speech-to-text",
+    "user/asr",
     sendAudio,
     {
       onSuccess: (data) => {
         handleVoiceSearch(data?.data?.text);
       },
-    }
+    },
   );
 
   // const handleMicClick = async () => {
@@ -202,8 +202,9 @@ const Header = ({
     if (isRecording) return;
 
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const audioContext = new (window.AudioContext ||
-      window.webkitAudioContext)();
+    const audioContext = new (
+      window.AudioContext || window.webkitAudioContext
+    )();
     const recorder = new Recorder(audioContext);
 
     await recorder.init(stream);
@@ -265,8 +266,8 @@ const Header = ({
       locale == "en"
         ? texten[index]
         : locale == "ar"
-        ? textsar[index]
-        : texts[index];
+          ? textsar[index]
+          : texts[index];
 
     // finished typing this text
     if (charIndex > current.length) {
@@ -373,8 +374,8 @@ const Header = ({
                   {locale == "en"
                     ? t("header_english")
                     : locale == "fa"
-                    ? t("header_persian")
-                    : locale == "ar" && t("header_arabic")}
+                      ? t("header_persian")
+                      : locale == "ar" && t("header_arabic")}
                 </Text>
                 <IoIosArrowDown width="12px" fontSize="12px" />
               </HStack>
@@ -521,7 +522,7 @@ const Header = ({
                     h="35px"
                     onClick={() =>
                       handleProfileLink(
-                        isUserLogin ? "/dashboard/profile" : "/login"
+                        isUserLogin ? "/dashboard/profile" : "/login",
                       )
                     }
                   >
