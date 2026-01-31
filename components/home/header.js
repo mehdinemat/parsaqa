@@ -354,6 +354,7 @@ const Header = ({
 
           <Menu marginRight={{ base: "5px", md: "20px" }}>
             <MenuButton
+              zIndex={9999}
               px={4}
               py={2}
               transition="all 0.2s"
