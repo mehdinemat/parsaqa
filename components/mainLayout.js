@@ -185,8 +185,8 @@ const MainLayout = ({
       _.includes(router.asPath.toLowerCase(), "admin_dashboard")
         ? 2
         : _.includes(router.asPath.toLowerCase(), "dashboard")
-        ? 1
-        : 0
+          ? 1
+          : 0,
     );
   }, [router]);
 
@@ -482,7 +482,7 @@ const MainLayout = ({
                         h="35px"
                         onClick={() =>
                           handleProfileLink(
-                            isUserLogin ? "/dashboard/profile" : "/login"
+                            isUserLogin ? "/dashboard/profile" : "/login",
                           )
                         }
                       >
@@ -773,14 +773,14 @@ const MainLayout = ({
                       icon={<IoLocation color="#29CCCC" fontSize={"20px"} />}
                     />
                     <Text fontSize={"18px"} dir="ltr">
-                      0253 222 33 44
+                      09127520997
                     </Text>
                   </HStack>
                   <HStack>
                     <IconButton
                       icon={<IoCall color="#29CCCC" fontSize={"20px"} />}
                     />
-                    <Text fontSize={"18px"}>ParsaQa@info.com</Text>
+                    <Text fontSize={"18px"}>hamta.ai.company@gmail.com</Text>
                   </HStack>
 
                   <Grid

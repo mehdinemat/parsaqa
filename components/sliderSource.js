@@ -75,7 +75,7 @@ const SliderSource = ({
     dots: false,
     infinite: true,
     speed: 500,
-    slidesToShow: slidesToShow == 1 ? 1 : 5, // or 1 or 2
+    slidesToShow: slidesToShow == 1 ? 1 : 4, // or 1 or 2
     slidesToScroll: 2,
     rtl: false, // for RTL support,
     nextArrow: <NextArrow />,
@@ -161,6 +161,7 @@ const SliderSource = ({
                   </Text>
                 </VStack>
                 <Avatar
+                  objectFit={"contain"}
                   w="52px"
                   h="52px"
                   borderRadius={borderRadius}
