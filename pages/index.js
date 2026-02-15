@@ -189,6 +189,7 @@ export default function Home({ children }) {
         t={t}
         register={registerSearch}
         watchSearch={watchSearch}
+        setValue={setValueSearch}
         resetSearch={resetSearch}
         handleClickSearch={handleClickSearch}
         handleClickSemanticSearch={handleClickSemanticSearch}

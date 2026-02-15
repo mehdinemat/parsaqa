@@ -5,6 +5,7 @@ import {
   Center,
   chakra,
   Container,
+  Divider,
   Flex,
   HStack,
   Icon,
@@ -14,6 +15,7 @@ import {
   MenuButton,
   MenuItem,
   MenuList,
+  Portal,
   Spinner,
   Stack,
   Text,
@@ -29,7 +31,7 @@ import { useRouter } from "next/router";
 import React, { useEffect, useRef, useState } from "react";
 import CountUp from "react-countup";
 import { IoIosArrowDown } from "react-icons/io";
-import { IoMic, IoSearch } from "react-icons/io5";
+import { IoArrowBack, IoMic, IoSearch } from "react-icons/io5";
 import { TfiClose } from "react-icons/tfi";
 import Recorder from "recorder-js";
 import useSWRMutation from "swr/mutation";
@@ -59,6 +61,33 @@ const siteData = [
     t_title: "source",
   },
 ];
+
+const SuggestionList = {
+  rulings: [
+    "اگر کسی در نماز شک کند که رکعت سوم است یا چهارم، چه حکمی دارد؟",
+    "آیا روزه گرفتن برای فردی که مسافرت می‌رود واجب است یا باید افطار کند؟",
+    "شرایط صحیح بودن وضو چیست؟",
+    "اگر لباس نمازگزار نجس باشد ولی خبر نداشته باشد، حکم نماز چیست؟",
+  ],
+  beliefs: [
+    "اصول دین در مذهب شیعه کدام‌اند و چرا تقلید در آن‌ها جایز نیست؟",
+    "مفهوم امامت در اعتقاد شیعه چه جایگاهی دارد؟",
+    "چرا شیعیان به عصمت پیامبران و امامان معتقدند؟",
+    "تفاوت «عدل الهی» در اصول اعتقادی شیعه با برخی مکاتب دیگر اسلامی چیست؟",
+  ],
+  history: [
+    "مهم‌ترین وقایع دوران دعوت مخفیانه پیامبر اسلام چه بودند؟",
+    "پیمان عقبه اول و دوم چه نقشی در هجرت پیامبر به مدینه داشتند؟",
+    "چرا واقعه غدیر خم در تاریخ اسلام اهمیت ویژه‌ای دارد؟",
+    "صلح حدیبیه چه نتایجی برای گسترش اسلام داشت؟",
+  ],
+  family: [
+    "مهم‌ترین عوامل ایجاد تعارض بین زوجین چیست؟",
+    "چگونه می‌توان مهارت گفت‌وگوی سالم در خانواده را تقویت کرد؟",
+    "نقش همدلی در حل اختلافات خانوادگی چیست؟",
+    "مرزهای سالم (Boundaries) در روابط خانوادگی به چه معناست؟",
+  ],
+};
 
 const dataTranslate = {
   سوال: "question_count",
@@ -130,6 +159,7 @@ const Header = ({
   handleClickAiSearch,
   setIsUserLogin,
   isUserLogin,
+  setValue,
 }) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -139,6 +169,7 @@ const Header = ({
   const [displayed, setDisplayed] = useState("");
   const [index, setIndex] = useState(0); // which string
   const [charIndex, setCharIndex] = useState(0);
+  const [suggestion, setSuggestion] = useState("rulings");
 
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
 
@@ -736,7 +767,11 @@ const Header = ({
               minHeight={{ base: "57px", md: "89px" }}
               height={{ base: "57px", md: "89px" }}
               textIndent="5px"
-              placeholder={isRecording ? t("listening") : displayed}
+              placeholder={
+                isRecording
+                  ? t("listening")
+                  : "در میان هزاران پرسش و پاسخ جستجو کنید..."
+              }
               color="black"
               border="none"
               {...register("search")}
@@ -838,118 +873,158 @@ const Header = ({
                 </>
 
                 {/* } */}
+                <Menu>
+                  {({ isOpen }) => (
+                    <>
+                      <MenuButton
+                        as={Button}
+                        rightIcon={
+                          <Box
+                            transition="transform 0.25s ease"
+                            transform={
+                              isOpen ? "rotate(180deg)" : "rotate(0deg)"
+                            }
+                            display="flex"
+                            alignItems="center"
+                            mr={"10px"}
+                          >
+                            <IoIosArrowDown fontSize={"20px"} />
+                          </Box>
+                        }
+                        mr="10px"
+                        bgColor="#EBEDF8"
+                        color="#3646B3"
+                        borderRadius="10px"
+                        h="40px"
+                      >
+                        سوالات پیشنهادی
+                      </MenuButton>
+
+                      <Portal>
+                        <MenuList
+                          borderRadius="12px"
+                          zIndex={2000}
+                          width={{ base: "380px", md: "874px" }}
+                          bgColor="#EBEDF8"
+                          sx={{
+                            transform: "translate3d(65px, 3px, 0) !important",
+                          }}
+                        >
+                          <VStack align="stretch" px="10px" py="5px">
+                            <HStack w="100%" gap="12px">
+                              <Button
+                                h="40px"
+                                borderRadius="10px"
+                                w="100%"
+                                size="sm"
+                                bgColor={
+                                  suggestion === "rulings"
+                                    ? "#3646B3"
+                                    : "#3646B31A"
+                                }
+                                color={
+                                  suggestion === "rulings" ? "white" : "#3646B3"
+                                }
+                                onClick={() => setSuggestion("rulings")}
+                              >
+                                احکام
+                              </Button>
+
+                              <Button
+                                h="40px"
+                                borderRadius="10px"
+                                w="100%"
+                                size="sm"
+                                bgColor={
+                                  suggestion === "beliefs"
+                                    ? "#3646B3"
+                                    : "#3646B31A"
+                                }
+                                color={
+                                  suggestion === "beliefs" ? "white" : "#3646B3"
+                                }
+                                onClick={() => setSuggestion("beliefs")}
+                              >
+                                اعتقادات
+                              </Button>
+
+                              <Button
+                                h="40px"
+                                borderRadius="10px"
+                                w="100%"
+                                size="sm"
+                                bgColor={
+                                  suggestion === "history"
+                                    ? "#3646B3"
+                                    : "#3646B31A"
+                                }
+                                color={
+                                  suggestion === "history" ? "white" : "#3646B3"
+                                }
+                                onClick={() => setSuggestion("history")}
+                              >
+                                تاریخ و سیره
+                              </Button>
+
+                              <Button
+                                h="40px"
+                                borderRadius="10px"
+                                w="100%"
+                                size="sm"
+                                bgColor={
+                                  suggestion === "family"
+                                    ? "#3646B3"
+                                    : "#3646B31A"
+                                }
+                                color={
+                                  suggestion === "family" ? "white" : "#3646B3"
+                                }
+                                onClick={() => setSuggestion("family")}
+                              >
+                                مشاوره و خانواده
+                              </Button>
+                            </HStack>
+
+                            <Box mt="15px" px="10px">
+                              {SuggestionList?.[suggestion]?.map(
+                                (sug, index) => (
+                                  <VStack
+                                    key={sug}
+                                    w="100%"
+                                    alignItems="start"
+                                    cursor="pointer"
+                                    onClick={() => setValue("search", sug)}
+                                  >
+                                    <Text fontWeight="400" fontSize="16px">
+                                      {sug}
+                                    </Text>
+
+                                    {index <
+                                      SuggestionList[suggestion].length - 1 && (
+                                      <Divider
+                                        my="8px"
+                                        borderColor="#000"
+                                        opacity="0.1"
+                                      />
+                                    )}
+                                  </VStack>
+                                ),
+                              )}
+                            </Box>
+                          </VStack>
+                        </MenuList>
+                      </Portal>
+                    </>
+                  )}
+                </Menu>
               </Flex>
+
               <HStack
                 height={"100%"}
                 alignItems={"center"}
                 justifyContent={"end"}
                 paddingY={"5px"}
               >
-                {searchActive && (
-                  <Box
-                    height={"fit-content"}
-                    display={"flex"}
-                    flexDir={"row"}
-                    alignItems={"center"}
-                    gap={"5px"}
-                    bgColor={"#FFFFFF0D"}
-                    border={"1px"}
-                    borderColor={"#3646B3"}
-                    borderRadius={"10px"}
-                    padding={"5px"}
-                  >
-                    <Button
-                      leftIcon={
-                        <IoSearch
-                          fontSize={{ base: "1px", md: "20px" }}
-                          size={currentSize == "base" ? "14px" : "22px"}
-                          color="#3646B3"
-                        />
-                      }
-                      bgColor={"#3646B333"}
-                      color={"#081438"}
-                      borderRadius={"6px"}
-                      onClick={(e) => handleClickSearch()}
-                      fontSize={{ base: "6px", md: "14px" }}
-                      height={{ base: "22px", md: "30px" }}
-                      width={{ base: "50px", md: "auto" }}
-                    >
-                      معمولی
-                    </Button>
-                    <Button
-                      height={{ base: "22px", md: "30px" }}
-                      fontSize={{ base: "6px", md: "14px" }}
-                      borderRadius={"6px"}
-                      onClick={(e) => handleClickSemanticSearch()}
-                      leftIcon={
-                        <svg
-                          width={currentSize == "base" ? "13" : "17"}
-                          height={currentSize == "base" ? "13" : "18"}
-                          viewBox="0 0 17 18"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <path
-                            d="M15.5129 16.6387L12.0137 13.2129L15.5129 16.6387Z"
-                            fill="black"
-                          />
-                          <path
-                            d="M15.5129 16.6387L12.0137 13.2129"
-                            stroke="#3646B3"
-                            stroke-width="1.5"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          />
-                          <path
-                            d="M13.9003 8.745C13.9003 12.2326 11.0124 15.0598 7.45013 15.0598C3.88782 15.0598 1 12.2326 1 8.745C1 5.25742 3.88782 2.43018 7.45013 2.43018"
-                            stroke="#3646B3"
-                            stroke-width="1.5"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          />
-                          <path
-                            d="M11.1696 0.232422L11.61 2.01061C11.9087 3.21516 12.8889 4.15473 14.1454 4.44107L16.0003 4.86329L14.1454 5.28552C12.8889 5.57185 11.9087 6.51142 11.61 7.71597L11.1696 9.49416L10.7292 7.71597C10.4305 6.51142 9.45034 5.57185 8.1938 5.28552L6.33887 4.86329L8.1938 4.44107C9.45034 4.15473 10.4305 3.21516 10.7292 2.01061L11.1696 0.232422Z"
-                            fill="#3646B3"
-                          />
-                        </svg>
-                      }
-                      bgColor={"#3646B333"}
-                      color={"#081438"}
-                      width={{ base: "50px", md: "auto" }}
-                    >
-                      معنایی
-                    </Button>
-                  </Box>
-                )}
-                {!searchActive && (
-                  <Box
-                    height={"fit-content"}
-                    display={"flex"}
-                    flexDir={"row"}
-                    alignItems={"center"}
-                    gap={"5px"}
-                    bgColor={"#FFFFFF0D"}
-                    borderRadius={"10px"}
-                  >
-                    <Button
-                      w={{ base: "87px", md: "109px" }}
-                      height={{ base: "32px", md: "40px" }}
-                      color={"#3646B3"}
-                      borderRadius="8px"
-                      rightIcon={
-                        <IoSearch
-                          fontSize={{ base: "10px", md: "25px" }}
-                          size={currentSize == "base" ? "18px" : "25px"}
-                        />
-                      }
-                      fontSize={{ base: "12px", md: "14px" }}
-                      onClick={(e) => setSearchActive(true)}
-                      variant={"outline"}
-                    >
-                      جستجو
-                    </Button>
-                  </Box>
-                )}
                 <Tooltip
                   label="پاسخ معنایی با استفاده از هوش مصنوعی"
                   bgColor={"#D9D9D9"}
