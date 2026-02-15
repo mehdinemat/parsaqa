@@ -63,7 +63,7 @@ export default function ChatBot() {
       onSuccess: (data) => {
         setChatSession(data?.data?.data?.id);
       },
-    }
+    },
   );
 
   const handleSend = () => {
@@ -133,7 +133,7 @@ export default function ChatBot() {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify({ content: userMessage }),
-      }
+      },
     );
 
     if (!res.body) {
@@ -186,8 +186,8 @@ export default function ChatBot() {
             // update assistant message in history
             setChatHistory((prev) =>
               prev.map((msg) =>
-                msg.id === streamId ? { ...msg, content: botMessage } : msg
-              )
+                msg.id === streamId ? { ...msg, content: botMessage } : msg,
+              ),
             );
           }
 
@@ -211,8 +211,8 @@ export default function ChatBot() {
     const initial = Array.isArray(dataChat)
       ? dataChat
       : Array.isArray(dataChat?.chats)
-      ? dataChat.chats
-      : [];
+        ? dataChat.chats
+        : [];
     setChatHistory(initial);
   }, [dataChat]);
 

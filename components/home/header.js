@@ -899,7 +899,7 @@ const Header = ({
                           h={{ base: "32px", md: "40px" }}
                           fontSize={"12px"}
                         >
-                          سوالات پیشنهادی
+                          {t("suggested_questions")}
                         </MenuButton>
 
                         <Portal>
@@ -909,7 +909,7 @@ const Header = ({
                             width={{ base: "380px", md: "874px" }}
                             bgColor="#EBEDF8"
                             sx={{
-                              transform: `translate3d(${currentSize == "base" ? "35px" : currentSize == "md" ? "130px" : "65px"}, ${currentSize == "base" ? "0px" : "3px"}, 0) !important`,
+                              transform: `translate3d(${currentSize == "base" ? "50px" : currentSize == "md" ? "130px" : "65px"}, ${currentSize == "base" ? "0px" : "3px"}, 0) !important`,
                             }}
                           >
                             <VStack
