@@ -896,7 +896,8 @@ const Header = ({
                           bgColor="#EBEDF8"
                           color="#3646B3"
                           borderRadius="10px"
-                          h="40px"
+                          h={{ base: "32px", md: "40px" }}
+                          fontSize={"12px"}
                         >
                           سوالات پیشنهادی
                         </MenuButton>
@@ -908,13 +909,20 @@ const Header = ({
                             width={{ base: "380px", md: "874px" }}
                             bgColor="#EBEDF8"
                             sx={{
-                              transform: "translate3d(65px, 3px, 0) !important",
+                              transform: `translate3d(${currentSize == "base" ? "35px" : currentSize == "md" ? "130px" : "65px"}, ${currentSize == "base" ? "0px" : "3px"}, 0) !important`,
                             }}
                           >
-                            <VStack align="stretch" px="10px" py="5px">
-                              <HStack w="100%" gap="12px">
+                            <VStack
+                              align="stretch"
+                              px={{ base: "5px", md: "10px" }}
+                              py={{ base: "0px", md: "5px" }}
+                            >
+                              <HStack
+                                w="100%"
+                                gap={{ base: "5px", md: "12px" }}
+                              >
                                 <Button
-                                  h="40px"
+                                  h={{ base: "36px", md: "40px" }}
                                   borderRadius="10px"
                                   w="100%"
                                   size="sm"
@@ -929,12 +937,13 @@ const Header = ({
                                       : "#3646B3"
                                   }
                                   onClick={() => setSuggestion("rulings")}
+                                  fontSize={{ base: "12px", md: "12px" }}
                                 >
                                   احکام
                                 </Button>
 
                                 <Button
-                                  h="40px"
+                                  h={{ base: "36px", md: "40px" }}
                                   borderRadius="10px"
                                   w="100%"
                                   size="sm"
@@ -949,12 +958,13 @@ const Header = ({
                                       : "#3646B3"
                                   }
                                   onClick={() => setSuggestion("beliefs")}
+                                  fontSize={{ base: "12px", md: "12px" }}
                                 >
                                   اعتقادات
                                 </Button>
 
                                 <Button
-                                  h="40px"
+                                  h={{ base: "36px", md: "40px" }}
                                   borderRadius="10px"
                                   w="100%"
                                   size="sm"
@@ -969,12 +979,13 @@ const Header = ({
                                       : "#3646B3"
                                   }
                                   onClick={() => setSuggestion("history")}
+                                  fontSize={{ base: "12px", md: "12px" }}
                                 >
                                   تاریخ و سیره
                                 </Button>
 
                                 <Button
-                                  h="40px"
+                                  h={{ base: "36px", md: "40px" }}
                                   borderRadius="10px"
                                   w="100%"
                                   size="sm"
@@ -989,6 +1000,7 @@ const Header = ({
                                       : "#3646B3"
                                   }
                                   onClick={() => setSuggestion("family")}
+                                  fontSize={{ base: "12px", md: "12px" }}
                                 >
                                   مشاوره و خانواده
                                 </Button>
@@ -1004,7 +1016,10 @@ const Header = ({
                                       cursor="pointer"
                                       onClick={() => setValue("search", sug)}
                                     >
-                                      <Text fontWeight="400" fontSize="16px">
+                                      <Text
+                                        fontWeight="400"
+                                        fontSize={{ base: "12px", md: "16px" }}
+                                      >
                                         {sug}
                                       </Text>
 
