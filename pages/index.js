@@ -359,7 +359,7 @@ export default function Home({ children }) {
           <GridItem
             order={4}
             colSpan={{ md: 4 }}
-            w={"calc( 100% - 20px )"}
+            w={"calc( 100% - 60px )"}
             maxW={{ base: "calc( 100vw - 0px )", md: "100vw" }}
             whiteSpace="normal"
           >
