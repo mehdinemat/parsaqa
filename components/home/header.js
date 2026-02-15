@@ -887,7 +887,7 @@ const Header = ({
                               }
                               display="flex"
                               alignItems="center"
-                              mr={"110px"}
+                              mr={"10px"}
                             >
                               <IoIosArrowDown fontSize={"20px"} />
                             </Box>
