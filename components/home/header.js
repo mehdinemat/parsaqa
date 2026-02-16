@@ -189,6 +189,7 @@ const Header = ({
   const [recordingActive, setRecordingActive] = useState(false);
   const [showInput, setShowInput] = useState(false);
   const [loadingRecording, setLoadingRecording] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const audioContextRef = useRef(null);
   const streamRef = useRef(null);
@@ -608,7 +609,7 @@ const Header = ({
           alignItems={"center"}
           justifyContent={"center"}
           height={"100%"}
-          mt={{ base: "-80px", md: "-50px" }}
+          mt={{ base: isMenuOpen ? "-260px" : "-80px", md: "-50px" }}
         >
           <Text
             fontFamily="morabba"
@@ -622,6 +623,7 @@ const Header = ({
                 marginBottom: "40px",
               },
             }}
+            display={{ base: isMenuOpen ? "none" : "block", md: "block" }}
             textShadow={`
     0px -5px 13.4px #FFFFFF9E,
     0px 5px 11px #0000007D,
@@ -634,67 +636,69 @@ const Header = ({
             {t("home_parsa_header_title")}
           </Text>
 
-          <Box
-            display={{ base: "flex", md: "none" }}
-            w={{ base: "380px", md: "545px" }}
-            h={{ base: "101px", md: "127px" }}
-            flexDir={"column"}
-            borderRadius="13px"
-            position="relative"
-            bg="#FFFFFF12"
-            backdropFilter="blur(5px)"
-            padding={"15px"}
-            mb={"20px"}
-            // sx={{
-            //   overflow: "hidden", // ensures rounded corners
-            //   _before: {
-            //     content: '""',
-            //     position: "absolute",
-            //     inset: 0,
-            //     borderRadius: "13px",
-            //     padding: "0.7px", // border thickness
-            //     background:
-            //       "linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 36.54%, rgba(255, 255, 255, 0) 72.12%, rgba(255, 255, 255, 0.33) 100%)",
-            //     WebkitMask:
-            //       "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-            //     WebkitMaskComposite: "xor",
-            //     maskComposite: "exclude",
-            //     pointerEvents: "none",
-            //   },
-            // }}
-          >
-            <Text
-              color={"#76FFFF"}
-              wordBreak="break-word"
-              align={"justify"}
-              mb={"5px"}
-              fontSize={{ base: "6px", md: "10px" }}
-              fontFamily={"doran"}
+          {!isMenuOpen && (
+            <Box
+              display={{ base: "flex", md: "none" }}
+              w={{ base: "380px", md: "545px" }}
+              h={{ base: "101px", md: "127px" }}
+              flexDir={"column"}
+              borderRadius="13px"
+              position="relative"
+              bg="#FFFFFF12"
+              backdropFilter="blur(5px)"
+              padding={"15px"}
+              mb={"20px"}
+              // sx={{
+              //   overflow: "hidden", // ensures rounded corners
+              //   _before: {
+              //     content: '""',
+              //     position: "absolute",
+              //     inset: 0,
+              //     borderRadius: "13px",
+              //     padding: "0.7px", // border thickness
+              //     background:
+              //       "linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 36.54%, rgba(255, 255, 255, 0) 72.12%, rgba(255, 255, 255, 0.33) 100%)",
+              //     WebkitMask:
+              //       "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
+              //     WebkitMaskComposite: "xor",
+              //     maskComposite: "exclude",
+              //     pointerEvents: "none",
+              //   },
+              // }}
             >
-              {hadith?.Masoum?.MasoumTitle}:
-            </Text>
-            <Text
-              color={"#76FFFF"}
-              wordBreak="break-word"
-              align={"justify"}
-              mb={"15px"}
-              fontWeight={"700"}
-              fontSize={{ base: "9px", md: "14px" }}
-              fontFamily={"doran"}
-            >
-              {hadith?.Texts?.[0]?.HadithSimpleText}
-            </Text>
-            <Text
-              color={"#76FFFF"}
-              wordBreak="break-word"
-              align={"justify"}
-              fontWeight={"400"}
-              fontSize={{ base: "7px", md: "12px" }}
-              fontFamily={"doran"}
-            >
-              {hadith?.Texts?.[1]?.HadithSimpleText}
-            </Text>
-          </Box>
+              <Text
+                color={"#76FFFF"}
+                wordBreak="break-word"
+                align={"justify"}
+                mb={"5px"}
+                fontSize={{ base: "6px", md: "10px" }}
+                fontFamily={"doran"}
+              >
+                {hadith?.Masoum?.MasoumTitle}:
+              </Text>
+              <Text
+                color={"#76FFFF"}
+                wordBreak="break-word"
+                align={"justify"}
+                mb={"15px"}
+                fontWeight={"700"}
+                fontSize={{ base: "9px", md: "14px" }}
+                fontFamily={"doran"}
+              >
+                {hadith?.Texts?.[0]?.HadithSimpleText}
+              </Text>
+              <Text
+                color={"#76FFFF"}
+                wordBreak="break-word"
+                align={"justify"}
+                fontWeight={"400"}
+                fontSize={{ base: "7px", md: "12px" }}
+                fontFamily={"doran"}
+              >
+                {hadith?.Texts?.[1]?.HadithSimpleText}
+              </Text>
+            </Box>
+          )}
 
           <VStack
             mb={{ base: "20px", md: "45px" }}
@@ -854,7 +858,11 @@ const Header = ({
 
                 {/* } */}
                 {!isRecording && (
-                  <Menu>
+                  <Menu
+                    isOpen={isMenuOpen}
+                    onOpen={() => setIsMenuOpen(true)}
+                    onClose={() => setIsMenuOpen(false)}
+                  >
                     {({ isOpen }) => (
                       <>
                         <MenuButton
@@ -1136,23 +1144,6 @@ const Header = ({
             bg="#FFFFFF12"
             backdropFilter="blur(5px)"
             padding={"15px"}
-            // sx={{
-            //   overflow: "hidden", // ensures rounded corners
-            //   _before: {
-            //     content: '""',
-            //     position: "absolute",
-            //     inset: 0,
-            //     borderRadius: "13px",
-            //     padding: "0.7px", // border thickness
-            //     background:
-            //       "linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 36.54%, rgba(255, 255, 255, 0) 72.12%, rgba(255, 255, 255, 0.33) 100%)",
-            //     WebkitMask:
-            //       "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-            //     WebkitMaskComposite: "xor",
-            //     maskComposite: "exclude",
-            //     pointerEvents: "none",
-            //   },
-            // }}
           >
             <Text
               color={"#76FFFF"}
@@ -1207,20 +1198,6 @@ const Header = ({
                   p="5px"
                   backdropFilter="blur(4px)"
                   overflow="hidden"
-                  // _before={{
-                  //   content: '""',
-                  //   position: "absolute",
-                  //   inset: 0,
-                  //   borderRadius: "6px",
-                  //   padding: "0.7px", // stroke thickness
-                  //   background:
-                  //     "linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 36.54%, rgba(255, 255, 255, 0) 72.12%, rgba(255, 255, 255, 0.33) 100%)",
-                  //   WebkitMask:
-                  //     "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-                  //   WebkitMaskComposite: "xor",
-                  //   maskComposite: "exclude",
-                  //   pointerEvents: "none",
-                  // }}
                 >
                   <CountUp
                     start={0}
