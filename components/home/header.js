@@ -272,26 +272,6 @@ const Header = ({
     setRecordedBlob(null);
   };
 
-  const handleDownload = () => {
-    if (recordedBlob) {
-      const url = URL.createObjectURL(recordedBlob);
-      const a = document.createElement("a");
-      a.style.display = "none";
-      a.href = url;
-      a.download = "recording.wav";
-      document.body.appendChild(a);
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-  };
-
-  const handleUpload = async () => {
-    if (recordedBlob) {
-      await uploadAudio(recordedBlob);
-      setRecordedBlob(null); // Reset
-    }
-  };
-
   useEffect(() => {
     const current =
       locale == "en"
@@ -909,7 +889,7 @@ const Header = ({
                             width={{ base: "380px", md: "874px" }}
                             bgColor="#EBEDF8"
                             sx={{
-                              transform: `translate3d(${currentSize == "base" ? "50px" : currentSize == "md" ? "130px" : "65px"}, ${currentSize == "base" ? "0px" : "3px"}, 0) !important`,
+                              transform: `translate3d(${currentSize == "base" ? "30px" : currentSize == "md" ? "130px" : "65px"}, ${currentSize == "base" ? "0px" : "3px"}, 0) !important`,
                             }}
                           >
                             <VStack
