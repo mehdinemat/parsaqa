@@ -773,7 +773,7 @@ const MainLayout = ({
                       icon={<IoLocation color="#29CCCC" fontSize={"20px"} />}
                     />
                     <Text fontSize={"18px"} dir="ltr">
-                      09127520997
+                      09139751660
                     </Text>
                   </HStack>
                   <HStack>
