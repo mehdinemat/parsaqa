@@ -761,6 +761,7 @@ const Header = ({
               {...register("search")}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
+                   e.preventDefault();
                   handleAiResponse();
                 }
               }}
