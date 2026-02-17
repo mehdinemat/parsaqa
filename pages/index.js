@@ -260,7 +260,6 @@ export default function Home({ children }) {
                     >
                       {isValidating && (
                         <Center>
-                          {/* <Lottie animationData={animationData} loop={true} /> */}
                           <Spinner />
                         </Center>
                       )}
