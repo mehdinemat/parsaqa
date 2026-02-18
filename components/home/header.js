@@ -255,22 +255,38 @@ const Header = ({
     setLoadingRecording(true);
 
     const { blob } = await recorderRef.current.stop();
-    setRecordedBlob(blob);
 
+    // Stop mic
     streamRef.current.getTracks().forEach((track) => track.stop());
     setIsRecording(false);
 
     try {
-      const response = await uploadAudio(blob); // this sends it
-      console.log("Upload response:", response); // use this data in UI
-    } catch (err) {
-      setLoadingRecording(false);
-      console.error("Upload failed:", err);
-    }
+      const audioContext = audioContextRef.current;
+      const arrayBuffer = await blob.arrayBuffer();
 
-    setLoadingRecording(false);
-    // Optionally clear the blob
-    setRecordedBlob(null);
+      // Decode WAV (stereo → AudioBuffer)
+      const decodedBuffer = await audioContext.decodeAudioData(arrayBuffer);
+
+      // Force mono
+      const monoBuffer = audioContext.createBuffer(
+        1,
+        decodedBuffer.length,
+        decodedBuffer.sampleRate,
+      );
+      monoBuffer.copyToChannel(decodedBuffer.getChannelData(0), 0);
+
+      // Encode REAL mono WAV
+      const monoWavBlob = encodeMonoWav(monoBuffer);
+
+      // Upload ✅
+      const response = await uploadAudio(monoWavBlob);
+      console.log("Upload response:", response);
+    } catch (err) {
+      console.error("Upload failed:", err);
+    } finally {
+      setLoadingRecording(false);
+      setRecordedBlob(null);
+    }
   };
 
   useEffect(() => {
@@ -761,7 +777,7 @@ const Header = ({
               {...register("search")}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
-                   e.preventDefault();
+                  e.preventDefault();
                   handleAiResponse();
                 }
               }}
