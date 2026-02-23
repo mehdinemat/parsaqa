@@ -15,6 +15,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import RightSidebar from "../rightSidebar";
 import useSWR from "swr";
+import Head from "next/head";
 
 const Index = () => {
   const { t } = useTranslation();
@@ -23,8 +24,8 @@ const Index = () => {
 
   const isMobile = useBreakpointValue({ base: true, md: false });
 
-  const { data: dataComment, isLoading: isLoadingComment } = useSWR(
-    `user/client/my-actions?table_type=question&action_type=like`
+  const { data: dataLike, isLoading: isLoadingComment } = useSWR(
+    `user/client/my-actions?table_type=answer&action_type=like`,
   );
 
   return (
@@ -33,6 +34,10 @@ const Index = () => {
       isUserLogin={isUserLogin}
       setIsUserLogin={setIsUserLogin}
     >
+      <Head>
+        <title>{t("parsa")} | پسند ها</title>
+        <link rel="icon" href="/javbnet.png" />
+      </Head>
       {isMobile ? (
         <MobileUserPage />
       ) : (
@@ -69,7 +74,7 @@ const Index = () => {
                 p={"10px"}
                 bgColor={"#F3F3F3"}
                 borderRadius={"15px"}
-                height={"calc( 100vh - 70px )"}
+                height={"calc( 100vh - 110px )"}
               >
                 <GridItem
                   w={"100%"}
@@ -96,25 +101,22 @@ const Index = () => {
                         width={"90px"}
                         color={"#3646B3"}
                       >
-                        <option>حروف الفبا</option>
-                        <option>2</option>
-                        <option>3</option>
+                        <option>تعداد بازدید</option>
+                        <option>تعداد پسند</option>
                       </Select>
                     </HStack>
                   </HStack>
                   <Box
                     as={VStack}
                     w={"100%"}
-                    height={"calc( 100vh - 140px )"}
+                    height={"calc( 100vh - 160px )"}
                     padding={"10px"}
                     gap={"30px"}
                     overflowY={"auto"}
                   >
-                    <LikeCard />
-                    <LikeCard />
-                    <LikeCard />
-                    <LikeCard />
-                    <LikeCard />
+                    {dataLike?.data?.map((item) => (
+                      <LikeCard item={item} />
+                    ))}
                   </Box>
                 </GridItem>
               </Grid>
