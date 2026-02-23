@@ -11,6 +11,7 @@ import {
   Icon,
   IconButton,
   Image,
+  Link,
   Menu,
   MenuButton,
   MenuItem,
@@ -38,6 +39,7 @@ import Recorder from "recorder-js";
 import useSWRMutation from "swr/mutation";
 import { baseUrl } from "../lib/api";
 import { useUser } from "@/context/UserContext";
+import NextLink from "next/link";
 
 const siteData = [
   {
@@ -410,21 +412,27 @@ const Header = ({
         alignItems="center" // make sure children align properly
       >
         <HStack>
-          <Image
-            src="./headerquestionlogo.png"
-            width={{ base: "16px", md: "29px" }}
-            height={{ base: "23px", md: "42px" }}
-            ml={{ base: "0px", md: "5px" }}
-            onClick={(e) => router.push("/")}
-            cursor={"pointer"}
-          />
-          <Image
-            src="./headerparsalogo.png"
-            width={{ base: "56px", md: "100px" }}
-            height={{ base: "23px", md: "41px" }}
-            onClick={(e) => router.push("/")}
-            cursor={"pointer"}
-          />
+          <NextLink href="/" passHref>
+            <Link>
+              <Image
+                src="./headerquestionlogo.png"
+                width={{ base: "16px", md: "29px" }}
+                height={{ base: "23px", md: "42px" }}
+                ml={{ base: "0px", md: "5px" }}
+                cursor={"pointer"}
+              />
+            </Link>
+          </NextLink>
+          <NextLink href="/" passHref>
+            <Link>
+              <Image
+                src="/headerparsalogo.png"
+                width={{ base: "56px", md: "100px" }}
+                height={{ base: "23px", md: "41px" }}
+                cursor="pointer"
+              />
+            </Link>
+          </NextLink>
 
           <Menu marginRight={{ base: "5px", md: "20px" }}>
             <MenuButton
