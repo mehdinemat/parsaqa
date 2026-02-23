@@ -95,6 +95,7 @@ const Index = () => {
                       >
                         مرتب سازی براساس
                       </Text>
+
                       <Select
                         bgColor={"white"}
                         height={"40px"}
