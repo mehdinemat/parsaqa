@@ -59,7 +59,7 @@ const postRequest = (url, { arg: { id, ...data } }) => {
 };
 const postActionRequest = (
   url,
-  { arg: { table_id, table_type, type_param, content, ...data } }
+  { arg: { table_id, table_type, type_param, content, ...data } },
 ) => {
   return axios.post(
     baseUrl +
@@ -70,7 +70,7 @@ const postActionRequest = (
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
-    }
+    },
   );
 };
 
@@ -107,7 +107,7 @@ const Index = () => {
   const [translateType, setTranslateType] = useState(false);
 
   const [contentTest, setContentTest] = useState(
-    "لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرهنگ پیشرو در زبان فارسی ایجاد کرد، در این صورت می توان امید داشت که تمام و دشواری موجود در ارائه راهکارها، و شرایط سخت تایپ به پایان رسد و زمان مورد نیاز شامل حروفچینی ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرن گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی،"
+    "لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرهنگ پیشرو در زبان فارسی ایجاد کرد، در این صورت می توان امید داشت که تمام و دشواری موجود در ارائه راهکارها، و شرایط سخت تایپ به پایان رسد و زمان مورد نیاز شامل حروفچینی ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی، و فرن گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز، و کاربردهای متنوع با هدف بهبود ابزارهای کاربردی می باشد، کتابهای زیادی در شصت و سه درصد گذشته حال و آینده، شناخت فراوان جامعه و متخصصان را می طلبد، تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای علی الخصوص طراحان خلاقی،",
   );
 
   const { dataMe, isLoadingMe } = useUser();
@@ -173,7 +173,7 @@ const Index = () => {
                 input_lang: data?.data?.[answerPage]?.lang,
                 output_lang: locale,
               }),
-            }
+            },
           );
 
           if (!resTranslate.body) {
@@ -254,7 +254,7 @@ const Index = () => {
             body: JSON.stringify({
               content: data?.data?.[0]?.content,
             }),
-          }
+          },
         );
 
         if (!res.body) {
@@ -321,12 +321,12 @@ const Index = () => {
       },
       refreshInterval: false,
       revalidateOnFocus: false,
-    }
+    },
   );
 
   const { data: dataQuestionComment, isLoading: isLoadingComment } = useSWR(
     query?.id &&
-      `user/action?table_id=${query?.id}&table_type=question&type_param=comment`
+      `user/action?table_id=${query?.id}&table_type=question&type_param=comment`,
   );
   const {
     data: dataQuestionLike,
@@ -334,12 +334,12 @@ const Index = () => {
     mutate: mutateLike,
   } = useSWR(
     query?.id &&
-      `user/action?table_id=${query?.id}&table_type=question&type_param=like`
+      `user/action?table_id=${query?.id}&table_type=question&type_param=like`,
   );
 
   const { data: dataAnswerLike, mutate: mutateAnswerLike } = useSWR(
     dataQuestionAnswer?.data &&
-      `user/action?table_id=${dataQuestionAnswer?.data?.[0]?.id}&table_type=answer&type_param=like`
+      `user/action?table_id=${dataQuestionAnswer?.data?.[0]?.id}&table_type=answer&type_param=like`,
   );
 
   // const { data: dataQuestionSave, isLoading: isLoadingSave } = useSWR(
@@ -349,11 +349,11 @@ const Index = () => {
 
   const { data: dataQuestionSimilar, isLoading: isLoadingSimilar } = useSWR(
     dataQuestion?.data &&
-      `user/question/similar-questions?id=${dataQuestion?.data?.result?.[0]?.elastic_id}`
+      `user/question/similar-questions?id=${dataQuestion?.data?.result?.[0]?.elastic_id}`,
   );
 
   const is_like = dataAnswerLike?.data?.result?.find(
-    (like) => like?.user__username == dataMe?.data?.[0]?.username
+    (like) => like?.user__username == dataMe?.data?.[0]?.username,
   )?.id;
 
   const {
@@ -438,7 +438,7 @@ const Index = () => {
 
   const handleClickSearch = () => {
     router.push(
-      `/result_search?search=${watchSearch("search")}&search_type=search`
+      `/result_search?search=${watchSearch("search")}&search_type=search`,
     );
   };
 
@@ -480,14 +480,14 @@ const Index = () => {
     router.push(`/question_answer/${id}`);
   };
   const { data: dataSource, error: errorSource } = useSWR(
-    "user/source?size=10"
+    "user/source?size=10",
   );
 
   const handleClickSource = (source) => {
     router.replace(
       `/questions?source=${
         dataSource?.data?.find((it) => it?.fa_source_name == source)?.id
-      }`
+      }`,
     );
   };
 
@@ -520,8 +520,8 @@ const Index = () => {
   useEffect(() => {
     console.log(
       dataAnswerLike?.data?.result?.find(
-        (like) => like?.user__username == dataMe?.data?.[0]?.username
-      )?.id
+        (like) => like?.user__username == dataMe?.data?.[0]?.username,
+      )?.id,
     );
   }, [dataMe, dataAnswerLike]);
 
@@ -726,7 +726,7 @@ const Index = () => {
                                   onClick={(e) =>
                                     window.open(
                                       `http://${dataQuestionAnswer?.data?.[answerPage]?.source_link}`,
-                                      "_blank"
+                                      "_blank",
                                     )
                                   }
                                 >
@@ -788,13 +788,13 @@ const Index = () => {
                                   >
                                     {cat?.name}
                                   </Text>
-                                )
+                                ),
                               )}
                               {/* empty box to balance layout if needed */}
                             </HStack>
                           </Box>
 
-                          {dataQuestionAnswer?.data?.[answerPage]?.lang !=
+                          {/* {dataQuestionAnswer?.data?.[answerPage]?.lang !=
                             locale && (
                             <HStack>
                               <svg
@@ -834,7 +834,7 @@ const Index = () => {
                                   : t("original_translation")}
                               </Button>
                             </HStack>
-                          )}
+                          )} */}
 
                           <Collapse startingHeight={80} in={showMore}>
                             <Text
@@ -910,7 +910,7 @@ const Index = () => {
                                             "like",
                                             dataQuestionAnswer?.data?.[
                                               answerPage
-                                            ]?.id
+                                            ]?.id,
                                           );
                                     }}
                                   >
@@ -956,7 +956,7 @@ const Index = () => {
                                   >
                                     {moment(
                                       dataQuestionAnswer?.data?.[answerPage]
-                                        ?.created_at
+                                        ?.created_at,
                                     ).format("jYYYY/jMM/jDD")}
                                   </Text>
                                 </Flex>

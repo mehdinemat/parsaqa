@@ -173,7 +173,7 @@ const Index = ({
       `${filters?.order_by ? `&order_by=${filters.order_by}` : ""}` +
       `&model_name=${filters?.model || ""}` +
       `${sourceParams}`,
-    fetcherWithTiming
+    fetcherWithTiming,
   );
 
   const getKey = (pageIndex, previousPageData) => {
@@ -216,11 +216,11 @@ const Index = ({
 
   const { trigger: triggerLike, isLoading: isLoadingLike } = useSWRMutation(
     isUserLogin && `user/chat/`,
-    postRequest1
+    postRequest1,
   );
 
   const { data: dataHistory, isLoading: isLoadingHistory } = useSWR(
-    isUserLogin && `user/chat/session`
+    isUserLogin && `user/chat/session`,
   );
 
   const { data: dataSessionChat, isLoading: isLoadingSessionChat } = useSWR(
@@ -230,7 +230,7 @@ const Index = ({
       onSuccess: (data) => {
         setChatHistory(data?.data?.chats?.reverse());
       },
-    }
+    },
   );
 
   const { trigger: triggerSession } = useSWRMutation(
@@ -286,7 +286,7 @@ const Index = ({
               content: filters?.search,
               ...(metaData ? { metadata: metaData } : {}),
             }),
-          }
+          },
         );
 
         if (!res.body) {
@@ -337,8 +337,8 @@ const Index = ({
 
                 setChatHistory((prev) =>
                   prev.map((msg) =>
-                    msg.id === streamId ? { ...msg, content: botMessage } : msg
-                  )
+                    msg.id === streamId ? { ...msg, content: botMessage } : msg,
+                  ),
                 );
 
                 setAiMessage(botMessage);
@@ -351,8 +351,8 @@ const Index = ({
               if (parsed.done) {
                 setChatHistory((prev) =>
                   prev.map((msg) =>
-                    msg.id === streamId ? { ...msg, is_like: "null" } : msg
-                  )
+                    msg.id === streamId ? { ...msg, is_like: "null" } : msg,
+                  ),
                 );
                 setChatDone(true);
                 done = true;
@@ -367,7 +367,7 @@ const Index = ({
         // clear botStream state if you don’t need it
         setBotStream("");
       },
-    }
+    },
   );
 
   const handleSubmit = async (type = "") => {
@@ -421,7 +421,7 @@ const Index = ({
           content: filters?.search,
           ...(metaData ? { metadata: metaData } : {}),
         }),
-      }
+      },
     );
 
     if (!res.body) {
@@ -474,8 +474,8 @@ const Index = ({
             // update assistant message in history
             setChatHistory((prev) =>
               prev.map((msg) =>
-                msg.id === streamId ? { ...msg, content: botMessage } : msg
-              )
+                msg.id === streamId ? { ...msg, content: botMessage } : msg,
+              ),
             );
           }
 
@@ -544,7 +544,7 @@ const Index = ({
         body: JSON.stringify({
           messages: [{ content: filters?.search, role: "user" }],
         }),
-      }
+      },
     );
 
     if (!res.body) {
@@ -594,8 +594,8 @@ const Index = ({
             botMessage += parsed.chunk;
             setChatHistory((prev) =>
               prev.map((msg) =>
-                msg.id === streamId ? { ...msg, content: botMessage } : msg
-              )
+                msg.id === streamId ? { ...msg, content: botMessage } : msg,
+              ),
             );
             setAiMessage(botMessage);
           }
@@ -603,8 +603,8 @@ const Index = ({
           if (parsed.done) {
             setChatHistory((prev) =>
               prev.map((msg) =>
-                msg.id === streamId ? { ...msg, is_like: "null" } : msg
-              )
+                msg.id === streamId ? { ...msg, is_like: "null" } : msg,
+              ),
             );
             setChatDone(true);
             done = true;
@@ -679,7 +679,7 @@ const Index = ({
       return;
     }
     setChatHistory((prev) =>
-      prev.map((msg) => (msg.id === id ? { ...msg, is_like: like } : msg))
+      prev.map((msg) => (msg.id === id ? { ...msg, is_like: like } : msg)),
     );
     triggerLike({ is_like: like, id: chatSession });
   };
@@ -721,7 +721,7 @@ const Index = ({
           {t(
             filters?.search_type != "search"
               ? "semantic_search_results_for"
-              : "literal_search_results_for"
+              : "literal_search_results_for",
           )}{" "}
           :{filters?.search}
         </title>
@@ -917,7 +917,7 @@ const Index = ({
                                     {item?.title
                                       ? `${item?.title?.slice(
                                           0,
-                                          showHistory ? 10 : 20
+                                          showHistory ? 10 : 20,
                                         )}...`
                                       : "بدون نام"}
                                   </Text>
@@ -1079,7 +1079,7 @@ const Index = ({
                                         >
                                           <Stack>
                                             <HStack gap={"15px"}>
-                                              <Button
+                                              {/* <Button
                                                 bgColor={"#DFE3FF"}
                                                 color={"#3646B3"}
                                                 borderRadius={"18px"}
@@ -1101,7 +1101,7 @@ const Index = ({
                                                 }
                                               >
                                                 {t("a_deeper_review")}
-                                              </Button>
+                                              </Button> */}
                                               <Button
                                                 onClick={(e) =>
                                                   copyToClipboard(chat?.content)
@@ -1265,7 +1265,7 @@ const Index = ({
                                                 onClick={(e) =>
                                                   handleLikeChat(
                                                     false,
-                                                    chat?.id
+                                                    chat?.id,
                                                   )
                                                 }
                                               >
