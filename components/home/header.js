@@ -1198,7 +1198,7 @@ const Header = ({
                     }
                     onClick={(e) => handleAiResponse()}
                   >
-                    پاسخ هوش‌مصنوعی
+                    {t("ai_response")}
                   </Button>
                 </Tooltip>
               </HStack>

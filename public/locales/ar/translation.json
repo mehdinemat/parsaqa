@@ -1,5 +1,5 @@
 {
-  "home_parsa_header_title": "بارسا؛ شبكة ذكية للأسئلة والأجوبة الدينية",
+  "home_parsa_header_title": "جواب‌نت؛ شبكة ذكية للأسئلة والأجوبة الدينية",
   "about": "السلام",
   "header_products": "المنتجات",
   "header_users": "المستخدمون",
@@ -11,8 +11,8 @@
   "search": "بحث...",
   "just_search": "بحث",
   "artificial_intelligence_answer": "إجابة الذكاء الاصطناعي",
-  "footer_parsa_info": "بارسا هو محرك بحث لأسئلة وأجوبة العلوم الإسلامية بلغات مختلفة من مصادر موثوقة، يهدف إلى زيادة معرفة المستخدمين وتسهيل وصولهم المنظّم إلى الأسئلة والأجوبة الدينية.",
-  "parsa": "بارسا",
+  "footer_parsa_info": "جواب‌نت هو محرك بحث لأسئلة وأجوبة العلوم الإسلامية بلغات مختلفة من مصادر موثوقة، يهدف إلى زيادة معرفة المستخدمين وتسهيل وصولهم المنظّم إلى الأسئلة والأجوبة الدينية.",
+  "parsa": "جواب‌نت",
   "privacy_policy": "سياسة الخصوصية",
   "terms_of_use": "شروط الاستخدام",
   "contact_us": "اتصل بنا",
@@ -35,7 +35,7 @@
   "views": "الآراء",
   "related_questions1": "الأسئلة ذات الصلة",
   "submit_a_comment": "إرسال تعليق",
-  "results_between_query_questions": "نتائج بين أسئلة بارسا",
+  "results_between_query_questions": "نتائج بين أسئلة جواب‌نت",
   "a_deeper_review": "مراجعة أعمق",
   "copy": "نسخ",
   "it_was_useful": "كان مفيداً",
@@ -65,7 +65,7 @@
   "ask_your_question": "اطرح سؤالك",
   "question_sources": "مصادر الأسئلة",
   "hadith_of_the_day": "حديث اليوم",
-  "parsa_supporters": "داعمـو بارسا",
+  "parsa_supporters": "داعمـو جواب‌نت",
   "reference": "المرجع",
   "source": "المصدر",
   "lang": "اللغة",
@@ -158,5 +158,9 @@
   "new_password": "كلمة مرور جديدة",
   "send": "إرسال",
   "open_in_same_page": "فتح في نفس الصفحة",
-  "open_in_new_tab": "فتح في صفحة جديدة"
+  "open_in_new_tab": "فتح في صفحة جديدة",
+  "write_title": "اكتب عنوانا...",
+  "select": "خيار",
+  "continue_the_conversation": "مواصلة المحادثة",
+  "ai_response": "استجابة الذكاء الاصطناعي"
 }
