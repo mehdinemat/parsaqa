@@ -29,6 +29,7 @@ import {
   UnorderedList,
   useDisclosure,
   useOutsideClick,
+  useToast,
   VStack,
 } from "@chakra-ui/react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -112,6 +113,8 @@ const MainLayout = ({
   const [isOpen2, setIsOpen2] = useState(false);
 
   const [showMenu, setShowMenu] = useState(false);
+
+  const toast = useToast();
 
   const router = useRouter();
   const { locale, asPath, query } = router;
@@ -219,6 +222,49 @@ const MainLayout = ({
     localStorage.removeItem("token");
     setIsUserLogin(false);
     router.replace("/");
+    toast({
+      position: "top",
+      duration: 3000,
+      isClosable: true,
+      render: () => (
+        <Box
+          bg="#2EB8B8"
+          color="white"
+          p={4}
+          borderRadius="50px"
+          height={"52px"}
+          width={"250px"}
+        >
+          <HStack alignItems={"center"} justifyContent={"center"}>
+            <svg
+              width="27"
+              height="26"
+              viewBox="0 0 27 26"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M21.1614 18V11.3333C21.1614 7.24 18.9748 3.81333 15.1614 2.90667V2C15.1614 0.893333 14.2548 0 13.1481 0C12.0414 0 11.1614 0.893333 11.1614 2V2.90667C7.33476 3.81333 5.16143 7.22667 5.16143 11.3333V18L3.42809 19.72C2.58809 20.56 3.17476 22 4.36143 22H21.9214C23.1081 22 23.7081 20.56 22.8681 19.72L21.1614 18ZM13.1481 26C14.6148 26 15.8148 24.8 15.8148 23.3333H10.4814C10.4814 24.0406 10.7624 24.7189 11.2625 25.219C11.7626 25.719 12.4409 26 13.1481 26ZM6.18809 2.97333C6.74809 2.46667 6.76143 1.6 6.2281 1.06667C5.98295 0.822738 5.65261 0.683601 5.30682 0.678626C4.96102 0.67365 4.62682 0.803225 4.37476 1.04C2.04777 3.16142 0.510454 6.0104 0.0147613 9.12C-0.105239 9.93333 0.521428 10.6667 1.34809 10.6667C1.98809 10.6667 2.54809 10.2 2.65476 9.56C3.04769 7.026 4.29427 4.7022 6.18809 2.97333ZM21.9614 1.04C21.4281 0.546667 20.6014 0.56 20.0948 1.06667C19.5614 1.6 19.5881 2.45333 20.1348 2.96C21.9748 4.65333 23.2681 6.96 23.6681 9.54667C23.7614 10.1867 24.3214 10.6533 24.9748 10.6533C25.7881 10.6533 26.4281 9.92 26.2948 9.10667C25.7881 5.94667 24.2281 3.13333 21.9614 1.04Z"
+                fill="white"
+              />
+            </svg>
+            <Text
+              textShadow="
+                0px 1px 3px #00000026,
+                0px 5px 5px #00000021,
+                0px 11px 7px #00000014,
+                0px 20px 8px #00000005,
+                0px 31px 9px #00000000
+              "
+              fontSize={"17px"}
+              fontWeight={"800"}
+            >
+              خروج
+            </Text>
+          </HStack>
+        </Box>
+      ),
+    });
   };
 
   useEffect(() => {
