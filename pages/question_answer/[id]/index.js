@@ -1029,22 +1029,28 @@ const Index = () => {
                         colSpan={"3"}
                         height={{ base: "auto", md: "456px" }}
                       >
-                        {!isUserLogin ? (
-                          <DontLogin redirectPath={router.asPath} />
-                        ) : (
-                          <VStack
-                            w={"100%"}
-                            alignItems={"start"}
-                            mt={"0px"}
-                            h={"100%"}
+                        <VStack
+                          w={"100%"}
+                          alignItems={"start"}
+                          mt={"0px"}
+                          h={"100%"}
+                        >
+                          <Text
+                            fontSize={{ base: "16px", md: "28px" }}
+                            fontWeight={"800"}
+                            fontFamily={"morabba"}
+                            mb={"10px"}
                           >
-                            <Text
-                              fontSize={{ base: "16px", md: "28px" }}
-                              fontWeight={"800"}
-                              fontFamily={"morabba"}
-                            >
-                              {t("you_can_answer_this_question")}
-                            </Text>
+                            {t("you_can_answer_this_question")}
+                          </Text>
+                          {!isUserLogin ? (
+                            <DontLogin
+                              redirectPath={router.asPath}
+                              title={
+                                "برای پاسخ به این سوال، ابتدا در سایت ورود/ثبت‌نام کنید."
+                              }
+                            />
+                          ) : (
                             <VStack
                               w={"100%"}
                               h={"fit-content"}
@@ -1053,7 +1059,6 @@ const Index = () => {
                               bgColor={"#EBEDF8"}
                               borderRadius={"10px"}
                               p={"12px"}
-                              mt={"10px"}
                             >
                               <Textarea
                                 w={"100%"}
@@ -1177,9 +1182,9 @@ const Index = () => {
                                 </Button>
                               </HStack>
                             </VStack>
-                            {/* <QuestionAnswerCard handleSubmitAnswer={handleSubmitAnswer} handleAddAnswer={handleAddAnswer} isMutatingQuestionAnswer={isMutatingQuestionAnswer} registerAnswer={registerAnswer} t={t} /> */}
-                          </VStack>
-                        )}
+                          )}
+                          {/* <QuestionAnswerCard handleSubmitAnswer={handleSubmitAnswer} handleAddAnswer={handleAddAnswer} isMutatingQuestionAnswer={isMutatingQuestionAnswer} registerAnswer={registerAnswer} t={t} /> */}
+                        </VStack>
                       </GridItem>
                       <GridItem
                         colSpan={{ base: 3, md: 2 }}

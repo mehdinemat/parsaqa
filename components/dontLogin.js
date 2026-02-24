@@ -2,7 +2,7 @@ import { Box, Button, HStack, Text } from "@chakra-ui/react";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-const dontLogin = ({ redirectPath = "/" }) => {
+const dontLogin = ({ redirectPath = "/", title = "" }) => {
   const router = useRouter();
   const { t } = useTranslation();
   return (
@@ -25,11 +25,11 @@ const dontLogin = ({ redirectPath = "/" }) => {
           fontSize={{ base: "10px", md: "20px" }}
         >
           {" "}
-          {t("to_continue_the_conversation_log_in_to_your_account")}
+          {title || t("to_continue_the_conversation_log_in_to_your_account")}
         </Text>
         <Button
           color={"white"}
-          bgColor={"#00D2A1"}
+          bgColor={"#23D9D7"}
           borderRadius={"10px"}
           h={{ base: "25px", md: "50px" }}
           fontSize={{ base: "9", md: "18px" }}
