@@ -19,6 +19,7 @@ import {
   Spinner,
   Stack,
   Text,
+  Textarea,
   useBreakpointValue,
   useToast,
   VStack,
@@ -990,55 +991,37 @@ const Index = () => {
 
                       <Divider mt={"20px"} borderColor={"gray.200"} />
                     </Box>
-                    {!isUserLogin ? (
-                      <DontLogin redirectPath={router.asPath} />
-                    ) : (
-                      <VStack w={"100%"} alignItems={"start"} mt={"40px"}>
-                        <Text
-                          fontSize={{ base: "16px", md: "22px" }}
-                          fontWeight={"600"}
-                        >
-                          {t("you_can_answer_this_question")}
-                        </Text>
-                        <HStack
-                          w={"100%"}
-                          as="form"
-                          onSubmit={handleSubmitAnswer(handleAddAnswer)}
-                        >
-                          <Input
-                            w={"100%"}
-                            borderRadius={"10px"}
-                            height={{ base: "35px", md: "61px" }}
-                            placeholder={t("writing_text")}
-                            border={"1px"}
-                            borderColor={"#A3A3A3"}
-                            bgColor={"#FBFBFB"}
-                            {...registerAnswer("content")}
-                          />
-                          <Button
-                            isLoading={isMutatingQuestionAnswer}
-                            bgColor={"#F9C96D"}
-                            borderRadius={"10px"}
-                            color={"black"}
-                            width={{ base: "72px", md: "220px" }}
-                            height={{ base: "32px", md: "61px" }}
-                            fontWeight={"700"}
-                            fontSize={{ base: "10px", md: "18px" }}
-                            type="submit"
-                          >
-                            {" "}
-                            {t("submit_answer")}
-                          </Button>
-                        </HStack>
-                        {/* <QuestionAnswerCard handleSubmitAnswer={handleSubmitAnswer} handleAddAnswer={handleAddAnswer} isMutatingQuestionAnswer={isMutatingQuestionAnswer} registerAnswer={registerAnswer} t={t} /> */}
-                      </VStack>
-                    )}
+                    <HStack w={"100%"} justifyContent={"space-between"}>
+                      <Text
+                        fontSize={{ base: "20px", md: "33px" }}
+                        fontWeight={"800"}
+                        color={"#333333"}
+                        fontFamily={"morabba"}
+                      >
+                        {t("views")}
+                      </Text>
+                      <Text
+                        fontWeight={"700"}
+                        fontSize={"12px"}
+                        color="#3646B3"
+                        cursor={"pointer"}
+                        onClick={(e) => router.push("/references")}
+                      >
+                        {/* {t("show_all")} */}
+                      </Text>
+                    </HStack>
+                    <CommentCard
+                      t={t}
+                      handleAddAction={handleAddAction}
+                      id={dataQuestionAnswer?.data?.[answerPage]?.id}
+                    />
+
                     <Grid
                       templateColumns={{
                         base: "repeat(1, 1fr)",
                         md: "repeat(5, 1fr)",
                       }}
-                      mt={{ base: "20px", md: "90px" }}
+                      mt={{ base: "20px", md: "30px" }}
                       gap={"25px"}
                       w={"100%"}
                     >
@@ -1046,30 +1029,157 @@ const Index = () => {
                         colSpan={"3"}
                         height={{ base: "auto", md: "456px" }}
                       >
-                        <HStack w={"100%"} justifyContent={"space-between"}>
-                          <Text
-                            fontSize={{ base: "20px", md: "33px" }}
-                            fontWeight={"800"}
-                            color={"#333333"}
-                            fontFamily={"morabba"}
+                        {!isUserLogin ? (
+                          <DontLogin redirectPath={router.asPath} />
+                        ) : (
+                          <VStack
+                            w={"100%"}
+                            alignItems={"start"}
+                            mt={"0px"}
+                            h={"100%"}
                           >
-                            {t("views")}
-                          </Text>
-                          <Text
-                            fontWeight={"700"}
-                            fontSize={"12px"}
-                            color="#3646B3"
-                            cursor={"pointer"}
-                            onClick={(e) => router.push("/references")}
-                          >
-                            {/* {t("show_all")} */}
-                          </Text>
-                        </HStack>
-                        <CommentCard
-                          t={t}
-                          handleAddAction={handleAddAction}
-                          id={dataQuestionAnswer?.data?.[answerPage]?.id}
-                        />
+                            <Text
+                              fontSize={{ base: "16px", md: "28px" }}
+                              fontWeight={"800"}
+                              fontFamily={"morabba"}
+                            >
+                              {t("you_can_answer_this_question")}
+                            </Text>
+                            <VStack
+                              w={"100%"}
+                              h={"fit-content"}
+                              as="form"
+                              onSubmit={handleSubmitAnswer(handleAddAnswer)}
+                              bgColor={"#EBEDF8"}
+                              borderRadius={"10px"}
+                              p={"12px"}
+                              mt={"10px"}
+                            >
+                              <Textarea
+                                w={"100%"}
+                                borderRadius={"10px"}
+                                height={{ base: "35px", md: "61px" }}
+                                placeholder={t("writing_text")}
+                                border={"1px"}
+                                borderColor={"#A3A3A3"}
+                                bgColor={"#FBFBFB"}
+                                {...registerAnswer("content")}
+                                minH={"136px"}
+                              />
+                              <HStack
+                                w={"100%"}
+                                alignItems={"start"}
+                                mt={"10px"}
+                                gap={"35px"}
+                              >
+                                <VStack alignItems={"start"} w={"100%"}>
+                                  <Text fontSize={"14px"} fontWeight={"700"}>
+                                    موضوع سوال خود را وارد کنید
+                                  </Text>
+                                  <Input
+                                    bgColor={"white"}
+                                    h={"40px"}
+                                    placeholder="نوشتن موضوع..."
+                                  />
+                                </VStack>
+                                <VStack alignItems={"start"} w={"100%"}>
+                                  <Text fontSize={"14px"} fontWeight={"700"}>
+                                    مرجع تقلید یا منبع مورد نظر خود را انتخاب
+                                    کنید (اختیاری)
+                                  </Text>
+                                  <Input
+                                    bgColor={"white"}
+                                    h={"40px"}
+                                    placeholder="انتخاب مرجع"
+                                  />
+                                </VStack>
+                              </HStack>
+                              <HStack w={"100%"} mt={"12px"}>
+                                <VStack w={"100%"} gap={"5px"}>
+                                  <HStack w={"100%"}>
+                                    <Box
+                                      bgColor={"#3646B3"}
+                                      w={"16px"}
+                                      h={"16px"}
+                                      as={Stack}
+                                      alignItems={"center"}
+                                      justifyContent={"center"}
+                                      borderRadius={"50%"}
+                                    >
+                                      <svg
+                                        width="2"
+                                        height="9"
+                                        viewBox="0 0 2 9"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                      >
+                                        <path
+                                          d="M0.833333 0C0.999094 0 1.15806 0.0658479 1.27527 0.183058C1.39249 0.300268 1.45833 0.45924 1.45833 0.625V5.625C1.45833 5.79076 1.39249 5.94973 1.27527 6.06694C1.15806 6.18415 0.999094 6.25 0.833333 6.25C0.667573 6.25 0.508602 6.18415 0.391392 6.06694C0.274182 5.94973 0.208333 5.79076 0.208333 5.625V0.625C0.208333 0.45924 0.274182 0.300268 0.391392 0.183058C0.508602 0.0658479 0.667573 0 0.833333 0ZM0.833333 8.95833C1.05435 8.95833 1.26631 8.87054 1.42259 8.71426C1.57887 8.55798 1.66667 8.34601 1.66667 8.125C1.66667 7.90399 1.57887 7.69203 1.42259 7.53574C1.26631 7.37946 1.05435 7.29167 0.833333 7.29167C0.61232 7.29167 0.400358 7.37946 0.244078 7.53574C0.0877975 7.69203 0 7.90399 0 8.125C0 8.34601 0.0877975 8.55798 0.244078 8.71426C0.400358 8.87054 0.61232 8.95833 0.833333 8.95833Z"
+                                          fill="white"
+                                        />
+                                      </svg>
+                                    </Box>
+                                    <Text
+                                      color={"#3646B3"}
+                                      fontWeight={"500"}
+                                      fontSize={"12px"}
+                                    >
+                                      برای سوال خود 1 الی 4 موضوع می‌توانید
+                                      انتخاب کنید
+                                    </Text>
+                                  </HStack>
+                                  <HStack w={"100%"}>
+                                    <Box
+                                      bgColor={"#3646B3"}
+                                      w={"16px"}
+                                      h={"16px"}
+                                      as={Stack}
+                                      alignItems={"center"}
+                                      justifyContent={"center"}
+                                      borderRadius={"50%"}
+                                    >
+                                      <svg
+                                        width="2"
+                                        height="9"
+                                        viewBox="0 0 2 9"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                      >
+                                        <path
+                                          d="M0.833333 0C0.999094 0 1.15806 0.0658479 1.27527 0.183058C1.39249 0.300268 1.45833 0.45924 1.45833 0.625V5.625C1.45833 5.79076 1.39249 5.94973 1.27527 6.06694C1.15806 6.18415 0.999094 6.25 0.833333 6.25C0.667573 6.25 0.508602 6.18415 0.391392 6.06694C0.274182 5.94973 0.208333 5.79076 0.208333 5.625V0.625C0.208333 0.45924 0.274182 0.300268 0.391392 0.183058C0.508602 0.0658479 0.667573 0 0.833333 0ZM0.833333 8.95833C1.05435 8.95833 1.26631 8.87054 1.42259 8.71426C1.57887 8.55798 1.66667 8.34601 1.66667 8.125C1.66667 7.90399 1.57887 7.69203 1.42259 7.53574C1.26631 7.37946 1.05435 7.29167 0.833333 7.29167C0.61232 7.29167 0.400358 7.37946 0.244078 7.53574C0.0877975 7.69203 0 7.90399 0 8.125C0 8.34601 0.0877975 8.55798 0.244078 8.71426C0.400358 8.87054 0.61232 8.95833 0.833333 8.95833Z"
+                                          fill="white"
+                                        />
+                                      </svg>
+                                    </Box>
+                                    <Text
+                                      color={"#3646B3"}
+                                      fontWeight={"500"}
+                                      fontSize={"12px"}
+                                    >
+                                      اگر از مرجع تقلید یا منبع خاصی میخواهید
+                                      پاسخ دریافت کنید آن را انتخاب کنید.
+                                    </Text>
+                                  </HStack>
+                                </VStack>
+                                <Button
+                                  isLoading={isMutatingQuestionAnswer}
+                                  bgColor={"#F9C96D"}
+                                  borderRadius={"10px"}
+                                  color={"black"}
+                                  width={{ base: "72px", md: "220px" }}
+                                  height={{ base: "32px", md: "36px" }}
+                                  fontWeight={"700"}
+                                  fontSize={{ base: "10px", md: "18px" }}
+                                  type="submit"
+                                >
+                                  {" "}
+                                  {t("submit_answer")}
+                                </Button>
+                              </HStack>
+                            </VStack>
+                            {/* <QuestionAnswerCard handleSubmitAnswer={handleSubmitAnswer} handleAddAnswer={handleAddAnswer} isMutatingQuestionAnswer={isMutatingQuestionAnswer} registerAnswer={registerAnswer} t={t} /> */}
+                          </VStack>
+                        )}
                       </GridItem>
                       <GridItem
                         colSpan={{ base: 3, md: 2 }}
@@ -1115,6 +1225,7 @@ const Index = () => {
                             flexDirection="column"
                             overflowY="auto"
                             onSubmit={handleSubmitAnswer(handleAddAnswer)}
+                            mt={"10px"}
                           >
                             {/* Scrollable area: calculate height dynamically */}
                             <VStack
@@ -1146,11 +1257,6 @@ const Index = () => {
                                         {item?.content}
                                       </Text>
                                     </HStack>
-                                    {/* <Divider orientation="vertical" />
-                                    <VStack w="100%" justifyContent="end" flex={1} alignItems={'start'} fontSize={'12px'} fontWeight={'400'}>
-                                      <Text whiteSpace={'nowrap'} color="#999999" lineHeight={'192%'}>5 پاسخ</Text>
-                                      <Text whiteSpace={'nowrap'} color="#999999" lineHeight={'192%'}>اسلام کوئست</Text>
-                                    </VStack> */}
                                   </HStack>
                                 ))}
                             </VStack>
