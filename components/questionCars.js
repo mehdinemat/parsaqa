@@ -67,6 +67,7 @@ const QuestionCard = ({
             whiteSpace="normal"
             lineHeight={"tall"}
             textAlign={"justify"}
+            fontWeight={'700'}
           >
             {data?.content?.slice(0, limit ? 150 : data?.content?.length)}
           </Text>
@@ -88,6 +89,7 @@ const QuestionCard = ({
                     color={"#999999"}
                     w={"fit-content"}
                     whiteSpace={"nowrap"}
+                    fontWeight={'300'}
                   >
                     {data?.source}
                   </Text>
@@ -115,7 +117,7 @@ const QuestionCard = ({
                     alignItems="center"
                     justifyContent="center"
                     fontSize="14px"
-                    fontWeight="100"
+                    fontWeight="300"
                     borderRadius="5px"
                     fontStyle="light"
                     px="8px"
@@ -151,7 +153,7 @@ const QuestionCard = ({
                 />
               </svg>
 
-              <Text fontSize={"12px"} w={"max-content"}>
+              <Text fontSize={"12px"} w={"max-content"} fontWeight={'300'}>
                 {data?.like_count}
                 {t("like")}
               </Text>
@@ -159,7 +161,7 @@ const QuestionCard = ({
 
             <HStack color={"#999999"}>
               <IoEyeOutline fontSize={"20px"} />
-              <Text fontSize={"12px"} w={"max-content"}>
+              <Text fontSize={"12px"} w={"max-content"} fontWeight={'300'}>
                 {data?.view_count} {t("view")}
               </Text>
             </HStack>
@@ -183,7 +185,7 @@ const QuestionCard = ({
                 />
               </svg>
 
-              <Text fontSize={"12px"} w={"max-content"}>
+              <Text fontSize={"12px"} w={"max-content"} fontWeight={'300'}>
                 {data?.answer_count} {t("answer")}
               </Text>
             </HStack>

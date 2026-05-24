@@ -9,6 +9,27 @@ export const getTheme = (language) => {
       direction: isFa ? "rtl" : "rtl",
       styles: {
         global: {
+           "@font-face": [
+        {
+          fontFamily: "iransans",
+          src: "url('/fonts/iransans/IRANSansXFaNum-Light.otf') format('truetype')",
+          fontStyle: "normal",
+          fontWeight: 300,
+          fontDisplay: "swap",
+        },{
+          fontFamily: "iransans",
+          src: "url('/fonts/iransans/IRANSansXFaNum-Bold.otf') format('truetype')",
+          fontStyle: "normal",
+          fontWeight: 700,
+          fontDisplay: "swap",
+        },{
+          fontFamily: "iransans",
+          src: "url('/fonts/iransans/IRANSansXFaNum-DemiBold.otf') format('truetype')",
+          fontStyle: "normal",
+          fontWeight: 600,
+          fontDisplay: "swap",
+        },
+      ],
           html: {
             fontSize: "14px",
           },
