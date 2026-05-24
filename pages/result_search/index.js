@@ -160,21 +160,21 @@ const Index = ({
           .join("")
       : "";
 
-  const {
-    data: dataQuestionSearch1,
-    error: errorQuestionSearch,
-    isLoading: isLoadingQuestionSearch1,
-  } = useSWR(
-    `user/question/search?page=${page}` +
-      `&type=${
-        filters?.search_type == "semantic_search" ? "semantic" : "lexical"
-      }&query=${filters?.search || ""}` +
-      `&lang=${locale}` +
-      `${filters?.order_by ? `&order_by=${filters.order_by}` : ""}` +
-      `&model_name=${filters?.model || ""}` +
-      `${sourceParams}`,
-    fetcherWithTiming,
-  );
+  // const {
+  //   data: dataQuestionSearch1,
+  //   error: errorQuestionSearch,
+  //   isLoading: isLoadingQuestionSearch1,
+  // } = useSWR(
+  //   `user/question/search?page=${page}` +
+  //     `&type=${
+  //       filters?.search_type == "semantic_search" ? "semantic" : "lexical"
+  //     }&query=${filters?.search || ""}` +
+  //     `&lang=${locale}` +
+  //     `${filters?.order_by ? `&order_by=${filters.order_by}` : ""}` +
+  //     `&model_name=${filters?.model || ""}` +
+  //     `${sourceParams}`,
+  //   fetcherWithTiming,
+  // );
 
   const getKey = (pageIndex, previousPageData) => {
     // stop if no more data
@@ -209,10 +209,7 @@ const Index = ({
   const items = dataQuestionSearch?.data?.data ?? [];
   const count = items.length;
 
-  const visibleItems = items.slice(0, 5);
 
-  const scaleBase = 0.9; // smallest card size
-  const scaleStep = 0.02;
 
   const { trigger: triggerLike, isLoading: isLoadingLike } = useSWRMutation(
     isUserLogin && `user/chat/`,

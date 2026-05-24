@@ -317,7 +317,7 @@ const Header = ({
     const timeout = setTimeout(() => {
       setDisplayed(current.slice(0, charIndex));
       setCharIndex(charIndex + 1);
-    }, 40); // typing speed
+    }, 400); // typing speed
 
     return () => clearTimeout(timeout);
   }, [charIndex, index]);
@@ -718,23 +718,6 @@ const Header = ({
               backdropFilter="blur(5px)"
               padding={"15px"}
               mb={"20px"}
-              // sx={{
-              //   overflow: "hidden", // ensures rounded corners
-              //   _before: {
-              //     content: '""',
-              //     position: "absolute",
-              //     inset: 0,
-              //     borderRadius: "13px",
-              //     padding: "0.7px", // border thickness
-              //     background:
-              //       "linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 36.54%, rgba(255, 255, 255, 0) 72.12%, rgba(255, 255, 255, 0.33) 100%)",
-              //     WebkitMask:
-              //       "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-              //     WebkitMaskComposite: "xor",
-              //     maskComposite: "exclude",
-              //     pointerEvents: "none",
-              //   },
-              // }}
             >
               <Text
                 color={"#76FFFF"}
@@ -927,7 +910,6 @@ const Header = ({
                   )}
                 </>
 
-                {/* } */}
                 {!isRecording && (
                   <Menu
                     isOpen={isMenuOpen}

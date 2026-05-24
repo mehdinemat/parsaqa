@@ -34,7 +34,6 @@ import {
   useQueryParams,
   withDefault,
 } from "use-query-params";
-import animationData from "../public/animations/loading.json";
 import ResultSearch from "./result_search";
 const Lottie = dynamic(() => import("lottie-react"), {
   ssr: false,
@@ -69,7 +68,6 @@ export default function Home({ children }) {
 
   const { t } = useTranslation();
 
-  const [showMenu, setShowMenu] = useState(false);
   const questionsRef = useRef(null);
 
   const {
@@ -87,7 +85,7 @@ export default function Home({ children }) {
 
     return `user/question?lang=${locale}&page=${pageIndex + 1}${
       categoryId ? `&categories__id=${categoryId}` : ""
-    }${filters?.tag ? `&tags__id=${filters?.tag}` : ""}`;
+    }${filters?.tag ? `&tags__id=${filters?.tag}` : ""}&size=40`;
   };
 
   const { data, size, setSize, error, isLoading, isValidating } =
@@ -209,7 +207,6 @@ export default function Home({ children }) {
         className="questions"
         ref={questionsRef}
       >
-        {/* {isUserLogin && <ChatBot />} */}
         <Grid
           templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(4, 1fr)" }}
           templateAreas={{
@@ -274,19 +271,7 @@ export default function Home({ children }) {
                         >
                           {t("view_more")}
                         </Button>
-                        {/* <Button
-                        height={"32px"}
-                        width={"178px"}
-                        bgColor={"#3646B31A"}
-                        color={"#3646B3"}
-                        variant={"outline"}
-                        borderRadius={"15px"}
-                        fontSize={"16px"}
-                        onClick={(e) => router.push("/new_question")}
-                        isDisabled={isValidating}
-                      >
-                        سوال خود را بپرسید
-                      </Button> */}
+                      
                       </HStack>
                     </Stack>
                   </VStack>
@@ -307,7 +292,6 @@ export default function Home({ children }) {
                     >
                       {isValidating && (
                         <Center>
-                          {/* <Lottie animationData={animationData} loop={true} /> */}
                           <Spinner />
                         </Center>
                       )}
@@ -322,19 +306,7 @@ export default function Home({ children }) {
                         >
                           {t("view_more")}
                         </Button>
-                        {/* <Button
-                        height={"32px"}
-                        width={"178px"}
-                        bgColor={"#3646B31A"}
-                        color={"#3646B3"}
-                        variant={"outline"}
-                        borderRadius={"15px"}
-                        fontSize={"16px"}
-                        onClick={(e) => router.push("/new_question")}
-                        isDisabled={isValidating}
-                      >
-                        سوال خود را بپرسید
-                      </Button> */}
+                   
                       </HStack>
                     </Stack>
                   </VStack>
@@ -358,7 +330,7 @@ export default function Home({ children }) {
           <GridItem
             order={4}
             colSpan={{ md: 4 }}
-            w={"calc( 100% - 60px )"}
+            w={"calc( 100% - 0px )"}
             maxW={{ base: "calc( 100vw - 0px )", md: "100vw" }}
             whiteSpace="normal"
           >
