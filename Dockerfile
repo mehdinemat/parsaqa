@@ -4,13 +4,15 @@ WORKDIR /app
 
 COPY yarn.lock package.json ./
 
-RUN yarn install
+RUN npm config set registry https://npm.devneeds.ir
+
+RUN npm install
 
 COPY . /app
 
-RUN yarn build
+RUN npm run build
 
 EXPOSE 3000
 
-CMD ["yarn", "start"]
+CMD ["npm", "run", "start"]
 
