@@ -4,15 +4,13 @@ WORKDIR /app
 
 COPY yarn.lock package.json ./
 
-RUN npm config set registry https://mirrors.pardisco.co/npm
-
-RUN npm install
+RUN yarn install
 
 COPY . /app
 
-RUN npm run build
+RUN yarn build
 
 EXPOSE 3000
 
-CMD ["npm", "run", "start"]
+CMD ["yarn", "start"]
 
