@@ -335,6 +335,7 @@ const Index = () => {
       `user/action?table_id=${dataQuestionAnswer?.data?.[0]?.id}&table_type=answer&type_param=like`,
   );
 
+ 
   // const { data: dataQuestionSave, isLoading: isLoadingSave } = useSWR(
   //   query?.id &&
   //   `user/action?table_id=${query?.id}&table_type=question&type_param=save_message`
@@ -411,6 +412,7 @@ const Index = () => {
         mutateLike();
       },
     });
+
   const {
     trigger: triggerAddLike,
     isLoading: isLoadingAddLike,
@@ -458,6 +460,7 @@ const Index = () => {
       });
     }
   };
+
   const handleUpdateAction = (action_id) => {
     setLike(!like);
     triggerUpdateLike({
@@ -585,7 +588,7 @@ const Index = () => {
                             lineHeight={"taller"}
                             textAlign={"justify"}
                             fontSize={{ base: "16px", md: "22px" }}
-                            fontWeight={"700"}
+                            fontWeight={"500"}
                           >
                             {dataQuestion?.data?.result?.[0]?.content}
                           </Text>

@@ -1192,6 +1192,16 @@ const Header = ({
             flexDir={"column"}
             w={{ base: "380px", md: "545px" }}
             h={{ base: "101px", md: "127px" }}
+              sx={{
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    '&::-webkit-scrollbar': {
+      display: 'none',
+    },
+    /* Hide scrollbar for IE, Edge and Firefox */
+    msOverflowStyle: 'none',  // IE and Edge
+    scrollbarWidth: 'none',   // Firefox
+  }}
+            overflowY={'auto'}
             borderRadius="13px"
             position="relative"
             bg="#FFFFFF12"
