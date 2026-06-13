@@ -167,6 +167,8 @@ export default function Home({ children }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [setHoveredIndex]);
 
+   const shouldLockScroll = !filters?.search;
+
   return (
     <MainLayout
       questionsRef={questionsRef}
@@ -174,6 +176,7 @@ export default function Home({ children }) {
       watchSearch={watchSearch}
       setIsUserLogin={setIsUserLogin}
       isUserLogin={isUserLogin}
+      lockScroll={shouldLockScroll}
     >
       <Head>
         <title>

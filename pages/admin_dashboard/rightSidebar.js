@@ -53,7 +53,7 @@ const avatarList = [
 ];
 
 const menuList = [
-  { title: "داشبورد", icon: <RiDashboard3Line />, link: "questions" },
+  { title: "داشبورد", icon: <RiDashboard3Line />, link: "dashboard" },
   { title: "سوالات", icon: <FaQuestion />, link: "questions" },
   { title: "پاسخ ها", icon: <Icon as={BsReply} transform="scaleX(-1)" />, link: "answers" },
   { title: "کاربران", icon: <HiOutlineUsers />, link: "questions" },
@@ -101,18 +101,18 @@ const RightSidebar = () => {
   };
 
   const handleClickLink = (link) => {
-    router.push(`/dashboard/${link}`);
+    router.push(`/admin_dashboard/${link}`);
   };
 
   const handleClickProfile = () => {
-    router.replace("/dashboard/profile");
+    router.replace("/admin_dashboard/profile");
   };
 
   const handleClickFollowing = () => {
-    router.push(`/dashboard/followings`);
+    router.push(`/admin_dashboard/followings`);
   };
   const handleClickFollower = () => {
-    router.push(`/dashboard/followers`);
+    router.push(`/admin_dashboard/followers`);
   };
 
   const getImageFile = async (url) => {
@@ -157,8 +157,7 @@ const RightSidebar = () => {
           color="white"
           p={4}
           borderRadius="50px"
-          height={"52px"}
-          width={"250px"}
+          width={"263px"}
         >
           <HStack alignItems={"center"} justifyContent={"center"}>
             <svg
@@ -212,7 +211,7 @@ const RightSidebar = () => {
       padding={"10px"}
       pt={"10px"}
       bgColor={"#3646B3"}
-      height={"calc( 100vh - 100px )"}
+      height={"calc( 100vh - 50px )"}
     >
       <HStack w={'100%'} justifyContent={'space-between'} mt={'10px'}>
         <Image src="/bg_admin_dashboard.png" w={'105px'} h={'43px'}/>

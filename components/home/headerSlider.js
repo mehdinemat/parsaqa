@@ -104,7 +104,7 @@ const [activeIndex, setActiveIndex] = useState(0);
             <Text color="white" fontFamily={'morabba'} fontSize={'32px'} fontWeight={'700'} textAlign={'end'}>ترجمه هوشمند</Text>
           <Text color="white" fontFamily={'morabba'} textAlign={'end'}>{item}</Text>
           </VStack>
-          <Image src="/h_1.png" position={'absolute'} right={'-90px'} top={'0px'} w={'250px'}/>
+          <Image src="/h_1.png" position={'absolute'} right={'-10px'} top={'20px'} w={'150px'} transform={'rotate(10deg)'}/>
         </Box>
       </Box>
     ))}

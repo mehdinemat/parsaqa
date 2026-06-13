@@ -109,12 +109,14 @@ const MainLayout = ({
   questionsRef,
   menuDefault = false,
   setIsUserLogin,
-  isUserLogin,
+  isUserLogin,lockScroll
 }) => {
   const { t } = useTranslation();
   const [isOpen2, setIsOpen2] = useState(false);
 
   const [showMenu, setShowMenu] = useState(false);
+
+  
 
   const toast = useToast();
 
@@ -220,6 +222,20 @@ const MainLayout = ({
     return () => container.removeEventListener("scroll", handleScroll);
   }, []);
 
+     useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    if (lockScroll) {
+      container.style.overflowY = "hidden";
+      container.style.height = "100vh";
+    } else {
+      container.style.overflowY = "scroll";
+      container.style.height = "100vh";
+    }
+  }, [lockScroll]);
+
+
   const handleExit = () => {
     localStorage.removeItem("token");
     setIsUserLogin(false);
@@ -311,8 +327,8 @@ const MainLayout = ({
         alignItems={"start"}
         overflowY={"scroll"}
         ref={scrollContainerRef}
-        scrollSnapType="y mandatory"
-        scrollBehavior="smooth"
+        // scrollSnapType="y mandatory"
+        // scrollBehavior="smooth"
       >
         {/* Main content area */}
         <VStack
