@@ -1,5 +1,5 @@
 import PhoneInput from "@/components/base/PhoneInput";
-import { baseUrl } from "@/components/lib/api";
+import { baseUrl, baseUrlUser } from "@/components/lib/api";
 import {
   Box,
   Button,
@@ -27,8 +27,12 @@ const Lottie = dynamic(() => import("lottie-react"), {
 });
 
 const postRequest = (url, { arg }) => {
-  return axios.post(baseUrl + url, arg);
+  return axios.post(baseUrlUser + url, arg);
 };
+
+const fetchUser= (url )=>{
+  return axios.get(baseUrlUser + url)
+}
 
 const Index = () => {
   const { t } = useTranslation();
@@ -43,7 +47,7 @@ const redirectPath = router.query.redirect || "/"
   const { register, setValue, getValues, handleSubmit } = useForm();
 
   const { trigger, isLoading, isMutating } = useSWRMutation(
-    "user/auth",
+    "user/auth/login", 
     postRequest,
     {
       onSuccess: (data) => {
@@ -77,7 +81,7 @@ const redirectPath = router.query.redirect || "/"
       setPhoneError(true);
       return;
     }
-    trigger({ ...e, username: fullNumber });
+    trigger({ ...e, phone_number: fullNumber });
   };
 
   const handleClickRegister = () => {

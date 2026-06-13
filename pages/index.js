@@ -9,6 +9,7 @@ import {
   HStack,
   Spinner,
   Stack,
+  Text,
   useBreakpointValue,
   VStack,
 } from "@chakra-ui/react";
@@ -90,7 +91,7 @@ export default function Home({ children }) {
 
   const { data, size, setSize, error, isLoading, isValidating } =
     useSWRInfinite(getKey, null, { keepPreviousData: true });
-
+  console.log(data?.flatMap((page) => page?.data?.result))
   const questions = data ? data?.flatMap((page) => page?.data?.result) : [];
 
   const { data: dataGeneral, error: errorGeneral } = useSWR("user/general");

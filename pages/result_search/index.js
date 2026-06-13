@@ -202,7 +202,7 @@ const Index = ({
   } = useSWRInfinite(getKey, null, { keepPreviousData: true });
 
   const questions = dataQuestionSearch
-    ? dataQuestionSearch?.flatMap((page) => page?.data)
+    ? dataQuestionSearch?.flatMap((page) => page?.data?.result)
     : [];
 
   const offset = 20;
@@ -272,7 +272,7 @@ const Index = ({
         setInput("");
 
         const res = await fetch(
-          `https://parsa.api.t.etratnet.ir/user/chat/${data?.data?.data?.id}?project_name=parsaqa`,
+          `https://dev.parsa.api.t.etratnet.ir/user/chat/${data?.data?.data?.id}?project_name=parsaqa`,
           {
             method: "POST",
             headers: {
@@ -405,7 +405,7 @@ const Index = ({
 
     // make request
     const res = await fetch(
-      `https://parsa.api.t.etratnet.ir/user/chat/${chatSession}?project_name=parsaqa${
+      `https://parsa.api.t.etratnet.ir/api/user/chat/${chatSession}?project_name=parsaqa${
         type == "deep" ? `&always_search=false&deeper_search=true` : ""
       }`,
       {
@@ -1567,6 +1567,7 @@ const Index = ({
                 </HStack>
               ) : (
                 <>
+                {console.log(questions)}
                   <VStack display={{ base: "none", md: "flex" }} w={"100%"}>
                     {questions?.map((item, index) => (
                       <QuestionCard
