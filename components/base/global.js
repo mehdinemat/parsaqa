@@ -28,6 +28,15 @@ export const Fonts = ({ lang }) => (
         
         font-display: swap;
       }
+
+         @font-face {
+        font-family: 'morabba';
+        src: url('/fonts/moraba/Morabba-Bold.ttf') format('truetype');
+        font-weight: 700;
+        font-style: normal;
+        
+        font-display: swap;
+      }
       
            @font-face {
         font-family: 'iransans';

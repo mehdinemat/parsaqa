@@ -40,6 +40,8 @@ import useSWRMutation from "swr/mutation";
 import { baseUrl } from "../lib/api";
 import { useUser } from "@/context/UserContext";
 import NextLink from "next/link";
+import SliderProduct from "../product/slider";
+import HeaderSlider from "./headerSlider";
 
 const siteData = [
   {
@@ -1187,17 +1189,17 @@ const Header = ({
             </HStack>
           </VStack>
 
-          <Box
+          <HeaderSlider/>
+
+          {/* <Box
             display={{ base: "none", md: "flex" }}
             flexDir={"column"}
             w={{ base: "380px", md: "545px" }}
             h={{ base: "101px", md: "127px" }}
               sx={{
-    /* Hide scrollbar for Chrome, Safari and Opera */
     '&::-webkit-scrollbar': {
       display: 'none',
     },
-    /* Hide scrollbar for IE, Edge and Firefox */
     msOverflowStyle: 'none',  // IE and Edge
     scrollbarWidth: 'none',   // Firefox
   }}
@@ -1239,8 +1241,8 @@ const Header = ({
             >
               {hadith?.Texts?.[1]?.HadithSimpleText}
             </Text>
-          </Box>
-          <HStack
+          </Box> */}
+          {/* <HStack
             as={Center}
             justifyContent="center"
             w="fit-content"
@@ -1271,7 +1273,6 @@ const Header = ({
                     onStart={() => console.log("Started! 💨")}
                   >
                     {({ countUpRef, start }) => {
-                      // Automatically start count on mount
                       useEffect(() => {
                         start();
                       }, [start]);
@@ -1299,10 +1300,9 @@ const Header = ({
                   </Text>
                 </VStack>
 
-                {/* Only add divider if it's not the last item */}
               </React.Fragment>
             ))}
-          </HStack>
+          </HStack> */}
         </VStack>
         <Box
           as={VStack}
