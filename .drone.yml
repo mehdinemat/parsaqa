@@ -8,7 +8,7 @@ trigger:
     - custom
   branch:
     - main
-    - develop1
+    - develop
 
 clone:
   disable: true
@@ -33,7 +33,7 @@ steps:
     commands:
       - cd ${DRONE_REPO_NAME}/
       - |
-        if [ "$DRONE_BRANCH" = "develop1" ]; then
+        if [ "$DRONE_BRANCH" = "develop" ]; then
           echo "$DEV_ENV_FILE" > .env
           CNAME="${DRONE_REPO_NAME}-dev"
           PORT=3333
@@ -58,7 +58,7 @@ steps:
       - cd ${DRONE_REPO_NAME}/
 
       - |
-        if [ "$DRONE_BRANCH" = "develop1" ]; then
+        if [ "$DRONE_BRANCH" = "develop" ]; then
           echo "$DEV_ENV_FILE" > .env
           CNAME="${DRONE_REPO_NAME}-dev"
           PORT=3333
