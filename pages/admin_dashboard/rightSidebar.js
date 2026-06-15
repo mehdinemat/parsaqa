@@ -55,7 +55,7 @@ const avatarList = [
 const menuList = [
   { title: "داشبورد", icon: <RiDashboard3Line />, link: "dashboard" },
   { title: "سوالات", icon: <FaQuestion />, link: "questions" },
-  { title: "پاسخ ها", icon: <Icon as={BsReply} transform="scaleX(-1)" />, link: "answers" },
+  { title: "تیکت ها", icon: <Icon as={BsReply} transform="scaleX(-1)" />, link: "tickets" },
   { title: "کاربران", icon: <HiOutlineUsers />, link: "questions" },
  
   // { title: "حسنات", icon: <BsReply />, link: "users" },
