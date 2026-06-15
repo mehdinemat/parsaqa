@@ -1,5 +1,5 @@
 import PhoneInput from "@/components/base/PhoneInput";
-import { baseUrl } from "@/components/lib/api";
+import { baseUrl, baseUrlUser } from "@/components/lib/api";
 import {
   Box,
   Button,
@@ -27,7 +27,7 @@ const Lottie = dynamic(() => import("lottie-react"), {
 });
 
 const postRequest = (url, { arg }) => {
-  return axios.post(baseUrl + url, arg);
+  return axios.post(baseUrlUser + url, arg);
 };
 
 const Index = () => {

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { CiSearch } from "react-icons/ci";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/router";
+import { TfiClose } from "react-icons/tfi";
 
 const SideHeader = ({showMenu , menuDefault ,showInput , setShowInput  , inputRef ,registerSearch ,handleClickSearch , isUserLogin , dataMe , isOpen2 , setIsOpen2 , handleExit}) => {
 

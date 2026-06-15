@@ -1,4 +1,4 @@
-import { baseUrl } from "@/components/lib/api";
+import { baseUrl, baseUrlUser } from "@/components/lib/api";
 import {
   Box,
   Button,
@@ -23,7 +23,7 @@ const Lottie = dynamic(() => import("lottie-react"), {
 });
 
 const patchRequest = (url, { arg }) => {
-  return axios.patch(baseUrl + url, arg);
+  return axios.patch(baseUrlUser + url, arg);
 };
 
 const Index = () => {
@@ -33,9 +33,8 @@ const Index = () => {
 
   const router = useRouter();
   const { register, setValue, getValues, handleSubmit } = useForm();
-
   const { trigger, isLoading, isMutating } = useSWRMutation(
-    "user/client/reset-password",
+    "user/client/change-my-password",
     patchRequest,
     {
       onSuccess: (data) => {

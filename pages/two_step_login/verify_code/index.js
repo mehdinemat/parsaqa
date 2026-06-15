@@ -1,4 +1,4 @@
-import { baseUrl } from "@/components/lib/api";
+import { baseUrl, baseUrlUser } from "@/components/lib/api";
 import {
   Box,
   Button,
@@ -24,7 +24,7 @@ const Lottie = dynamic(() => import("lottie-react"), {
 });
 
 const postRequest = (url, { arg }) => {
-  return axios.post(baseUrl + url, arg);
+  return axios.post(baseUrlUser + url, arg);
 };
 
 const Index = () => {
@@ -40,9 +40,8 @@ const Index = () => {
   const inputsRef = useRef([]);
 
   const { register, setValue, getValues, handleSubmit } = useForm();
-
   const { trigger, isLoading, isMutating } = useSWRMutation(
-    "user/auth/verify-code",
+    "user/auth/login/verify/otp",
     postRequest,
     {
       onSuccess: (data) => {
@@ -90,7 +89,7 @@ const Index = () => {
     e.preventDefault();
     trigger({
       code: otp?.join(""),
-      username: username || phone,
+      phone_number: username || phone,
     });
   };
 

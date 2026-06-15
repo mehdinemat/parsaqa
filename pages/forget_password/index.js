@@ -1,4 +1,4 @@
-import { baseUrl } from "@/components/lib/api";
+import { baseUrl, baseUrlUser } from "@/components/lib/api";
 import {
   Box,
   Button,
@@ -25,9 +25,9 @@ const Lottie = dynamic(() => import("lottie-react"), {
   ssr: false,
 });
 
-const postRequest = (url, { arg: { number, ...data } }) => {
+const postRequest = (url, { arg }) => {
   return axios.post(
-    baseUrl + url + `?phone_number=${encodeURIComponent(number)}`
+    baseUrlUser + url , arg
   );
 };
 
@@ -64,9 +64,8 @@ const Index = () => {
   } = useForm({
     resolver: yupResolver(validationSchema),
   });
-
   const { trigger, isLoading, isMutating } = useSWRMutation(
-    "user/auth/send-verify-code",
+    "user/auth/login/send/otp",
     postRequest,
     {
       onSuccess: (data) => {
@@ -96,7 +95,7 @@ const Index = () => {
     }
   );
   const handleRegisterUser = (e) => {
-    trigger({ number: fullNumber });
+    trigger({ phone_number: fullNumber });
   };
 
   return (
