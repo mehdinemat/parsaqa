@@ -9,6 +9,7 @@ import {
   Box,
   Button,
   Divider,
+  Flex,
   Grid,
   GridItem,
   HStack,
@@ -28,7 +29,7 @@ import {
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IoAdd, IoResize, IoSettingsSharp } from "react-icons/io5";
+import { IoAdd, IoEllipsisVerticalSharp, IoResize, IoSettingsSharp } from "react-icons/io5";
 import useSWR from "swr";
 import RightSidebar from "../rightSidebar";
 import DoughnutChart from "@/components/charts/DoughnutChart";
@@ -58,20 +59,22 @@ const Index = () => {
       // maxW="container.xl"
       mx="24px"
       // p={{ base: "20px", md: "60px" }}
-      my={"24px"}
+      h="100vh"
+      overflow="hidden"
     // mt={{ base: "40px", md: "60px" }}
     >
       <Grid
         templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(6, 1fr)" }}
         gap={'5px'}
         w={"100%"}
+        h="100%"
       >
-        <GridItem colSpan={1} display={{ base: "none", md: "flex" }}>
+        <GridItem colSpan={1} display={{ base: "none", md: "flex" }} position="sticky" top="20px" alignSelf="start">
           <RightSidebar />
         </GridItem>
         
-        <GridItem as={Grid} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(5, 1fr)" }} colSpan={5} pl={"50px"} mr={"8px"} gap={'15px'} w={'100%'}>
-          <GridItem as={Grid} alignItems={'start'} justifyContent={'start'} colSpan={5} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(5, 1fr)" }} >
+        <GridItem as={Grid} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(5, 1fr)" }} pt={'20px'} colSpan={5} pl={"50px"} mr={"8px"} gap={'15px'} pb={'20px'} w={'100%'} overflowY="auto" maxH="calc( 100vh - 20px )" alignSelf="start">
+          <GridItem as={Grid} alignItems={'start'} justifyContent={'start'} colSpan={5} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(5, 1fr)" }} maxH="calc( 100vh - 30px )">
             <Grid as={GridItem} colSpan={2} color={'#3646B3'} alignItems={'start'} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(4, 1fr)" }}>
              <VStack as={GridItem} colSpan={1}alignItems={'start'}>
                <Text>12:20 ب.ظ</Text>
@@ -114,13 +117,13 @@ const Index = () => {
 
 </Box>
         </GridItem>
-          <GridItem w={'100%'} as={Grid} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(1, 1fr)" }}  gap={'15px'} colSpan={2} maxH={'calc( 100vh - 55px )'}>
+          <GridItem w={'100%'} as={Grid} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(1, 1fr)" }}  gap={'15px'} colSpan={2} maxH={'calc( 100vh - 135px )'}>
           <Box
             w={"100%"}
             height={"calc( 100% - 0px )"}
             bgColor={"#F3F3F3"}
             borderRadius={"15px"}
-            padding={'15px'}
+            // padding={'25px'}
               boxShadow="
         0px 1.02px 1.02px 0px #0000000D,
         0px 3.07px 3.07px 0px #0000000A,
@@ -134,11 +137,11 @@ const Index = () => {
       
           >
             <VStack as={Box} w={'100%'} alignItems={'start'}>  
-              <Text fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار تعامل و نظر کاربران</Text>
-              <Box  w={'100%'}
+              {/* <Text fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار تعامل و نظر کاربران</Text> */}
+              <Box  w={'100%'}  as={Stack} justifyContent={'start'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-              <DoughnutChart/>
+              <DoughnutChart title={'نمودار تعامل و نظر کاربران'}/>
             </Box>
             </VStack>
             <Box w={'100%'}>
@@ -150,7 +153,7 @@ const Index = () => {
             height={"calc( 100% - 0px )"}
             bgColor={"#F3F3F3"}
             borderRadius={"15px"}
-            padding={'15px'}
+            // padding={'15px'}
               boxShadow="
         0px 1.02px 1.02px 0px #0000000D,
         0px 3.07px 3.07px 0px #0000000A,
@@ -163,11 +166,11 @@ const Index = () => {
       
           >
             <VStack w={'100%'} alignItems={'start'}>  
-            <Text fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار نظرسنجی چت‌بات</Text>
-            <Box  w={'100%'}
+            {/* <Text fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}></Text> */}
+            <Box  w={'100%'}  as={Stack} justifyContent={'start'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-              <DoughnutChart/>
+              <DoughnutChart title={'نمودار نظرسنجی چت‌بات'}/>
             </Box>
             </VStack>
               <Box w={'100%'}>
@@ -179,7 +182,7 @@ const Index = () => {
             height={"calc( 100% - 0px )"}
             bgColor={"#F3F3F3"}
             borderRadius={"15px"}
-            padding={'15px'}
+            // padding={'15px'}
               boxShadow="
         0px 1.02px 1.02px 0px #0000000D,
         0px 3.07px 3.07px 0px #0000000A,
@@ -192,11 +195,11 @@ const Index = () => {
       
           >
             <VStack w={'100%'} alignItems={'start'}>  
-            <Text fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار نتایج جستجو</Text>
-             <Box  w={'100%'}
+            {/* <Text fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}></Text> */}
+             <Box  w={'100%'}  as={Stack} justifyContent={'start'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-              <DoughnutChart/>
+              <DoughnutChart title={'نمودار نتایج جستجو'}/>
             </Box>
             </VStack>
               <Box w={'100%'}>
@@ -206,75 +209,123 @@ const Index = () => {
           </GridItem>
           <GridItem colSpan={3}>
           <Box          
-      as={Grid} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(1, 1fr)" }} templateRows={{ base: "repeat(1, 1fr)", md: "repeat(3, 1fr)" }} h={'calc( 100vh - 50px )'}
+      as={Grid} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(1, 1fr)" }} templateRows={{ base: "repeat(1, 1fr)", md: "repeat(15, 1fr)" }} h={'calc( 100vh - 120px )'} 
           gap={'15px'}>
-              <GridItem colSpan={1} rowSpan={2} as={Box} bgColor={'#F3F3F3'} height={'100%'} w={'100%'} borderRadius={'12px'}  boxShadow="
+               <GridItem colSpan={1} rowSpan={10} as={Box} bgColor={'#F3F3F3'}  w={'100%'} borderRadius={'12px'}  boxShadow="
         0px 1.02px 1.02px 0px #0000000D,
         0px 3.07px 3.07px 0px #0000000A,
         0px 6.14px 3.07px 0px #00000008,
         0px 10.24px 4.1px 0px #00000003,
         0px 16.38px 5.12px 0px #00000000
-      " p={'22px'}>
-                 <Text fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار کاربران</Text>
-                 <Box>
-                  <StackedBarChart/>
-                 </Box>
+      " p={'15px'} pr={'25px'}>
+                 <StackedBarChart title="نمودار کاربران" showLegend={false}/>
               </GridItem>
-              <GridItem colSpan={1} rowSpan={1} as={Grid} height={'100%'} w={'100%'}   templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(11, 1fr)" }} gap={'15px'}>
-              <GridItem colSpan={4} bgColor={'#F3F3F3'} height={'100%'} w={'100%'}  borderRadius={'12px'} boxShadow="
+              <GridItem colSpan={1} rowSpan={5} as={Grid} maxH={'calc( 100% - 100px )'}  w={'100%'}   templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(11, 1fr)" }} gap={'15px'}>
+              <GridItem colSpan={4} bgColor={'#F3F3F3'}  w={'100%'}  borderRadius={'12px'} boxShadow="
         0px 1.02px 1.02px 0px #0000000D,
         0px 3.07px 3.07px 0px #0000000A,
         0px 6.14px 3.07px 0px #00000008,
         0px 10.24px 4.1px 0px #00000003,
         0px 16.38px 5.12px 0px #00000000
-      " p={'22px'}fontSize={'16px'} fontWeight={'900'}>
-          <Text>بیشترین کلمات جستجو شده</Text>
+      " p={'22px'}fontSize={'16px'} fontWeight={'900'} height={'calc( 100% - 90px )'} >
+          <Flex justifyContent="space-between" alignItems="center" w="100%">
+            <Text fontFamily={'iransans'} fontWeight={'900'} fontSize={'15px'} color={'#1E1B39'}>بیشترین کلمات جستجو شده</Text>
+            <Select
+              w={'102px'}
+              h={'28px'}
+              borderRadius={'50px'}
+              bg={'#FFFFFF'}
+              pr={'10px'}
+              py={'5px'}
+              fontSize={'13px'}
+              fontWeight={'700'}
+              border={'none'}
+              color={'#3646B3'}
+            >
+              <option value="all">همه</option>
+              <option value="today">امروز</option>
+              <option value="week">این هفته</option>
+            </Select>
+          </Flex>
           <Box width={'100%'} bgColor={'white'} p={'10px'} mt={'20px'} borderRadius={'10px'}>
-    <Text fontSize={'13px'} fontWeight={'700'}>توحید</Text>
+   <HStack w={'100%'} justifyContent={'space-between'}  fontSize={'13px'} fontWeight={'700'}>
+     <Text>توحید</Text>
+     <Text>چت‌بات</Text>
+     <Text>1,156 جستجو</Text>
+   </HStack>
     <Divider my={'10px'}/>
-    <Text fontSize={'13px'} fontWeight={'700'}>خداشناسی</Text>
+    <HStack w={'100%'} justifyContent={'space-between'}  fontSize={'13px'} fontWeight={'700'}>
+     <Text>توحید</Text>
+     <Text>چت‌بات</Text>
+     <Text>1,156 جستجو</Text>
+   </HStack>
     <Divider my={'10px'}/>
-    <Text fontSize={'13px'} fontWeight={'700'}>فقه سیاسی</Text>
+   <HStack w={'100%'} justifyContent={'space-between'}  fontSize={'13px'} fontWeight={'700'}>
+     <Text>توحید</Text>
+     <Text>چت‌بات</Text>
+     <Text>1,156 جستجو</Text>
+   </HStack>
     <Divider/>
           </Box>
               </GridItem>
-              <GridItem colSpan={7} bgColor={'#F3F3F3'} height={'100%'} w={'100%'}  borderRadius={'12px'} boxShadow="
+              <GridItem colSpan={7} bgColor={'#F3F3F3'}  w={'100%'}  borderRadius={'12px'} boxShadow="
         0px 1.02px 1.02px 0px #0000000D,
         0px 3.07px 3.07px 0px #0000000A,
         0px 6.14px 3.07px 0px #00000008,
         0px 10.24px 4.1px 0px #00000003,
         0px 16.38px 5.12px 0px #00000000
-      " p={'22px'} fontSize={'16px'} fontWeight={'900'}>
- <Text>ادمین‌ها</Text>
- <Box as={HStack} bgColor={'white'} height={'60px'} borderRadius={'10px'} px={'10px'} justifyContent={'space-between'} mt={'20px'}>
-    <HStack gap={'12px'}>
-      <Button variant={'outline'} bgColor={'#826DF91A'} borderColor={'#826DF9'} color={'#604FBC'} height={'32px'} width={'81px'} fontFamily={'iransans'} fontSize={'10px'} 
-    fontWeight={'600'}>ناظر</Button>
-    <Avatar />
-    <Text fontFamily={'iransans'} fontSize={'16px'} fontWeight={'700'}>محمد قاسمی</Text>
-    <Text fontFamily={'iransans'} fontSize={'13px'} color={'#00000066'}>@mhmd_qasemi</Text>
-    </HStack>
-    <IconButton icon={<IoAdd/>} color={'black'}/>
- </Box>
-  <Box as={HStack} bgColor={'white'} height={'60px'} borderRadius={'10px'} px={'10px'} justifyContent={'space-between'} mt={'20px'}>
-    <HStack gap={'12px'}>
-      <Button variant={'outline'} bgColor={'#826DF91A'} borderColor={'#826DF9'} color={'#604FBC'} height={'32px'} width={'81px'} fontFamily={'iransans'} fontSize={'10px'} 
-    fontWeight={'600'}>ناظر</Button>
-    <Avatar />
-    <Text fontFamily={'iransans'} fontSize={'16px'} fontWeight={'700'}>محمد قاسمی</Text>
-    <Text fontFamily={'iransans'} fontSize={'13px'} color={'#00000066'}>@mhmd_qasemi</Text>
-    </HStack>
-    <IconButton icon={<IoAdd/>} color={'black'}/>
- </Box>
-  <Box as={HStack} bgColor={'white'} height={'60px'} borderRadius={'10px'} px={'10px'} justifyContent={'space-between'} mt={'20px'}>
-    <HStack gap={'12px'}>
-      <Button variant={'outline'} bgColor={'#826DF91A'} borderColor={'#826DF9'} color={'#604FBC'} height={'32px'} width={'81px'} fontFamily={'iransans'} fontSize={'10px'} 
-    fontWeight={'600'}>ناظر</Button>
-    <Avatar />
-    <Text fontFamily={'iransans'} fontSize={'16px'} fontWeight={'700'}>محمد قاسمی</Text>
-    <Text fontFamily={'iransans'} fontSize={'13px'} color={'#00000066'}>@mhmd_qasemi</Text>
-    </HStack>
-    <IconButton icon={<IoAdd/>} color={'black'}/>
+       " p={'22px'} fontSize={'16px'} fontWeight={'900'}  height={'calc( 100% - 90px )'} >
+ <Text fontFamily={'iransans'} fontWeight={'900'} fontSize={'15px'} color={'#1E1B39'}>ادمین‌ها</Text>
+ <Box as={Stack} gap={'10px'} mt={'20px'} overflowY="auto"  height="calc(100% - 30px)" css={{ "&::-webkit-scrollbar": { display: "none" }, scrollbarWidth: "none" }}>
+   <Box as={HStack} bgColor={'white'} minH={'60px'} borderRadius={'10px'} px={'10px'} justifyContent={'space-between'} >
+      <HStack gap={'12px'}>
+        <Button variant={'outline'} leftIcon={<svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M14.8438 7.41833L13.1974 5.44673L13.4268 2.83684L10.9911 2.25529L9.71591 0L7.42188 1.03545L5.12784 0L3.85263 2.25529L1.4169 2.82975L1.64631 5.43964L0 7.41833L1.64631 9.38993L1.4169 12.0069L3.85263 12.5885L5.12784 14.8438L7.42188 13.8012L9.71591 14.8367L10.9911 12.5814L13.4268 11.9998L13.1974 9.38993L14.8438 7.41833Z" fill="#826DF9"/>
+</svg>} bgColor={'#826DF91A'} borderColor={'#826DF9'} color={'#604FBC'} height={'32px'} width={'81px'} fontFamily={'iransans'} fontSize={'10px'} 
+      fontWeight={'600'}>ناظر</Button>
+      <Avatar src="/avatar.png"/>
+      <Text fontFamily={'iransans'} fontSize={'16px'} fontWeight={'700'}>محمد قاسمی</Text>
+      <Text fontFamily={'iransans'} fontSize={'13px'} color={'#00000066'}>@mhmd_qasemi</Text>
+      </HStack>
+      <IconButton icon={<IoEllipsisVerticalSharp/>} color={'#00000066'}/>
+   </Box>
+    <Box as={HStack} bgColor={'white'} minH={'60px'} borderRadius={'10px'} px={'10px'} justifyContent={'space-between'} >
+      <HStack gap={'12px'}>
+        <Button variant={'outline'} leftIcon={<svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M14.8438 7.41833L13.1974 5.44673L13.4268 2.83684L10.9911 2.25529L9.71591 0L7.42188 1.03545L5.12784 0L3.85263 2.25529L1.4169 2.82975L1.64631 5.43964L0 7.41833L1.64631 9.38993L1.4169 12.0069L3.85263 12.5885L5.12784 14.8438L7.42188 13.8012L9.71591 14.8367L10.9911 12.5814L13.4268 11.9998L13.1974 9.38993L14.8438 7.41833Z" fill="#826DF9"/>
+</svg>} bgColor={'#826DF91A'} borderColor={'#826DF9'} color={'#604FBC'} height={'32px'} width={'81px'} fontFamily={'iransans'} fontSize={'10px'} 
+      fontWeight={'600'}>ناظر</Button>
+      <Avatar src="/avatar.png"/>
+      <Text fontFamily={'iransans'} fontSize={'16px'} fontWeight={'700'}>محمد قاسمی</Text>
+      <Text fontFamily={'iransans'} fontSize={'13px'} color={'#00000066'}>@mhmd_qasemi</Text>
+      </HStack>
+      <IconButton icon={<IoEllipsisVerticalSharp/>} color={'#00000066'}/>
+   </Box>
+    <Box as={HStack} bgColor={'white'} minH={'60px'} borderRadius={'10px'} px={'10px'} justifyContent={'space-between'} >
+      <HStack gap={'12px'}>
+        <Button variant={'outline'} leftIcon={<svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M14.8438 7.41833L13.1974 5.44673L13.4268 2.83684L10.9911 2.25529L9.71591 0L7.42188 1.03545L5.12784 0L3.85263 2.25529L1.4169 2.82975L1.64631 5.43964L0 7.41833L1.64631 9.38993L1.4169 12.0069L3.85263 12.5885L5.12784 14.8438L7.42188 13.8012L9.71591 14.8367L10.9911 12.5814L13.4268 11.9998L13.1974 9.38993L14.8438 7.41833Z" fill="#826DF9"/>
+</svg>} bgColor={'#826DF91A'} borderColor={'#826DF9'} color={'#604FBC'} height={'32px'} width={'81px'} fontFamily={'iransans'} fontSize={'10px'} 
+      fontWeight={'600'}>ناظر</Button>
+      <Avatar src="/avatar.png"/>
+      <Text fontFamily={'iransans'} fontSize={'16px'} fontWeight={'700'}>محمد قاسمی</Text>
+      <Text fontFamily={'iransans'} fontSize={'13px'} color={'#00000066'}>@mhmd_qasemi</Text>
+      </HStack>
+      <IconButton icon={<IoEllipsisVerticalSharp/>} color={'#00000066'}/>
+   </Box>
+    <Box as={HStack} bgColor={'white'} minH={'60px'} borderRadius={'10px'} px={'10px'} justifyContent={'space-between'} >
+      <HStack gap={'12px'}>
+        <Button variant={'outline'} leftIcon={<svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M14.8438 7.41833L13.1974 5.44673L13.4268 2.83684L10.9911 2.25529L9.71591 0L7.42188 1.03545L5.12784 0L3.85263 2.25529L1.4169 2.82975L1.64631 5.43964L0 7.41833L1.64631 9.38993L1.4169 12.0069L3.85263 12.5885L5.12784 14.8438L7.42188 13.8012L9.71591 14.8367L10.9911 12.5814L13.4268 11.9998L13.1974 9.38993L14.8438 7.41833Z" fill="#826DF9"/>
+</svg>} bgColor={'#826DF91A'} borderColor={'#826DF9'} color={'#604FBC'} height={'32px'} width={'81px'} fontFamily={'iransans'} fontSize={'10px'} 
+      fontWeight={'600'}>ناظر</Button>
+      <Avatar src="/avatar.png"/>
+      <Text fontFamily={'iransans'} fontSize={'16px'} fontWeight={'700'}>محمد قاسمی</Text>
+      <Text fontFamily={'iransans'} fontSize={'13px'} color={'#00000066'}>@mhmd_qasemi</Text>
+      </HStack>
+      <IconButton icon={<IoEllipsisVerticalSharp/>} color={'#00000066'}/>
+   </Box>
+   
  </Box>
               </GridItem>
               </GridItem>

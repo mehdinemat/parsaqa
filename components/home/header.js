@@ -1304,7 +1304,7 @@ const Header = ({
             ))}
           </HStack> */}
         </VStack>
-        <Box
+        {/* <Box
           as={VStack}
           alignItems="center"
           role="group"
@@ -1330,7 +1330,7 @@ const Header = ({
             bottom={"12px"}
           />
           <Image src="./navigate.png" w={"36px"} />
-        </Box>
+        </Box> */}
       </VStack>
     </Box>
   );

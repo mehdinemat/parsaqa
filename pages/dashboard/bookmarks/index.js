@@ -6,6 +6,7 @@ import {
   Grid,
   GridItem,
   HStack,
+  Icon,
   Select,
   Text,
   useBreakpointValue,
@@ -16,6 +17,8 @@ import { useTranslation } from "react-i18next";
 import RightSidebar from "../rightSidebar";
 import useSWR from "swr";
 import Head from "next/head";
+import { IoBookmark, IoBookmarksOutline } from "react-icons/io5";
+import { PiBookmarkSimpleLight } from "react-icons/pi";
 
 const Index = () => {
   const { t } = useTranslation();
@@ -43,18 +46,16 @@ const Index = () => {
       ) : (
         <Box
           w="100%"
-          alignItems={"center"}
-          justifyContent={"center"}
-          // maxW="container.xl"
-          px="34px"
+          px="0px"
           scrollSnapAlign="start"
-          // p={{ base: "20px", md: "60px" }}
           my={"34px"}
           mt={{ base: "40px", md: "10px" }}
+          maxW="container.xl"
+          mx="auto"
         >
           <Grid
             mt={"80px"}
-            templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(8, 1fr)" }}
+            templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(6, 1fr)" }}
             w={"100%"}
           >
             <GridItem colSpan={1} display={{ base: "none", md: "flex" }}>
@@ -63,9 +64,11 @@ const Index = () => {
             <GridItem
               as={VStack}
               gap={"8px"}
-              colSpan={7}
+              colSpan={5}
               mr={"8px"}
               height={"100vh"}
+              bgColor={'#F9F9F9'}
+              borderRadius={'20px'}
             >
               <Grid
                 templateColumns="repeat(4, 1fr)"
@@ -87,24 +90,11 @@ const Index = () => {
                     justifyContent={"space-between"}
                     paddingX={"16px"}
                   >
-                    <HStack color="#979797" alignItems={"baseline"}>
-                      <Text
-                        height={"20px"}
-                        fontWeight={"800"}
-                        fontSize={"18px"}
-                      >
-                        مرتب سازی براساس
-                      </Text>
-
-                      <Select
-                        bgColor={"white"}
-                        height={"40px"}
-                        width={"90px"}
-                        color={"#3646B3"}
-                      >
-                        <option>تعداد بازدید</option>
-                        <option>تعداد پسند</option>
-                      </Select>
+                    <HStack color="#000000" alignItems={"center"}>
+                      <Icon fontSize={'22px'}>
+                        <PiBookmarkSimpleLight/>
+                      </Icon>
+                      <Text fontSize={'21px'} fontWeight={'900'} fontFamily={'iransans'}>ذخیره ها</Text>
                     </HStack>
                   </HStack>
                   <Box
@@ -115,7 +105,7 @@ const Index = () => {
                     gap={"30px"}
                     overflowY={"auto"}
                   >
-                    {dataLike?.data?.map((item) => (
+                    {Array(10).fill()?.map((item) => (
                       <LikeCard item={item} />
                     ))}
                   </Box>

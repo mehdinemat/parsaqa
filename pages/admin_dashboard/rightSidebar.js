@@ -17,6 +17,7 @@ import {
   ModalFooter,
   ModalHeader,
   ModalOverlay,
+  Stack,
   Switch,
   Text,
   useDisclosure,
@@ -54,9 +55,9 @@ const avatarList = [
 
 const menuList = [
   { title: "داشبورد", icon: <RiDashboard3Line />, link: "dashboard" },
-  { title: "سوالات", icon: <FaQuestion />, link: "questions" },
+  { title: "پرسش و پاسخ", icon: <FaQuestion />, link: "questions" },
   { title: "تیکت ها", icon: <Icon as={BsReply} transform="scaleX(-1)" />, link: "tickets" },
-  { title: "کاربران", icon: <HiOutlineUsers />, link: "questions" },
+  { title: "کاربران", icon: <HiOutlineUsers />, link: "users" },
  
   // { title: "حسنات", icon: <BsReply />, link: "users" },
 ];
@@ -268,17 +269,17 @@ const RightSidebar = () => {
             ))}
           </VStack>
            <VStack w={'100%'} >
-             <VStack
+             <HStack
             position={"relative"}
             cursor={"pointer"}
             // onClick={(e) => handleClickLink(item?.link)}
             w={"100%"}
             borderRadius={"10px"}
             bgColor={"#F7F7F71A"}
-            justifyContent={"center"}
+            justifyContent={"space-between"}
             gap={'5px'}
-            height={'65px'}
-            alignItems={'start'}
+            height={'53px'}
+            alignItems={'center'}
             px={'12px'}
             py={'7px'}
           >
@@ -290,8 +291,15 @@ const RightSidebar = () => {
             >
               علیرضا نوری
             </Text>
-            <Text fontWeight={'300'} fontSize={'14px'} color={'white'}>+98 912 123 45 67</Text>
-          </VStack>
+            <Box as={HStack} alignItems={'center'} justifyContent={'center'} w={'81px'} h={'28px'} border={'1px'} bgColor={'#F96D6F1A'} borderColor={'#F96D6F'} borderRadius={'8px'}>
+              <Icon>
+                <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M14.8438 7.41833L13.1974 5.44673L13.4268 2.83684L10.9911 2.25529L9.71591 0L7.42188 1.03545L5.12784 0L3.85263 2.25529L1.4169 2.82975L1.64631 5.43964L0 7.41833L1.64631 9.38993L1.4169 12.0069L3.85263 12.5885L5.12784 14.8438L7.42188 13.8012L9.71591 14.8367L10.9911 12.5814L13.4268 11.9998L13.1974 9.38993L14.8438 7.41833Z" fill="#F96D6F"/>
+</svg>
+              </Icon>
+              <Text color={'#F96D6F'} fontSize={'12px'} fontFamily={'iransans'} fontWeight={'600'}>ناظر ارشد</Text>
+            </Box>
+          </HStack>
           <HStack
             position={"relative"}
             cursor={"pointer"}
@@ -301,6 +309,7 @@ const RightSidebar = () => {
             bgColor={"#F7F7F71A"}
             justifyContent={"center"}
             gap={0}
+            height={'34px'}
           >
             <IconButton icon={<RxExit />} fontSize={"20px"} />
             <Text

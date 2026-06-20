@@ -4,10 +4,15 @@ import {
   Box,
   Button,
   Divider,
+  Flex,
   Grid,
   GridItem,
   HStack,
   IconButton,
+  Input,
+  InputGroup,
+  InputLeftElement,
+  InputRightElement,
   Select,
   Stack,
   Text,
@@ -17,10 +22,13 @@ import {
 import { useTranslation } from "react-i18next";
 import { GoPencil } from "react-icons/go";
 import { IoArrowBack, IoClose, IoPencil, IoTrash } from "react-icons/io5";
+import { CiSearch } from "react-icons/ci";
 import useSWR from "swr";
 import RightSidebar from "../rightSidebar";
 import DoughnutChart from "@/components/charts/DoughnutChart";
+import SunburstChart from "@/components/charts/SunburstChart";
 import StackedBarChart from "@/components/charts/StackedBarChart";
+import HorizontalStackedBarChart from "@/components/charts/HorizontalStackedBarChart";
 
 const Index = () => {
 
@@ -38,24 +46,27 @@ const Index = () => {
       // maxW="container.xl"
       mx="24px"
       // p={{ base: "20px", md: "60px" }}
-      my={"24px"}
+      h="100vh"
+      overflow="hidden"
     // mt={{ base: "40px", md: "60px" }}
     >
       <Grid
        templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(6, 1fr)" }}
         w={"100%"}
          gap={'5px'}
+         h="100%"
       >
-        <GridItem colSpan={1} display={{ base: "none", md: "flex" }}>
+        <GridItem colSpan={1} display={{ base: "none", md: "flex" }} position="sticky" top="20px" alignSelf="start">
           <RightSidebar />
         </GridItem>
-        <GridItem as={Grid} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(6, 1fr)" }}  gap={'15px'} colSpan={5} pl={"50px"} mr={"8px"}>
-           <GridItem as={Grid} alignItems={'start'} justifyContent={'start'} colSpan={6} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(6, 1fr)" }} >
-                      <Grid as={GridItem} colSpan={3} color={'#3646B3'} alignItems={'start'} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(4, 1fr)" }}>
+        <GridItem as={Grid} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(6, 1fr)" }}  gap={'15px'} colSpan={5} pl={"50px"} mr={"8px"} pt={'20px'} overflowY="auto" maxH="calc( 100vh - 0px )" alignSelf="start">
+           <GridItem as={Grid} alignItems={'start'} justifyContent={'start'} colSpan={6} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(6, 1fr)" }}  >
+                      <Grid as={GridItem} colSpan={3} color={'#3646B3'} alignItems={'start'} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(4, 1fr)" }} >
                        <VStack as={GridItem} colSpan={1}alignItems={'start'}>
                          <Text>12:20 ب.ظ</Text>
                       <Text>1404/05/05</Text>
                        </VStack>
+                      
                        <GridItem as={HStack} colSpan={3} bgColor={'#F3F3F3'} height={'58px'} borderRadius={'14px'} w={'100%'} justifyContent={'space-between'} p={'10px'}>
                           <Box cursor={'pointer'}   boxShadow="3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"
                            w={'97px'} as={Stack} alignItems={'center'} bgColor={'#D2D7FF'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#3646B3'}  fontWeight={'800'}>سالانه</Text></Box>
@@ -96,7 +107,7 @@ const Index = () => {
           <GridItem colSpan={3}>
             <Box  bgColor={"#F3F3F3"}
             borderRadius={"15px"}
-            padding={'15px'}
+            padding={'25px'}
               boxShadow="
         0px 1.02px 1.02px 0px #0000000D,
         0px 3.07px 3.07px 0px #0000000A,
@@ -105,17 +116,15 @@ const Index = () => {
         0px 16.38px 5.12px 0px #00000000
       " h={'100%'}>
               <Text  fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار دسته‌بندی ها</Text>
-               <Box  w={'100%'}
-                            // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
-                            >
-                            <DoughnutChart/>
-                          </Box>
+                <Box  w={'100%'}>
+                  <SunburstChart height="310px" width="100%"/>
+                </Box>
             </Box>
           </GridItem>
           <GridItem colSpan={3}>
             <Box  bgColor={"#F3F3F3"}
             borderRadius={"15px"}
-            padding={'15px'}
+            padding={'25px'}
               boxShadow="
         0px 1.02px 1.02px 0px #0000000D,
         0px 3.07px 3.07px 0px #0000000A,
@@ -123,18 +132,35 @@ const Index = () => {
         0px 10.24px 4.1px 0px #00000003,
         0px 16.38px 5.12px 0px #00000000
       " h={'100%'}>
-              <Text  fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار کلید واژه ها</Text>
+              <Flex justifyContent="space-between" alignItems="center" mb={'15px'}>
+                <Text fontWeight={'900'} fontSize={'22px'} fontFamily={'iransans'}>نمودار کلید واژه ها</Text>
+                <InputGroup w={'164.31px'} h={'19.08px'}>
+                  <InputRightElement pointerEvents="none" h={'100%'} w={'20px'} fontSize={'12px'}>
+                    <CiSearch />
+                  </InputRightElement>
+                  <Input
+                    placeholder="جستجو کلیدواژه"
+                    h={'19.08px'}
+                    borderRadius={'4.71px'}
+                    bg={'#FFFFFF'}
+                    fontFamily={'iransans'}
+                    fontSize={'10px'}
+                    p={'4.04px 6.06px'}
+                    pl={'22px'}
+                    border={'none'}
+                  />
+                </InputGroup>
+              </Flex>
                <Box  w={'100%'}
-              // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-              <StackedBarChart/>
+              <HorizontalStackedBarChart yAxisColor="#16A6A6"/>
             </Box>
             </Box>
           </GridItem>
-          <GridItem colSpan={3}>
+          <GridItem colSpan={3} pb={'10px'}>
             <Box  bgColor={"#F3F3F3"}
             borderRadius={"15px"}
-            padding={'15px'}
+            // padding={'15px'}
               boxShadow="
         0px 1.02px 1.02px 0px #0000000D,
         0px 3.07px 3.07px 0px #0000000A,
@@ -142,18 +168,18 @@ const Index = () => {
         0px 10.24px 4.1px 0px #00000003,
         0px 16.38px 5.12px 0px #00000000
       " h={'100%'}>
-              <Text  fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار  پرسش و پاسخ ها</Text>
-               <Box  w={'100%'}
+              {/* <Text  fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار  پرسش و پاسخ ها</Text> */}
+               <Box  w={'100%'}  as={Stack} justifyContent={'start'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-              <DoughnutChart/>
+              <DoughnutChart height="415px" width="470px" widthCenter="170px" heightCenter="170px" title={'نمودار  پرسش و پاسخ ها'}/>
             </Box>
             </Box>
           </GridItem>
-          <GridItem colSpan={3}>
+          <GridItem colSpan={3} pb={'10px'}>
             <Box  bgColor={"#F3F3F3"}
             borderRadius={"15px"}
-            padding={'15px'}
+            padding={'25px'}
               boxShadow="
         0px 1.02px 1.02px 0px #0000000D,
         0px 3.07px 3.07px 0px #0000000A,
@@ -165,7 +191,7 @@ const Index = () => {
                <Box  w={'100%'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-             <StackedBarChart/>
+             <HorizontalStackedBarChart color="#2D5BFF" barWidth={10}/>
             </Box>
             </Box>
           </GridItem>
