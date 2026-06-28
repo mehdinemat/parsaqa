@@ -1,20 +1,23 @@
 import {
   Avatar,
   Badge,
+  Box,
   Button,
   Card,
   Divider,
   Grid,
   GridItem,
   HStack,
+  Icon,
   Image,
   Text,
   useBreakpointValue,
   VStack,
 } from "@chakra-ui/react";
 import { IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5";
+import { PiBookmarkSimpleFill } from "react-icons/pi";
 
-const LikeCard = () => {
+const LikeCard = ({item}) => {
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
 
   return (
@@ -25,17 +28,9 @@ const LikeCard = () => {
       w={"100%"}
     >
       <GridItem
-        colSpan={{ base: 4, md: 3 }}
+        colSpan={{ base: 4, md: 4 }}
         height={"100%"}
-        boxShadow="
-    0px 6px 14px 0px #0000000D,
-    0px 25px 25px 0px #0000000A,
-    0px 57px 34px 0px #00000008,
-    0px 101px 40px 0px #00000003,
-    0px 158px 44px 0px #00000000
-  "
-        borderRadius={"15px"}
-        borderBottomRightRadius={"5px"}
+     
       >
         <Card
           as={VStack}
@@ -46,17 +41,25 @@ const LikeCard = () => {
           flexShrink={0}
           gap={0}
           padding={"10px"}
-          borderRadius={"15px"}
-          borderBottomRightRadius={"5px"}
+          borderRadius={'20px'}
           _hover={{ border: "1px", borderColor: "#00D2A1" }}
+            boxShadow={`
+        0px 2.92px 5.85px 0px #0000000D,
+        0px 10.72px 10.72px 0px #0000000A,
+        0px 24.37px 14.62px 0px #00000008,
+        0px 42.89px 17.55px 0px #00000003,
+        0px 67.26px 18.52px 0px #00000000
+      `}
           cursor={"pointer"}
         >
           <HStack w={"100%"} alignItems={"start"}>
-            <Image src="/verify.png" h={"22px"} w={"22px"} />
+            <Image src="/verify.png" w={'27px'} h={'27px'}/>
             <VStack w={"100%"} alignItems={"start"}>
-              <Text fontWeight={"400"} fontSize={{ base: "10px", md: "18px" }}>
-                آیا می‌توان نذر کرد که فطریه را به زلزله زده‌گان داد؟ داد؟
+              <Box bgColor={'#F0F0F0B2'} w={'100%'} borderRadius={'10px'} p={'10px'}>
+                <Text fontFamily={'iransans'} fontWeight={"800"} fontSize={{ base: "10px", md: "18px" }} color={'#333333'}>
+               {item?.content}
               </Text>
+                </Box>
               <HStack w={"100%"} justifyContent={"space-between"}>
                 <HStack>
                   <Badge
@@ -66,7 +69,7 @@ const LikeCard = () => {
                     padding={{ base: "2px", md: "5px" }}
                     borderRadius={{ base: "3px", md: "5px" }}
                     fontWeight={"300"}
-                    h={{ base: "16px", md: "30px" }}
+                    h={{ base: "16px", md: "25px" }}
                   >
                     خداشناسی
                   </Badge>
@@ -77,7 +80,7 @@ const LikeCard = () => {
                     padding={{ base: "2px", md: "5px" }}
                     borderRadius={{ base: "3px", md: "5px" }}
                     fontWeight={"300"}
-                    h={{ base: "16px", md: "30px" }}
+                    h={{ base: "16px", md: "25px" }}
                   >
                     خداشناسی
                   </Badge>
@@ -88,7 +91,7 @@ const LikeCard = () => {
                     padding={{ base: "2px", md: "5px" }}
                     borderRadius={{ base: "3px", md: "5px" }}
                     fontWeight={"300"}
-                    h={{ base: "16px", md: "30px" }}
+                    h={{ base: "16px", md: "25px" }}
                   >
                     خداشناسی
                   </Badge>
@@ -99,56 +102,31 @@ const LikeCard = () => {
                     padding={{ base: "2px", md: "5px" }}
                     borderRadius={{ base: "3px", md: "5px" }}
                     fontWeight={"300"}
-                    h={{ base: "16px", md: "30px" }}
+                    h={{ base: "16px", md: "25px" }}
                   >
                     خداشناسی
                   </Badge>
                 </HStack>
-                <HStack alignItems={"center"}>
-                  <Avatar
-                    height={{ base: "13px", md: "24px" }}
-                    width={{ base: "13px", md: "24px" }}
-                  />
+             
+              </HStack>
+              <HStack w={"100%"} justifyContent={"end"}></HStack>
+            </VStack>
+          </HStack>
+          <HStack w={"100%"} alignItems={"start"} justifyContent={'space-between'} pr={"30px"} mt={'10px'}>
+               <HStack alignItems={"center"}>
+                  
                   <Text
                     fontWeight={"400"}
-                    fontSize={{ base: "7px", md: "12px" }}
+                    fontSize={{ base: "7px", md: "15px" }}
                     color={"#999999"}
                   >
                     اسلام کوئست
                   </Text>
                   <Divider orientation="vertical" />
                 </HStack>
-              </HStack>
-              <HStack w={"100%"} justifyContent={"end"}></HStack>
-              <Divider my={"5px"} />
-            </VStack>
-          </HStack>
-          <HStack w={"100%"} alignItems={"start"} pr={"30px"}>
-            <HStack w={"100%"}>
-              <Text
-                fontWeight={"400"}
-                fontSize={{ base: "6px", md: "14px" }}
-                color={"#3646B3"}
-              >
-                1404/4/1
-              </Text>
-              <Text
-                fontWeight={"400"}
-                fontSize={{ base: "6px", md: "14px" }}
-                color={"#3646B3"}
-              >
-                15:30
-              </Text>
-
-              {/* <Avatar height={'19px'} width={'19px'} />
-                        <VStack gap={0} alignItems={'start'}>
-                          <Text fontWeight={'800'} fontSize={'9px'}>محمد مهدی</Text>
-                          <Text fontWeight={'200'} fontSize={'5px'}>mohamadi@gmail.com</Text>
-                        </VStack> */}
-            </HStack>
             <HStack>
-              <HStack gap={"14px"} color={"#3646B3"}>
-                <HStack gap={"2px"}>
+              <HStack gap={"14px"} color={"#999999"}>
+                <HStack gap={"5px"}>
                   <svg
                     width={currentSize == "base" ? "12" : "20"}
                     height={currentSize == "base" ? "12" : "20"}
@@ -158,14 +136,14 @@ const LikeCard = () => {
                   >
                     <path
                       d="M17.8125 10.9373C17.1875 14.0623 14.8313 17.0048 11.525 17.6623C9.91249 17.9834 8.23976 17.7876 6.745 17.1028C5.25024 16.418 4.00965 15.279 3.19987 13.848C2.39009 12.4171 2.0524 10.7672 2.23489 9.13316C2.41738 7.49914 3.11074 5.96434 4.21625 4.74731C6.48375 2.24981 10.3125 1.56231 13.4375 2.81231"
-                      stroke="#3646B3"
+                      stroke="#999999"
                       stroke-width="1.5"
                       stroke-linecap="round"
                       stroke-linejoin="round"
                     />
                     <path
                       d="M7.1875 9.6875L10.3125 12.8125L17.8125 4.6875"
-                      stroke="#3646B3"
+                      stroke="#999999"
                       stroke-width="1.5"
                       stroke-linecap="round"
                       stroke-linejoin="round"
@@ -176,15 +154,15 @@ const LikeCard = () => {
                     fontWeight={"400"}
                     fontSize={{ base: "6px", md: "12px" }}
                   >
-                    3پسند
+                    {item?.like_count} پسند
                   </Text>
                 </HStack>
-                <HStack gap={"2px"}>
-                  <IoEyeOutline
-                    width={"10px"}
-                    height={"15px"}
-                    fontSize={{ base: "14px", md: "22px" }}
+                <HStack gap={"5px"}>
+                  <Icon fontSize={'22px'}>
+                    <IoEyeOutline
+                    fontSize={{ base: "14px", md: "25px" }}
                   />
+                    </Icon>
                   <Text
                     fontWeight={"400"}
                     fontSize={{ base: "6px", md: "12px" }}
@@ -192,114 +170,24 @@ const LikeCard = () => {
                     23بازدید
                   </Text>
                 </HStack>
-                <HStack gap={"2px"}>
-                  <IoChatbubbleEllipsesOutline
+                <HStack gap={"5px"}>
+                 <Icon fontSize={'22px'}>
+                   <IoChatbubbleEllipsesOutline
                     width={"15px"}
                     height={"10px"}
                     fontSize={{ base: "14px", md: "22px" }}
                   />
+                 </Icon>
                   <Text
                     fontWeight={"400"}
                     fontSize={{ base: "6px", md: "12px" }}
                   >
-                    6جواب
+                    {item?.comment_count}جواب
                   </Text>
                 </HStack>
               </HStack>
             </HStack>
           </HStack>
-        </Card>
-      </GridItem>
-      <GridItem
-        height={"100%"}
-        colSpan={{ base: 4, md: 1 }}
-        boxShadow="
-    0px 6px 14px 0px #0000000D,
-    0px 25px 25px 0px #0000000A,
-    0px 57px 34px 0px #00000008,
-    0px 101px 40px 0px #00000003,
-    0px 158px 44px 0px #00000000
-  "
-        borderRadius={"15px"}
-        borderBottomRightRadius={"5px"}
-        overflow={"hidden"}
-      >
-        <Card
-          display={"flex"}
-          flexDir={{ base: "row", md: "column" }}
-          height={"100%"}
-          w={"100%"}
-          variant={"unstyled"}
-          position={"relative"}
-          bgColor={"#F3F3F3"}
-        >
-          <HStack
-            w={"100%"}
-            height={"100%"}
-            justifyContent={"space-between"}
-            bgColor={"white"}
-            padding={{ base: "2px", md: "16px" }}
-            pr={{ base: "6px", md: "16px" }}
-            borderRadius={"10px"}
-          >
-            <HStack position={"relative"}>
-              <Avatar
-                height={{ base: "23px", md: "39px" }}
-                width={{ base: "23px", md: "39px" }}
-              />
-              <VStack gap={0} w={"100%"} alignItems={"start"}>
-                <HStack>
-                  <Image
-                    src="/start.png"
-                    w={"17px"}
-                    h={"17px"}
-                    display={{ base: "none", md: "flex" }}
-                  />
-                  <Text
-                    fontWeight={"600"}
-                    fontSize={{ base: "8px", md: "15px" }}
-                  >
-                    محمد محمدی
-                  </Text>
-                </HStack>
-                <Text fontWeight={"300"} fontSize={{ base: "4px", md: "10px" }}>
-                  mohammadi@gmail.com
-                </Text>
-              </VStack>
-            </HStack>
-          </HStack>
-
-          <Button
-            leftIcon={
-              <svg
-                width="15"
-                height="12"
-                viewBox="0 0 15 12"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M0.75 5.75L5.75 10.75L0.75 5.75ZM0.75 5.75L5.75 0.75L0.75 5.75ZM0.75 5.75L9.5 5.75L0.75 5.75ZM14.0833 5.75L12 5.75L14.0833 5.75Z"
-                  fill="white"
-                />
-                <path
-                  d="M0.75 5.75L5.75 10.75M0.75 5.75L5.75 0.75M0.75 5.75L9.5 5.75M14.0833 5.75L12 5.75"
-                  stroke="white"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            }
-            bgColor="#3646B3"
-            w={{ base: "123px", md: "100%" }}
-            h={{ base: "27px", md: "39px" }}
-            borderRadius="10px"
-            fontSize={{ base: "10px", md: "12px" }}
-            fontWeight="400"
-          >
-            مشاهده فعالیت
-          </Button>
         </Card>
       </GridItem>
     </Grid>

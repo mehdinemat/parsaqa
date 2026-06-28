@@ -1,11 +1,15 @@
-import { Avatar, Box, Button, HStack, Icon, IconButton, Image, Input, InputGroup, InputRightElement, Menu, MenuButton, Stack, Text } from "@chakra-ui/react";
+import { Avatar, Box, Button, chakra, HStack, Icon, IconButton, Image, Input, InputGroup, InputRightElement, Menu, MenuButton, MenuItem, MenuList, Stack, Text } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
 import { CiSearch } from "react-icons/ci";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/router";
 import { TfiClose } from "react-icons/tfi";
 
+
+
 const SideHeader = ({showMenu , menuDefault ,showInput , setShowInput  , inputRef ,registerSearch ,handleClickSearch , isUserLogin , dataMe , isOpen2 , setIsOpen2 , handleExit}) => {
+
+const MotionMenuList = chakra(motion(MenuList));
 
   const MotionBox1 = motion.div
 
@@ -170,7 +174,7 @@ const SideHeader = ({showMenu , menuDefault ,showInput , setShowInput  , inputRe
                 <Avatar
                   fontSize={"46px"}
                   src={`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`}
-                  onClick={(e) => router.replace("/dashboard/profile")}
+                  onClick={(e) => router.replace("/dashboard/activities")}
                   cursor={"pointer"}
                 />
               )}

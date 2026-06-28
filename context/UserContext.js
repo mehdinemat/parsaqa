@@ -1,8 +1,14 @@
 // contexts/UserContext.js
+import { baseUrlUser } from "@/components/lib/api";
+import axios from "axios";
 import { createContext, useContext, useEffect, useState } from "react";
 import useSWR from "swr";
 
 const UserContext = createContext(null);
+
+const fetchUser= (url )=>{
+  return axios.get(baseUrlUser + url)
+}
 
 export const UserProvider = ({ children }) => {
   const [isUserLogin, setIsUserLogin] = useState(false);
@@ -12,7 +18,7 @@ export const UserProvider = ({ children }) => {
   }, []);
 
   const { data: dataMe, isLoading: isLoadingMe, error } = useSWR(
-    isUserLogin ? "user/client/me" : null
+    isUserLogin ? "user/client/my-profile" : null , fetchUser
   );
 
   return (

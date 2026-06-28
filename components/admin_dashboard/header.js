@@ -19,11 +19,17 @@ import { HiBellAlert } from "react-icons/hi2";
 import { IoSearch, IoSettingsSharp } from "react-icons/io5";
 import { PiDiamondThin } from "react-icons/pi";
 import useSWR from "swr";
+import { baseUrlUser } from "../lib/api";
+import axios from "axios";
+
+const fetchUser= (url )=>{
+  return axios.get(baseUrlUser + url)
+}
 
 const Header = () => {
   const [search, setSearch] = useState("");
 
-  const { data: dataMe, isLoading: isLoadingMe } = useSWR(`user/client/me`)
+  const { data: dataMe, isLoading: isLoadingMe } = useSWR(`user/client/my-profile` , fetchUser)
 
   const router = useRouter();
 

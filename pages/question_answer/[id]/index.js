@@ -514,11 +514,11 @@ const Index = () => {
   }, []);
 
   useEffect(() => {
-    console.log(
-      dataAnswerLike?.data?.result?.find(
-        (like) => like?.user__username == dataMe?.data?.[0]?.username,
-      )?.id,
-    );
+    // console.log(
+    //   dataAnswerLike?.data?.result?.find(
+    //     (like) => like?.user__username == dataMe?.data?.[0]?.username,
+    //   )?.id,
+    // );
   }, [dataMe, dataAnswerLike]);
 
   const handleLikeQuestion = () => {

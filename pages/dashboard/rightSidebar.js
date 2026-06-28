@@ -1,5 +1,5 @@
 import Scores from "@/components/dashboard/scores";
-import { baseUrl } from "@/components/lib/api";
+import { baseUrl, baseUrlUser } from "@/components/lib/api";
 import {
   Avatar,
   Box,
@@ -10,6 +10,10 @@ import {
   Icon,
   IconButton,
   Image,
+  Input,
+  InputGroup,
+  InputLeftElement,
+  InputRightElement,
   Modal,
   ModalBody,
   ModalCloseButton,
@@ -17,8 +21,10 @@ import {
   ModalFooter,
   ModalHeader,
   ModalOverlay,
+  Stack,
   Switch,
   Text,
+  Textarea,
   useDisclosure,
   useToast,
   VStack,
@@ -27,17 +33,30 @@ import axios from "axios";
 import _ from "lodash";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { CiCamera } from "react-icons/ci";
 import { FaCheck, FaQuestion } from "react-icons/fa";
 import { GoPencil, GoUpload } from "react-icons/go";
 import {
+  IoCheckmark,
   IoCloseOutline,
+  IoListOutline,
   IoPencil,
   IoPersonOutline,
   IoPersonSharp,
+  IoSendSharp,
 } from "react-icons/io5";
 import { RxExit } from "react-icons/rx";
+import { TbCameraFilled } from "react-icons/tb";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
+import { LuUserPen } from "react-icons/lu";
+import { BsPostcardFill } from "react-icons/bs";
+import { MdOutlineEmail } from "react-icons/md";
+import { RiLockPasswordFill } from "react-icons/ri";
+import { SiComma } from "react-icons/si";
+import { IoMdClose } from "react-icons/io";
+import { PiBookmarkSimpleBold, PiBookmarkSimpleFill } from "react-icons/pi";
 
 const avatarList = [
   "/p1.png",
@@ -50,15 +69,19 @@ const avatarList = [
 ];
 
 const menuList = [
-  { title: "فعالیت ها", icon: <IoPersonOutline />, link: "activities" },
-  { title: "ذخیره ها", icon: <FaQuestion />, link: "bookmarks" },
+  { title: "فعالیت ها", icon: <IoListOutline />, link: "activities" },
+  { title: "ذخیره ها", icon: <PiBookmarkSimpleFill />, link: "bookmarks" },
  
   // { title: "حسنات", icon: <BsReply />, link: "users" },
 ];
 
 const patchRequest = (url, { arg }) => {
-  return axios.patch(baseUrl + url, arg);
+  return axios.patch(baseUrlUser + url, arg);
 };
+
+const fetchUser= (url )=>{
+  return axios.get(baseUrlUser + url)
+}
 
 const RightSidebar = () => {
   const toast = useToast();
@@ -67,12 +90,13 @@ const RightSidebar = () => {
     data: dataMe,
     isLoading: isLoadingMe,
     mutate: mutateMe,
-  } = useSWR(`user/client/me`);
+  } = useSWR(`user/client/my-profile` , fetchUser);
 
   const { trigger: triggerUpdateProfile, isLoading: isLoadingUpdateProfile } =
-    useSWRMutation(`user/client/update`, patchRequest);
-
+    useSWRMutation(`user/client/update-my-profile`, patchRequest);
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const { isOpen: isOpenUpgrade, onOpen: onOpenUpgrade, onClose: onCloseUpgrade } = useDisclosure();
+  const { isOpen: isOpenProfile, onOpen: onOpenProfile, onClose: onCloseProfile } = useDisclosure();
 
   const [type, setType] = useState(false);
 
@@ -86,13 +110,54 @@ const RightSidebar = () => {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    defaultValues: {
+      first_name: "",
+      last_name: "",
+      username: "",
+      email: "",
+      phone: "",
+    },
+  });
+
+  useEffect(() => {
+    if (dataMe?.data?.[0]) {
+      const user = dataMe.data[0];
+      reset({
+        first_name: user.first_name || "",
+        last_name: user.last_name || "",
+        username: user.username || "",
+        email: user.email || "",
+        phone: user.phone || "",
+      });
+    }
+  }, [dataMe, reset]);
+
+  const onSubmitProfile = async (formData) => {
+    await triggerUpdateProfile({
+      username: formData.username,
+      first_name: formData.first_name,
+      last_name: formData.last_name,
+      email: formData.email,
+      phone: formData.phone,
+    });
+    onCloseProfile();
+    mutateMe();
+  };
+
   useEffect(() => {
     setActivePage(router.asPath);
   }, [router]);
 
   const getLastPathSegment = (path) => {
     const segments = path.split("/").filter(Boolean);
-    return _.last(segments);
+    console.log()
+    return _.last(segments)?.split("?")?.[0]
   };
 
   const handleClickLink = (link) => {
@@ -117,7 +182,7 @@ const RightSidebar = () => {
     return file;
   };
 
-  const handleUpload = async () => {
+  const handleUpload = async (form) => {
     const formData = new FormData();
 
     if (fileSelected) {
@@ -186,10 +251,17 @@ const RightSidebar = () => {
       ),
     });
     const data = await res.json();
-    triggerUpdateProfile({
-      username: dataMe?.data?.[0]?.username,
-      profile_image_url: data?.data?.file_name,
+    console.log(form)
+     await triggerUpdateProfile({
+      username: form.username,
+      first_name: form.first_name,
+      last_name: form.last_name,
+      email: form.email,
+      phone: form.phone,
+      profile_image_url:data?.data?.file_name
     });
+    onCloseProfile();
+    mutateMe();
     onClose();
     setIsEdit(false);
     setPreviewUrl("");
@@ -217,6 +289,7 @@ const RightSidebar = () => {
         position={"relative"}
         as={VStack}
         cursor={"pointer"}
+        p={'8px'}
       >
         <HStack w={"100%"} justifyContent={"space-between"}>
           <Button
@@ -232,7 +305,7 @@ const RightSidebar = () => {
             fontSize={"8px"}
             leftIcon={<Image src="/orange_star.png" w={"10px"} h={"10px"} />}
           >
-            سطح مبتدی
+           مبتدی
           </Button>
           <HStack
             position={"absolute"}
@@ -261,29 +334,30 @@ const RightSidebar = () => {
               height={"25px"}
               minW={"25px"}
               borderRadius={"5px"}
-              onClick={(e) => {
-                setProfileUrlImage("");
-                setPreviewUrl("");
-                setProfileSelected("");
-                setIsEdit(!isEdit);
-              }}
+                onClick={onOpenProfile}
+              // onClick={(e) => {
+              //   setProfileUrlImage("");
+              //   setPreviewUrl("");
+              //   setProfileSelected("");
+              //   setIsEdit(!isEdit);
+              // }}
             />
           </HStack>
         </HStack>
-        <Box
+        <HStack alignItems={'center'} justifyContent={'center'} height={'100%'} mt={'40px'}>
+          <Box
           border={"5px solid #F9C96D"}
           borderRadius={"100%"}
-          mt={"40px"}
           boxShadow="0px 0px 133.2px 2px #F9C96D"
           position={"relative"}
         >
           <Avatar
-            height={"109"}
-            width={"109"}
-            onClick={(e) => handleClickProfile()}
+            height={"57px"}
+            width={"57px"}
+          
             src={
               profileUrlImage ||
-              `https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`
+              dataMe?.data?.data?.profile_image_url ?`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.data?.profile_image_url}` : '/avatar.png'
             }
           />
           {isEdit && (
@@ -300,32 +374,16 @@ const RightSidebar = () => {
             />
           )}
         </Box>
+        {console.log(dataMe)}
+       <VStack color={'white'} gap={'2px'} fontFamily={'iransans'} w={'100%'} height={'100%'} alignItems={'start'} justifyContent={'center'}>
+         <Text fontSize={'13px'} fontWeight={'900'}>{dataMe?.data?.data?.first_name} {dataMe?.data?.data?.last_name}</Text>
+        <Text fontSize={'9px'} fontWeight={'300'}>{dataMe?.data?.data?.email}</Text>
+       </VStack>
+        </HStack>
+        <Text color={'white'} fontSize={'8px'} fontFamily={'iransans'} mt={'10px'}>لورم ایپسوم متن ساختگی با تولید سادگی از صنعت چاپ، و با استفاده از طراحان گرافیــک اســت،</Text>
         {/* <Image src="/start.png" position={'absolute'} top={'120px'} onClick={e => handleClickProfile()} /> */}
         <VStack w={"100%"} p={"10px"}>
-          <Text
-            color={"white"}
-            fontSize={"15px"}
-            fontWeight={"900"}
-            onClick={(e) => handleClickProfile()}
-            bgColor={"#3646B3"}
-            w={"100%"}
-            p={"5px"}
-            borderRadius={"5px"}
-          >
-            {dataMe?.data?.[0]?.first_name} {dataMe?.data?.[0]?.last_name}
-          </Text>
-          <Text
-            fontWeight={"300"}
-            fontSize={"10px"}
-            color={"white"}
-            onClick={(e) => handleClickProfile()}
-            bgColor={"#3646B3"}
-            w={"100%"}
-            p={"5px"}
-            borderRadius={"5px"}
-          >
-            {dataMe?.data?.[0]?.email}
-          </Text>
+         
           {isEdit && (
             <VStack w={"100%"}>
               <HStack w={"100%"} justifyContent={"start"}>
@@ -343,39 +401,10 @@ const RightSidebar = () => {
             </VStack>
           )}
         </VStack>
-        {!isEdit && (
-          <Box px={"10px"} w={"100%"}>
-            <Scores
-              subBgColor="#3646B3"
-              color="white"
-              showDetails1={false}
-              bgColor="#3646B3"
-              shadow="none"
-              padding={"0px"}
-              h="fit-content"
-            />
+          {/* <Box as={Stack} w={'100%'} minH={'32px'} bgColor={'#FFFFFF4D'} alignItems={'center'} justifyContent={'center'} borderRadius={'10px'} cursor={'pointer'} onClick={onOpenUpgrade}>
+            <Text color={'white'} fontSize={'9px'} fontFamily={'iransans'} fontWeight={'800'}>درخواست ارتقای سطح کاربری</Text>
           </Box>
-        )}
-        {!isEdit && (
-          <HStack w={"100%"} padding={"10px"}>
-            <Button
-              bgColor={"#3646B3"}
-              fontSize={"10px"}
-              w={"100%"}
-              onClick={(e) => handleClickFollower()}
-            >
-              دنبال کننده‌ها
-            </Button>
-            <Button
-              bgColor={"#3646B3"}
-              fontSize={"10px"}
-              w={"100%"}
-              onClick={(e) => handleClickFollowing()}
-            >
-              دنبال شونده‌ها
-            </Button>
-          </HStack>
-        )}
+         */}
       </Card>
       {/* <Text fontWeight={'bold'} fontSize={'20px'}>حسن الماسی</Text>
       <Text fontSize={'sm'}>مدیر</Text> */}
@@ -398,7 +427,7 @@ const RightSidebar = () => {
                 onClick={(e) => handleClickLink(item?.link)}
                 bgColor={
                   getLastPathSegment(activePage) == item?.link
-                    ? "white"
+                    ? "#F8C86D"
                     : "#F7F7F71A"
                 }
                 w={"100%"}
@@ -437,7 +466,7 @@ const RightSidebar = () => {
             justifyContent={"center"}
             gap={0}
           >
-            <IconButton icon={<RxExit />} fontSize={"20px"} />
+            <IconButton icon={<RxExit />} fontSize={"15px"} />
             <Text
               color={"white"}
               textAlign={"center"}
@@ -449,6 +478,234 @@ const RightSidebar = () => {
           </HStack>
         </VStack>
       )}
+
+      <Modal isCentered isOpen={isOpenUpgrade} onClose={onCloseUpgrade} size={"2xl"}>
+        <ModalOverlay bg="#3646B380" backdropFilter="auto" backdropInvert="80%" sx={{ backdropFilter: "blur(30.5px)" }} />
+        <ModalContent borderRadius={"15px"}>
+          <ModalHeader fontFamily={"iransans"}>درخواست ارتقای سطح کاربری</ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            <VStack spacing={"16px"} w={"100%"}>
+              <HStack justifyContent={"space-between"} w={"100%"}>
+                <Box w={"48%"} bgColor={"#F3F3F3"} borderRadius={"10px"} p={"12px"}>
+                  <Text fontFamily={"iransans"} fontSize={"12px"} fontWeight={"700"}>عنوان اول</Text>
+                </Box>
+                <Box w={"48%"} bgColor={"#F3F3F3"} borderRadius={"10px"} p={"12px"}>
+                  <Text fontFamily={"iransans"} fontSize={"12px"} fontWeight={"700"}>عنوان دوم</Text>
+                </Box>
+              </HStack>
+              <VStack alignItems={"start"} w={"100%"} spacing={"4px"}>
+                <Text fontFamily={"iransans"} fontSize={"12px"} fontWeight={"700"}>متن توضیحات</Text>
+                <Textarea placeholder="متن خود را وارد کنید..." fontFamily={"iransans"} fontSize={"14px"} />
+              </VStack>
+              <HStack w={"100%"}>
+                <Button bgColor={"#3646B3"} color={"white"} borderRadius={"10px"} fontFamily={"iransans"} mr={"auto"}>ارسال</Button>
+              </HStack>
+            </VStack>
+          </ModalBody>
+        </ModalContent>
+      </Modal>
+
+      <Modal isCentered isOpen={isOpenProfile} onClose={onCloseProfile} size={"md"}>
+        <ModalOverlay
+        
+        />
+        <ModalContent borderRadius={"15px"} bgColor={'#FFFFFFBF'}  boxShadow={"0px 33px 72px 0px #0000001A, 0px 132px 132px 0px #00000017, 0px 296px 178px 0px #0000000D, 0px 526px 210px 0px #00000003, 0px 822px 230px 0px #00000000"}
+ backdropFilter={"blur(15px)"}>
+          {/* <ModalHeader fontFamily={"iransans"}></ModalHeader> */}
+          <ModalCloseButton />
+          <Box as="form" onSubmit={handleSubmit(handleUpload)}>
+            <ModalBody                  
+             >
+              <VStack spacing={"16px"} w={"100%"} position={'relative'}>
+                <Box position={'relative'} w={'175px'} h={'175px'} borderRadius={'full'} overflow={'hidden'}>
+                  <Box position={'absolute'} bottom={'0px'} left={'0px'} right={'0px'} h={'35px'}    filter={"blur(3px)"} zIndex={'999'} bgGradient={"linear(0deg, rgba(54, 71, 179, 0.8) 15.25%, rgba(120, 127, 173, 0.23) 100%)"} />
+                   <input
+                    type="file"
+                    id="hiddenFileInput"
+                    style={{ display: "none" }}
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files[0];
+
+                      setFileSelected(file);
+                      const url = URL.createObjectURL(file);
+                      setPreviewUrl(url);
+                    }}
+                  />
+<Icon fontSize={'25px'} color={'white'} position={'absolute'} left={'50%'} transform={'translateX(-50%)'} bottom={'6px'} zIndex={9999} cursor={'pointer'}  onClick={() =>
+                      document.getElementById("hiddenFileInput").click()
+                    }>
+  <TbCameraFilled/>
+</Icon>
+<Avatar
+  height={'100%'}
+  width={'100%'}
+  borderWidth={'6px'}
+  borderColor={'#F9C96D'}
+  src={
+    previewUrl ||
+    (dataMe?.data?.data?.profile_image_url ? `https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.data?.profile_image_url}` : '/avatar.png')
+  }
+/>
+                </Box>
+                <Stack w={'100%'} alignItems={'start'} justifyContent={'start'} fontFamily={'iransans'}>
+                <Text color={'#3646B3'} fontSize={'10px'} fontWeight={'900'} fontFamily={'iransans'}>مشخصات فردی</Text>
+
+                 <InputGroup>
+                  <Box w={"100%"}>
+                  
+                    <Box
+                      as={Input}
+                      textIndent={'20px'}
+                      {...register("first_name", {
+                        required: "نام الزامی است",
+                      })}
+                      placeholder="نام و نام خانوادگی"
+                      bgColor={"#F3F3F3"}
+                      borderRadius={"10px"}
+                      p={"12px"}
+                      w={"100%"}
+                      border={"none"}
+                      fontFamily={"iransans"}
+                      fontSize={"12px"}
+                      _focus={{ outline: "none" }}
+                      boxShadow={"0px 33px 72px 0px #0000001A, 0px 132px 132px 0px #00000017, 0px 296px 178px 0px #0000000D, 0px 526px 210px 0px #00000003, 0px 822px 230px 0px #00000000"}
+                      backdropFilter={"blur(15px)"}
+                    />
+                    {errors.first_name && (
+                      <Text color="red" fontSize={"10px"} mt={"2px"}>
+                        {errors.first_name.message}
+                      </Text>
+                    )}
+                  </Box>
+                  <InputLeftElement>
+                  <LuUserPen/></InputLeftElement>
+                  </InputGroup>
+                
+               <InputGroup>
+                <Box w={"100%"}>
+                
+                  <Box
+                    as={Input}
+                    textIndent={'20px'}
+                    {...register("username", {
+                      required: "نام کاربری الزامی است",
+                    })}
+                    placeholder="نام کاربری"
+                    bgColor={"#F3F3F3D9"}
+                    borderRadius={"10px"}
+                    p={"12px"}
+                    w={"100%"}
+                    height={'39px'}
+                    border={"none"}
+                    fontFamily={"iransans"}
+                    fontSize={"12px"}
+                    _focus={{ outline: "none" }}
+                    boxShadow={"0px 33px 72px 0px #0000001A, 0px 132px 132px 0px #00000017, 0px 296px 178px 0px #0000000D, 0px 526px 210px 0px #00000003, 0px 822px 230px 0px #00000000"}
+                    backdropFilter={"blur(15px)"}
+                  />
+                  {errors.username && (
+                    <Text color="red" fontSize={"10px"} mt={"2px"}>
+                      {errors.username.message}
+                    </Text>
+                  )}
+                </Box>
+                 <InputLeftElement>
+                  <BsPostcardFill/></InputLeftElement>
+                </InputGroup>
+
+                <InputGroup>
+                <Box w={"100%"}>              
+                  <Box
+                    as="input"
+                    textIndent={'20px'}
+                    {...register("email", {
+                      required: "ایمیل الزامی است",
+                      pattern: {
+                        value: /^\S+@\S+$/i,
+                        message: "ایمیل نامعتبر است",
+                      },
+                    })}
+                    placeholder="ایمیل"
+                    bgColor={"#F3F3F3D9"}
+                    borderRadius={"10px"}
+                    p={"12px"}
+                    height={'39px'}
+                    w={"100%"}
+                    border={"none"}
+                    fontFamily={"iransans"}
+                    fontSize={"12px"}
+                    _focus={{ outline: "none" }}
+                    boxShadow={"0px 33px 72px 0px #0000001A, 0px 132px 132px 0px #00000017, 0px 296px 178px 0px #0000000D, 0px 526px 210px 0px #00000003, 0px 822px 230px 0px #00000000"}
+                    backdropFilter={"blur(15px)"}
+                  />
+                  {errors.email && (
+                    <Text color="red" fontSize={"10px"} mt={"2px"}>
+                      {errors.email.message}
+                    </Text>
+                  )}
+                </Box>
+               <InputLeftElement>
+                  <MdOutlineEmail/></InputLeftElement>
+                </InputGroup>
+               
+
+                <InputGroup>
+                 <InputLeftElement>
+                  <SiComma/></InputLeftElement>
+                <Textarea bgColor={'white'} borderRadius={'10px'}  placeholder={'بیوگرافی'}   boxShadow={"0px 33px 72px 0px #0000001A, 0px 132px 132px 0px #00000017, 0px 296px 178px 0px #0000000D, 0px 526px 210px 0px #00000003, 0px 822px 230px 0px #00000000"}
+                      backdropFilter={"blur(15px)"} textIndent={'20px'}/>
+                      
+                </InputGroup>
+
+                </Stack>
+
+                   {/* <Stack w={'100%'} alignItems={'start'} justifyContent={'start'} fontFamily={'iransans'}>
+                     <Text color={'#3646B3'} fontSize={'10px'} fontWeight={'900'} fontFamily={'iransans'}>امنیت</Text>
+
+                      <InputGroup>
+                      <Box w={"100%"}>  
+                  <Box
+                    as="input"
+                    {...register("bio", {
+                      required: "نام کاربری الزامی است",
+                    })}
+                    textIndent={'20px'}
+                    bgColor={"#F3F3F3D9"}
+                    borderRadius={"10px"}
+                    p={"12px"}
+                    w={"100%"}
+                    height={'39px'}
+                    border={"none"}
+                    fontFamily={"iransans"}
+                    fontSize={"12px"}
+                    _focus={{ outline: "none" }}
+                    boxShadow={"0px 33px 72px 0px #0000001A, 0px 132px 132px 0px #00000017, 0px 296px 178px 0px #0000000D, 0px 526px 210px 0px #00000003, 0px 822px 230px 0px #00000000"}
+                    backdropFilter={"blur(15px)"}
+                  />
+                  {errors.bio && (
+                    <Text color="red" fontSize={"10px"} mt={"2px"}>
+                      {errors.bio.message}
+                    </Text>
+                  )}
+                </Box>
+                 <InputLeftElement>
+                  <RiLockPasswordFill/></InputLeftElement>
+                </InputGroup>
+                   </Stack> */}
+
+                   <HStack w={'100%'} justifyContent={'space-between'} fontFamily={'iransans'}>
+                    <Button leftIcon={<IoMdClose fontSize={'20px'}/>}  boxShadow="0px 6.06px 11.36px 0px #0000001C" w={'100%'} borderRadius={'15px'} h={'39px'} bgColor={'#3646B333'} color={'#3646B3'} fontSize={'12px'}fontWeight={'800'} onClick={onCloseProfile}>حذف تغییرات</Button>
+                    <Button leftIcon={<IoCheckmark fontSize={'20px'}/>} boxShadow="0px 6.06px 11.36px 0px #0000001C" w={'100%'} borderRadius={'15px'} h={'39px'} bgColor={'#3646B3'} fontSize={'12px'}fontWeight={'800'} type="submit"   isLoading={isSubmitting || isLoadingUpdateProfile}>ذخیره</Button>
+                   </HStack>
+
+              </VStack>
+            </ModalBody>
+        
+          </Box>
+        </ModalContent>
+      </Modal>
 
       <Modal isCentered isOpen={isOpen} onClose={onClose} size={"5xl"}>
         <ModalOverlay
@@ -486,6 +743,7 @@ const RightSidebar = () => {
               </VStack>
               <VStack w={"100%"} h={"100%"} justifyContent={"start"}>
                 <HStack w={"100%"} padding={"20px"}>
+                  
                   <input
                     type="file"
                     id="hiddenFileInput"

@@ -1,5 +1,5 @@
 import Scores from "@/components/dashboard/scores";
-import { baseUrl } from "@/components/lib/api";
+import { baseUrl, baseUrlUser } from "@/components/lib/api";
 import {
   Avatar,
   Box,
@@ -66,6 +66,10 @@ const patchRequest = (url, { arg }) => {
   return axios.patch(baseUrl + url, arg);
 };
 
+const fetchUser= (url )=>{
+  return axios.get(baseUrlUser + url)
+}
+
 const RightSidebar = () => {
   const toast = useToast();
 
@@ -73,7 +77,7 @@ const RightSidebar = () => {
     data: dataMe,
     isLoading: isLoadingMe,
     mutate: mutateMe,
-  } = useSWR(`user/client/me`);
+  } = useSWR(`user/client/my-profile` , fetchUser);
 
   const { trigger: triggerUpdateProfile, isLoading: isLoadingUpdateProfile } =
     useSWRMutation(`user/client/update`, patchRequest);

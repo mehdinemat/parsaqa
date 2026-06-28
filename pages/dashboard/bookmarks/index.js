@@ -18,7 +18,8 @@ import RightSidebar from "../rightSidebar";
 import useSWR from "swr";
 import Head from "next/head";
 import { IoBookmark, IoBookmarksOutline } from "react-icons/io5";
-import { PiBookmarkSimpleLight } from "react-icons/pi";
+import { PiBookmarkSimpleBold, PiBookmarkSimpleLight } from "react-icons/pi";
+import BookmarkCard from "@/components/dashboard/bookmarks/bookmarkCard";
 
 const Index = () => {
   const { t } = useTranslation();
@@ -28,7 +29,7 @@ const Index = () => {
   const isMobile = useBreakpointValue({ base: true, md: false });
 
   const { data: dataLike, isLoading: isLoadingComment } = useSWR(
-    `user/client/my-actions?table_type=answer&action_type=like`,
+    `user/client/my-actions?table_type=question&action_type=save_message`,
   );
 
   return (
@@ -38,7 +39,7 @@ const Index = () => {
       setIsUserLogin={setIsUserLogin}
     >
       <Head>
-        <title>{t("parsa")} | پسند ها</title>
+        <title>{t("parsa")} |ذخیره ها</title>
         <link rel="icon" href="/javbnet.png" />
       </Head>
       {isMobile ? (
@@ -91,8 +92,8 @@ const Index = () => {
                     paddingX={"16px"}
                   >
                     <HStack color="#000000" alignItems={"center"}>
-                      <Icon fontSize={'22px'}>
-                        <PiBookmarkSimpleLight/>
+                      <Icon fontSize={'24px'}>
+                        <PiBookmarkSimpleBold/>
                       </Icon>
                       <Text fontSize={'21px'} fontWeight={'900'} fontFamily={'iransans'}>ذخیره ها</Text>
                     </HStack>
@@ -102,11 +103,11 @@ const Index = () => {
                     w={"100%"}
                     height={"calc( 100vh - 160px )"}
                     padding={"10px"}
-                    gap={"30px"}
+                    gap={"15px"}
                     overflowY={"auto"}
                   >
-                    {Array(10).fill()?.map((item) => (
-                      <LikeCard item={item} />
+                    {dataLike?.data?.map((item) => (
+                      <BookmarkCard item={item} />
                     ))}
                   </Box>
                 </GridItem>

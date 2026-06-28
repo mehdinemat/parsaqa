@@ -14,11 +14,17 @@ import { useTranslation } from "react-i18next";
 import { BiSortAlt2 } from "react-icons/bi";
 import useSWR from "swr";
 import RightSidebar from "../rightSidebar";
+import { baseUrlUser } from "@/components/lib/api";
+import axios from "axios";
+
+const fetchUser= (url )=>{
+  return axios.get(baseUrlUser + url)
+}
 
 const Index = () => {
   const router = useRouter();
 
-  const { data: dataMe, isLoading: isLoadingMe } = useSWR(`user/client/me`);
+  const { data: dataMe, isLoading: isLoadingMe } = useSWR(`user/client/my-profile` , fetchUser);
 
   const { data: dataFollowing, isLoading: isLoadingFollowing } = useSWR(
     dataMe?.data?.[0]?.id &&

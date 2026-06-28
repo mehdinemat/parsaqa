@@ -51,8 +51,8 @@ const redirectPath = router.query.redirect || "/"
     postRequest,
     {
       onSuccess: (data) => {
-        if (data?.data?.status) {
-          if (data?.data?.data?.otp_sended) {
+        if (data?.status) {
+          if (data?.data?.otp_sended) {
             router.push(
               `/two_step_login/verify_code?username=${encodeURIComponent(
                 fullNumber
@@ -65,7 +65,7 @@ const redirectPath = router.query.redirect || "/"
         } else {
           toast({
             title: "خطا",
-            description: data?.data?.message,
+            description: data?.message,
             status: "error",
             duration: 9000,
             isClosable: true,
