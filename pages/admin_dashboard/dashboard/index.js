@@ -36,6 +36,8 @@ import RightSidebar from "../rightSidebar";
 import DoughnutChart from "@/components/charts/DoughnutChart";
 import StackedBarChart from "@/components/charts/StackedBarChart";
 import React from "react";
+import axios from "axios";
+import { baseUrlUser } from "@/components/lib/api";
 
 function useWindowWidth() {
   const [width, setWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 0);
@@ -52,6 +54,10 @@ function useWindowWidth() {
 
   return width;
 }
+
+  const authFetcher = (url)=>{
+    return axios.get(baseUrlUser + url)
+  }
 
 const Index = () => {
 
@@ -85,7 +91,7 @@ const Index = () => {
   const { data: dataGlobal, isLoading: isLoadingGlobal } = useSWR(`admin/log/global`)
   const { data: dataInteraction, isLoading: isLoadingInteraction } = useSWR(`admin/log/user-interaction`)
   const { data: dataChat, isLoading: isLoadingChat } = useSWR(`admin/log/chat-survey`)
-  const { data: dataAdminList, isLoading: isLoadingAdminList } = useSWR(`/auth-pkg/v1/admin/client`)
+  const { data: dataAdminList, isLoading: isLoadingAdminList } = useSWR(`admin/client` , authFetcher)
     const { data: dataClient, isLoading: isLoadingClient } = useSWR(`admin/log/client?start_at=${start_at}&end_at=${end_at}`)
 
   const [type, setType] = useState(false)
@@ -426,54 +432,22 @@ const Index = () => {
        " p={'22px'} fontSize={'16px'} fontWeight={'900'}  height={'100%'} >
  <Text fontFamily={'iransans'} fontWeight={'900'} fontSize={'15px'} color={'#1E1B39'}>ادمین‌ها</Text>
  <Box as={Stack} gap={'10px'} mt={'20px'} overflowY="auto"  height="calc(100% - 30px)" css={{ "&::-webkit-scrollbar": { display: "none" }, scrollbarWidth: "none" }}>
+  {
+    dataAdminList?.data?.data?.users?.map((item)=>(
    <Box as={HStack} bgColor={'white'} minH={'60px'} borderRadius={'10px'} px={'10px'} justifyContent={'space-between'} >
       <HStack gap={'12px'}>
         <Button variant={'outline'} leftIcon={<svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M14.8438 7.41833L13.1974 5.44673L13.4268 2.83684L10.9911 2.25529L9.71591 0L7.42188 1.03545L5.12784 0L3.85263 2.25529L1.4169 2.82975L1.64631 5.43964L0 7.41833L1.64631 9.38993L1.4169 12.0069L3.85263 12.5885L5.12784 14.8438L7.42188 13.8012L9.71591 14.8367L10.9911 12.5814L13.4268 11.9998L13.1974 9.38993L14.8438 7.41833Z" fill="#826DF9"/>
 </svg>} bgColor={'#826DF91A'} borderColor={'#826DF9'} color={'#604FBC'} height={'32px'} width={'81px'} fontFamily={'iransans'} fontSize={'10px'} 
-      fontWeight={'600'}>ناظر</Button>
+      fontWeight={'600'}>{item?.roles?.find((it)=>(it?.name == 'admin')) ? 'ادمین':'کاربر'}</Button>
       <Avatar src="/avatar.png"/>
-      <Text fontFamily={'iransans'} fontSize={'16px'} fontWeight={'700'}>محمد قاسمی</Text>
-      <Text fontFamily={'iransans'} fontSize={'13px'} color={'#00000066'}>@mhmd_qasemi</Text>
+      <Text fontFamily={'iransans'} fontSize={'16px'} fontWeight={'700'}>{item?.first_name} {item?.last_name}</Text>
+      <Text fontFamily={'iransans'} fontSize={'13px'} color={'#00000066'}>{item?.username}</Text>
       </HStack>
       <IconButton icon={<IoEllipsisVerticalSharp/>} color={'#00000066'}/>
    </Box>
-    <Box as={HStack} bgColor={'white'} minH={'60px'} borderRadius={'10px'} px={'10px'} justifyContent={'space-between'} >
-      <HStack gap={'12px'}>
-        <Button variant={'outline'} leftIcon={<svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M14.8438 7.41833L13.1974 5.44673L13.4268 2.83684L10.9911 2.25529L9.71591 0L7.42188 1.03545L5.12784 0L3.85263 2.25529L1.4169 2.82975L1.64631 5.43964L0 7.41833L1.64631 9.38993L1.4169 12.0069L3.85263 12.5885L5.12784 14.8438L7.42188 13.8012L9.71591 14.8367L10.9911 12.5814L13.4268 11.9998L13.1974 9.38993L14.8438 7.41833Z" fill="#826DF9"/>
-</svg>} bgColor={'#826DF91A'} borderColor={'#826DF9'} color={'#604FBC'} height={'32px'} width={'81px'} fontFamily={'iransans'} fontSize={'10px'} 
-      fontWeight={'600'}>ناظر</Button>
-      <Avatar src="/avatar.png"/>
-      <Text fontFamily={'iransans'} fontSize={'16px'} fontWeight={'700'}>محمد قاسمی</Text>
-      <Text fontFamily={'iransans'} fontSize={'13px'} color={'#00000066'}>@mhmd_qasemi</Text>
-      </HStack>
-      <IconButton icon={<IoEllipsisVerticalSharp/>} color={'#00000066'}/>
-   </Box>
-    <Box as={HStack} bgColor={'white'} minH={'60px'} borderRadius={'10px'} px={'10px'} justifyContent={'space-between'} >
-      <HStack gap={'12px'}>
-        <Button variant={'outline'} leftIcon={<svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M14.8438 7.41833L13.1974 5.44673L13.4268 2.83684L10.9911 2.25529L9.71591 0L7.42188 1.03545L5.12784 0L3.85263 2.25529L1.4169 2.82975L1.64631 5.43964L0 7.41833L1.64631 9.38993L1.4169 12.0069L3.85263 12.5885L5.12784 14.8438L7.42188 13.8012L9.71591 14.8367L10.9911 12.5814L13.4268 11.9998L13.1974 9.38993L14.8438 7.41833Z" fill="#826DF9"/>
-</svg>} bgColor={'#826DF91A'} borderColor={'#826DF9'} color={'#604FBC'} height={'32px'} width={'81px'} fontFamily={'iransans'} fontSize={'10px'} 
-      fontWeight={'600'}>ناظر</Button>
-      <Avatar src="/avatar.png"/>
-      <Text fontFamily={'iransans'} fontSize={'16px'} fontWeight={'700'}>محمد قاسمی</Text>
-      <Text fontFamily={'iransans'} fontSize={'13px'} color={'#00000066'}>@mhmd_qasemi</Text>
-      </HStack>
-      <IconButton icon={<IoEllipsisVerticalSharp/>} color={'#00000066'}/>
-   </Box>
-    <Box as={HStack} bgColor={'white'} minH={'60px'} borderRadius={'10px'} px={'10px'} justifyContent={'space-between'} >
-      <HStack gap={'12px'}>
-        <Button variant={'outline'} leftIcon={<svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M14.8438 7.41833L13.1974 5.44673L13.4268 2.83684L10.9911 2.25529L9.71591 0L7.42188 1.03545L5.12784 0L3.85263 2.25529L1.4169 2.82975L1.64631 5.43964L0 7.41833L1.64631 9.38993L1.4169 12.0069L3.85263 12.5885L5.12784 14.8438L7.42188 13.8012L9.71591 14.8367L10.9911 12.5814L13.4268 11.9998L13.1974 9.38993L14.8438 7.41833Z" fill="#826DF9"/>
-</svg>} bgColor={'#826DF91A'} borderColor={'#826DF9'} color={'#604FBC'} height={'32px'} width={'81px'} fontFamily={'iransans'} fontSize={'10px'} 
-      fontWeight={'600'}>ناظر</Button>
-      <Avatar src="/avatar.png"/>
-      <Text fontFamily={'iransans'} fontSize={'16px'} fontWeight={'700'}>محمد قاسمی</Text>
-      <Text fontFamily={'iransans'} fontSize={'13px'} color={'#00000066'}>@mhmd_qasemi</Text>
-      </HStack>
-      <IconButton icon={<IoEllipsisVerticalSharp/>} color={'#00000066'}/>
-   </Box>
+    ))
+  }
    
  </Box>
               </GridItem>
