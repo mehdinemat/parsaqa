@@ -68,11 +68,11 @@ const Index = () => {
     postRequest,
     {
       onSuccess: (data) => {
-        // if (data?.data?.data?.otp_sended) {
+        if (data?.data?.success) {
           router.push(
             `/two_step_login/verify_code?username=${encodeURIComponent(fullNumber)}`
           );
-        // } else {
+        } else {
           toast({
             title: "خطا",
             description: data?.data?.message,
@@ -80,7 +80,7 @@ const Index = () => {
             duration: 9000,
             isClosable: true,
           });
-        // }
+        }
       },
     }
   );
