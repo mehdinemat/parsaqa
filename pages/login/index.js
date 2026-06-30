@@ -66,7 +66,7 @@ const redirectPath = router.query.redirect || "/"
         } else {
           toast({
             title: "خطا",
-            description: data?.message,
+            description: data?.data?.message,
             status: "error",
             duration: 9000,
             isClosable: true,
