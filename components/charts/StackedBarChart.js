@@ -106,7 +106,7 @@ const StackedBarChart = ({
           </HStack>
         </HStack>
       )}
-      <ReactECharts option={option} style={{ height: '480px', borderRadius: '10px' }} />
+      <ReactECharts option={option} style={{ height: '440px', borderRadius: '10px' }} />
     </VStack>
   );
 };

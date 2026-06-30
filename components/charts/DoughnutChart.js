@@ -73,7 +73,7 @@ const DoughnutChart = ({
       
       <VStack 
         justifyContent={'start'} 
-        alignItems={'end'} 
+        alignItems={ col ? 'end' :'center'} 
         w={'100%'} 
         h={heightBox || height} 
         gap={col ? '25px' : '0px'}

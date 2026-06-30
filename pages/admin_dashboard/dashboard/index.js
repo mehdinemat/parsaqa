@@ -24,10 +24,11 @@ import {
   Th,
   Thead,
   Tr,
+  useBreakpointValue,
   VStack
 } from "@chakra-ui/react";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IoAdd, IoEllipsisVerticalSharp, IoResize, IoSettingsSharp } from "react-icons/io5";
 import useSWR from "swr";
@@ -36,9 +37,27 @@ import DoughnutChart from "@/components/charts/DoughnutChart";
 import StackedBarChart from "@/components/charts/StackedBarChart";
 import React from "react";
 
+function useWindowWidth() {
+  const [width, setWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 0);
 
+  useEffect(() => {
+    const handleResize = () => setWidth(window.innerWidth);
+    
+    window.addEventListener('resize', handleResize);
+    // Initial check
+    setWidth(window.innerWidth);
+    
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  return width;
+}
 
 const Index = () => {
+
+    const width = useWindowWidth();
+  const isUnder1700 = width < 1850;
+
 
    const getDateRange = () => {
     const now = new Date();
@@ -152,6 +171,10 @@ const Index = () => {
     };
   }, [dataClient]);
 
+  useEffect(()=>{
+    console.log(isUnder1700)
+  },[isUnder1700])
+
   return (
     // <MainLayout>
     <Box
@@ -246,7 +269,7 @@ const Index = () => {
             <DoughnutChart 
         title={'نمودار تعامل و نظر کاربران'}
         chartData={interactionChartData}
-        col={true}
+        col={isUnder1700 ? false : true}
         height='270px'
         width='290px'
       />
@@ -281,7 +304,7 @@ const Index = () => {
              <DoughnutChart 
               title={'نمودار نظرسنجی چت'}
               chartData={chatChartData}
-              col={true}
+             col={isUnder1700 ? false : true}
               height='270px'
               width='290px'
             />
@@ -313,7 +336,7 @@ const Index = () => {
              <Box  w={'100%'}  as={Stack} justifyContent={'start'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-              <DoughnutChart title={'نمودار نتایج جستجو'}/>
+              <DoughnutChart title={'نمودار نتایج جستجو'} col={isUnder1700 ? false : true}/>
             </Box>
             </VStack>
               <Box w={'100%'}>
