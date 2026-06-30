@@ -53,7 +53,7 @@ const redirectPath = router.query.redirect || "/"
       onSuccess: (data) => {
         console.log(data?.data)
         if (data?.data?.success ) {
-          if (data?.data?.otp_sended) {
+          if (data?.data?.data?.otp_sended) {
             router.push(
               `/two_step_login/verify_code?username=${encodeURIComponent(
                 fullNumber
