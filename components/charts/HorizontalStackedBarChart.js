@@ -1,86 +1,128 @@
 import React from "react";
-import ReactECharts from "echarts-for-react";
+import { Box, Flex, Text, VStack } from "@chakra-ui/react";
 
-const HorizontalStackedBarChart = ({color="#29CCCC4D" , barWidth=38 , yAxisColor="#0000004D"}) => {
-  const isDefault = color === "#29CCCC4D" && barWidth === 38;
-  const labelPosition = isDefault ? "insideRight" : "right";
-  const labelColor = isDefault ? "#16A6A6" : "#333";
+const HorizontalStackedBarList = ({
+  color = "#29CCCC4D",
+  chartData = [],
+  barWidth = 38,
+}) => {
+  // Process data for the list
+  const processData = () => {
+    if (!chartData || chartData.length === 0) {
+      return [];
+    }
 
-  const option = {
-    tooltip: {
-      trigger: "axis",
-      axisPointer: { type: "shadow" },
-    },
- textStyle: { fontFamily: "iransans" },
-    grid: {
-      top: 0,
-      left: 10,
-      right: 0,
-      bottom: 10,
-    },
+    // Sort data by question_count (descending) and take top 10
+    const sortedData = [...chartData]
+      .sort((a, b) => b.question_count - a.question_count)
+      .slice(0, 10);
 
-    legend: {
-      show: false,
-    },
-
-    xAxis: {
-      type: "value",
-      inverse: true,
-      axisLabel: { show: false },
-      splitLine: { show: false },
-      axisLine: { show: false },
-      axisTick: { show: false },
-    },
-
-    yAxis: {
-      type: "category",
-      data: ["150", "232", "201", "154", "190",  "330", "410"],
-      position: "left",
-      splitLine: { show: false },
-      axisLine: { show: false },
-      axisTick: { show: false },
-      axisLabel: {
-        fontFamily: "iransans",
-        fontWeight: 600,
-        fontSize: 10.1,
-        align: "center",
-        color:yAxisColor
-      },
-    },
-
-    series: [
-      {
-        name: "جستجو",
-        type: "bar",
-        barWidth: barWidth,
-        data: [150, 232, 201, 154, 190, 330, 410],
-        label: {
-          show: true,
-          position: labelPosition,
-          formatter: "{a}",
-          color: labelColor,
-          fontWeight: "bold",
-          distance: 10,
-        },
-        itemStyle: {
-          borderRadius: 16,
-          color: color,
-        },
-        showBackground: true,
-        backgroundStyle: {
-          color: "#FFFFFF40",
-          borderRadius: 8,
-        },
-        emphasis: {
-          itemStyle: {
-            color: color,
-          },
-        },
-      },
-    ],
+    return sortedData;
   };
 
-  return <ReactECharts option={option} style={{ height: '310px' , borderRadius:'10px' }} />;
+  const data = processData();
+
+  // If no data, show empty state
+  if (!data || data.length === 0) {
+    return (
+      <Box 
+        height="310px" 
+        display="flex" 
+        alignItems="center" 
+        justifyContent="center"
+        bg="gray.50"
+        borderRadius="xl"
+      >
+        <Text color="gray.500">داده‌ای برای نمایش وجود ندارد</Text>
+      </Box>
+    );
+  }
+
+  // Find max value for bar width calculation
+  const maxValue = Math.max(...data.map(item => item.question_count), 1);
+
+  return (
+    <Box height="100%" overflowY="auto" borderRadius="10px" p={2}>
+      <VStack spacing={4} align="stretch" w="100%">
+        {data.map((item, index) => {
+          const percentage = (item.question_count / maxValue) * 100;
+          
+          return (
+            <Flex 
+              key={item.id || index}
+              align="center"
+              gap={3}
+              w="100%"
+              position="relative"
+            >
+              {/* Tag Name - at the start */}
+            
+
+              {/* Bar */}
+              <Box
+                flex="1"
+                position="relative"
+                height={`${barWidth}px`}
+                bg="#FFFFFF40"
+                borderRadius="8px"
+                overflow="hidden"
+              >
+                <Box
+                  height="100%"
+                  width={`${percentage}%`}
+                  bg={color}
+                  borderRadius="16px"
+                  transition="width 0.3s ease"
+                  position="relative"
+                  display="flex"
+                  alignItems="center"
+                  justifyContent="flex-start"
+                >
+                  {/* Label inside bar at start */}
+                  <Text
+                    position="absolute"
+                    right="10px"
+                    fontFamily="iransans"
+                    fontWeight="bold"
+                    fontSize="10px"
+                    color="#16A6A6"
+                    zIndex={1}
+                    whiteSpace={'nowrap'}
+                  >
+                    {item.name}
+                  </Text>
+                </Box>
+
+                {/* Value at the end of bar */}
+                <Text
+                  position="absolute"
+                  right="-40px"
+                  top="50%"
+                  transform="translateY(-50%)"
+                  fontFamily="iransans"
+                  fontWeight="bold"
+                  fontSize="10px"
+                  color="#16A6A6"
+                >
+                  {item.question_count}
+                </Text>
+              </Box>
+                <Text
+                fontFamily="iransans"
+                fontWeight={600}
+                fontSize="10.1px"
+                color="#0000004D"
+                minW="60px"
+                textAlign="center"
+              >
+                {item.question_count}
+              </Text>
+            </Flex>
+          );
+        })}
+      </VStack>
+    </Box>
+  );
 };
 
-export default HorizontalStackedBarChart;
+export default HorizontalStackedBarList;

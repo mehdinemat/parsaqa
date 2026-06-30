@@ -272,6 +272,7 @@ const Index = () => {
         col={isUnder1700 ? false : true}
         height='270px'
         width='290px'
+        heightBox="200px"
       />
             </Box>
             </VStack>
@@ -307,6 +308,7 @@ const Index = () => {
              col={isUnder1700 ? false : true}
               height='270px'
               width='290px'
+                 heightBox="200px"
             />
             </Box>
             </VStack>
@@ -336,7 +338,7 @@ const Index = () => {
              <Box  w={'100%'}  as={Stack} justifyContent={'start'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-              <DoughnutChart title={'نمودار نتایج جستجو'} col={isUnder1700 ? false : true}/>
+              <DoughnutChart title={'نمودار نتایج جستجو'} col={isUnder1700 ? false : true}    heightBox="200px"/>
             </Box>
             </VStack>
               <Box w={'100%'}>
@@ -367,14 +369,14 @@ const Index = () => {
             showPercentage={false}
           />}
               </GridItem>
-              <GridItem colSpan={1} rowSpan={5} as={Grid} maxH={'calc( 100% - 100px )'}  w={'100%'}   templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(11, 1fr)" }} gap={'15px'}>
+              <GridItem colSpan={1} rowSpan={5} as={Grid} maxH={'100%'}  w={'100%'}   templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(11, 1fr)" }} gap={'15px'}>
               <GridItem colSpan={4} bgColor={'#F3F3F3'}  w={'100%'}  borderRadius={'12px'} boxShadow="
         0px 1.02px 1.02px 0px #0000000D,
         0px 3.07px 3.07px 0px #0000000A,
         0px 6.14px 3.07px 0px #00000008,
         0px 10.24px 4.1px 0px #00000003,
         0px 16.38px 5.12px 0px #00000000
-      " p={'22px'}fontSize={'16px'} fontWeight={'900'} height={'calc( 100% - 90px )'} >
+      " p={'22px'}fontSize={'16px'} fontWeight={'900'} height={'100%'} >
           <Flex justifyContent="space-between" alignItems="center" w="100%">
             <Text fontFamily={'iransans'} fontWeight={'900'} fontSize={'15px'} color={'#1E1B39'}>بیشترین کلمات جستجو شده</Text>
             <Select
@@ -421,7 +423,7 @@ const Index = () => {
         0px 6.14px 3.07px 0px #00000008,
         0px 10.24px 4.1px 0px #00000003,
         0px 16.38px 5.12px 0px #00000000
-       " p={'22px'} fontSize={'16px'} fontWeight={'900'}  height={'calc( 100% - 90px )'} >
+       " p={'22px'} fontSize={'16px'} fontWeight={'900'}  height={'100%'} >
  <Text fontFamily={'iransans'} fontWeight={'900'} fontSize={'15px'} color={'#1E1B39'}>ادمین‌ها</Text>
  <Box as={Stack} gap={'10px'} mt={'20px'} overflowY="auto"  height="calc(100% - 30px)" css={{ "&::-webkit-scrollbar": { display: "none" }, scrollbarWidth: "none" }}>
    <Box as={HStack} bgColor={'white'} minH={'60px'} borderRadius={'10px'} px={'10px'} justifyContent={'space-between'} >
