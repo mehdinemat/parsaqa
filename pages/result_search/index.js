@@ -531,7 +531,7 @@ const Index = ({
     ]);
 
     const res = await fetch(
-      `https://parsa.api.t.etratnet.ir/user/chat/anonymous?project_name=parsaqa`,
+      `https://parsa.api.t.etratnet.ir/api/user/chat/anonymous?project_name=parsaqa`,
       {
         method: "PATCH",
         headers: {
