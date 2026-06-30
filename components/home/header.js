@@ -613,6 +613,20 @@ const Header = ({
                   >
                     {isUserLogin ? "پروفایل" : "ورود/ثبت‌نام"}
                   </MenuItem>
+                    { isUserLogin && <MenuItem
+                    _hover={{ bgColor: "#3646B333" }}
+                    borderRadius="15px"
+                    bgColor="#3646B30D"
+                    my="5px"
+                    h="35px"
+                    onClick={() =>
+                      handleProfileLink(
+                       "/admin_dashboard/dashboard"
+                      )
+                    }
+                  >
+                    پنل مدیریت
+                  </MenuItem>}
                   <MenuItem
                     _hover={{ bgColor: "#3646B333" }}
                     borderRadius="15px"

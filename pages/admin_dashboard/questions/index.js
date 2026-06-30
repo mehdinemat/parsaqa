@@ -29,12 +29,48 @@ import DoughnutChart from "@/components/charts/DoughnutChart";
 import SunburstChart from "@/components/charts/SunburstChart";
 import StackedBarChart from "@/components/charts/StackedBarChart";
 import HorizontalStackedBarChart from "@/components/charts/HorizontalStackedBarChart";
+import React from "react";
 
 const Index = () => {
 
-  const { data: dataQuestions, isLoading: isLoadingQuestions } = useSWR(`admin/question?lang=fa`)
+  const { data: dataQuestionAnswer, isLoading: isLoadingDataQuestionAnswer } = useSWR(`admin/log/question-answer`)
+   const { data: dataCategory, isLoading: isLoadingCategory } = useSWR(`admin/log/category`)
+  const { data: dataGlobal, isLoading: isLoadingGlobal } = useSWR(`admin/log/global`)
 
   const { t } = useTranslation();
+
+   const questionAnswerChartData = React.useMemo(() => {
+    if (!dataQuestionAnswer?.data) return [];
+
+    const { 
+      question_null_answer_count,
+      question_one_answer_count,
+      question_more_one_answer_count
+    } = dataQuestionAnswer.data;
+
+    // Get total count for reference
+    const totalCount = dataQuestionAnswer.data.total_count?.count || 0;
+
+    const items = [
+      { 
+        name: "بی پاسخ", 
+        value: question_null_answer_count?.count || 0,
+        percentage: question_null_answer_count?.percentage || 0
+      },
+      { 
+        name: "یک پاسخ", 
+        value: question_one_answer_count?.count || 0,
+        percentage: question_one_answer_count?.percentage || 0
+      },
+      { 
+        name: "چند پاسخ", 
+        value: question_more_one_answer_count?.count || 0,
+        percentage: question_more_one_answer_count?.percentage || 0
+      }
+    ];
+
+    return items.filter(item => item.value > 0);
+  }, [dataQuestionAnswer]);
 
 
   return (
@@ -75,31 +111,31 @@ const Index = () => {
                           <Box  cursor={'pointer'} w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>روزانه</Text></Box>
                        </GridItem>
                       </Grid>
-                      <HStack as={GridItem} colSpan={3} color={'#3646B3'} justifyContent={'end'} w={'100%'} fontFamily={'iransans'}>
-                        <HStack px={'20px'}>
-                          <Text fontSize={'22px'}fontWeight={'700'}>15,128</Text>
-                      <Text fontSize={'14px'} fontWeight={'700'}>پرسش</Text>
-                        </HStack>
-                        <Divider orientation="vertical" h={'50px'} />
-                         <HStack px={'20px'}>
-                          <Text fontSize={'22px'}fontWeight={'700'}>15,128</Text>
-                      <Text fontSize={'14px'} fontWeight={'700'}>پاسخ</Text>
-                        </HStack>
-                        <Divider orientation="vertical" h={'50px'} />
-                         <HStack px={'20px'}>
-                          <Text fontSize={'22px'}fontWeight={'700'}>15,128</Text>
-                      <Text fontSize={'14px'} fontWeight={'700'}>دیدگاه</Text>
-                        </HStack>
-                        <Divider orientation="vertical" h={'50px'} />
-                         <HStack px={'20px'}>
-                          <Box as={HStack} p={'5px'} bgColor={'#29CCCC2B'} color={'#16A6A6'} borderRadius={'6px'}fontFamily={'iransans'} gap={'2px'}>
-                            <Text fontSize={'13px'} fontWeight={'700'}>254</Text>
-                            <Text fontSize={'8px'}fontWeight={'700'}>آنلاین</Text>
-                          </Box>
-                          <Text fontSize={'22px'}fontWeight={'700'}>15,128</Text>
-                      <Text fontSize={'14px'} fontWeight={'700'}>کاربر</Text>
-                        </HStack>
-                      </HStack>
+                     <HStack as={GridItem} colSpan={3} color={'#3646B3'} justifyContent={'end'} w={'100%'} fontFamily={'iransans'}>
+              <HStack px={'20px'}>
+                <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.questions_count}</Text>
+            <Text fontSize={'14px'} fontWeight={'700'}>پرسش</Text>
+              </HStack>
+              <Divider orientation="vertical" h={'50px'} />
+               <HStack px={'20px'}>
+                <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.answers_count}</Text>
+            <Text fontSize={'14px'} fontWeight={'700'}>پاسخ</Text>
+              </HStack>
+              <Divider orientation="vertical" h={'50px'} />
+               <HStack px={'20px'}>
+                <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.comments_count}</Text>
+            <Text fontSize={'14px'} fontWeight={'700'}>دیدگاه</Text>
+              </HStack>
+              <Divider orientation="vertical" h={'50px'} />
+               <HStack px={'20px'}>
+                {/* <Box as={HStack} p={'5px'} bgColor={'#29CCCC2B'} color={'#16A6A6'} borderRadius={'6px'}fontFamily={'iransans'} gap={'2px'}>
+                  <Text fontSize={'13px'} fontWeight={'700'}>254</Text>
+                  <Text fontSize={'8px'}fontWeight={'700'}>آنلاین</Text>
+                </Box> */}
+                <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.users_count}</Text>
+            <Text fontSize={'14px'} fontWeight={'700'}>کاربر</Text>
+              </HStack>
+            </HStack>
                     <Box>
           
           </Box>
@@ -117,7 +153,10 @@ const Index = () => {
       " h={'100%'}>
               <Text  fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار دسته‌بندی ها</Text>
                 <Box  w={'100%'}>
-                  <SunburstChart height="310px" width="100%"/>
+                  <SunburstChart 
+          height="400px"
+          apiEndpoint="admin/log/category"
+        />
                 </Box>
             </Box>
           </GridItem>
@@ -172,7 +211,12 @@ const Index = () => {
                <Box  w={'100%'}  as={Stack} justifyContent={'start'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-              <DoughnutChart height="415px" width="470px" widthCenter="170px" heightCenter="170px" title={'نمودار  پرسش و پاسخ ها'}/>
+                 <DoughnutChart 
+              title={'نمودار  پرسش و پاسخ ها'}
+              chartData={questionAnswerChartData}
+              col={true}
+               height="415px" width="470px" widthCenter="170px" heightCenter="170px"
+            />
             </Box>
             </Box>
           </GridItem>

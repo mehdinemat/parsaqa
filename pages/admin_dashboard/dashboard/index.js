@@ -34,21 +34,123 @@ import useSWR from "swr";
 import RightSidebar from "../rightSidebar";
 import DoughnutChart from "@/components/charts/DoughnutChart";
 import StackedBarChart from "@/components/charts/StackedBarChart";
+import React from "react";
 
 
 
 const Index = () => {
+
+   const getDateRange = () => {
+    const now = new Date();
+    const fourteenDaysAgo = new Date(now);
+    fourteenDaysAgo.setDate(now.getDate() - 14);
+    
+    // Format dates as YYYY-MM-DD
+    const formatDate = (date) => {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+    
+    return {
+      start_at: formatDate(fourteenDaysAgo),
+      end_at: formatDate(now)
+    };
+  };
+
+    const { start_at, end_at } = getDateRange();
+
   const { t } = useTranslation();
 
-  // const { data: dataQuestion, isLoading: isLoadingQuestion } = useSWR(`admin/question?lang=fa`)
-  // const { data: dataAnswer, isLoading: isLoadingAnswer } = useSWR(`admin/question/answer?lang=fa`)
-  // const { data: dataClient, isLoading: isLoadingClient } = useSWR(`admin/client`)
+  const { data: dataGlobal, isLoading: isLoadingGlobal } = useSWR(`admin/log/global`)
+  const { data: dataInteraction, isLoading: isLoadingInteraction } = useSWR(`admin/log/user-interaction`)
+  const { data: dataChat, isLoading: isLoadingChat } = useSWR(`admin/log/chat-survey`)
+
+    const { data: dataClient, isLoading: isLoadingClient } = useSWR(`admin/log/client?start_at=${start_at}&end_at=${end_at}`)
 
   const [type, setType] = useState(false)
 
   const handleResizeQuestions = () => {
     setType(!type)
   }
+
+
+   const interactionChartData  = React.useMemo(() => {
+    if (!dataInteraction?.data) return [];
+
+    const { 
+      session_count, 
+      answers_count, 
+      questions_count, 
+      comments_count,
+      questions_count_with_none_answer 
+    } = dataInteraction.data;
+
+    // Filter out zero values and create chart data
+    const items = [
+      { name: "گفتگو با چت‌بات", value: session_count },
+      { name: "پاسخ‌ها", value: answers_count },
+      { name: "پرسش‌های بی‌پاسخ", value: questions_count_with_none_answer },
+      { name: "دیدگاه ها", value: comments_count }
+    ];
+
+    // Return only items with value > 0
+    return items.filter(item => item.value > 0);
+  }, [dataInteraction]);
+
+    const chatChartData = React.useMemo(() => {
+    if (!dataChat?.data) return [];
+
+    const { 
+      none_chats_comment_count,
+      liked_chats_count,
+      dis_liked_chats_count
+    } = dataChat.data;
+
+    const items = [
+      { name: "بدون نظر", value: none_chats_comment_count },
+      { name: "پسندیده شده", value: liked_chats_count },
+      { name: "نپسندیده شده", value: dis_liked_chats_count }
+    ];
+
+    return items.filter(item => item.value > 0);
+  }, [dataChat]);
+
+   const clientBarData = React.useMemo(() => {
+    if (!dataClient?.data) return null;
+
+    const clientData = dataClient.data;
+    const dates = Object.keys(clientData).sort();
+    
+    // Define series names and their mapping
+    const seriesMapping = {
+      "درخواست‌های کاربر": "client_request_count_result",
+      "کاربران جدید": "user_created_count_result",
+      "عملیات کاربر": "client_action_count_result"
+    };
+
+    // Initialize series data
+    const series = Object.keys(seriesMapping).map(name => ({
+      name,
+      data: []
+    }));
+
+    // Fill data for each date
+    dates.forEach(date => {
+      const dayData = clientData[date];
+      Object.keys(seriesMapping).forEach((seriesName, index) => {
+        const key = seriesMapping[seriesName];
+        const value = dayData[key]?.count || 0;
+        series[index].data.push(value);
+      });
+    });
+
+    return {
+      series,
+      dates
+    };
+  }, [dataClient]);
 
   return (
     // <MainLayout>
@@ -90,26 +192,26 @@ const Index = () => {
             </Grid>
             <HStack as={GridItem} colSpan={3} color={'#3646B3'} justifyContent={'end'} w={'100%'} fontFamily={'iransans'}>
               <HStack px={'20px'}>
-                <Text fontSize={'22px'}fontWeight={'700'}>15,128</Text>
+                <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.questions_count}</Text>
             <Text fontSize={'14px'} fontWeight={'700'}>پرسش</Text>
               </HStack>
               <Divider orientation="vertical" h={'50px'} />
                <HStack px={'20px'}>
-                <Text fontSize={'22px'}fontWeight={'700'}>15,128</Text>
+                <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.answers_count}</Text>
             <Text fontSize={'14px'} fontWeight={'700'}>پاسخ</Text>
               </HStack>
               <Divider orientation="vertical" h={'50px'} />
                <HStack px={'20px'}>
-                <Text fontSize={'22px'}fontWeight={'700'}>15,128</Text>
+                <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.comments_count}</Text>
             <Text fontSize={'14px'} fontWeight={'700'}>دیدگاه</Text>
               </HStack>
               <Divider orientation="vertical" h={'50px'} />
                <HStack px={'20px'}>
-                <Box as={HStack} p={'5px'} bgColor={'#29CCCC2B'} color={'#16A6A6'} borderRadius={'6px'}fontFamily={'iransans'} gap={'2px'}>
+                {/* <Box as={HStack} p={'5px'} bgColor={'#29CCCC2B'} color={'#16A6A6'} borderRadius={'6px'}fontFamily={'iransans'} gap={'2px'}>
                   <Text fontSize={'13px'} fontWeight={'700'}>254</Text>
                   <Text fontSize={'8px'}fontWeight={'700'}>آنلاین</Text>
-                </Box>
-                <Text fontSize={'22px'}fontWeight={'700'}>15,128</Text>
+                </Box> */}
+                <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.users_count}</Text>
             <Text fontSize={'14px'} fontWeight={'700'}>کاربر</Text>
               </HStack>
             </HStack>
@@ -141,7 +243,13 @@ const Index = () => {
               <Box  w={'100%'}  as={Stack} justifyContent={'start'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-              <DoughnutChart title={'نمودار تعامل و نظر کاربران'}/>
+            <DoughnutChart 
+        title={'نمودار تعامل و نظر کاربران'}
+        chartData={interactionChartData}
+        col={true}
+        height='270px'
+        width='290px'
+      />
             </Box>
             </VStack>
             <Box w={'100%'}>
@@ -170,7 +278,13 @@ const Index = () => {
             <Box  w={'100%'}  as={Stack} justifyContent={'start'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-              <DoughnutChart title={'نمودار نظرسنجی چت‌بات'}/>
+             <DoughnutChart 
+              title={'نمودار نظرسنجی چت'}
+              chartData={chatChartData}
+              col={true}
+              height='270px'
+              width='290px'
+            />
             </Box>
             </VStack>
               <Box w={'100%'}>
@@ -218,7 +332,17 @@ const Index = () => {
         0px 10.24px 4.1px 0px #00000003,
         0px 16.38px 5.12px 0px #00000000
       " p={'15px'} pr={'25px'}>
-                 <StackedBarChart title="نمودار کاربران" showLegend={false}/>
+                {clientBarData?.dates &&  <StackedBarChart 
+            title={'نمودار کاربران'}
+            chartData={clientBarData.series}
+            dates={clientBarData.dates.map(date => {
+              // Format date to Persian month/day or keep as is
+              const d = new Date(date);
+              return `${d.getMonth() + 1}/${d.getDate()}`;
+            })}
+            showLegend={true}
+            showPercentage={false}
+          />}
               </GridItem>
               <GridItem colSpan={1} rowSpan={5} as={Grid} maxH={'calc( 100% - 100px )'}  w={'100%'}   templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(11, 1fr)" }} gap={'15px'}>
               <GridItem colSpan={4} bgColor={'#F3F3F3'}  w={'100%'}  borderRadius={'12px'} boxShadow="
@@ -247,7 +371,7 @@ const Index = () => {
               <option value="week">این هفته</option>
             </Select>
           </Flex>
-          <Box width={'100%'} bgColor={'white'} p={'10px'} mt={'20px'} borderRadius={'10px'}>
+          {/* <Box width={'100%'} bgColor={'white'} p={'10px'} mt={'20px'} borderRadius={'10px'}>
    <HStack w={'100%'} justifyContent={'space-between'}  fontSize={'13px'} fontWeight={'700'}>
      <Text>توحید</Text>
      <Text>چت‌بات</Text>
@@ -266,7 +390,7 @@ const Index = () => {
      <Text>1,156 جستجو</Text>
    </HStack>
     <Divider/>
-          </Box>
+          </Box> */}
               </GridItem>
               <GridItem colSpan={7} bgColor={'#F3F3F3'}  w={'100%'}  borderRadius={'12px'} boxShadow="
         0px 1.02px 1.02px 0px #0000000D,

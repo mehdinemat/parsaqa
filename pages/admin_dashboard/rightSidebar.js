@@ -206,6 +206,15 @@ const RightSidebar = () => {
     mutateMe();
   };
 
+  const handleExit =()=>{
+    localStorage.removeItem('token')
+    router.replace('/')
+  }
+
+  const handleHome=()=>{
+    router.replace('/')
+  }
+
   return (
     <VStack
       w={"100%"}
@@ -219,7 +228,7 @@ const RightSidebar = () => {
       height={"calc( 100vh - 50px )"}
     >
       <HStack w={'100%'} justifyContent={'space-between'} mt={'10px'}>
-        <Image src="/bg_admin_dashboard.png" w={'105px'} h={'43px'}/>
+        <Image src="/bg_admin_dashboard.png" w={'105px'} h={'43px'} onClick={e=>handleHome()} cursor={"pointer"}/>
         <VStack>
           <Text fontWeight={'500'} fontSize={'14px'} color={'white'}>12:20 ب.ظ</Text>
           <Text fontWeight={'500'} fontSize={'14px'} color={'white'}>1404/05/05</Text>
@@ -276,7 +285,7 @@ const RightSidebar = () => {
              <HStack
             position={"relative"}
             cursor={"pointer"}
-            // onClick={(e) => handleClickLink(item?.link)}
+           
             w={"100%"}
             borderRadius={"10px"}
             bgColor={"#F7F7F71A"}
@@ -293,7 +302,7 @@ const RightSidebar = () => {
               fontWeight={"500"}
               fontSize={"14px"}
             >
-              علیرضا نوری
+      {dataMe?.data?.data?.first_name} {dataMe?.data?.data?.last_name}
             </Text>
             <Box as={HStack} alignItems={'center'} justifyContent={'center'} w={'81px'} h={'28px'} border={'1px'} bgColor={'#F96D6F1A'} borderColor={'#F96D6F'} borderRadius={'8px'}>
               <Icon>
@@ -307,7 +316,7 @@ const RightSidebar = () => {
           <HStack
             position={"relative"}
             cursor={"pointer"}
-            // onClick={(e) => handleClickLink(item?.link)}
+            onClick={(e) => handleExit()}
             w={"100%"}
             borderRadius={"10px"}
             bgColor={"#F7F7F71A"}

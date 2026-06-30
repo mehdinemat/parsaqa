@@ -4,39 +4,53 @@ import { Box, Flex, HStack, Text, VStack } from "@chakra-ui/react";
 
 const colors = ["#5470c6", "#91cc75", "#fac858", "#ee6666", "#73c0de"];
 
-const data = [
-  { value: 1048, name: "موتور جستجو" },
-  { value: 735, name: "چت" },
-];
-
-const DoughnutChart = ({col=true , height='270px' , width='290px' , widthCenter="110px" , heightBox='270px'  , heightCenter="110px" , title}) => {
-  const total = data.reduce((sum, item) => sum + item.value, 0);
+const DoughnutChart = ({ 
+  col = true, 
+  height = '270px', 
+  width = '290px', 
+  widthCenter = "110px", 
+  heightBox = '270px', 
+  heightCenter = "110px", 
+  title,
+  chartData = [] // Accept chart data as prop
+}) => {
+  // Calculate total from chartData
+  const total = chartData.reduce((sum, item) => sum + item.value, 0);
+  
   const option = {
     textStyle: { fontFamily: "iransans" },
-    tooltip: { trigger: "item" },
+    tooltip: { 
+      trigger: "item",
+      formatter: (params) => {
+        return `${params.name}: ${params.value} (${Math.round(params.percent)}%)`;
+      }
+    },
     color: colors,
-    
     series: [
       {
         type: "pie",
         radius: ["40%", "70%"],
-        label: { show: true, formatter: (p) => `${Math.round(p.percent)}%`, position: "inside" },
-        data: data,
+        label: { 
+          show: true, 
+          formatter: (p) => `${Math.round(p.percent)}%`, 
+          position: "inside" 
+        },
+        data: chartData,
       },
     ],
   };
 
   return (
-    <Flex flexDirection={col ?'row' :'column'} gap={col ? 2 : 0} align="center" justifyContent={'end'} w={'100%'} dir={"ltr"}>
-      
-      {/* LEFT: CHART */}
-      
-
-      {/* RIGHT: DETAILS */}
-
+    <Flex 
+      flexDirection={col ? 'row' : 'column'} 
+      gap={col ? 2 : 0} 
+      align="center" 
+      justifyContent={'end'} 
+      w={'100%'} 
+      dir={"ltr"}
+    >
       <Box position="relative" dir="rtl">
-       
-        <ReactECharts option={option} style={{ height:height , width:width }} />
+        <ReactECharts option={option} style={{ height: height, width: width }} />
         <Box
           position="absolute"
           left="50%"
@@ -56,23 +70,46 @@ const DoughnutChart = ({col=true , height='270px' , width='290px' , widthCenter=
           </Text>
         </Box>
       </Box>
-         <VStack justifyContent={'start'} alignItems={'end'} w={'100%'} h={heightBox ||height} gap={col ? '25px' : '0px'} >
-          <Text fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'} mr={col ? '25px' : '0px'} mt={col ? '25px' : '0px'}>{title}</Text> 
-      <Box  height={'fit-content'} width={'277px'} bgColor={'white'} marginRight={'20px'} borderRadius={'20px'}  p={'20px'} dir="rtl">
-        <VStack align="start" spacing={4} >
-          {data.map((item, index) => (
-            <Flex key={index} justify="space-between" w="100%">
-              <HStack>
-                <Box w="10px" h="10px" borderRadius="full" bgColor={colors[index]} />
-                <Text fontFamily="iransans" fontWeight="medium">{item.name}</Text>
-              </HStack>
-              <Text fontFamily="iransans" color="gray.500">{item.value}</Text>
-            </Flex>
-          ))}
-        </VStack>
-      </Box>
-         </VStack>
-
+      
+      <VStack 
+        justifyContent={'start'} 
+        alignItems={'end'} 
+        w={'100%'} 
+        h={heightBox || height} 
+        gap={col ? '25px' : '0px'}
+      >
+        <Text 
+          fontWeight={'900'} 
+          fontSize={'22px'} 
+          fontFamily={'iransans'} 
+          mr={col ? '25px' : '0px'} 
+          mt={col ? '25px' : '0px'}
+        >
+          {title}
+        </Text> 
+        
+        <Box 
+          height={'fit-content'} 
+          width={'277px'} 
+          bgColor={'white'} 
+          marginRight={'20px'} 
+          borderRadius={'20px'} 
+          p={'20px'} 
+          dir="rtl"
+        >
+          <VStack align="start" spacing={4}>
+            {chartData.map((item, index) => (
+              <Flex key={index} justify="space-between" w="100%">
+                <HStack>
+                  <Box w="10px" h="10px" borderRadius="full" bgColor={colors[index % colors.length]} />
+                  <Text fontFamily="iransans" fontWeight="medium">{item.name}</Text>
+                </HStack>
+                <Text fontFamily="iransans" color="gray.500">{item.value}</Text>
+              </Flex>
+            ))}
+          </VStack>
+        </Box>
+      </VStack>
     </Flex>
   );
 };
