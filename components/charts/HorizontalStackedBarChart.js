@@ -48,6 +48,8 @@ const HorizontalStackedBarList = ({
           const percentage = (item.question_count / maxValue) * 100;
           
           return (
+<VStack w={'100%'} alignItems={'start'} gap={'2px'}>
+  <Text fontSize={'8px'} fontWeight={'700'} color={'#1E1B39'}>{item?.fa_source_name}</Text>
             <Flex 
               key={item.id || index}
               align="center"
@@ -57,7 +59,6 @@ const HorizontalStackedBarList = ({
             >
               {/* Tag Name - at the start */}
             
-
               {/* Bar */}
               <Box
                 flex="1"
@@ -107,6 +108,7 @@ const HorizontalStackedBarList = ({
                   {item.question_count}
                 </Text>
               </Box>
+
                 <Text
                 fontFamily="iransans"
                 fontWeight={600}
@@ -118,6 +120,7 @@ const HorizontalStackedBarList = ({
                 {item.question_count}
               </Text>
             </Flex>
+            </VStack>
           );
         })}
       </VStack>

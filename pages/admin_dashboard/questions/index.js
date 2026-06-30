@@ -271,13 +271,13 @@ const Index = () => {
         0px 16.38px 5.12px 0px #00000000
       " h={'100%'}>
               <Text  fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار منابع</Text>
-               <Box  w={'100%'}
+               <Box  w={'100%'} mt={'20px'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
               <HorizontalStackedBarList
                 chartData={sourceChartData}
-                color="#91cc75" // Different color for sources
-                barWidth={38}
+                color="#2D5BFF" // Different color for sources
+                barWidth={8}
                 nameKey="fa_source_name" // Persian name for display
                 valueKey="question_count"
               />
