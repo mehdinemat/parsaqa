@@ -85,7 +85,7 @@ const StackedBarChart = ({
   };
 
   return (
-    <VStack w="100%" align="stretch">
+    <VStack w="100%" align="stretch" h={'100%'}>
       {title && (
         <HStack justify="space-between" w="100%" flexWrap="wrap" gap={4}>
           <HStack>
@@ -106,7 +106,7 @@ const StackedBarChart = ({
           </HStack>
         </HStack>
       )}
-      <ReactECharts option={option} style={{ height: '440px', borderRadius: '10px' }} />
+      <ReactECharts option={option} style={{ height: '100%', borderRadius: '10px' }} />
     </VStack>
   );
 };

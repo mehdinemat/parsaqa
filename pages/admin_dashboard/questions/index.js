@@ -30,6 +30,7 @@ import SunburstChart from "@/components/charts/SunburstChart";
 import StackedBarChart from "@/components/charts/StackedBarChart";
 import HorizontalStackedBarChart from "@/components/charts/HorizontalStackedBarChart";
 import React, { useEffect, useState } from "react";
+import HorizontalStackedBarList from "@/components/charts/HorizontalStackedBarChart";
 
 
 function useWindowWidth() {
@@ -58,7 +59,8 @@ const Index = () => {
   const { data: dataQuestionAnswer, isLoading: isLoadingDataQuestionAnswer } = useSWR(`admin/log/question-answer`)
    const { data: dataCategory, isLoading: isLoadingCategory } = useSWR(`admin/log/category`)
   const { data: dataGlobal, isLoading: isLoadingGlobal } = useSWR(`admin/log/global`)
-
+  const { data: dataTag, isLoading: isLoadingTag } = useSWR(`admin/log/tag`)
+  const { data: dataSource, isLoading: isLoadingSource } = useSWR(`admin/log/source`)
   const { t } = useTranslation();
 
    const questionAnswerChartData = React.useMemo(() => {
@@ -93,6 +95,16 @@ const Index = () => {
 
     return items.filter(item => item.value > 0);
   }, [dataQuestionAnswer]);
+
+    const tagChartData = React.useMemo(() => {
+    if (!dataTag?.data?.tags) return [];
+    return dataTag.data.tags;
+  }, [dataTag]);
+
+    const sourceChartData = React.useMemo(() => {
+    if (!dataSource?.data?.sources) return [];
+    return dataSource.data.sources;
+  }, [dataSource]);
 
 
   return (
@@ -214,7 +226,12 @@ const Index = () => {
               </Flex>
                <Box  w={'100%'}
               >
-              <HorizontalStackedBarChart yAxisColor="#16A6A6"/>
+               <HorizontalStackedBarList 
+              chartData={tagChartData}
+              color="#29CCCC4D"
+              barWidth={38}
+              yAxisColor="#0000004D"
+            />
             </Box>
             </Box>
           </GridItem>
@@ -254,10 +271,16 @@ const Index = () => {
         0px 16.38px 5.12px 0px #00000000
       " h={'100%'}>
               <Text  fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار منابع</Text>
-               <Box  w={'100%'}
+               <Box  w={'100%'} mt={'20px'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-             <HorizontalStackedBarChart color="#2D5BFF" barWidth={10}/>
+              <HorizontalStackedBarList
+                chartData={sourceChartData}
+                color="#2D5BFF" // Different color for sources
+                barWidth={8}
+                nameKey="fa_source_name" // Persian name for display
+                valueKey="question_count"
+              />
             </Box>
             </Box>
           </GridItem>
