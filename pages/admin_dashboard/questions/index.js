@@ -29,9 +29,31 @@ import DoughnutChart from "@/components/charts/DoughnutChart";
 import SunburstChart from "@/components/charts/SunburstChart";
 import StackedBarChart from "@/components/charts/StackedBarChart";
 import HorizontalStackedBarChart from "@/components/charts/HorizontalStackedBarChart";
-import React from "react";
+import React, { useEffect, useState } from "react";
+
+
+function useWindowWidth() {
+  const [width, setWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 0);
+
+  useEffect(() => {
+    const handleResize = () => setWidth(window.innerWidth);
+    
+    window.addEventListener('resize', handleResize);
+    // Initial check
+    setWidth(window.innerWidth);
+    
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  return width;
+}
+
+
 
 const Index = () => {
+
+  const width = useWindowWidth();
+  const isUnder1700 = width < 1850;
 
   const { data: dataQuestionAnswer, isLoading: isLoadingDataQuestionAnswer } = useSWR(`admin/log/question-answer`)
    const { data: dataCategory, isLoading: isLoadingCategory } = useSWR(`admin/log/category`)
@@ -214,7 +236,7 @@ const Index = () => {
                  <DoughnutChart 
               title={'نمودار  پرسش و پاسخ ها'}
               chartData={questionAnswerChartData}
-              col={true}
+              col={isUnder1700 ? false:true}
                height="415px" width="470px" widthCenter="170px" heightCenter="170px"
             />
             </Box>
