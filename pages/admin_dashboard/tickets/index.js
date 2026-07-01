@@ -23,8 +23,16 @@ import RightSidebar from "../rightSidebar";
 import DoughnutChart from "@/components/charts/DoughnutChart";
 import StackedBarChart from "@/components/charts/StackedBarChart";
 import { FaCheck } from "react-icons/fa";
+import axios from "axios";
+import { adminUrl } from "@/components/lib/api";
+
+const urlFetcher=(url)=>{
+  return axios.get(adminUrl + url)
+}
 
 const Index = () => {
+
+  const {data:dataTicket , isLoading:isLoadingTicket } = useSWR('ticket-pkg/v1/admin/ticket' , urlFetcher)
 
   return (
     // <MainLayout>
@@ -62,6 +70,8 @@ const Index = () => {
              </HStack>
             </GridItem>
             <Box as={VStack} gap={'30px'} height={'calc( 100vh - 90px )'} overflowY={'auto'}>
+              {
+                dataTicket?.data?.tickets?.map((item)=>(
               <Box bgColor={'#F3F3F3'} height={'276px'} w={'100%'} borderRadius={'20px'}   boxShadow="
     0px 2.92px 5.85px 0px #0000000D,
     0px 10.72px 10.72px 0px #0000000A,
@@ -87,56 +97,8 @@ const Index = () => {
                         <Button leftIcon={<IoCloseSharp/>} bgColor={'#3646B31A'} color={'#3646B3'} fontSize={'14px'} width={'129px'} height={'39px'} borderRadius={'10px'}>حذف</Button>
                     </HStack>
             </Box>
-             <Box bgColor={'#F3F3F3'} height={'276px'} w={'100%'} borderRadius={'20px'}   boxShadow="
-    0px 2.92px 5.85px 0px #0000000D,
-    0px 10.72px 10.72px 0px #0000000A,
-    0px 24.37px 14.62px 0px #00000008,
-    0px 42.89px 17.55px 0px #00000003,
-    0px 67.26px 18.52px 0px #00000000
-  " as={VStack} alignItems={'start'} p={'22px'} justifyContent={'space-between'}>    
-            <HStack w={'100%'} justifyContent={'space-between'}>
-               <HStack>
-                 <HStack bgColor={'#CEFFFF'} borderRadius={'26px'} p={'5px'}>
-                    <Avatar w={'30px'} h={'30px'} src="/avatar.png"/>
-                <Box><Text fontWeight={'700'} fontFamily={'iransans'} fontSize={'16px'}>محمد محمدی</Text></Box>
-                </HStack>
-                <Text color={'#3646B3'} fontSize={'20px'} fontWeight={'800'}>گزارش محتوایی</Text>
-               </HStack>
-                <Text color={'#243D84'} fontWeight={'400'} fontSize={'14px'} opacity={'.5'}>13:25 - 1405/02/05</Text>
-            </HStack>
-            <Text color={'#333333'} fontSize={'14px'} fontWeight={'400'} fontFamily={'iransans'} lineHeight={'197%'}>اشاره به این که احدى از مسلمانان آنجا به دفاع این زن مسلمان و زن غیر مسلمانى که در پناه اسلام بوده برنخاسته است! گویى خاک مرگ بر سر همه آنها پاشیده بوده اند که چنین ننگ آشکارى را براى خود پذیرفته اند، هم اموالشان به یغما رفته و هم نوامیسشان مورد تعرّض قرار گرفته و هم پناهندگانشان مورد ظلم و ستم واقع شده اند.
-حضرت سپس مى افزاید: (آنها بعد از این همه جنایات، با غنائم فراوانى به شهر و دیار خود بازگشته اند بى آن که حتّى یک نفر از آنان آسیب ببیند یا قطره خونى از آنها ریخته شود) ؛«ثُمَّ انْصَرَفُوا وَافِرینَ مَانَالَ رَجُلا مِنْهُمْ کَلْمٌ(8) وَلاَ أُرِیقَ لَهُمْ دَم»ٌ.
-و در نتیجه گیرى نهایى این جمله کوبنده را بیان مى فرماید که (اگر به خاطر این حادثه [بسیار دردناک] مسلمانى از شدت تأسف و اندوه بمیرد ملامتى بر او نیست، بلکه به نظر من سزاوار است) ؛«فَلَوْ أَنَّ امْرَأً مُسْلِماً مَاتَ مِن بَعْدِ هَذا أَسَفاً مَا کَانَ بِهِ مَلُوماً، بَلْ کَانَ بِهِ عِنْدِی جَدِیراً».</Text>
-                    <HStack >
-                        <Button leftIcon={<FaCheck/>} bgColor={'#3646B3'} color={'white'} fontSize={'10px'} width={'86px'} height={'26px'}>بررسی شد</Button>
-                        <Button leftIcon={<IoCloseSharp/>} bgColor={'#3646B31A'} color={'#3646B3'} fontSize={'10px'} width={'86px'} height={'26px'}>حذف</Button>
-                    </HStack>
-            </Box>
-             <Box bgColor={'#F3F3F3'} height={'276px'} w={'100%'} borderRadius={'20px'}   boxShadow="
-    0px 2.92px 5.85px 0px #0000000D,
-    0px 10.72px 10.72px 0px #0000000A,
-    0px 24.37px 14.62px 0px #00000008,
-    0px 42.89px 17.55px 0px #00000003,
-    0px 67.26px 18.52px 0px #00000000
-  " as={VStack} alignItems={'start'} p={'22px'} justifyContent={'space-between'}>    
-            <HStack w={'100%'} justifyContent={'space-between'}>
-               <HStack>
-                 <HStack bgColor={'#CEFFFF'} borderRadius={'26px'} p={'5px'}>
-                    <Avatar w={'30px'} h={'30px'}/>
-                <Box><Text fontWeight={'700'} fontFamily={'iransans'} fontSize={'16px'}>محمد محمدی</Text></Box>
-                </HStack>
-                <Text color={'#3646B3'} fontSize={'20px'} fontWeight={'800'}>گزارش محتوایی</Text>
-               </HStack>
-                <Text color={'#243D84'} fontWeight={'400'} fontSize={'14px'} opacity={'.5'}>13:25 - 1405/02/05</Text>
-            </HStack>
-            <Text color={'#333333'} fontSize={'14px'} fontWeight={'400'} fontFamily={'iransans'} lineHeight={'197%'}>اشاره به این که احدى از مسلمانان آنجا به دفاع این زن مسلمان و زن غیر مسلمانى که در پناه اسلام بوده برنخاسته است! گویى خاک مرگ بر سر همه آنها پاشیده بوده اند که چنین ننگ آشکارى را براى خود پذیرفته اند، هم اموالشان به یغما رفته و هم نوامیسشان مورد تعرّض قرار گرفته و هم پناهندگانشان مورد ظلم و ستم واقع شده اند.
-حضرت سپس مى افزاید: (آنها بعد از این همه جنایات، با غنائم فراوانى به شهر و دیار خود بازگشته اند بى آن که حتّى یک نفر از آنان آسیب ببیند یا قطره خونى از آنها ریخته شود) ؛«ثُمَّ انْصَرَفُوا وَافِرینَ مَانَالَ رَجُلا مِنْهُمْ کَلْمٌ(8) وَلاَ أُرِیقَ لَهُمْ دَم»ٌ.
-و در نتیجه گیرى نهایى این جمله کوبنده را بیان مى فرماید که (اگر به خاطر این حادثه [بسیار دردناک] مسلمانى از شدت تأسف و اندوه بمیرد ملامتى بر او نیست، بلکه به نظر من سزاوار است) ؛«فَلَوْ أَنَّ امْرَأً مُسْلِماً مَاتَ مِن بَعْدِ هَذا أَسَفاً مَا کَانَ بِهِ مَلُوماً، بَلْ کَانَ بِهِ عِنْدِی جَدِیراً».</Text>
-                    <HStack >
-                        <Button leftIcon={<FaCheck/>} bgColor={'#3646B3'} color={'white'} fontSize={'10px'} width={'86px'} height={'26px'}>بررسی شد</Button>
-                        <Button leftIcon={<IoCloseSharp/>} bgColor={'#3646B31A'} color={'#3646B3'} fontSize={'10px'} width={'86px'} height={'26px'}>حذف</Button>
-                    </HStack>
-            </Box>
+                                  ))
+              }
             
             </Box>
         </GridItem>

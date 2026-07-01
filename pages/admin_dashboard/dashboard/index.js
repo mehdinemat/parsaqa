@@ -92,7 +92,9 @@ const Index = () => {
   const { data: dataInteraction, isLoading: isLoadingInteraction } = useSWR(`admin/log/user-interaction`)
   const { data: dataChat, isLoading: isLoadingChat } = useSWR(`admin/log/chat-survey`)
   const { data: dataAdminList, isLoading: isLoadingAdminList } = useSWR(`admin/client?is_pkg_admin=true` , authFetcher)
-    const { data: dataClient, isLoading: isLoadingClient } = useSWR(`admin/log/client?start_at=${start_at}&end_at=${end_at}`)
+  const { data: dataClient, isLoading: isLoadingClient } = useSWR(`admin/log/client?start_at=${start_at}&end_at=${end_at}`)
+
+  
 
   const [type, setType] = useState(false)
 
@@ -344,7 +346,7 @@ const Index = () => {
              <Box  w={'100%'}  as={Stack} justifyContent={'start'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-              <DoughnutChart title={'نمودار نتایج جستجو'} col={isUnder1700 ? false : true}    heightBox="200px"/>
+              {/* <DoughnutChart title={'نمودار نتایج جستجو'} col={isUnder1700 ? false : true}    heightBox="200px"/> */}
             </Box>
             </VStack>
               <Box w={'100%'}>
