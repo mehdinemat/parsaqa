@@ -722,52 +722,7 @@ const Header = ({
             {t("home_parsa_header_title")}
           </Text>
 
-          {!isMenuOpen && (
-            <Box
-              display={{ base: "flex", md: "none" }}
-              w={{ base: "380px", md: "545px" }}
-              h={{ base: "101px", md: "127px" }}
-              flexDir={"column"}
-              borderRadius="13px"
-              position="relative"
-              bg="#FFFFFF12"
-              backdropFilter="blur(5px)"
-              padding={"15px"}
-              mb={"20px"}
-            >
-              <Text
-                color={"#76FFFF"}
-                wordBreak="break-word"
-                align={"justify"}
-                mb={"5px"}
-                fontSize={{ base: "6px", md: "10px" }}
-                fontFamily={"doran"}
-              >
-                {hadith?.Masoum?.MasoumTitle}:
-              </Text>
-              <Text
-                color={"#76FFFF"}
-                wordBreak="break-word"
-                align={"justify"}
-                mb={"15px"}
-                fontWeight={"700"}
-                fontSize={{ base: "9px", md: "14px" }}
-                fontFamily={"doran"}
-              >
-                {hadith?.Texts?.[0]?.HadithSimpleText}
-              </Text>
-              <Text
-                color={"#76FFFF"}
-                wordBreak="break-word"
-                align={"justify"}
-                fontWeight={"400"}
-                fontSize={{ base: "7px", md: "12px" }}
-                fontFamily={"doran"}
-              >
-                {hadith?.Texts?.[1]?.HadithSimpleText}
-              </Text>
-            </Box>
-          )}
+          
 
           <VStack
             mb={{ base: "20px", md: "45px" }}
