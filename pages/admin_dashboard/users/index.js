@@ -90,12 +90,9 @@ const Index = () => {
                                     <Box  cursor={'pointer'} w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>روزانه</Text></Box>
                                  </GridItem>
                                   <GridItem colSpan={1} as={HStack} alignItems={'center'} justifyContent={'end'} h={'100%'}>
-                                   <Box as={HStack} fontFamily={'iransans'} bgColor={'#29CCCC2B'} w={'48px'} height={'20px'} borderRadius={'5px'} alignItems={'center'} justifyContent={'center'} gap={'2px'}>
-                                    <Text fontSize={'10px'} fontWeight={'700'} color={'#16A6A6'}>254</Text>
-                                       <Text fontSize={'5px'} fontWeight={'700'} color={'#16A6A6'}>آنلاین</Text>
-                                   </Box>
+                                
                                    <HStack fontFamily={'iransans'} gap={'2px'}>
-                                    <Text color={'#3646B3'} fontWeight={'700'} fontSize={'15px'}>3,159</Text>
+                                    <Text color={'#3646B3'} fontWeight={'700'} fontSize={'15px'}>{dataAdminList?.data?.data?.users?.length}</Text>
                                     <Text color={'#3646B3'} fontWeight={'700'} fontSize={'9px'}>کاربر</Text>
                                    </HStack>
                                   </GridItem>
