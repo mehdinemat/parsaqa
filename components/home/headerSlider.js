@@ -32,6 +32,7 @@ const [activeIndex, setActiveIndex] = useState(0);
   slidesToShow: 1,
   slidesToScroll: 1,
   centerMode: true,          // ✅ important
+  centerPadding :slidesToShow == 1 ? '0px': "150px",
  afterChange: (current) => {
   const realIndex = current % items.length;
   setActiveIndex(realIndex);
@@ -99,11 +100,11 @@ const [activeIndex, setActiveIndex] = useState(0);
           position={'relative'}
           cursor={'pointer'}
         >
-          <VStack alignItems={'end'} pr={'150px'} justifyContent={'start'} h={'100%'}>
-            <Text color="white" fontFamily={'morabba'} fontSize={'32px'} fontWeight={'700'} textAlign={'end'}>ترجمه</Text>
-          <Text color="white" fontFamily={'morabba'} textAlign={'end'}>{item}</Text>
+          <VStack alignItems={'end'} pr={slidesToShow == 1 ? '50px':'150px'} justifyContent={'start'} h={'100%'}>
+            <Text color="white" fontFamily={'morabba'} fontSize={slidesToShow == 1 ? '20px':'32px'} fontWeight={'700'} textAlign={'end'}>ترجمه</Text>
+          <Text color="white" fontFamily={'morabba'} textAlign={'end'} fontSize={slidesToShow == 1  ? '12px':'14px'}>{item}</Text>
           </VStack>
-          <Image src="/h_1.png" position={'absolute'} right={'-10px'} top={'20px'} w={'120px'} transform={'rotate(10deg)'}/>
+          <Image src="/h_1.png" position={'absolute'} right={'-10px'} top={'20px'} w={slidesToShow == 1 ? '60px':'120px'} transform={'rotate(10deg)'}/>
         </Box>
       </Box>
     ))}

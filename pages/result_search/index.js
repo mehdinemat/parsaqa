@@ -272,7 +272,7 @@ const Index = ({
         setInput("");
 
         const res = await fetch(
-          `https://parsa.api.t.etratnet.ir/user/chat/${data?.data?.data?.id}?project_name=parsaqa`,
+          `https://parsa.api.t.etratnet.ir/api/user/chat/${data?.data?.data?.id}?project_name=parsaqa`,
           {
             method: "POST",
             headers: {

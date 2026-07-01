@@ -37,6 +37,7 @@ import DoughnutChart from "@/components/charts/DoughnutChart";
 import StackedBarChart from "@/components/charts/StackedBarChart";
 import React from "react";
 import axios from "axios";
+import moment from "moment-jalaali";
 import { baseUrlUser } from "@/components/lib/api";
 import { StringParam, useQueryParams, withDefault } from "use-query-params";
 
@@ -214,9 +215,9 @@ const Index = () => {
         <GridItem as={Grid} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(5, 1fr)" }} pt={'20px'} colSpan={5} pl={"50px"} mr={"8px"} gap={'15px'} pb={'20px'} w={'100%'} overflowY="auto" maxH="calc( 100vh - 20px )" alignSelf="start">
           <GridItem as={Grid} alignItems={'start'} justifyContent={'start'} colSpan={5} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(5, 1fr)" }} maxH="calc( 100vh - 30px )">
             <Grid as={GridItem} colSpan={2} color={'#3646B3'} alignItems={'start'} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(4, 1fr)" }}>
-             <VStack as={GridItem} colSpan={1}alignItems={'start'}>
-               <Text>12:20 ب.ظ</Text>
-            <Text>1404/05/05</Text>
+             <VStack as={GridItem} colSpan={1} alignItems={'start'}>
+                <Text>{moment().format("HH:mm")} {moment().format("A") === "AM" ? "ق.ظ" : "ب.ظ"}</Text>
+                <Text>{moment().format("jYYYY/jMM/jDD")}</Text>
              </VStack>
              <GridItem as={HStack} colSpan={3} bgColor={'#F3F3F3'} height={'58px'} borderRadius={'14px'} w={'100%'} justifyContent={'space-between'} p={'10px'}>
                 <Box onClick={e=>setQuery({date:'365'})} cursor={'pointer'}   boxShadow={query.date == "365"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"}
@@ -332,16 +333,16 @@ const Index = () => {
           <Box
             w={"100%"}
             height={"calc( 100% - 0px )"}
-            bgColor={"#F3F3F3"}
+            // bgColor={"#F3F3F3"}
             borderRadius={"15px"}
             // padding={'15px'}
-              boxShadow="
-        0px 1.02px 1.02px 0px #0000000D,
-        0px 3.07px 3.07px 0px #0000000A,
-        0px 6.14px 3.07px 0px #00000008,
-        0px 10.24px 4.1px 0px #00000003,
-        0px 16.38px 5.12px 0px #00000000
-      "
+      //         boxShadow="
+      //   0px 1.02px 1.02px 0px #0000000D,
+      //   0px 3.07px 3.07px 0px #0000000A,
+      //   0px 6.14px 3.07px 0px #00000008,
+      //   0px 10.24px 4.1px 0px #00000003,
+      //   0px 16.38px 5.12px 0px #00000000
+      // "
          as={GridItem}
       alignItems={'start'}
       
