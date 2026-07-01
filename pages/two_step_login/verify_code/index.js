@@ -45,7 +45,7 @@ const Index = () => {
     postRequest,
     {
       onSuccess: (data) => {
-        if (data?.data?.status) {
+        if (data?.data?.success) {
           localStorage.setItem("token", data?.data?.data?.access_token);
           if (username) {
             router.replace("/");

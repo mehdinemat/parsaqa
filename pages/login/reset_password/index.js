@@ -38,7 +38,7 @@ const Index = () => {
     patchRequest,
     {
       onSuccess: (data) => {
-        if (data?.data?.status) {
+        if (data?.status) {
           router.push(`/`);
         } else {
           toast({
