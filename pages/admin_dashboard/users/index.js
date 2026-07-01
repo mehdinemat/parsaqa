@@ -27,9 +27,20 @@ import { IoAppsSharp, IoMenu, IoTabletLandscape } from "react-icons/io5";
 import RightSidebar from "../rightSidebar";
 import { IoIosList } from "react-icons/io";
 import DoughnutChart from "@/components/charts/DoughnutChart";
+import axios from "axios";
+import { baseUrlUser } from "@/components/lib/api";
+import useSWR from "swr";
+
+  const authFetcher = (url)=>{
+    return axios.get(baseUrlUser + url)
+  }
 
 const Index = () => {
   const { t } = useTranslation();
+
+    const { data: dataAdminList, isLoading: isLoadingAdminList } = useSWR(`admin/client` , authFetcher)
+  
+
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   return (
@@ -79,12 +90,9 @@ const Index = () => {
                                     <Box  cursor={'pointer'} w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>روزانه</Text></Box>
                                  </GridItem>
                                   <GridItem colSpan={1} as={HStack} alignItems={'center'} justifyContent={'end'} h={'100%'}>
-                                   <Box as={HStack} fontFamily={'iransans'} bgColor={'#29CCCC2B'} w={'48px'} height={'20px'} borderRadius={'5px'} alignItems={'center'} justifyContent={'center'} gap={'2px'}>
-                                    <Text fontSize={'10px'} fontWeight={'700'} color={'#16A6A6'}>254</Text>
-                                       <Text fontSize={'5px'} fontWeight={'700'} color={'#16A6A6'}>آنلاین</Text>
-                                   </Box>
+                                
                                    <HStack fontFamily={'iransans'} gap={'2px'}>
-                                    <Text color={'#3646B3'} fontWeight={'700'} fontSize={'15px'}>3,159</Text>
+                                    <Text color={'#3646B3'} fontWeight={'700'} fontSize={'15px'}>{dataAdminList?.data?.data?.users?.length}</Text>
                                     <Text color={'#3646B3'} fontWeight={'700'} fontSize={'9px'}>کاربر</Text>
                                    </HStack>
                                   </GridItem>
@@ -122,10 +130,12 @@ const Index = () => {
                             <Icon fontSize={'25px'} color={'#0000005E'} as={IoIosList}/>
                         </HStack>
                     <GridItem as={Grid} w={'100%'} templateColumns="repeat(4, 1fr)" gap="15px" colSpan={3}>
+                      {
+                        dataAdminList?.data?.data?.users?.map((item)=>(
                        <Box as={HStack} w="100%" h="99.06px" px={'15px'} borderRadius="16.83px" bgColor="#F3F3F3" boxShadow={'0px 0.69px 0.69px 0px #0000000D, 0px 2.07px 2.07px 0px #0000000A, 0px 4.14px 2.07px 0px #00000008'} cursor="pointer" onClick={onOpen} >
                         <Avatar src='/avatar.png' h={'78px'} w={'78px'}/>
                         <VStack fontFamily="iransans" w={'100%'} alignItems={'start'}>
-                           <Text  fontWeight={800} fontSize="15.94px" lineHeight="100%" letterSpacing="0px" textAlign="right" color="#000000">محمد محمدی</Text>
+                           <Text  fontWeight={800} fontSize="15.94px" lineHeight="100%" letterSpacing="0px" textAlign="right" color="#000000">{item?.first_name} {item?.last_name}</Text>
                            <Text fontWeight={400} fontSize={'11px'} >طلبه سطح شش</Text>
                            <HStack w={'100%'}>
                             <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >234 سوال</Text></Button>
@@ -133,97 +143,8 @@ const Index = () => {
                            </HStack>
                         </VStack>
                         </Box>
-  <Box as={HStack} w="100%" h="99.06px" px={'15px'} borderRadius="16.83px" bgColor="#F3F3F3" boxShadow={'0px 0.69px 0.69px 0px #0000000D, 0px 2.07px 2.07px 0px #0000000A, 0px 4.14px 2.07px 0px #00000008'} cursor="pointer" onClick={onOpen} >
-                        <Avatar src='/avatar.png' h={'78px'} w={'78px'}/>
-                        <VStack fontFamily="iransans" w={'100%'} alignItems={'start'}>
-                           <Text  fontWeight={800} fontSize="15.94px" lineHeight="100%" letterSpacing="0px" textAlign="right" color="#000000">محمد محمدی</Text>
-                           <Text fontWeight={400} fontSize={'11px'} >طلبه سطح شش</Text>
-                           <HStack w={'100%'}>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >234 سوال</Text></Button>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >24 پاسخ</Text></Button>
-                           </HStack>
-                        </VStack>
-                        </Box>  <Box as={HStack} w="100%" h="99.06px" px={'15px'} borderRadius="16.83px" bgColor="#F3F3F3" boxShadow={'0px 0.69px 0.69px 0px #0000000D, 0px 2.07px 2.07px 0px #0000000A, 0px 4.14px 2.07px 0px #00000008'} cursor="pointer" onClick={onOpen} >
-                        <Avatar src='/avatar.png' h={'78px'} w={'78px'}/>
-                        <VStack fontFamily="iransans" w={'100%'} alignItems={'start'}>
-                           <Text  fontWeight={800} fontSize="15.94px" lineHeight="100%" letterSpacing="0px" textAlign="right" color="#000000">محمد محمدی</Text>
-                           <Text fontWeight={400} fontSize={'11px'} >طلبه سطح شش</Text>
-                           <HStack w={'100%'}>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >234 سوال</Text></Button>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >24 پاسخ</Text></Button>
-                           </HStack>
-                        </VStack>
-                        </Box>  <Box as={HStack} w="100%" h="99.06px" px={'15px'} borderRadius="16.83px" bgColor="#F3F3F3" boxShadow={'0px 0.69px 0.69px 0px #0000000D, 0px 2.07px 2.07px 0px #0000000A, 0px 4.14px 2.07px 0px #00000008'} cursor="pointer" onClick={onOpen} >
-                        <Avatar src='/avatar.png' h={'78px'} w={'78px'}/>
-                        <VStack fontFamily="iransans" w={'100%'} alignItems={'start'}>
-                           <Text  fontWeight={800} fontSize="15.94px" lineHeight="100%" letterSpacing="0px" textAlign="right" color="#000000">محمد محمدی</Text>
-                           <Text fontWeight={400} fontSize={'11px'} >طلبه سطح شش</Text>
-                           <HStack w={'100%'}>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >234 سوال</Text></Button>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >24 پاسخ</Text></Button>
-                           </HStack>
-                        </VStack>
-                        </Box>  <Box as={HStack} w="100%" h="99.06px" px={'15px'} borderRadius="16.83px" bgColor="#F3F3F3" boxShadow={'0px 0.69px 0.69px 0px #0000000D, 0px 2.07px 2.07px 0px #0000000A, 0px 4.14px 2.07px 0px #00000008'} cursor="pointer" onClick={onOpen} >
-                        <Avatar src='/avatar.png' h={'78px'} w={'78px'}/>
-                        <VStack fontFamily="iransans" w={'100%'} alignItems={'start'}>
-                           <Text  fontWeight={800} fontSize="15.94px" lineHeight="100%" letterSpacing="0px" textAlign="right" color="#000000">محمد محمدی</Text>
-                           <Text fontWeight={400} fontSize={'11px'} >طلبه سطح شش</Text>
-                           <HStack w={'100%'}>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >234 سوال</Text></Button>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >24 پاسخ</Text></Button>
-                           </HStack>
-                        </VStack>
-                        </Box>  <Box as={HStack} w="100%" h="99.06px" px={'15px'} borderRadius="16.83px" bgColor="#F3F3F3" boxShadow={'0px 0.69px 0.69px 0px #0000000D, 0px 2.07px 2.07px 0px #0000000A, 0px 4.14px 2.07px 0px #00000008'} cursor="pointer" onClick={onOpen} >
-                        <Avatar src='/avatar.png' h={'78px'} w={'78px'}/>
-                        <VStack fontFamily="iransans" w={'100%'} alignItems={'start'}>
-                           <Text  fontWeight={800} fontSize="15.94px" lineHeight="100%" letterSpacing="0px" textAlign="right" color="#000000">محمد محمدی</Text>
-                           <Text fontWeight={400} fontSize={'11px'} >طلبه سطح شش</Text>
-                           <HStack w={'100%'}>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >234 سوال</Text></Button>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >24 پاسخ</Text></Button>
-                           </HStack>
-                        </VStack>
-                        </Box>  <Box as={HStack} w="100%" h="99.06px" px={'15px'} borderRadius="16.83px" bgColor="#F3F3F3" boxShadow={'0px 0.69px 0.69px 0px #0000000D, 0px 2.07px 2.07px 0px #0000000A, 0px 4.14px 2.07px 0px #00000008'} cursor="pointer" onClick={onOpen} >
-                        <Avatar src='/avatar.png' h={'78px'} w={'78px'}/>
-                        <VStack fontFamily="iransans" w={'100%'} alignItems={'start'}>
-                           <Text  fontWeight={800} fontSize="15.94px" lineHeight="100%" letterSpacing="0px" textAlign="right" color="#000000">محمد محمدی</Text>
-                           <Text fontWeight={400} fontSize={'11px'} >طلبه سطح شش</Text>
-                           <HStack w={'100%'}>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >234 سوال</Text></Button>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >24 پاسخ</Text></Button>
-                           </HStack>
-                        </VStack>
-                        </Box>  <Box as={HStack} w="100%" h="99.06px" px={'15px'} borderRadius="16.83px" bgColor="#F3F3F3" boxShadow={'0px 0.69px 0.69px 0px #0000000D, 0px 2.07px 2.07px 0px #0000000A, 0px 4.14px 2.07px 0px #00000008'} cursor="pointer" onClick={onOpen} >
-                        <Avatar src='/avatar.png' h={'78px'} w={'78px'}/>
-                        <VStack fontFamily="iransans" w={'100%'} alignItems={'start'}>
-                           <Text  fontWeight={800} fontSize="15.94px" lineHeight="100%" letterSpacing="0px" textAlign="right" color="#000000">محمد محمدی</Text>
-                           <Text fontWeight={400} fontSize={'11px'} >طلبه سطح شش</Text>
-                           <HStack w={'100%'}>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >234 سوال</Text></Button>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >24 پاسخ</Text></Button>
-                           </HStack>
-                        </VStack>
-                        </Box>  <Box as={HStack} w="100%" h="99.06px" px={'15px'} borderRadius="16.83px" bgColor="#F3F3F3" boxShadow={'0px 0.69px 0.69px 0px #0000000D, 0px 2.07px 2.07px 0px #0000000A, 0px 4.14px 2.07px 0px #00000008'} cursor="pointer" onClick={onOpen} >
-                        <Avatar src='/avatar.png' h={'78px'} w={'78px'}/>
-                        <VStack fontFamily="iransans" w={'100%'} alignItems={'start'}>
-                           <Text  fontWeight={800} fontSize="15.94px" lineHeight="100%" letterSpacing="0px" textAlign="right" color="#000000">محمد محمدی</Text>
-                           <Text fontWeight={400} fontSize={'11px'} >طلبه سطح شش</Text>
-                           <HStack w={'100%'}>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >234 سوال</Text></Button>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >24 پاسخ</Text></Button>
-                           </HStack>
-                        </VStack>
-                        </Box>  <Box as={HStack} w="100%" h="99.06px" px={'15px'} borderRadius="16.83px" bgColor="#F3F3F3" boxShadow={'0px 0.69px 0.69px 0px #0000000D, 0px 2.07px 2.07px 0px #0000000A, 0px 4.14px 2.07px 0px #00000008'} cursor="pointer" onClick={onOpen} >
-                        <Avatar src='/avatar.png' h={'78px'} w={'78px'}/>
-                        <VStack fontFamily="iransans" w={'100%'} alignItems={'start'}>
-                           <Text  fontWeight={800} fontSize="15.94px" lineHeight="100%" letterSpacing="0px" textAlign="right" color="#000000">محمد محمدی</Text>
-                           <Text fontWeight={400} fontSize={'11px'} >طلبه سطح شش</Text>
-                           <HStack w={'100%'}>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >234 سوال</Text></Button>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >24 پاسخ</Text></Button>
-                           </HStack>
-                        </VStack>
-                        </Box>
+                        ))
+                      }
                     </GridItem>
                        </VStack>
 
