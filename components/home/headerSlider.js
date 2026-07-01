@@ -15,11 +15,11 @@ import "slick-carousel/slick/slick.css";
 
 
 const items = [
-  'لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز،.',
-  'لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز،.',
-  'لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز،.',
-  'لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز،.',
-  'لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی تکنولوژی مورد نیاز،.',
+  ' و چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی .',
+  ' و چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی .',
+  ' و چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی .',
+  ' و چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی .',
+  ' و چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی .',
 ]
 
 const SliderProduct = ({ height, borderRadius, width = "auto", bgColor, title = '' }) => {
@@ -32,7 +32,6 @@ const [activeIndex, setActiveIndex] = useState(0);
   slidesToShow: 1,
   slidesToScroll: 1,
   centerMode: true,          // ✅ important
-  centerPadding: "150px",     // 👈 controls side preview
  afterChange: (current) => {
   const realIndex = current % items.length;
   setActiveIndex(realIndex);
@@ -100,8 +99,8 @@ const [activeIndex, setActiveIndex] = useState(0);
           position={'relative'}
           cursor={'pointer'}
         >
-          <VStack alignItems={'end'} pr={'150px'}>
-            <Text color="white" fontFamily={'morabba'} fontSize={'32px'} fontWeight={'700'} textAlign={'end'}>ترجمه هوشمند</Text>
+          <VStack alignItems={'end'} pr={'150px'} justifyContent={'start'} h={'100%'}>
+            <Text color="white" fontFamily={'morabba'} fontSize={'32px'} fontWeight={'700'} textAlign={'end'}>ترجمه</Text>
           <Text color="white" fontFamily={'morabba'} textAlign={'end'}>{item}</Text>
           </VStack>
           <Image src="/h_1.png" position={'absolute'} right={'-10px'} top={'20px'} w={'150px'} transform={'rotate(10deg)'}/>
