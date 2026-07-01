@@ -92,7 +92,6 @@ const StackedBarChart = ({
             <Text fontWeight={900} fontSize="22px" fontFamily="iransans">{title}</Text>
             {title === 'نمودار کاربران' && (
               <Text pr={'15px'} fontFamily={'iransans'} fontSize={'21px'} fontWeight={'600'} color={'#39C885'}>
-                +0.3
               </Text>
             )}
           </HStack>

@@ -32,6 +32,7 @@ import HorizontalStackedBarChart from "@/components/charts/HorizontalStackedBarC
 import React, { useEffect, useState } from "react";
 import HorizontalStackedBarList from "@/components/charts/HorizontalStackedBarChart";
 import { StringParam, useQueryParams, withDefault } from "use-query-params";
+import moment from "moment-jalaali";
 
 
 function useWindowWidth() {
@@ -56,6 +57,7 @@ const Index = () => {
 
     const [query , setQuery ] = useQueryParams({
       date: withDefault(StringParam, "365"),
+      tag_search: withDefault(StringParam , '')
     })
   
 
@@ -65,7 +67,7 @@ const Index = () => {
   const { data: dataQuestionAnswer, isLoading: isLoadingDataQuestionAnswer } = useSWR(`admin/log/question-answer`)
    const { data: dataCategory, isLoading: isLoadingCategory } = useSWR(`admin/log/category`)
   const { data: dataGlobal, isLoading: isLoadingGlobal } = useSWR(`admin/log/global`)
-  const { data: dataTag, isLoading: isLoadingTag } = useSWR(`admin/log/tag`)
+  const { data: dataTag, isLoading: isLoadingTag } = useSWR(`admin/log/tag?name__icontains=${query?.tag_search}`)
   const { data: dataSource, isLoading: isLoadingSource } = useSWR(`admin/log/source`)
   const { t } = useTranslation();
 
@@ -138,10 +140,10 @@ const Index = () => {
         <GridItem as={Grid} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(6, 1fr)" }}  gap={'15px'} colSpan={5} pl={"50px"} mr={"8px"} pt={'20px'} overflowY="auto" maxH="calc( 100vh - 0px )" alignSelf="start">
            <GridItem as={Grid} alignItems={'start'} justifyContent={'start'} colSpan={6} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(6, 1fr)" }}  >
                       <Grid as={GridItem} colSpan={3} color={'#3646B3'} alignItems={'start'} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(4, 1fr)" }} >
-                       <VStack as={GridItem} colSpan={1}alignItems={'start'}>
-                         <Text>12:20 ب.ظ</Text>
-                      <Text>1404/05/05</Text>
-                       </VStack>
+                        <VStack as={GridItem} colSpan={1} alignItems={'start'}>
+                          <Text>{moment().format("HH:mm")} {moment().format("A") === "AM" ? "ق.ظ" : "ب.ظ"}</Text>
+                          <Text>{moment().format("jYYYY/jMM/jDD")}</Text>
+                        </VStack>
                       
                         <GridItem as={HStack} colSpan={3} bgColor={'#F3F3F3'} height={'58px'} borderRadius={'14px'} w={'100%'} justifyContent={'space-between'} p={'10px'}>
                                        <Box onClick={e=>setQuery({date:'365'})} cursor={'pointer'}   boxShadow={query.date == "365"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"}
@@ -227,6 +229,7 @@ const Index = () => {
                     p={'4.04px 6.06px'}
                     pl={'22px'}
                     border={'none'}
+                    onChange={e=>setQuery({tag_search:e.target.value})}
                   />
                 </InputGroup>
               </Flex>

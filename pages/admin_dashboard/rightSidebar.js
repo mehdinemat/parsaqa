@@ -229,10 +229,7 @@ const RightSidebar = () => {
     >
       <HStack w={'100%'} justifyContent={'space-between'} mt={'10px'}>
         <Image src="/bg_admin_dashboard.png" w={'105px'} h={'43px'} onClick={e=>handleHome()} cursor={"pointer"}/>
-        <VStack>
-          <Text fontWeight={'500'} fontSize={'14px'} color={'white'}>12:20 ب.ظ</Text>
-          <Text fontWeight={'500'} fontSize={'14px'} color={'white'}>1404/05/05</Text>
-        </VStack>
+       
       </HStack>
       {!isEdit && (
         <VStack
