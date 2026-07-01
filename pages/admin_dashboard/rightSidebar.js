@@ -250,7 +250,7 @@ const RightSidebar = () => {
                 cursor={"pointer"}
                 onClick={(e) => handleClickLink(item?.link)}
                 bgColor={
-                  getLastPathSegment(activePage) == item?.link
+                  getLastPathSegment(activePage)?.includes(item?.link) 
                     ? "white"
                     : "#F7F7F71A"
                 }
@@ -261,7 +261,7 @@ const RightSidebar = () => {
                 <IconButton
                   icon={item?.icon}
                   color={
-                    getLastPathSegment(activePage) == item?.link
+                    getLastPathSegment(activePage)?.includes(item?.link) 
                       ? "#3646B3"
                       : "white"
                   }
@@ -270,7 +270,7 @@ const RightSidebar = () => {
                 <Text
                   fontWeight={"800"}
                   color={
-                    getLastPathSegment(activePage) == item?.link
+                    getLastPathSegment(activePage)?.includes(item?.link) 
                       ? "#3646B3"
                       : "white"
                   }

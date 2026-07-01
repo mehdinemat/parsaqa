@@ -31,6 +31,7 @@ import StackedBarChart from "@/components/charts/StackedBarChart";
 import HorizontalStackedBarChart from "@/components/charts/HorizontalStackedBarChart";
 import React, { useEffect, useState } from "react";
 import HorizontalStackedBarList from "@/components/charts/HorizontalStackedBarChart";
+import { StringParam, useQueryParams, withDefault } from "use-query-params";
 
 
 function useWindowWidth() {
@@ -52,6 +53,11 @@ function useWindowWidth() {
 
 
 const Index = () => {
+
+    const [query , setQuery ] = useQueryParams({
+      date: withDefault(StringParam, "365"),
+    })
+  
 
   const width = useWindowWidth();
   const isUnder1700 = width < 1850;
@@ -137,13 +143,13 @@ const Index = () => {
                       <Text>1404/05/05</Text>
                        </VStack>
                       
-                       <GridItem as={HStack} colSpan={3} bgColor={'#F3F3F3'} height={'58px'} borderRadius={'14px'} w={'100%'} justifyContent={'space-between'} p={'10px'}>
-                          <Box cursor={'pointer'}   boxShadow="3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"
-                           w={'97px'} as={Stack} alignItems={'center'} bgColor={'#D2D7FF'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#3646B3'}  fontWeight={'800'}>سالانه</Text></Box>
-                          <Box cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>ماهانه</Text></Box>
-                          <Box cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>هفتگی</Text></Box>
-                          <Box  cursor={'pointer'} w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>روزانه</Text></Box>
-                       </GridItem>
+                        <GridItem as={HStack} colSpan={3} bgColor={'#F3F3F3'} height={'58px'} borderRadius={'14px'} w={'100%'} justifyContent={'space-between'} p={'10px'}>
+                                       <Box onClick={e=>setQuery({date:'365'})} cursor={'pointer'}   boxShadow={query.date == "365"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"}
+                                        w={'97px'} as={Stack} alignItems={'center'} bgColor={query.date == "365"  &&'#D2D7FF'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#3646B3'}  fontWeight={'800'}>سالانه</Text></Box>
+                                       <Box onClick={e=>setQuery({date:'30'})} bgColor={query.date == "30"  &&'#D2D7FF'} boxShadow={query.date == "30"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"} cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>ماهانه</Text></Box>
+                                       <Box onClick={e=>setQuery({date:'7'})} bgColor={query.date == "7"  &&'#D2D7FF'} boxShadow={query.date == "7"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"} cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>هفتگی</Text></Box>
+                                       <Box onClick={e=>setQuery({date:'1'})} bgColor={query.date == "1"  &&'#D2D7FF'} boxShadow={query.date == "1"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"}  cursor={'pointer'} w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>روزانه</Text></Box>
+                                    </GridItem>
                       </Grid>
                      <HStack as={GridItem} colSpan={3} color={'#3646B3'} justifyContent={'end'} w={'100%'} fontFamily={'iransans'}>
               <HStack px={'20px'}>
