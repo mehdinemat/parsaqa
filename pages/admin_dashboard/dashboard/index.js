@@ -8,6 +8,7 @@ import {
   Badge,
   Box,
   Button,
+  Center,
   Divider,
   Flex,
   Grid,
@@ -15,6 +16,7 @@ import {
   HStack,
   IconButton,
   Select,
+  Spinner,
   Stack,
   Table,
   TableContainer,
@@ -275,19 +277,19 @@ const Index = () => {
       alignItems={'start'}
       
           >
-            <VStack as={Box} w={'100%'} alignItems={'start'}>  
+            <VStack as={Box} w={'100%'} h={'100%'} alignItems={'start'}>  
               {/* <Text fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار تعامل و نظر کاربران</Text> */}
-              <Box  w={'100%'}  as={Stack} justifyContent={'start'}
+              <Box  w={'100%'}  as={Stack} h={'100%'} justifyContent={'start'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-            <DoughnutChart 
+           {isLoadingInteraction?<Center h={'100%'}> <Spinner color="blue.500" size={'xl'}/></Center>: <DoughnutChart 
         title={'نمودار تعامل و نظر کاربران'}
         chartData={interactionChartData}
         col={isUnder1700 ? false : true}
         height='270px'
         width='290px'
         heightBox="200px"
-      />
+      />}
             </Box>
             </VStack>
             <Box w={'100%'}>
@@ -311,19 +313,19 @@ const Index = () => {
       alignItems={'start'}
       
           >
-            <VStack w={'100%'} alignItems={'start'}>  
+            <VStack w={'100%'}  h={'100%'} alignItems={'start'}>  
             {/* <Text fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}></Text> */}
-            <Box  w={'100%'}  as={Stack} justifyContent={'start'}
+            <Box  w={'100%'}  h={'100%'}  as={Stack} justifyContent={'start'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
-             <DoughnutChart 
+           { isLoadingChat ?<Center h={'100%'}> <Spinner color="blue.500" size={'xl'}/></Center> :  <DoughnutChart 
               title={'نمودار نظرسنجی چت'}
               chartData={chatChartData}
              col={isUnder1700 ? false : true}
               height='270px'
               width='290px'
                  heightBox="200px"
-            />
+            />}
             </Box>
             </VStack>
               <Box w={'100%'}>
