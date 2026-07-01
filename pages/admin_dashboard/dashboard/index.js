@@ -91,7 +91,7 @@ const Index = () => {
   const { data: dataGlobal, isLoading: isLoadingGlobal } = useSWR(`admin/log/global`)
   const { data: dataInteraction, isLoading: isLoadingInteraction } = useSWR(`admin/log/user-interaction`)
   const { data: dataChat, isLoading: isLoadingChat } = useSWR(`admin/log/chat-survey`)
-  const { data: dataAdminList, isLoading: isLoadingAdminList } = useSWR(`admin/client` , authFetcher)
+  const { data: dataAdminList, isLoading: isLoadingAdminList } = useSWR(`admin/client?is_pkg_admin=true` , authFetcher)
     const { data: dataClient, isLoading: isLoadingClient } = useSWR(`admin/log/client?start_at=${start_at}&end_at=${end_at}`)
 
   const [type, setType] = useState(false)
