@@ -76,7 +76,8 @@ const Index = () => {
           duration: 6000,
           isClosable: true,
         });
-        if (data?.data?.status) {
+        console.log(data?.status)
+        if (data?.status) {
           router.push(
             `/two_step_login/verify_code?phone=${encodeURIComponent(
               fullNumber
