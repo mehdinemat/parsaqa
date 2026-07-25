@@ -1,0 +1,10 @@
+services:
+  app:
+    build:
+      context: .
+    container_name: parsaqa_front
+    restart: always
+    ports:
+      - "3001:3000"
+    environment:
+      NODE_ENV: main
