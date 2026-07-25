@@ -154,7 +154,7 @@ const Index = () => {
           setLoadingTranslate(true);
 
           const resTranslate = await fetch(
-            `https://parsa.api.t.etratnet.ir/user/general/translate`,
+            `https://api.t.parsaqa.com/user/general/translate`,
             {
               method: "POST",
               headers: {
@@ -237,7 +237,7 @@ const Index = () => {
         setLoadingSummerize(true);
 
         const res = await fetch(
-          `https://parsa.api.t.etratnet.ir/user/general/summerize`,
+          `https://api.t.parsaqa.com/user/general/summerize`,
           {
             method: "POST",
             headers: {

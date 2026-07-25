@@ -2,9 +2,9 @@ import axios from "axios";
 import { useRouter } from "next/router";
 
 
-export const baseUrl = 'https://parsa.api.t.etratnet.ir/api/';
-export const baseUrlUser = 'https://parsa.api.t.etratnet.ir/auth-pkg/v1/'
-export const adminUrl= 'https://parsa.api.t.etratnet.ir/'
+export const baseUrl = 'https://api.t.parsaqa.com/api/';
+export const baseUrlUser = 'https://api.t.parsaqa.com/auth-pkg/v1/'
+export const adminUrl= 'https://api.t.parsaqa.com/'
 
 // export const baseUrl = 'http://192.168.10.161:8000/api';
 
