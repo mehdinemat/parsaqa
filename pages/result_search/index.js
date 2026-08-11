@@ -50,6 +50,7 @@ import {
   IoAdd,
   IoArrowBack,
   IoClose,
+  IoCloseCircleOutline,
   IoEllipsisHorizontalSharp,
   IoMenuOutline,
   IoOptionsOutline,
@@ -107,7 +108,7 @@ const Index = ({
   handleClickSemanticSearch,
   handleClickSearch,
   isUserLogin,
-  chatType,
+  chatType,chatSelected , setChatSelected , chatSession , setChatSession
 }) => {
   const { t } = useTranslation();
 
@@ -125,7 +126,6 @@ const Index = ({
   const [startX, setStartX] = useState(0);
   const [scrollLeft, setScrollLeft] = useState(0);
   const [showMore, setShowMore] = useState(false);
-  const [chatSession, setChatSession] = useState("");
   const [botStream, setBotStream] = useState("");
   const [aiMessage, setAiMessage] = useState("");
   const [filter, setFilter] = useState(false);
@@ -136,7 +136,6 @@ const Index = ({
   const [chatDone, setChatDone] = useState(false);
   const [input, setInput] = useState("");
   const [showHistory, setShowHistory] = useState(false);
-  const [chatSelected, setChatSelected] = useState("");
   const [metaData, setMetaData] = useState("");
 
 
@@ -1057,6 +1056,8 @@ const ThinkingStepper = ({
   thinkingDone,
   isStreaming,
 }) => {
+  const [isOpen, setIsOpen] = useState(true);
+
   const steps = [
     // {
     //   id: 1,
@@ -1097,9 +1098,12 @@ const ThinkingStepper = ({
         justify="space-between"
         px="10px"
         pb="13px"
+        cursor="pointer"
+        onClick={() => setIsOpen((prev) => !prev)}
       >
         <HStack spacing="9px">
-          <Image src="/thinking.png" w={'18px'}/>
+          <Image src="/thinking.png" w={"18px"} />
+
           <Text
             fontSize={{
               base: "13px",
@@ -1107,159 +1111,189 @@ const ThinkingStepper = ({
             }}
             fontWeight="600"
             color="#3646B3"
-            fontFamily={'iransans'}
+            fontFamily={"iransans"}
           >
             {thinkingDone
               ? "فرآیند فکر کردن"
               : "درحال فکر کردن ..."}
           </Text>
         </HStack>
+
+        {/* DROPDOWN ICON */}
+        <Text
+          fontSize="12px"
+          color="#3646B3"
+          transition="transform 0.25s ease"
+          transform={
+            isOpen
+              ? "rotate(180deg)"
+              : "rotate(0deg)"
+          }
+        >
+          ▼
+        </Text>
       </Flex>
 
-      {/* STEPPER */}
-      <Box >
-        {steps.map((step, index) => {
-          const isCompleted =
-            thinkingDone || step.id < activeStep;
+      {/* DROPDOWN CONTENT */}
+      <Collapse
+        in={isOpen}
+        animateOpacity
+      >
+        <>
+          {/* STEPPER */}
+          <Box>
+            {steps.map((step, index) => {
+              const isCompleted =
+                thinkingDone ||
+                step.id < activeStep;
 
-          const isActive =
-            !thinkingDone &&
-            step.id === activeStep;
+              const isActive =
+                !thinkingDone &&
+                step.id === activeStep;
 
-          const isLast =
-            index === steps.length - 1;
+              const isLast =
+                index === steps.length - 1;
 
-          return (
-            <Flex
-              key={step.id}
-              position="relative"
-              minH={isLast ? "35px" : "55px"}
-            >
-              {/* VERTICAL LINE */}
-              {!isLast && (
-                <Box
-                  position="absolute"
-                  top="30px"
-                  left="14px"
-                  width="1px"
-                  height="30px"
-                  bg={
-                    isCompleted
-                      ? "#3646B3"
-                      : "#D9D9D9"
-                  }
-                />
-              )}
-
-              {/* ICON */}
-              <Box
-                position="relative"
-                zIndex={2}
-                w="30px"
-                h="30px"
-                flexShrink={0}
-                borderRadius="50%"
-                display="flex"
-                alignItems="center"
-                justifyContent="center"
-                bg={
-                  isCompleted
-                    ? "#3646B3"
-                    : isActive
-                    ? "#E9EBFF"
-                    : "#EEEEEE"
-                }
-                border={
-                  isActive
-                    ? "2px solid #3646B3"
-                    : "none"
-                }
-              >
-                {isCompleted ? (
-                  <Text
-                    color="white"
-                    fontSize="13px"
-                    fontWeight="700"
-                  >
-                    ✓
-                  </Text>
-                ) : (
-                  <Text
-                    fontSize="13px"
-                    color={
-                      isActive
-                        ? "#3646B3"
-                        : "#999"
-                    }
-                  >
-                    {step.icon}
-                  </Text>
-                )}
-              </Box>
-
-              {/* TEXT */}
-              <Box
-                mr="12px"
-                pt="4px"
-              >
-                <Text
-                  fontSize={{
-                    base: "12px",
-                    md: "14px",
-                  }}
-                  fontWeight={
-                    isActive ? "600" : "400"
-                  }
-                  color={
-                    isActive
-                      ? "#3646B3"
-                      : isCompleted
-                      ? "#555"
-                      : "#999"
+              return (
+                <Flex
+                  key={step.id}
+                  position="relative"
+                  minH={
+                    isLast
+                      ? "35px"
+                      : "55px"
                   }
                 >
-                  {step.title}
-                </Text>
+                  {/* VERTICAL LINE */}
+                  {!isLast && (
+                    <Box
+                      position="absolute"
+                      top="30px"
+                      left="14px"
+                      width="1px"
+                      height="30px"
+                      bg={
+                        isCompleted
+                          ? "#3646B3"
+                          : "#D9D9D9"
+                      }
+                    />
+                  )}
 
-                {isActive && isStreaming && (
-                  <Text
-                    fontSize="11px"
-                    color="#999"
-                    mt="2px"
+                  {/* ICON */}
+                  <Box
+                    position="relative"
+                    zIndex={2}
+                    w="30px"
+                    h="30px"
+                    flexShrink={0}
+                    borderRadius="50%"
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    bg={
+                      isCompleted
+                        ? "#3646B3"
+                        : isActive
+                        ? "#E9EBFF"
+                        : "#EEEEEE"
+                    }
+                    border={
+                      isActive
+                        ? "2px solid #3646B3"
+                        : "none"
+                    }
                   >
-                    درحال پردازش ...
-                  </Text>
-                )}
-              </Box>
-            </Flex>
-          );
-        })}
-      </Box>
+                    {isCompleted ? (
+                      <Text
+                        color="white"
+                        fontSize="13px"
+                        fontWeight="700"
+                      >
+                        ✓
+                      </Text>
+                    ) : (
+                      <Text
+                        fontSize="13px"
+                        color={
+                          isActive
+                            ? "#3646B3"
+                            : "#999"
+                        }
+                      >
+                        {step.icon}
+                      </Text>
+                    )}
+                  </Box>
 
-      {/* THINKING TEXT */}
-      {thinking && (
-        <Box
-          mx="18px"
-          mr={'40px'}
-          mb="16px"
-          borderRadius="12px"
-          // bg="white"
-          // border="1px solid"
-          // borderColor="#EEEEEE"
-        >
-          <Text
-            fontSize={{
-              base: "11px",
-              md: "13px",
-            }}
-            lineHeight="1.8"
-            color="#777"
-            whiteSpace="pre-wrap"
-          >
-            {thinking}
-          </Text>
-        </Box>
-      )}
+                  {/* TEXT */}
+                  <Box
+                    mr="12px"
+                    pt="4px"
+                  >
+                    <Text
+                      fontSize={{
+                        base: "12px",
+                        md: "14px",
+                      }}
+                      fontWeight={
+                        isActive
+                          ? "600"
+                          : "400"
+                      }
+                      color={
+                        isActive
+                          ? "#3646B3"
+                          : isCompleted
+                          ? "#555"
+                          : "#999"
+                      }
+                    >
+                      {step.title}
+                    </Text>
+
+                    {isActive &&
+                      isStreaming && (
+                        <Text
+                          fontSize="11px"
+                          color="#999"
+                          mt="2px"
+                        >
+                          درحال پردازش ...
+                        </Text>
+                      )}
+                  </Box>
+                </Flex>
+              );
+            })}
+          </Box>
+
+          {/* THINKING TEXT */}
+          {thinking && (
+            <Box
+              mx="18px"
+              mr={"40px"}
+              mb="16px"
+              borderRadius="12px"
+              // bg="white"
+              // border="1px solid"
+              // borderColor="#EEEEEE"
+            >
+              <Text
+                fontSize={{
+                  base: "11px",
+                  md: "13px",
+                }}
+                lineHeight="1.8"
+                color="#777"
+                whiteSpace="pre-wrap"
+              >
+                {thinking}
+              </Text>
+            </Box>
+          )}
+        </>
+      </Collapse>
     </Box>
   );
 };
@@ -1308,7 +1342,7 @@ const ThinkingStepper = ({
             wordBreak="break-word"
             maxW={{ base: "calc( 100vw )", md: "100vw" }}
             whiteSpace="normal"
-            pr={{ base: 0, md: "21px" }}
+            pr={{ base: 0, md: "0px" }}
           >
             {filters?.type == "ai" && (
               <VStack
@@ -1440,7 +1474,7 @@ const ThinkingStepper = ({
   ref={chatContainerRef}
   id="chat-container"
   overflowY="auto"
-  height="calc( 100vh - 340px )"
+  height={isUserLogin ? "calc( 100vh - 340px )":"calc( 100vh - 170px )"}
 >
   {isLoadingSessionChat ? (
     // Your loading component
@@ -1733,13 +1767,9 @@ const ThinkingStepper = ({
                           {/* DISLIKE */}
                           <Button
                           
-                          leftIcon={<svg width="29" height="30" viewBox="0 0 29 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g opacity="0.5">
-<path d="M10.1855 10.4587L18.8438 19.3487" stroke="#999999" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M18.8438 10.4587L10.1855 19.3487" stroke="#999999" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<path opacity="0.5" d="M14.2607 1.5C21.2711 1.50005 27.0215 7.34671 27.0215 14.6426C27.0213 21.9383 21.271 27.7841 14.2607 27.7842C7.25041 27.7842 1.50014 21.9384 1.5 14.6426C1.5 7.34668 7.25033 1.5 14.2607 1.5Z" stroke="#A1A1A1" stroke-width="3"/>
-</svg>
+                          leftIcon={<Icon fontSize={'25px'} color={chat?.is_like !==
+                                "null" &&
+                              !chat?.is_like ? 'red' :'#CCCCCC'}><IoCloseCircleOutline/></Icon>
 }
                             bgColor={"white"}
                             color={

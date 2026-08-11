@@ -45,7 +45,7 @@ import {
   withDefault,
 } from "use-query-params";
 import ResultSearch from "../result_search";
-import { IoAdd, IoAddCircleOutline, IoArrowBack, IoMenu } from "react-icons/io5";
+import { IoAdd, IoAddCircleOutline, IoArrowBack, IoMenu, IoSearch } from "react-icons/io5";
 import HeaderSlider from "@/components/home/headerSlider";
 import { FiMinus } from "react-icons/fi";
 import { GoHistory } from "react-icons/go";
@@ -56,34 +56,20 @@ const Lottie = dynamic(() => import("lottie-react"), {
 });
 
 
-  const parsaAiList = [
-    {title:"یافتن سوالات مشابه، مرتبط و تکراری" , icon:"/ai_home/1.png" , color:'#E4EDFF'},
-    {title:"موتور جستجوی سوالات از تمامی پایگاه‌های پرسش و پاسخ اسلامی" , icon:"/ai_home/2.png" , color:'#FFFFFF'},
-    {title:"تگ‌گذاری خودکار سوالات" , icon:"/ai_home/3.png" , color:'#E4EDFF'},
-    {title:"سیستم‌های توصیه‌گر سوال" , icon:"/ai_home/4.png" , color:'#FFFFFF'},
-    {title:"ساده سازی متن" , icon:"/ai_home/5.png" , color:'#E4EDFF'},
-    {title:"تصحیح غلط های املایی در سوالات، پاسخ‌ها و متن مورد جستجو" , icon:"/ai_home/6.png", color:'#FFFFFF'},
-    {title:"یافتن پاسخ سوال از متن خام کتاب‌های اسلامی" , icon:"/ai_home/7.png", color:'#E4EDFF'},
-    {title:"سامانه لیبل گذاری دیتا و تولید دیتاست" , icon:"/ai_home/8.png", color:'#FFFFFF'},
-  ]
-
-  const dropList = [
-    {title:'' , description:""},
-    {title:'' , description:""},
-    {title:'' , description:""},
-    {title:'' , description:""},
-    {title:'' , description:""},
-  ]
-
 export default function Home({ children }) {
   const [hoveredIndex, setHoveredIndex] = useState({ selected: "", val: "" });
   const [isUserLogin, setIsUserLogin] = useState("");
 
   const [chatType, setChatType] = useState(1);
 
+  const [chatSelected , setChatSelected ] = useState('')
+  const [chatSession , setChatSession ] = useState('')
+
   const [showMore, setShowMore] = useState(false);
 
   const [openSlide , setOpenSlide ] = useState(true)
+
+  const [historySearch , setHistorySearch ] = useState('')
 
   const [filters, setFilters] = useQueryParams({
     category_id: withDefault(StringParam, "28"),
@@ -125,9 +111,6 @@ const getKey = (pageIndex, previousPageData) => {
     return null;
   }
 
-  console.log("SWR pageIndex:", pageIndex);
-  console.log("SWR page:", pageIndex + 1);
-
   return (
     `user/question/search?page=${pageIndex + 1}` +
     `&type=${
@@ -138,7 +121,7 @@ const getKey = (pageIndex, previousPageData) => {
     `&query=${filters?.search || ""}` +
     `&lang=${locale}` +
     `${filters?.order_by ? `&order_by=${filters.order_by}` : ""}` +
-    `&model_name=${filters?.model || ""}`
+    `&model_name=${filters?.model || ""}&page_size=20`
   );
 };
 
@@ -153,6 +136,10 @@ const getKey = (pageIndex, previousPageData) => {
   const { data: dataSource, error: errorSource } = useSWR("user/source");
   const { data: dataReferences, error: errorReferences } =
     useSWR("user/public-figure");
+
+     const { data: dataHistory, isLoading: isLoadingHistory } = useSWR(
+    isUserLogin && `user/chat/session?query=${historySearch || ''}`,
+  );
 
   // Helper function to update treeData immutably
   const updateTreeData = (list, key, children) =>
@@ -266,19 +253,31 @@ const getKey = (pageIndex, previousPageData) => {
         mt={'120px'}
       >
         <Grid
-          templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(7, 1fr)" }}
-          templateAreas={{
-            base: `"main" "right" "left" "slider"`,
-          }}
-          gap={"0px"}
-          w={"100%"}
-          h={'calc( 100vh - 135px )'}
-          overflowY={'hidden'}
-        >
+  templateColumns={{
+    base: "1fr",
+    md: openSlide
+      ? "1fr 4fr 2fr"
+      : "70px 4fr 2fr",
+  }}
+  gap="10px"
+  w="100%"
+  h="calc(100vh - 135px)"
+  overflowY="hidden"
+>
 
-        <GridItem as={VStack} alignItems={'start'}  colSpan={1} h={'calc( 100vh - 150px )'} bgColor={'#EBEDF8B2'} borderRadius={'30px'} p={'11px'} gap={'10px'}>
+<GridItem
+  as={VStack}
+  alignItems="start"
+  h="calc(100vh - 150px)"
+  bgColor="#EBEDF8B2"
+  borderRadius="30px"
+  py="21px"
+  px="14px"
+  gap="10px"
+  overflow="hidden"
+>
            <HStack w={'100%'} justifyContent={'space-between'} px={'10px'}>
-             <HStack display={!openSlide && 'none' }>
+             <HStack display={!openSlide ? 'none' : "flex" }>
                 <Image src="/aistar.png" width={'20px'}/>
                 <Text color={'#3646B3'} fontSize={'16px'} fontWeight={'800'} fontFamily={'iransans'}>چت‌بات پارسا</Text>
             </HStack>
@@ -301,10 +300,13 @@ const getKey = (pageIndex, previousPageData) => {
             <Icon fontSize={'22px'} color={'#3646B3'}>
                 <GoHistory/>
             </Icon>
-            <Text color={'#3646B3'} fontWeight={'600'} fontSize={'12px'} fontFamily={'iransans'} lineHeight={'178%'}>تاریخچه گفتگو</Text>
+            <Text display={openSlide ? 'flex' : 'none'} color={'#3646B3'} fontWeight={'600'} fontSize={'12px'} fontFamily={'iransans'} lineHeight={'178%'}>تاریخچه گفتگو</Text>
         </HStack>
-        <Input display={!isUserLogin && 'none'} bgColor={'#5F636826'} placeholder="جستجو" borderRadius={'20px'} opacity={'.5'} minH={'40px'}/>
-        <Box as={VStack} display={!isUserLogin && 'none'}> 
+      { openSlide ?  <Input display={!isUserLogin && 'none'} bgColor={'#5F636826'} placeholder="جستجو" borderRadius={'20px'} opacity={'.5'} minH={'40px'} onChange={e=>setHistorySearch(e.target.value)}/> : <IconButton pr={'10px'} fontSize={'25px'} color={'#000000'} icon={<IoSearch/>}/>}
+
+      {
+        dataHistory?.data?.chat_sessions?.map((item)=>(
+        <Box as={VStack} display={(!isUserLogin || !openSlide) && 'none'} w={'100%'}> 
             <Button color={'#000000'} bgColor={'white'} boxShadow="
         0px 6.06px 11.36px 0px #0000001C,
         0px 16px 14.7px 0px #0000001A
@@ -314,110 +316,32 @@ const getKey = (pageIndex, previousPageData) => {
           0px 8px 16px 0px #0000002A,
           0px 18px 18px 0px #00000022
         `
-      }} borderRadius={'20px'}>آیا می‌توان نذر کرد که فطریه را به ز...</Button>
+      }} borderRadius={'20px'} w={'100%'} justifyContent={'start'}  onClick={(e) => {
+                                  setChatSelected(item?.id);
+                                  setChatSession(item?.id);
+                                }}> {item?.title
+                                      ? `${item?.title?.slice(
+                                          0, 20,
+                                        )}...`
+                                      : "بدون نام"}</Button>
         </Box>
+        ))
+      }
 
-        <VStack w={'100%'} h={'100%'} alignItems={'end'} justifyContent={'end'}>
-           <Button rightIcon={<HiOutlineLogin/>}>ورود به پارسا</Button>
-        </VStack>
+       { !isUserLogin && <VStack w={'100%'} h={'100%'} alignItems={'end'} justifyContent={'end'}>
+          { openSlide ?  <Button justifyContent={'start'} leftIcon={<HiOutlineLogin fontSize={'25px'}/>} bgColor={'white'} border={'1px solid #3646B3'} color={'#3646B3'} borderRadius={'20px'} 
+           h={'40px'} w={'100%'} fontSize={'17px'} fontWeight={'500'} fontFamily={'iransans'}>ورود به پارسا</Button> : <IconButton color={'#3646B3'} icon={<HiOutlineLogin fontSize={'25px'}/>}/>}
+        </VStack>}
         </GridItem>
 
-          <GridItem
-            p={{ base: 0, md: "0" }}
-            // order={{ base: 1, md: 2 }}
-            as={GridItem}
-            colSpan={{ md: `${openSlide ? 4:4}` }}
-            w="calc( 100% - 10px )"
-            overflowWrap="break-word"
-            wordBreak="break-word"
-            maxW="100%"
-            whiteSpace="normal"
-            pr={{ base: 0, md: "0px" }}
-          >
-            {!filters?.search ? (
-              false ? (
-                <HStack
-                  w={"100%"}
-                  alignItems={"center"}
-                  justifyContent={"center"}
-                >
-                  <Spinner />
-                </HStack>
-              ) : (
-                <>
-                 <VStack
-  display={{ base: "none", md: "flex" }}
-  mt="20px"
-  px="20px"
-  gap="15px"
+         <GridItem
+  p="0"
+  overflowWrap="break-word"
+  wordBreak="break-word"
+  maxW="100%"
+  whiteSpace="normal"
 >
-  <HStack w="100%" justifyContent="space-between">
-    {/* your header */}
-  </HStack>
-
-  {questions?.map((item, index) => (
-    <QuestionCard
-      key={index}
-      data={item}
-      bgColor="#FFFFFFB2"
-      t={t}
-      setFilters={setFilters}
-      filters={filters}
-    />
-  ))}
-
-  {/* Infinite scroll trigger */}
-  <Stack
-    ref={loadMoreRef}
-    w="100%"
-    justifyContent="center"
-    alignItems="center"
-    mt="5px"
-    minH="40px"
-  >
-    {isValidating && (
-     <Spinner></Spinner>
-    )}
-  </Stack>
-</VStack>
-                  <VStack
-                    display={{ base: "flex", md: "none" }}
-                    mt={"50px"}
-                    mx={"10px"}
-                  >
-                    {questions?.map((item, index) => (
-                      <QuestionMCard key={index} data={item} t={t} />
-                    ))}
-
-                    <Stack
-                      w={"100%"}
-                      justifyContent={"center"}
-                      alignItems={"center"}
-                      mt={"5px"}
-                    >
-                      {isValidating && (
-                        <Center>
-                          <Spinner />
-                        </Center>
-                      )}
-                      <HStack>
-                        <Button
-                          height={"32px"}
-                          width={"178px"}
-                          bgColor={"#3646B3"}
-                          borderRadius={"15px"}
-                          fontSize={"16px"}
-                          onClick={() => setSize(size + 1)}
-                        >
-                          {t("view_more")}
-                        </Button>
-                   
-                      </HStack>
-                    </Stack>
-                  </VStack>
-                </>
-              )
-            ) : (
+           
               <ResultSearch
                 filters={filters}
                 setFilters={setFilters}
@@ -428,11 +352,20 @@ const getKey = (pageIndex, previousPageData) => {
                 handleClickSemanticSearch={handleClickSemanticSearch}
                 isUserLogin={isUserLogin}
                 chatType={chatType}
+                chatSelected={chatSelected}
+                setChatSelected={setChatSelected}
+                 setChatSession={setChatSession}
+                 chatSession={chatSession}
               />
-            )}
           </GridItem>
 
-        <GridItem colSpan={2} bgColor={'#F7F7F7'} borderRadius={'30px'}  h={'calc( 100vh - 150px )'} overflowY={'auto'} overflowX={'hidden'}>
+        <GridItem
+  bgColor="#F7F7F7"
+  borderRadius="30px"
+  h="calc(100vh - 150px)"
+  overflowY="auto"
+  overflowX="hidden"
+>
  <>
                   <VStack display={{ base: "none", md: "flex" }} mt={"20px"} px={'20px'} gap={'15px'}>
                    <HStack w={'100%'} justifyContent={'space-between'}>
