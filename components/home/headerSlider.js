@@ -26,14 +26,15 @@ const SliderProduct = ({ height, borderRadius, width = "auto", bgColor, title = 
   const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
 const [activeIndex, setActiveIndex] = useState(0);
  const sliderSettings = {
-  dots: false,
+ dots: false,
   infinite: true,
   speed: 500,
-  slidesToShow: 1,
+  slidesToShow: slidesToShow === 1 ? 1 : 1,
   slidesToScroll: 1,
-  centerMode: true,          // ✅ important
-  centerPadding :slidesToShow == 1 ? '0px': "150px",
+  centerMode: true,
+  centerPadding: slidesToShow === 1 ? "0px" : "550px",
  afterChange: (current) => {
+  console.log(current)
   const realIndex = current % items.length;
   setActiveIndex(realIndex);
 }
@@ -79,35 +80,45 @@ const [activeIndex, setActiveIndex] = useState(0);
   w="100%"
   position="relative"
   overflow="hidden"
-  sx={{
-    maskImage: "linear-gradient(to left, transparent, black 25%, black 85%, transparent)",
-    WebkitMaskImage: "linear-gradient(to left, transparent, black 25%, black 75%, transparent)",
-  }}
+  h={'100%'}
+  
+  // sx={{
+  //   maskImage: "linear-gradient(to left, transparent, black 25%, black 85%, transparent)",
+  //   WebkitMaskImage: "linear-gradient(to left, transparent, black 25%, black 75%, transparent)",
+  // }}
 >
   <Slider {...sliderSettings}>
-    {items.map((item, index) => (
-      <Box key={index} px="12px" w="100%" h="197px">
-        <Box
-          borderRadius="20px"
-          h="100%"
-          w={'100%'}
-          p="25px"
-          bgColor="#5D8BFF66"
-          boxShadow="0px 19px 42px 0px #0000000D, 0px 76px 76px 0px #0000000A"
-          alignItems={'end'}
-          justifyContent={'end'}
-          as={HStack}
-          position={'relative'}
-          cursor={'pointer'}
-        >
-          <VStack alignItems={'end'} pr={slidesToShow == 1 ? '50px':'150px'} justifyContent={'start'} h={'100%'}>
-            <Text color="white" fontFamily={'morabba'} fontSize={slidesToShow == 1 ? '20px':'32px'} fontWeight={'700'} textAlign={'end'}>ترجمه</Text>
-          <Text color="white" fontFamily={'morabba'} textAlign={'end'} fontSize={slidesToShow == 1  ? '12px':'14px'}>{item}</Text>
+    {items.map((item, index) => { 
+        const isActive = index === activeIndex;
+
+return  <Box key={index} px="12px" w="100%" h="100%" >
+          <Box
+    className="slider-item"
+        position="relative"
+        bg="#4276fb7f"
+        h="235px"
+        borderRadius="28px"
+        backdropFilter="blur(20px)"
+        transform={isActive ? "scale(1)" : "scale(0.8)"}
+        opacity={isActive ? 1 : 0.5}
+        transition="all 0.4s ease"
+        zIndex={isActive ? 2 : 1}
+      // boxShadow={`
+  //   0px 55.67px 165.36px 0px rgba(0,33,255,0.4),
+  //   0px 35.05px 58.97px 0px rgba(0,33,255,0.25),
+  //   inset 0px 40px 100px rgba(0,33,255,0.35),
+  //   inset 0px 120px 250px rgba(0,33,255,0.25)
+  // `}
+  >
+          <VStack alignItems={'end'} pr={slidesToShow == 1 ? '50px':'240px'} py={'40px'} justifyContent={'start'} h={'100%'}>
+            <Text color="white" fontFamily={'morabba'} fontSize={slidesToShow == 1 ? '20px':'41px'} fontWeight={'700'} textAlign={'end'}>ترجمه  هوشمند</Text>
+          <Text color="white" fontFamily={'iransans'} fontWeight={300} textAlign={'end'} fontSize={slidesToShow == 1  ? '12px':'23px'}>{item}</Text>
           </VStack>
-          <Image src="/h_1.png" position={'absolute'} right={'-10px'} top={'20px'} w={slidesToShow == 1 ? '60px':'120px'} transform={'rotate(10deg)'}/>
+          <Image src="/h_1.png" position={'absolute'} right={'-10px'} top={'20px'} w={slidesToShow == 1 ? '60px':'180px'} transform={'rotate(10deg)'}/>
         </Box>
       </Box>
-    ))}
+}
+    )}
   </Slider>
 </Box>
       </Box>

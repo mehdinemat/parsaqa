@@ -109,7 +109,7 @@ const MainLayout = ({
   questionsRef,
   menuDefault = false,
   setIsUserLogin,
-  isUserLogin,lockScroll
+  isUserLogin,lockScroll , scrollToSection , footer=true
 }) => {
   const { t } = useTranslation();
   const [isOpen2, setIsOpen2] = useState(false);
@@ -318,7 +318,7 @@ const MainLayout = ({
     >
       {/* header */}
      <SideHeader showMenu={showMenu} menuDefault={menuDefault} showInput={showInput}  setShowInput={setShowInput} inputRef={inputRef} registerSearch={registerSearch} handleClickSearch={handleClickSearch} 
-      isUserLogin={isUserLogin} dataMe={dataMe} isOpen2={isOpen2} setIsOpen2={setIsOpen2} handleExit={handleExit}/>
+      isUserLogin={isUserLogin} dataMe={dataMe} isOpen2={isOpen2} setIsOpen2={setIsOpen2} handleExit={handleExit} scrollToSection={scrollToSection}/>
       {/* header */}
       <HStack
         height={"calc( 100vh )"}
@@ -342,9 +342,9 @@ const MainLayout = ({
           justify="stretch"
         >
           {children}
-         <Footer handleFooterLink={handleFooterLink}/>
+        {footer && <Footer handleFooterLink={handleFooterLink}/>}
 
-          <Box
+        { footer &&  <Box
             as="footer"
             bg="gray.200"
             color={"white"}
@@ -355,7 +355,7 @@ const MainLayout = ({
           >
             تمامی حقوق این وبسایت متعلق به موسسه هوش مصنوعی و تمدن اسلامی (همتا)
             است.
-          </Box>
+          </Box>}
         </VStack>
       </HStack>
 

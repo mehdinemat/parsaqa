@@ -63,12 +63,17 @@ const Index = () => {
     resolver: yupResolver(validationSchema),
   });
 
+  const {trigger:triggerSend , isLoading:isLoadingSend } = useSWRMutation(`user/auth/login/send/otp` , postRequest)
+
   const { trigger, isLoading, isMutating } = useSWRMutation(
     "user/auth/register",
     postRequest,
     {
       onSuccess: (data) => {
         if (data?.data?.success) {
+
+        triggerSend({phone_number:fullNumber})
+
           router.push(
             `/two_step_login/verify_code?username=${encodeURIComponent(fullNumber)}`
           );

@@ -19,7 +19,7 @@ const NextArrow = ({ onClick }) => (
   <Box
     onClick={onClick}
     position="absolute"
-    left="-80px"
+    left="-40px"
     top="50%"
     transform="translateY(-50%)"
     cursor="pointer"
@@ -43,7 +43,7 @@ const PrevArrow = ({ onClick }) => (
   <Box
     onClick={onClick}
     position="absolute"
-    right="-160px"
+    right="-130px"
     top="50%"
     transform="translateY(-50%)"
     cursor="pointer"
@@ -92,7 +92,7 @@ const SliderSource = ({
   return (
     <HStack
       w={"100%"}
-      borderRadius={"16px"}
+      borderRadius={"30px"}
       px={"40px"}
       alignItems={"center"}
       height={height}

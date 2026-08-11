@@ -19,11 +19,11 @@ const NextArrow = ({ onClick }) => (
   <Box
     onClick={onClick}
     position="absolute"
-    left="-80px"
+    left="-45px"
     top="50%"
     transform="translateY(-50%)"
     cursor="pointer"
-    bg="#EBEDF8"
+    bg="#FFFFFF"
     borderRadius="50%"
     p="8px"
     boxShadow="
@@ -43,11 +43,11 @@ const PrevArrow = ({ onClick }) => (
   <Box
     onClick={onClick}
     position="absolute"
-    right="-80px"
+    right="-45px"
     top="50%"
     transform="translateY(-50%)"
     cursor="pointer"
-    bg="#EBEDF8"
+    bg="#FFFFFF"
     borderRadius="50%"
     p="8px"
     boxShadow="
@@ -96,14 +96,13 @@ const SliderCom = ({
   return (
     <VStack
       w={"100%"}
-      border={"1px"}
-      borderColor={"#3646B3"}
-      borderRadius={"16px"}
+      borderRadius={"30px"}
       p={"30px"}
       alignItems={"start"}
       height={height}
       my={"20px"}
       position={"relative"}
+      bgColor={'#EBEDF8'}
     >
       <HStack w={"100%"} justifyContent={"space-between"}>
         <Text
@@ -111,8 +110,8 @@ const SliderCom = ({
           color={"#3646B3"}
           fontSize={"22px"}
           fontFamily={"morabba"}
-          bgColor={bgColor}
-          position={"absolute"}
+          // bgColor={bgColor}
+          position={"absolue"}
           top={"-20px"}
           px={"10px"}
           mx={"10px"}
@@ -135,7 +134,7 @@ const SliderCom = ({
               w={"50px"}
             >
               <Box
-                bgColor={"#EBEBEB4D"}
+                bgColor={"#FFFFFF"}
                 padding={"6px"}
                 w={"min-content"}
                 borderRadius={"10px"}

@@ -1,12 +1,18 @@
 import Header from "@/components/home/header";
 import MainLayout from "@/components/mainLayout";
 import {
+  Accordion,
+  AccordionButton,
+  AccordionIcon,
+  AccordionItem,
+  AccordionPanel,
   Box,
   Button,
   Center,
   Grid,
   GridItem,
   HStack,
+  Image,
   Spinner,
   Stack,
   Text,
@@ -36,9 +42,33 @@ import {
   withDefault,
 } from "use-query-params";
 import ResultSearch from "./result_search";
+import { IoAdd, IoArrowBack } from "react-icons/io5";
+import HeaderSlider from "@/components/home/headerSlider";
+import { FiMinus } from "react-icons/fi";
 const Lottie = dynamic(() => import("lottie-react"), {
   ssr: false,
 });
+
+
+  const parsaAiList = [
+    {title:"یافتن سوالات مشابه، مرتبط و تکراری" , icon:"/ai_home/1.png" , color:'#E4EDFF'},
+    {title:"موتور جستجوی سوالات از تمامی پایگاه‌های پرسش و پاسخ اسلامی" , icon:"/ai_home/2.png" , color:'#FFFFFF'},
+    {title:"تگ‌گذاری خودکار سوالات" , icon:"/ai_home/3.png" , color:'#E4EDFF'},
+    {title:"سیستم‌های توصیه‌گر سوال" , icon:"/ai_home/4.png" , color:'#FFFFFF'},
+    {title:"ساده سازی متن" , icon:"/ai_home/5.png" , color:'#E4EDFF'},
+    {title:"تصحیح غلط های املایی در سوالات، پاسخ‌ها و متن مورد جستجو" , icon:"/ai_home/6.png", color:'#FFFFFF'},
+    {title:"یافتن پاسخ سوال از متن خام کتاب‌های اسلامی" , icon:"/ai_home/7.png", color:'#E4EDFF'},
+    {title:"سامانه لیبل گذاری دیتا و تولید دیتاست" , icon:"/ai_home/8.png", color:'#FFFFFF'},
+  ]
+
+  const dropList = [
+    {title:'' , description:""},
+    {title:'' , description:""},
+    {title:'' , description:""},
+    {title:'' , description:""},
+    {title:'' , description:""},
+  ]
+
 export default function Home({ children }) {
   const [hoveredIndex, setHoveredIndex] = useState({ selected: "", val: "" });
   const [isUserLogin, setIsUserLogin] = useState("");
@@ -147,7 +177,11 @@ export default function Home({ children }) {
       search: search || watchSearch("search"),
       type: "ai",
     });
-    moveToQuestionBox();
+     router.push({
+      pathname: '/chat',
+      query: { search: search || watchSearch("search")  , type:'ai', search_type: "semantic_search" }
+    })
+    // moveToQuestionBox();
   };
 
   const handleVoiceSearch = (text) => {
@@ -168,6 +202,17 @@ export default function Home({ children }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [setHoveredIndex]);
 
+    const scrollToSection = (id) => {
+    const section = document.getElementById(id);
+
+    if (section) {
+      section.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  };
+
    const shouldLockScroll = !filters?.search;
 
   return (
@@ -177,7 +222,8 @@ export default function Home({ children }) {
       watchSearch={watchSearch}
       setIsUserLogin={setIsUserLogin}
       isUserLogin={isUserLogin}
-      lockScroll={shouldLockScroll}
+      scrollToSection={scrollToSection}
+      // lockScroll={shouldLockScroll}
     >
       <Head>
         <title>
@@ -186,6 +232,7 @@ export default function Home({ children }) {
         <link rel="icon" href="/headerparsalogo2.png" />
       </Head>
       <Header
+      scrollToSection={scrollToSection}
         data={dataGeneral?.data}
         hadith={dataHadith?.data}
         t={t}
@@ -205,9 +252,9 @@ export default function Home({ children }) {
         w="100%"
         alignItems={"center"}
         justifyContent={"center"}
-        maxW="container.xl"
+        // maxW="container.xl"
         mx="auto"
-        p={{ base: "0px", md: "20px" }}
+        p={{ base: "0px", md: "0px" }}
         className="questions"
         ref={questionsRef}
       >
@@ -219,7 +266,214 @@ export default function Home({ children }) {
           gap={"0px"}
           w={"100%"}
         >
+
+           <GridItem
+  colSpan={{ md: 4 }}
+  position="relative"
+  overflow="hidden"
+  bgColor="#F2F2F2"
+  backdropFilter="blur(20px)"
+  height="880px"
+  display="flex"
+  flexDir={'row'}
+  alignItems="center"
+  justifyContent="center"
+  id="aboutus"
+   backgroundImage= "url('/bg3.jpg')"
+     bgSize="cover" // 👈 this makes it cover the container
+      bgRepeat="no-repeat"
+      bgPosition="center"
+>
+  <Image src="/aboutus.png" w={'610px'} h={'610px'}/>
+ <VStack w={'580px'} alignItems={'start'} h={'400px'} gap={'20px'}>
+   <Text color={'#3646B3'} fontSize={'33px'} fontFamily={'morabba'} fontWeight={'800'}>درباره پارسا</Text>
+  <Text fontSize={'16px'} lineHeight={'180%'} align={'justify'}>در سال‌های گذشته مراکز پاسخگویی به سؤالات شرعی از ابزارهای مشابه‌یابی متن استفاده کرده‌اند، اما این روش‌ها دقت و کارایی کافی در تحلیل پرسش‌های جدید و پیچیده را نداشته‌اند. بیشتر سامانه‌های موجود از فناوری‌های نو مانند شبکه‌های عصبی عمیق و پردازش زبان طبیعی بهره نمی‌برند و فاقد قابلیت‌هایی همچون تصحیح غلط املایی، توصیه‌گر سؤال یا برچسب‌گذاری خودکار هستند.
+پژوهش‌های موجود نیز عمدتاً برای زبان انگلیسی انجام شده و در زبان‌های فارسی و عربی به‌سختی قابل استفاده‌اند. پارسا با بهره‌گیری از یادگیری عمیق، سؤالات مشابه را شناسایی و پاسخ‌های معتبر را ارائه می‌کند تا در زمان کاربران و مراکز پاسخگویی صرفه‌جویی شود.
+کاربران می‌توانند هم‌زمان چندین پایگاه پرسش و پاسخ دینی را جستجو کرده و از قابلیت‌هایی مانند جستجوی هوشمند سؤالات مشابه، برچسب‌گذاری، خلاصه‌سازی و رده‌بندی خودکار بهره‌مند شوند. این سامانه پاسخ به سؤالات دینی را ساده‌تر و سریع‌تر می‌کند.</Text>
+<Button leftIcon={<IoArrowBack/>} color={'#3646B3'} bgColor={'#F9C96D4D'} minH={'40px'} w={'178px'} borderRadius={'20px'} boxShadow="0px 19px 24.1px 0px #0000001A"
+ border={'1px solid #f6efe34d'} fontSize={'16px'} fontFamily={'iransans'} fontWeight={'700'} >ادامه مطلب</Button>
+ </VStack>
+</GridItem>
+
+<GridItem
+  colSpan={{ md: 4 }}
+  position="relative"
+  overflow="hidden"
+  minH="486px"
+  display="flex"
+  flexDir={'column'}
+  gap={'30px'}
+  alignItems="center"
+  justifyContent="start"
+  pt={'50px'}
+  id="features"
+  backgroundImage= "url('/bg2.jpg')"
+  bgSize="cover" // 👈 this makes it cover the container
+      bgRepeat="no-repeat"
+      bgPosition="center"
+>   
+              <Text fontSize={'33px'} fontFamily={'morabba'} fontWeight={'800'} color={'#FFFFFF'}>ویژگی‌های پارسا</Text>
+           <HeaderSlider t={t}/>
+
+</GridItem>
+
+<GridItem
+  colSpan={{ md: 4 }}
+  position="relative"
+  overflow="hidden"
+  bgColor="#F2F2F2"
+  backdropFilter="blur(20px)"
+  minH="704px"
+  display="flex"
+  flexDir={'column'}
+  gap={'30px'}
+  alignItems="center"
+  justifyContent="center"
+
+>   
+<Box as={VStack} maxW="container.xl" gap={'20px'}>
+
+           <HStack position={'relative'}>
+            <Image src="/aistarb.png" color={'black'} position={'absolute'} right={'-45px'} top={'-10px'}/>
+            <Image src="/aistarb.png" color={'black'} w={'20px'} position={'absolute'} right={'-25px'} top={'15px'}/>
+             <Text fontSize={'33px'} fontFamily={'morabba'} fontWeight={'800'} color={'#3646B3'}>هوش مصنوعی پارسا</Text>
+           </HStack>
+            <Grid templateColumns='repeat(4, 1fr)' gap={6} w={'100%'} >
+              {
+                parsaAiList?.map((item)=>(
+              <GridItem as={VStack} alignItems={'center'} justifyContent={'center'} w={'100%'} h={'216px'} bgColor={item?.color} borderRadius={'30px'} p={'16px'} boxShadow="0px 32px 75.9px 0px #00000026"
+>
+                <Image src={item?.icon} w={'110px'} h={'110px'}/>
+                <Text fontFamily={'iransans'} fontWeight={500} fontSize={'16px'} lineHeight={'150%'} textAlign={'center'}>{item?.title}</Text>
+              </GridItem>
+                ))
+              }
+               
+            </Grid>
+</Box>
+
+</GridItem>
+
+   <GridItem
+            // order={4}
+            colSpan={{ md: 4 }}
+            w={"calc( 100% - 0px )"}
+            maxW={{ base: "calc( 100vw - 0px )", md: "100vw" }}
+            whiteSpace="normal"
+            as={Stack}
+            alignItems={'center'}
+            gap={'50px'}
+            my={'100px'}
+          >
+            <Box maxW="container.xl" id="resources">
+              {dataReferences?.data && (
+              <SliderCom
+                items={dataReferences?.data?.result?.map((val) => ({
+                  title: val?.full_name,
+                  image: val?.image_url,
+                  id: val?.id,
+                  link: val?.website,
+                  buttoh: "اطلاعات بیشتر",
+                }))}
+                height={"fit-content"}
+                borderRadius={"5px"}
+                title={t("sources")}
+              />
+            )}
+            </Box>
+
+            <Box w={"100%"} height={"min-content"} maxW="container.xl">
+              <VStack mt={"20px"} w={"100%"} alignItems={"start"}>
+                {dataSource?.data && (
+                  <SliderSource
+                    items={dataSource?.data?.map((val) => ({
+                      title: val?.fa_source_name,
+                      image: val?.logo_link,
+                      id: val?.id,
+                      count: val?.question_count,
+                      link: val?.source_link,
+                      buttoh: "اطلاعات بیشتر",
+                    }))}
+                    height={"133px"}
+                    borderRadius={"5px"}
+                    title={"منابع"}
+                  />
+                )}
+              </VStack>
+            </Box>
+
+              <Box width="container.md" as={Stack} justifyContent={'center'} alignItems={'center'} gap={'20px'} id="questions">
+                <Text color="#3646B3" fontSize={'31px'} fontWeight={'800'} fontFamily="morabba" >پرسش‌های متداول</Text>
+         <Accordion allowToggle w={'100%'}>
+          {
+            dropList?.map((item)=>(
+<AccordionItem
+  w="100%"
+  border="none"
+  mb="10px"
+  borderRadius="12px"
+>
+  {({ isExpanded }) => (
+    <Box
+      bg={isExpanded ? "#E2E6FF" : "#EBEDF880"}
+      borderRadius="12px"
+    >
+      <AccordionButton
+        as={HStack}
+        justifyContent="space-between"
+        height="78px"
+        borderRadius="12px"
+      >
+        <Box
+          fontSize="21px"
+          fontWeight="800"
+          fontFamily="iransans"
+        >
+          این ابزار هوشمند چگونه به سؤالات پاسخ می‌دهد؟
+        </Box>
+
+        {isExpanded ? (
+          <FiMinus fontSize="25px" />
+        ) : (
+          <IoAdd fontSize="25px" />
+        )}
+      </AccordionButton>
+
+      <AccordionPanel pb={4}>
+        Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+      </AccordionPanel>
+    </Box>
+  )}
+</AccordionItem>
+            ))
+          }
+
+</Accordion>
+              </Box>
+
+          </GridItem>
+
           <GridItem
+  colSpan={{ md: 4 }}
+  position="relative"
+  overflow="hidden"
+  bgColor="#62616176"
+  backdropFilter="blur(20px)"
+  minH="326px"
+  display="flex"
+  flexDir={'row'}
+  gap={'80px'}
+  alignItems="center"
+  justifyContent="center"
+ backgroundImage="url('/homebg.jpg')"
+ id="contacts"
+>   
+            <Text fontSize={'33px'} ß fontFamily={'morabba'} fontWeight={'800'} color={'#FFFFFF'} textAlign={'center'}>همین حالا می‌تونید بصورت رایــگان بپرسید!</Text>
+            <Button h={'83px'} bgColor={'#F9C96D'} color={'#3646B3'} borderRadius={'32px'} fontSize={'32px'} fontWeight={'800'} fontFamily={'iransans'} leftIcon={<Image src="/aistar.png"/>} w={'385px'}>گفتکو با پارسا</Button>
+
+</GridItem>
+
+          {/* <GridItem
             p={{ base: 0, md: "0" }}
             order={{ base: 1, md: 2 }}
             as={GridItem}
@@ -329,50 +583,9 @@ export default function Home({ children }) {
                 chatType={chatType}
               />
             )}
-          </GridItem>
+          </GridItem> */}
 
-          <GridItem
-            order={4}
-            colSpan={{ md: 4 }}
-            w={"calc( 100% - 0px )"}
-            maxW={{ base: "calc( 100vw - 0px )", md: "100vw" }}
-            whiteSpace="normal"
-          >
-            {dataReferences?.data && (
-              <SliderCom
-                items={dataReferences?.data?.result?.map((val) => ({
-                  title: val?.full_name,
-                  image: val?.image_url,
-                  id: val?.id,
-                  link: val?.website,
-                  buttoh: "اطلاعات بیشتر",
-                }))}
-                height={"fit-content"}
-                borderRadius={"5px"}
-                title={t("sources")}
-              />
-            )}
-
-            <Box w={"100%"} height={"min-content"}>
-              <VStack mt={"20px"} w={"100%"} alignItems={"start"}>
-                {dataSource?.data && (
-                  <SliderSource
-                    items={dataSource?.data?.map((val) => ({
-                      title: val?.fa_source_name,
-                      image: val?.logo_link,
-                      id: val?.id,
-                      count: val?.question_count,
-                      link: val?.source_link,
-                      buttoh: "اطلاعات بیشتر",
-                    }))}
-                    height={"133px"}
-                    borderRadius={"5px"}
-                    title={"منابع"}
-                  />
-                )}
-              </VStack>
-            </Box>
-          </GridItem>
+       
         </Grid>
       </Box>
     </MainLayout>

@@ -67,6 +67,15 @@ const siteData = [
   },
 ];
 
+const menuList = [
+{title:'خانه' , en:"ai"},
+{title:'درباره پارسا'  , en:'aboutus'},
+{title:'ویژگی‌ها' , en:'features'},
+{title:'مراجع و منابع' , en:'resources'},
+{title:'سوالات متداول' , en:'questions'},
+{title:'راه‌های ارتباطی' , en:'contacts'}
+]
+
 const SuggestionList = {
   rulings: [
     "اگر کسی در نماز شک کند که رکعت سوم است یا چهارم، چه حکمی دارد؟",
@@ -165,6 +174,7 @@ const Header = ({
   setIsUserLogin,
   isUserLogin,
   setValue,
+  scrollToSection
 }) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -395,8 +405,6 @@ const Header = ({
       scrollSnapAlign="start"
       scrollSnapStop="always"
       bg={"#3646B3"}
-      p={2}
-      px={4}
       borderBottom={"1px"}
       borderBottomColor={"gray.200"}
       bgImage={"/homebg.jpg"}
@@ -404,15 +412,19 @@ const Header = ({
       bgRepeat="no-repeat"
       bgPosition="center"
       position={"relative"}
+       id="ai"
+
     >
-      <HStack
-        maxW="container.xl"
-        height={"40px"}
-        justifyContent="space-between"
-        w="100%"
-        mt={{ base: "0px", md: "10px" }}
-        alignItems="center" // make sure children align properly
-      >
+    <HStack
+  px="100px"
+  backdropFilter="blur(7px)"
+  bgColor="#FFFFFF00"
+  height="100px"
+  w="100%"
+  position="relative"
+  alignItems="center"
+  justifyContent={'space-between'}
+>
         <HStack>
           <NextLink href="/" passHref>
             <Link>
@@ -479,6 +491,16 @@ const Header = ({
           </Menu>
         </HStack>
 
+        <HStack gap={'40px'}  position="absolute"
+    left="50%"
+    transform="translateX(-50%)">
+          {
+            menuList?.map((item)=>(
+              <Text color={'#FFFFFF'} fontFamily={'iransans'} fontWeight={'400'} fontSize={'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid white'}} onClick={() => scrollToSection(item?.en)}>{item?.title}</Text>
+            ))
+          }
+        </HStack>
+
         <HStack align="center">
           {!isUserLogin ? (
             <HStack
@@ -532,7 +554,7 @@ const Header = ({
             onClose={() => setIsOpen(false)}
             placement="bottom-end"
           >
-            <MenuButton
+            {/* <MenuButton
               as={Button}
               _hover={{
                 backdropFilter: "blur(12.8px)",
@@ -568,13 +590,8 @@ const Header = ({
                   )}
                 </MotionBox1>
               </AnimatePresence>
-              {/* <Image
-                src="/menuheader.png"
-                height={{ base: "17px", md: "29px" }}
-                width={{ base: "17px", md: "28px" }}
-                mr={{ base: "5px", md: "20px" }}
-              /> */}
-            </MenuButton>
+           
+            </MenuButton> */}
 
             <AnimatePresence>
               {isOpen && (
@@ -689,6 +706,7 @@ const Header = ({
         alignItems={"center"}
         justifyContent={"space-between"}
         mt={{ base: "0px", md: "60px" }}
+       
       >
         <VStack
           w={"100%"}
@@ -1158,7 +1176,6 @@ const Header = ({
             </HStack>
           </VStack>
 
-          <HeaderSlider/>
 
           {/* <Box
             display={{ base: "none", md: "flex" }}

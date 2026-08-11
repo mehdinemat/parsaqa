@@ -1,6 +1,7 @@
 import {
   Box,
   Button,
+  Collapse,
   Flex,
   Grid,
   GridItem,
@@ -8,6 +9,7 @@ import {
   HStack,
   Icon,
   IconButton,
+  Image,
   Link,
   Spinner,
   Stack,
@@ -40,10 +42,13 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   IoIosList,
+  IoMdArrowBack,
   IoMdCheckmarkCircleOutline,
   IoMdClose,
 } from "react-icons/io";
 import {
+  IoAdd,
+  IoArrowBack,
   IoClose,
   IoEllipsisHorizontalSharp,
   IoMenuOutline,
@@ -79,14 +84,6 @@ const postRequest1 = (url, { arg: { id, ...data } }) => {
   return axios.post(baseUrl + url + `${id}/like`, data);
 };
 
-const tags = [
-  "جامعه اسلامی",
-  "قرآن",
-  "جمهوری اسلامی",
-  "احادیث معتبر",
-  "روایات",
-  "جامعه اسلامی",
-];
 
 const sendAudio = async (url, { arg }) => {
   const formData = new FormData();
@@ -142,6 +139,9 @@ const Index = ({
   const [chatSelected, setChatSelected] = useState("");
   const [metaData, setMetaData] = useState("");
 
+
+  const [openThinking, setOpenThinking] = useState({});
+
   const messagesEndRef = useRef(null);
   const chatContainerRef = useRef(null);
 
@@ -150,66 +150,6 @@ const Index = ({
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
 
   const { register, setValue, watch, reset } = useForm();
-
-  const [searchActive, setSearchActive] = useState(false);
-
-  const sourceParams =
-    filters?.source?.length > 0
-      ? filters.source
-          .map((src) => `&source_list=${encodeURIComponent(src)}`)
-          .join("")
-      : "";
-
-  // const {
-  //   data: dataQuestionSearch1,
-  //   error: errorQuestionSearch,
-  //   isLoading: isLoadingQuestionSearch1,
-  // } = useSWR(
-  //   `user/question/search?page=${page}` +
-  //     `&type=${
-  //       filters?.search_type == "semantic_search" ? "semantic" : "lexical"
-  //     }&query=${filters?.search || ""}` +
-  //     `&lang=${locale}` +
-  //     `${filters?.order_by ? `&order_by=${filters.order_by}` : ""}` +
-  //     `&model_name=${filters?.model || ""}` +
-  //     `${sourceParams}`,
-  //   fetcherWithTiming,
-  // );
-
-  const getKey = (pageIndex, previousPageData) => {
-    // stop if no more data
-    if (previousPageData && !previousPageData?.data?.length) return null;
-
-    return (
-      `user/question/search?page=${pageIndex + 1}` +
-      `&type=${
-        filters?.search_type == "semantic_search" ? "semantic" : "lexical"
-      }&query=${filters?.search || ""}` +
-      `&lang=${locale}` +
-      `${filters?.order_by ? `&order_by=${filters.order_by}` : ""}` +
-      `&model_name=${filters?.model || ""}` +
-      `${sourceParams}`
-    );
-  };
-
-  const {
-    data: dataQuestionSearch,
-    size: sizeQuestion,
-    setSize,
-    error,
-    isLoading: isLoadingQuestionSearch,
-    isValidating,
-  } = useSWRInfinite(getKey, null, { keepPreviousData: true });
-
-  const questions = dataQuestionSearch
-    ? dataQuestionSearch?.flatMap((page) => page?.data?.result)
-    : [];
-
-  const offset = 20;
-  const items = dataQuestionSearch?.data?.data ?? [];
-  const count = items.length;
-
-
 
   const { trigger: triggerLike, isLoading: isLoadingLike } = useSWRMutation(
     isUserLogin && `user/chat/`,
@@ -230,86 +170,165 @@ const Index = ({
     },
   );
 
+  useEffect(()=>{
+    console.log(chatHistory , 'chatHistory')
+  }, [chatHistory])
+
   const { trigger: triggerSession } = useSWRMutation(
-    isUserLogin && `user/chat/session`,
-    postRequest,
-    {
-      onSuccess: async (data) => {
-        setChatSession(data?.data?.data?.id);
-        setIsStreaming(true);
-        setChatHistory([]);
-        setChatDone(false);
-        const userId = Date.now();
+  isUserLogin && `user/chat/session`,
+  postRequest,
+  {
+    onSuccess: async (data) => {
+      const sessionId = data?.data?.data?.id;
 
-        const newUserMsg = {
-          id: userId,
-          role: 2, // user
-          content: filters?.search,
-          level: (chatHistory?.length ?? 0) + 1, // increment level
-        };
+      setChatSession(sessionId);
+      setIsStreaming(true);
+      setChatDone(false);
 
-        setChatHistory((prev) => {
-          const base = Array.isArray(prev) ? prev : [];
-          return [...base, newUserMsg];
-        });
+      const userId = Date.now();
+      const streamId = userId + 1;
 
-        const streamId = userId + 1;
-        let botMessage = "";
-        setChatHistory((prev) => [
-          ...(Array.isArray(prev) ? prev : []),
+      let botMessage = "";
+      let thinkingMessage = "";
+
+      // ==========================================
+      // DON'T CLEAR CHAT HISTORY
+      // ==========================================
+
+      // ❌ REMOVE THIS:
+      // setChatHistory([]);
+
+      // ==========================================
+      // ADD USER MESSAGE
+      // ==========================================
+
+      const newUserMsg = {
+        id: userId,
+        role: 2,
+        content: filters?.search,
+        level: (chatHistory?.length ?? 0) + 1,
+      };
+
+      setChatHistory((prev) => {
+        const base = Array.isArray(prev) ? prev : [];
+
+        return [
+          ...base,
+          newUserMsg,
+        ];
+      });
+
+      // ==========================================
+      // ADD BOT PLACEHOLDER
+      // ==========================================
+
+      setChatHistory((prev) => {
+        const base = Array.isArray(prev) ? prev : [];
+
+        return [
+          ...base,
           {
             id: streamId,
             role: 3,
             content: "",
-            level: (chatHistory?.length ?? 0) + 2,
+            thinking: "",
+            thinkingSteps: [],
+            thinkingDone: false,
+            level: base.length + 1,
             is_like: "null",
           },
-        ]);
+        ];
+      });
 
-        setBotStream("");
-        setAiMessage("");
+      setBotStream("");
+      setAiMessage("");
+      setInput("");
 
-        setInput("");
+      // ==========================================
+      // REQUEST
+      // ==========================================
 
+      try {
         const res = await fetch(
-          `https://api.t.parsaqa.com/api/user/chat/${data?.data?.data?.id}?project_name=parsaqa`,
+          `https://api.t.parsaqa.com/api/user/chat/${sessionId}?project_name=parsaqa`,
           {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
+              Authorization: `Bearer ${localStorage.getItem(
+                "token",
+              )}`,
             },
             body: JSON.stringify({
               content: filters?.search,
-              ...(metaData ? { metadata: metaData } : {}),
+              ...(metaData
+                ? {
+                    metadata: metaData,
+                  }
+                : {}),
             }),
           },
         );
 
         if (!res.body) {
+          console.error(
+            "No streaming body in response",
+          );
+
           setIsStreaming(false);
-          console.error("No streaming body in response");
+
           return;
         }
 
         const reader = res.body.getReader();
         const decoder = new TextDecoder("utf-8");
+
         let buffer = "";
         let done = false;
 
+        // ==========================================
+        // STREAM
+        // ==========================================
+
         while (!done) {
-          const { value, done: doneReading } = await reader.read();
+          const {
+            value,
+            done: doneReading,
+          } = await reader.read();
+
           done = !!doneReading;
-          if (value) buffer += decoder.decode(value, { stream: true });
+
+          if (value) {
+            buffer += decoder.decode(value, {
+              stream: true,
+            });
+          }
 
           const lines = buffer.split(/\r?\n/);
+
+          // Keep incomplete SSE line
           buffer = lines.pop() ?? "";
 
           for (const rawLine of lines) {
             const line = rawLine.trim();
-            if (!line.startsWith("data:")) continue;
 
-            const jsonStr = line.replace(/^data:\s*/, "");
+            if (!line.startsWith("data:")) {
+              continue;
+            }
+
+            const jsonStr = line.replace(
+              /^data:\s*/,
+              "",
+            );
+
+            if (!jsonStr) {
+              continue;
+            }
+
+            // ======================================
+            // DONE SIGNAL
+            // ======================================
+
             if (jsonStr === "[DONE]") {
               done = true;
               break;
@@ -317,55 +336,223 @@ const Index = ({
 
             try {
               const parsed = JSON.parse(jsonStr);
-              if (parsed.error) {
-                console.error("Stream error:", parsed.error);
+
+              console.log(
+                "SESSION STREAM:",
+                parsed,
+              );
+
+              // ======================================
+              // ERROR
+              // ======================================
+
+              if (parsed?.error) {
+                console.error(
+                  "Stream error:",
+                  parsed.error,
+                );
+
+                setIsStreaming(false);
+
                 done = true;
+
                 break;
               }
 
-              if (!parsed?.chunk) {
-                setConditionStream(parsed?.state);
+              // ======================================
+              // THINKING
+              // ======================================
+
+              if (
+                parsed?.state === "thinking" &&
+                parsed?.chunk
+              ) {
+                thinkingMessage += parsed.chunk;
+
+                // ------------------------------------
+                // Create thinking steps
+                // ------------------------------------
+
+                const thinkingSteps =
+                  thinkingMessage
+                    .split(/\n+/)
+                    .map((item) =>
+                      item.trim(),
+                    )
+                    .filter(Boolean);
+
+                setConditionStream("thinking");
+
+                setChatHistory((prev) =>
+                  prev.map((msg) =>
+                    msg.id === streamId
+                      ? {
+                          ...msg,
+                          thinking:
+                            thinkingMessage,
+                          thinkingSteps:
+                            thinkingSteps,
+                          thinkingDone: false,
+                        }
+                      : msg,
+                  ),
+                );
+
+                continue;
               }
 
-              if (parsed.chunk) {
+              // ======================================
+              // FINAL ANSWER
+              // ======================================
+
+              if (
+                parsed?.state !==
+                  "thinking" &&
+                parsed?.chunk
+              ) {
+                // ------------------------------------
+                // Thinking finished
+                // ------------------------------------
+
                 setConditionStream("");
-                setIsStreaming(false);
+
+                setChatHistory((prev) =>
+                  prev.map((msg) =>
+                    msg.id === streamId
+                      ? {
+                          ...msg,
+                          thinkingDone: true,
+                        }
+                      : msg,
+                  ),
+                );
+
+                // ------------------------------------
+                // Add answer chunk
+                // ------------------------------------
+
                 botMessage += parsed.chunk;
 
                 setChatHistory((prev) =>
                   prev.map((msg) =>
-                    msg.id === streamId ? { ...msg, content: botMessage } : msg,
+                    msg.id === streamId
+                      ? {
+                          ...msg,
+                          content: botMessage,
+                        }
+                      : msg,
                   ),
                 );
 
                 setAiMessage(botMessage);
+
+                continue;
               }
 
-              if (parsed?.state == "is_metadata") {
-                setMetaData(parsed.metadata);
+              // ======================================
+              // STATE WITHOUT CHUNK
+              // ======================================
+
+              if (
+                !parsed?.chunk &&
+                parsed?.state
+              ) {
+                setConditionStream(
+                  parsed.state,
+                );
               }
 
-              if (parsed.done) {
+              // ======================================
+              // METADATA
+              // ======================================
+
+              if (
+                parsed?.state ===
+                "is_metadata"
+              ) {
+                setMetaData(
+                  parsed.metadata,
+                );
+              }
+
+              // ======================================
+              // STREAM DONE
+              // ======================================
+
+              if (parsed?.done) {
                 setChatHistory((prev) =>
                   prev.map((msg) =>
-                    msg.id === streamId ? { ...msg, is_like: "null" } : msg,
+                    msg.id === streamId
+                      ? {
+                          ...msg,
+                          thinkingDone: true,
+                          is_like: "null",
+                        }
+                      : msg,
                   ),
                 );
+
                 setChatDone(true);
+                setIsStreaming(false);
+                setConditionStream("");
+
                 done = true;
+
                 break;
               }
             } catch (err) {
-              console.error("Could not parse stream JSON:", jsonStr, err);
+              console.error(
+                "Could not parse stream JSON:",
+                jsonStr,
+                err,
+              );
             }
           }
         }
 
-        // clear botStream state if you don’t need it
+        // ==========================================
+        // STREAM FINISHED
+        // ==========================================
+
+        setIsStreaming(false);
+        setConditionStream("");
         setBotStream("");
-      },
+
+        setChatHistory((prev) =>
+          prev.map((msg) =>
+            msg.id === streamId
+              ? {
+                  ...msg,
+                  thinkingDone: true,
+                }
+              : msg,
+          ),
+        );
+      } catch (error) {
+        console.error(
+          "Session chat stream error:",
+          error,
+        );
+
+        setIsStreaming(false);
+        setConditionStream("");
+
+        setChatHistory((prev) =>
+          prev.map((msg) =>
+            msg.id === streamId
+              ? {
+                  ...msg,
+                  content:
+                    "خطایی در دریافت پاسخ رخ داد.",
+                  thinkingDone: true,
+                }
+              : msg,
+          ),
+        );
+      }
     },
-  );
+  },
+);
 
   const handleSubmit = async (type = "") => {
     setInput("");
@@ -496,40 +683,58 @@ const Index = ({
   };
 
   const publicChat = async () => {
-    let botMessage = "";
-    setIsStreaming(true);
-    setBotStream("");
-    setAiMessage("");
-    setChatDone(false);
-    setChatHistory([]);
+  let botMessage = "";
+  let thinkingMessage = "";
 
-    const userId = Date.now();
+  setIsStreaming(true);
+  setBotStream("");
+  setAiMessage("");
+  setChatDone(false);
+  setChatHistory([]);
 
-    const newUserMsg = {
-      id: userId,
-      role: 2, // user
-      content: filters?.search,
-      level: (chatHistory?.length ?? 0) + 1, // increment level
-    };
+  const userId = Date.now();
 
-    setChatHistory((prev) => {
-      const base = Array.isArray(prev) ? prev : [];
-      return [...base, newUserMsg];
-    });
+  // ---------------------------------------
+  // USER MESSAGE
+  // ---------------------------------------
 
-    // add placeholder assistant message
-    const streamId = userId + 1;
-    setChatHistory((prev) => [
-      ...(Array.isArray(prev) ? prev : []),
+  const newUserMsg = {
+    id: userId,
+    role: 2,
+    content: filters?.search,
+    level: (chatHistory?.length ?? 0) + 1,
+  };
+
+  setChatHistory((prev) => {
+    const base = Array.isArray(prev) ? prev : [];
+
+    return [...base, newUserMsg];
+  });
+
+  // ---------------------------------------
+  // ASSISTANT PLACEHOLDER
+  // ---------------------------------------
+
+  const streamId = userId + 1;
+
+  setChatHistory((prev) => {
+    const base = Array.isArray(prev) ? prev : [];
+
+    return [
+      ...base,
       {
         id: streamId,
         role: 3,
         content: "",
-        level: (chatHistory?.length ?? 0) + 2,
+        thinking: "",
+        thinkingDone: false,
         is_like: "null",
+        level: base.length + 1,
       },
-    ]);
+    ];
+  });
 
+  try {
     const res = await fetch(
       `https://api.t.parsaqa.com/api/user/chat/anonymous?project_name=parsaqa`,
       {
@@ -539,35 +744,61 @@ const Index = ({
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify({
-          messages: [{ content: filters?.search, role: "user" }],
+          messages: [
+            {
+              content: filters?.search,
+              role: "user",
+            },
+          ],
         }),
       },
     );
 
     if (!res.body) {
-      setIsStreaming(false);
       console.error("No streaming body in response");
+
+      setIsStreaming(false);
+
       return;
     }
 
     const reader = res.body.getReader();
+
     const decoder = new TextDecoder("utf-8");
+
     let buffer = "";
     let done = false;
 
     while (!done) {
-      const { value, done: doneReading } = await reader.read();
-      done = !!doneReading;
-      if (value) buffer += decoder.decode(value, { stream: true });
+      const { value, done: doneReading } =
+        await reader.read();
+
+      done = doneReading;
+
+      if (value) {
+        buffer += decoder.decode(value, {
+          stream: true,
+        });
+      }
 
       const lines = buffer.split(/\r?\n/);
-      buffer = lines.pop() ?? "";
+
+      // Keep incomplete line
+      buffer = lines.pop() || "";
 
       for (const rawLine of lines) {
         const line = rawLine.trim();
-        if (!line.startsWith("data:")) continue;
+
+        if (!line.startsWith("data:")) {
+          continue;
+        }
 
         const jsonStr = line.replace(/^data:\s*/, "");
+
+        if (!jsonStr) {
+          continue;
+        }
+
         if (jsonStr === "[DONE]") {
           done = true;
           break;
@@ -575,47 +806,159 @@ const Index = ({
 
         try {
           const parsed = JSON.parse(jsonStr);
-          if (parsed.error) {
-            console.error("Stream error:", parsed.error);
-            done = true;
-            break;
-          }
 
-          if (!parsed?.chunk) {
-            setConditionStream(parsed?.state);
-          }
+          console.log("STREAM:", parsed);
 
-          if (parsed.chunk) {
-            setConditionStream("");
+          // ---------------------------------------
+          // ERROR
+          // ---------------------------------------
+
+          if (parsed?.error) {
+            console.error(
+              "Stream error:",
+              parsed.error,
+            );
+
             setIsStreaming(false);
-            botMessage += parsed.chunk;
-            setChatHistory((prev) =>
-              prev.map((msg) =>
-                msg.id === streamId ? { ...msg, content: botMessage } : msg,
-              ),
-            );
-            setAiMessage(botMessage);
-          }
 
-          if (parsed.done) {
-            setChatHistory((prev) =>
-              prev.map((msg) =>
-                msg.id === streamId ? { ...msg, is_like: "null" } : msg,
-              ),
-            );
-            setChatDone(true);
             done = true;
+
             break;
           }
-        } catch (err) {
-          console.error("Could not parse stream JSON:", jsonStr, err);
+
+          // ---------------------------------------
+          // THINKING
+          // ---------------------------------------
+
+          if (
+            parsed?.state === "thinking" &&
+            parsed?.chunk
+          ) {
+            thinkingMessage += parsed.chunk;
+
+            setConditionStream("thinking");
+
+            setChatHistory((prev) =>
+              prev.map((msg) =>
+                msg.id === streamId
+                  ? {
+                      ...msg,
+                      thinking: thinkingMessage,
+                      thinkingDone: false,
+                    }
+                  : msg,
+              ),
+            );
+
+            continue;
+          }
+
+          // ---------------------------------------
+          // ANSWER
+          // ---------------------------------------
+
+          if (
+            parsed?.state !== "thinking" &&
+            parsed?.chunk
+          ) {
+            // Thinking has finished
+            setConditionStream("");
+
+            setChatHistory((prev) =>
+              prev.map((msg) =>
+                msg.id === streamId
+                  ? {
+                      ...msg,
+                      thinkingDone: true,
+                    }
+                  : msg,
+              ),
+            );
+
+            botMessage += parsed.chunk;
+
+            setChatHistory((prev) =>
+              prev.map((msg) =>
+                msg.id === streamId
+                  ? {
+                      ...msg,
+                      content: botMessage,
+                    }
+                  : msg,
+              ),
+            );
+
+            setAiMessage(botMessage);
+
+            continue;
+          }
+
+          // ---------------------------------------
+          // STATE WITHOUT CHUNK
+          // ---------------------------------------
+
+          if (!parsed?.chunk && parsed?.state) {
+            setConditionStream(parsed.state);
+          }
+
+          // ---------------------------------------
+          // DONE
+          // ---------------------------------------
+
+          if (parsed?.done) {
+            setChatHistory((prev) =>
+              prev.map((msg) =>
+                msg.id === streamId
+                  ? {
+                      ...msg,
+                      thinkingDone: true,
+                      is_like: "null",
+                    }
+                  : msg,
+              ),
+            );
+
+            setChatDone(true);
+            setIsStreaming(false);
+            setConditionStream("");
+
+            done = true;
+
+            break;
+          }
+        } catch (error) {
+          console.error(
+            "Could not parse SSE JSON:",
+            jsonStr,
+            error,
+          );
         }
       }
     }
 
-    // clear botStream state if you don’t need it
+    setIsStreaming(false);
+    setConditionStream("");
     setBotStream("");
-  };
+  } catch (error) {
+    console.error("Chat stream error:", error);
+
+    setIsStreaming(false);
+    setConditionStream("");
+
+    setChatHistory((prev) =>
+      prev.map((msg) =>
+        msg.id === streamId
+          ? {
+              ...msg,
+              content:
+                "خطایی در دریافت پاسخ رخ داد.",
+              thinkingDone: true,
+            }
+          : msg,
+      ),
+    );
+  }
+};
 
   useEffect(() => {
     setPage(1);
@@ -623,7 +966,6 @@ const Index = ({
 
   useEffect(() => {
     if (filters?.type == "ai") {
-      console.log(isUserLogin, chatType);
       setAiMessage("");
       if (isUserLogin) {
         if (chatType == 1) {
@@ -642,7 +984,7 @@ const Index = ({
   };
 
   const handleAiResponse = () => {
-    handleClickAiSearch(2, watch("search"));
+    handleClickAiSearch(1, watch("search"));
     reset();
   };
 
@@ -710,6 +1052,218 @@ const Index = ({
     }, 500);
   };
 
+const ThinkingStepper = ({
+  thinking,
+  thinkingDone,
+  isStreaming,
+}) => {
+  const steps = [
+    // {
+    //   id: 1,
+    //   title: "بررسی سؤال",
+    //   icon: "🔍",
+    // },
+    // {
+    //   id: 2,
+    //   title: "بررسی اطلاعات مرتبط",
+    //   icon: "📚",
+    // },
+    // {
+    //   id: 3,
+    //   title: "تحلیل اطلاعات",
+    //   icon: "🧠",
+    // },
+    // {
+    //   id: 4,
+    //   title: "آماده‌سازی پاسخ",
+    //   icon: "✦",
+    // },
+  ];
+
+  const activeStep = thinkingDone ? 4 : 3;
+
+  return (
+    <Box
+      mb="15px"
+      borderRadius="18px"
+      // bg="#F7F7F8"
+      // border="1px solid"
+      // borderColor="#E8E8E8"
+      overflow="hidden"
+    >
+      {/* HEADER */}
+      <Flex
+        align="center"
+        justify="space-between"
+        px="10px"
+        pb="13px"
+      >
+        <HStack spacing="9px">
+          <Image src="/thinking.png" w={'18px'}/>
+          <Text
+            fontSize={{
+              base: "13px",
+              md: "14px",
+            }}
+            fontWeight="600"
+            color="#3646B3"
+            fontFamily={'iransans'}
+          >
+            {thinkingDone
+              ? "فرآیند فکر کردن"
+              : "درحال فکر کردن ..."}
+          </Text>
+        </HStack>
+      </Flex>
+
+      {/* STEPPER */}
+      <Box >
+        {steps.map((step, index) => {
+          const isCompleted =
+            thinkingDone || step.id < activeStep;
+
+          const isActive =
+            !thinkingDone &&
+            step.id === activeStep;
+
+          const isLast =
+            index === steps.length - 1;
+
+          return (
+            <Flex
+              key={step.id}
+              position="relative"
+              minH={isLast ? "35px" : "55px"}
+            >
+              {/* VERTICAL LINE */}
+              {!isLast && (
+                <Box
+                  position="absolute"
+                  top="30px"
+                  left="14px"
+                  width="1px"
+                  height="30px"
+                  bg={
+                    isCompleted
+                      ? "#3646B3"
+                      : "#D9D9D9"
+                  }
+                />
+              )}
+
+              {/* ICON */}
+              <Box
+                position="relative"
+                zIndex={2}
+                w="30px"
+                h="30px"
+                flexShrink={0}
+                borderRadius="50%"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+                bg={
+                  isCompleted
+                    ? "#3646B3"
+                    : isActive
+                    ? "#E9EBFF"
+                    : "#EEEEEE"
+                }
+                border={
+                  isActive
+                    ? "2px solid #3646B3"
+                    : "none"
+                }
+              >
+                {isCompleted ? (
+                  <Text
+                    color="white"
+                    fontSize="13px"
+                    fontWeight="700"
+                  >
+                    ✓
+                  </Text>
+                ) : (
+                  <Text
+                    fontSize="13px"
+                    color={
+                      isActive
+                        ? "#3646B3"
+                        : "#999"
+                    }
+                  >
+                    {step.icon}
+                  </Text>
+                )}
+              </Box>
+
+              {/* TEXT */}
+              <Box
+                mr="12px"
+                pt="4px"
+              >
+                <Text
+                  fontSize={{
+                    base: "12px",
+                    md: "14px",
+                  }}
+                  fontWeight={
+                    isActive ? "600" : "400"
+                  }
+                  color={
+                    isActive
+                      ? "#3646B3"
+                      : isCompleted
+                      ? "#555"
+                      : "#999"
+                  }
+                >
+                  {step.title}
+                </Text>
+
+                {isActive && isStreaming && (
+                  <Text
+                    fontSize="11px"
+                    color="#999"
+                    mt="2px"
+                  >
+                    درحال پردازش ...
+                  </Text>
+                )}
+              </Box>
+            </Flex>
+          );
+        })}
+      </Box>
+
+      {/* THINKING TEXT */}
+      {thinking && (
+        <Box
+          mx="18px"
+          mr={'40px'}
+          mb="16px"
+          borderRadius="12px"
+          // bg="white"
+          // border="1px solid"
+          // borderColor="#EEEEEE"
+        >
+          <Text
+            fontSize={{
+              base: "11px",
+              md: "13px",
+            }}
+            lineHeight="1.8"
+            color="#777"
+            whiteSpace="pre-wrap"
+          >
+            {thinking}
+          </Text>
+        </Box>
+      )}
+    </Box>
+  );
+};
+
   return (
     <Stack w={"100%"} scrollSnapAlign="start">
       <Head>
@@ -730,8 +1284,8 @@ const Index = ({
         justifyContent={"center"}
         maxW="container.xl"
         mx="auto"
-        py={"20px"}
-        mt={{ base: "60px", md: "30px" }}
+        py={"0px"}
+        mt={{ base: "60px", md: "0px" }}
       >
         <Grid
           templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(1, 1fr)" }}
@@ -740,9 +1294,10 @@ const Index = ({
           }}
           gap={"20px"}
           w={"100%"}
+          
         >
           <Box
-            p={{ base: 0, md: "6" }}
+            p={{ base: 0, md: "0" }}
             order={{ base: 1, md: 2 }}
             as={VStack}
             width={"100%"}
@@ -765,78 +1320,7 @@ const Index = ({
                   {filters?.search}
                 </Text> */}
                 <Tabs colorScheme="green" variant="unstyled" w={"100%"}>
-                  <TabList w={"100%"} as={HStack}>
-                    {showHistory ? (
-                      <Icon
-                        cursor={"pointer"}
-                        fontSize={"25px"}
-                        as={IoClose}
-                        onClick={(e) => setShowHistory(false)}
-                        ml={"20px"}
-                        color={"#3646B3"}
-                      />
-                    ) : (
-                      isUserLogin && (
-                        <Icon
-                          color={"#3646B3"}
-                          cursor={"pointer"}
-                          fontSize={"25px"}
-                          as={IoMenuOutline}
-                          onClick={(e) => setShowHistory(true)}
-                          ml={"20px"}
-                        />
-                      )
-                    )}
-                    <Tab
-                      _selected={{
-                        color: "#3646B3", // active text color
-                        borderBottom: "2px",
-                        borderBottomColor: "#3646B3",
-                      }}
-                    >
-                      <HStack w={"100%"} alignItems={"center"}>
-                        <svg
-                          width={size == "base" ? "14" : "21"}
-                          height={size == "base" ? "14" : "22"}
-                          viewBox="0 0 32 32"
-                          fill="none"
-                          xmlns="http://www.w3.org/2000/svg"
-                        >
-                          <path
-                            d="M15.7422 0L17.1554 6.14379C18.1138 10.3056 21.2586 13.5519 25.2904 14.5412L31.2422 16L25.2904 17.4588C21.2586 18.4481 18.1138 21.6944 17.1554 25.8562L15.7422 32L14.329 25.8562C13.3706 21.6944 10.2257 18.4481 6.19398 17.4588L0.242188 16L6.19398 14.5412C10.2257 13.5519 13.3706 10.3056 14.329 6.14379L15.7422 0Z"
-                            fill="#3646B3"
-                          />
-                        </svg>
-                        <Text
-                          fontSize={{ base: "14px", md: "22px" }}
-                          color={"#3646B3"}
-                          fontWeight={"700"}
-                          width={"max-content"}
-                        >
-                          {t("smart_summary_answer")}
-                        </Text>
-                      </HStack>
-                    </Tab>
-                    <HStack w={"100%"} alignItems={"center"} color={"#B8B8B8"}>
-                      <IoIosList
-                        fontSize={{ base: "12px", md: "25px" }}
-                        size={"25px"}
-                      />
-                      <Text
-                        fontSize={{ base: "14px", md: "22px" }}
-                        fontWeight={"700"}
-                        onClick={() => {
-                          const el = document.querySelector(".questionlist");
-                          if (el) {
-                            el.scrollIntoView({ behavior: "smooth" });
-                          }
-                        }}
-                        cursor={"pointer"}
-                      >
-                        {t("results_between_query_questions")}
-                      </Text>
-                    </HStack>
-                  </TabList>
+                
 
                   <TabPanels w={"100%"} px={"0px"}>
                     <TabPanel
@@ -951,375 +1435,382 @@ const Index = ({
                         }}
                         justifyContent={"start"}
                       >
-                        <Box
-                          w={"100%"}
-                          ref={chatContainerRef}
-                          id="chat-container"
-                          overflowY="auto"
-                          maxH="80vh"
+                      <Box
+  w={"100%"}
+  ref={chatContainerRef}
+  id="chat-container"
+  overflowY="auto"
+  height="calc( 100vh - 340px )"
+>
+  {isLoadingSessionChat ? (
+    // Your loading component
+    <></>
+  ) : (
+    chatHistory?.map((chat, index) => {
+      const isLast = index === chatHistory.length - 1;
+
+      const isThinkingOpen =
+        openThinking[chat.id] ?? true;
+
+      return (
+        <Box
+          key={chat.id}
+          id={chat.role === 2 ? "user" : "bot"}
+          alignSelf={
+            chat.role === 2 ? "flex-start" : "flex-end"
+          }
+          border={".3px"}
+          bgColor={
+            chat.role === 2 ? "#DFE3FF" : "transparent"
+          }
+          mx={"15px"}
+          py={"15px"}
+          borderRadius={"30px"}
+          borderBottomRightRadius={
+            chat.role === 2 ? "0px" : "20px"
+          }
+          w={"auto"}
+          maxW={
+            chat.role === 2
+              ? "fit-content"
+              : "100%"
+          }
+          mb={"15px"}
+          justifyContent={"start"}
+        >
+          {/* ================================= */}
+          {/* USER MESSAGE */}
+          {/* ================================= */}
+          {chat.role === 2 ? (
+            <Text
+              fontSize={"13px"}
+              fontWeight={"400"}
+              whiteSpace="pre-wrap"
+              color="#000000"
+              paddingX={"10px"}
+            >
+              {chat.content}
+            </Text>
+          ) : (
+            /* ================================= */
+            /* BOT MESSAGE */
+            /* ================================= */
+            <Box
+              padding={"5px"}
+              borderRadius={"30px"}
+              w={"100%"}
+            >
+              <Box
+                px={{
+                  base: "10px",
+                  md: "0px",
+                }}
+              >
+                {/* ================================= */}
+                {/* THINKING / REASONING */}
+                {/* ================================= */}
+                {chat?.thinking && (
+                  <ThinkingStepper
+  thinking={chat.thinking}
+  thinkingDone={chat.thinkingDone}
+  isStreaming={isStreaming}
+ 
+/>
+                )}
+
+                {/* ================================= */}
+                {/* FINAL ANSWER */}
+                {/* ================================= */}
+                {chat?.content && (
+                  <ReactMarkdown
+                    remarkPlugins={[remarkBreaks]}
+                    components={{
+                      h1: (props) => (
+                        <Heading
+                          as="h2"
+                          size="lg"
+                          my={2}
+                          {...props}
+                        />
+                      ),
+
+                      h2: (props) => (
+                        <Heading
+                          as="h3"
+                          size="md"
+                          my={2}
+                          {...props}
+                        />
+                      ),
+
+                      h3: (props) => (
+                        <Heading
+                          as="h4"
+                          size="sm"
+                          my={2}
+                          {...props}
+                        />
+                      ),
+
+                      strong: (props) => (
+                        <Text
+                          as="strong"
+                          fontSize="17px"
+                          fontWeight="700"
+                          textAlign="justify"
+                          {...props}
+                        />
+                      ),
+
+                      p: (props) => (
+                        <Text
+                          fontSize="20px"
+                          fontWeight="400"
+                          my={1}
+                          textAlign="justify"
+                          {...props}
+                        />
+                      ),
+
+                      a: ({ href, children }) => (
+                        <Link
+                          href={href}
+                          color="blue.500"
+                          isExternal
+                          _hover={{
+                            textDecoration:
+                              "underline",
+                            color: "blue.600",
+                          }}
                         >
-                          {isLoadingSessionChat ? (
-                            <Spinner />
-                          ) : (
-                            chatHistory?.map((chat, index) => {
-                              const isLast = index === chatHistory.length - 1;
+                          {children}
+                        </Link>
+                      ),
+                    }}
+                  >
+                    {chat.content}
+                  </ReactMarkdown>
+                )}
 
-                              return (
-                                <Box
-                                  key={chat.id}
-                                  id={chat.role === 2 ? "user" : "bot"}
-                                  alignSelf={
-                                    chat.role === 2 ? "flex-start" : "flex-end"
-                                  }
-                                  border={".3px"}
-                                  bgColor={chat.role === 2 ? "#3646B3" : "none"}
-                                  mx={"15px"}
-                                  py={"5px"}
-                                  borderRadius={"20px"}
-                                  borderBottomRightRadius={
-                                    chat.role === 2 ? "0px" : "20px"
-                                  }
-                                  w={"auto"}
-                                  maxW={chat.role == 2 ? "fit-content" : "100%"}
-                                  mb={"15px"}
-                                  justifyContent={"start"}
-                                >
-                                  {chat.role != 2 ? (
-                                    <Box padding={"5px"} borderRadius={"30px"}>
-                                      <Box px={{ base: "10px", md: "18px" }}>
-                                        <ReactMarkdown
-                                          remarkPlugins={[remarkBreaks]}
-                                          components={{
-                                            h1: (props) => (
-                                              <Heading
-                                                as="h2"
-                                                size="lg"
-                                                my={2}
-                                                {...props}
-                                              />
-                                            ),
-                                            strong: (props) => (
-                                              <Text
-                                                as="strong"
-                                                fontSize="17px"
-                                                fontWeight="700"
-                                                textAlign="justify"
-                                                {...props}
-                                              />
-                                            ),
-                                            h2: (props) => (
-                                              <Heading
-                                                as="h3"
-                                                size="md"
-                                                my={2}
-                                                {...props}
-                                              />
-                                            ),
-                                            h3: (props) => (
-                                              <Heading
-                                                as="h4"
-                                                size="sm"
-                                                my={2}
-                                                {...props}
-                                              />
-                                            ),
-                                            p: (props) => (
-                                              <Text
-                                                fontSize="20px"
-                                                fontWeight="400"
-                                                my={1}
-                                                textAlign="justify"
-                                                {...props}
-                                              />
-                                            ),
-                                            a: ({ href, children }) => (
-                                              <Link
-                                                href={href}
-                                                color="blue.500"
-                                                isExternal
-                                                _hover={{
-                                                  textDecoration: "underline",
-                                                  color: "blue.600",
-                                                }}
-                                              >
-                                                {children}
-                                              </Link>
-                                            ),
-                                          }}
-                                        >
-                                          {chat?.content}
-                                        </ReactMarkdown>
-                                      </Box>
+                {/* ================================= */}
+                {/* ANSWER STREAMING */}
+                {/* ================================= */}
+                {isStreaming &&
+                  isLast &&
+                  chat.role !== 2 && (
+                    <LoadingDots
+                      size="sm"
+                      color="blue.500"
+                      conditionStream={
+                        conditionStream
+                      }
+                    />
+                  )}
 
-                                      {isStreaming &&
-                                        chat.role !== 2 &&
-                                        isLast && (
-                                          <LoadingDots
-                                            size="sm"
-                                            color="blue.500"
-                                            conditionStream={conditionStream}
-                                          />
-                                        )}
+                {/* ================================= */}
+                {/* FINISHED ACTIONS */}
+                {/* ================================= */}
+                {chatDone &&
+                  chat.role !== 2 &&
+                  chat.content && (
+                    <Flex
+                      flexDirection={{
+                        base: "column",
+                        md: "row",
+                      }}
+                      mt={"10px"}
+                      gap={"10px"}
+                      alignItems={"center"}
+                      justifyContent={
+                        "space-between"
+                      }
+                      pb={
+                        continueQuestion
+                          ? "0px"
+                          : "15px"
+                      }
+                      overflow={"hidden"}
+                    >
+                      <Stack w={'100%'}>
+                        <HStack gap={"15px"}>
+                          {/* COPY */}
+                          <Button
+                            onClick={() =>
+                              copyToClipboard(
+                                chat?.content,
+                              )
+                            }
+                            bgColor={"white"}
+                            color={"#CCCCCC"}
+                            height={{
+                              base: "26px",
+                              md: "37px",
+                            }}
+                            fontSize={{
+                              base: "10px",
+                              md: "14px",
+                            }}
+                            leftIcon={
+                              <svg
+                                width={
+                                  size === "base"
+                                    ? "17"
+                                    : "24"
+                                }
+                                height={
+                                  size === "base"
+                                    ? "17"
+                                    : "24"
+                                }
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                              >
+                                <path
+                                  d="M4 5.4C4 4.622 4.622 4 5.4 4H12.6C13.378 4 14 4.622 14 5.4V6C14 6.265 14.105 6.52 14.293 6.707C14.48 6.895 14.735 7 15 7C15.265 7 15.52 6.895 15.707 6.707C15.895 6.52 16 6.265 16 6V5.4C16 3.518 14.482 2 12.6 2H5.4C4.953 1.999 4.511 2.087 4.098 2.257C3.685 2.428 3.31 2.678 2.994 2.994C2.678 3.31 2.428 3.685 2.257 4.098C2.087 4.511 1.999 4.953 2 5.4V12.6C2 14.482 3.518 16 5.4 16H6C6.265 16 6.52 15.895 6.707 15.707C6.895 15.52 7 15.265 7 15C7 14.735 6.895 14.48 6.707 14.293C6.52 14.105 6.265 14 6 14H5.4C4.622 14 4 13.378 4 12.6V5.4Z"
+                                  fill="#CCCCCC"
+                                />
 
-                                      {chatDone && (
-                                        <Flex
-                                          flexDirection={{
-                                            base: "column",
-                                            md: "row",
-                                          }}
-                                          mt={"10px"}
-                                          gap={"10px"}
-                                          alignItems={"center"}
-                                          justifyContent={"space-between"}
-                                          pb={continueQuestion ? "0px" : "15px"}
-                                          overflow={"hidden"}
-                                        >
-                                          <Stack>
-                                            <HStack gap={"15px"}>
-                                              {/* <Button
-                                                bgColor={"#DFE3FF"}
-                                                color={"#3646B3"}
-                                                borderRadius={"18px"}
-                                                fontSize={{
-                                                  base: "10px",
-                                                  md: "14px",
-                                                }}
-                                                height={{
-                                                  base: "26px",
-                                                  md: "37px",
-                                                }}
-                                                width={{
-                                                  base: "129px",
-                                                  md: "180px",
-                                                }}
-                                                fontWeight={"600"}
-                                                onClick={(e) =>
-                                                  handleSubmitDeep()
-                                                }
-                                              >
-                                                {t("a_deeper_review")}
-                                              </Button> */}
-                                              <Button
-                                                onClick={(e) =>
-                                                  copyToClipboard(chat?.content)
-                                                }
-                                                bgColor={"white"}
-                                                color={"#CCCCCC"}
-                                                height={{
-                                                  base: "26px",
-                                                  md: "37px",
-                                                }}
-                                                fontSize={{
-                                                  base: "10px",
-                                                  md: "14px",
-                                                }}
-                                                leftIcon={
-                                                  <svg
-                                                    width={
-                                                      size == "base"
-                                                        ? "17"
-                                                        : "24"
-                                                    }
-                                                    height={
-                                                      size == "base"
-                                                        ? "17"
-                                                        : "24"
-                                                    }
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                  >
-                                                    <path
-                                                      d="M4.00001 5.40001C4.00001 4.62201 4.62201 4.00001 5.40001 4.00001L12.6 4.00001C13.378 4.00001 14 4.62201 14 5.40001V6.00001C14 6.13133 14.0259 6.26136 14.0761 6.38269C14.1264 6.50401 14.2 6.61425 14.2929 6.70711C14.3858 6.79997 14.496 6.87363 14.6173 6.92388C14.7386 6.97414 14.8687 7.00001 15 7.00001C15.1313 7.00001 15.2614 6.97414 15.3827 6.92388C15.504 6.87363 15.6143 6.79997 15.7071 6.70711C15.8 6.61425 15.8736 6.50401 15.9239 6.38269C15.9741 6.26136 16 6.13133 16 6.00001V5.40001C16 3.51801 14.482 2.00001 12.6 2.00001L5.40001 2.00001C4.95329 1.99921 4.51081 2.08662 4.09795 2.25721C3.68508 2.42779 3.30996 2.6782 2.99408 2.99408C2.6782 3.30996 2.42779 3.68508 2.25721 4.09795C2.08662 4.51081 1.99921 4.95329 2.00001 5.40001L2.00001 12.6C2.00001 14.482 3.51801 16 5.40001 16H6.00001C6.26522 16 6.51958 15.8946 6.70711 15.7071C6.89465 15.5196 7.00001 15.2652 7.00001 15C7.00001 14.7348 6.89465 14.4804 6.70711 14.2929C6.51958 14.1054 6.26522 14 6.00001 14H5.40001C4.62201 14 4.00001 13.378 4.00001 12.6L4.00001 5.40001Z"
-                                                      fill="#CCCCCC"
-                                                    />
-                                                    <path
-                                                      d="M9 11.4C9 10.7635 9.25286 10.153 9.70294 9.70294C10.153 9.25286 10.7635 9 11.4 9L18.6 9C19.2365 9 19.847 9.25286 20.2971 9.70294C20.7471 10.153 21 10.7635 21 11.4V18.6C21 19.2365 20.7471 19.847 20.2971 20.2971C19.847 20.7471 19.2365 21 18.6 21H11.4C10.7635 21 10.153 20.7471 9.70294 20.2971C9.25286 19.847 9 19.2365 9 18.6L9 11.4Z"
-                                                      fill="#CCCCCC"
-                                                    />
-                                                  </svg>
-                                                }
-                                                borderRadius={"18px"}
-                                              >
-                                                {t("copy")}
-                                              </Button>
-                                              <Button
-                                                bgColor={"white"}
-                                                color={
-                                                  chat?.is_like != "null" &&
-                                                  chat?.is_like
-                                                    ? "green"
-                                                    : "#CCCCCC"
-                                                }
-                                                leftIcon={
-                                                  <IoMdCheckmarkCircleOutline
-                                                    fontSize={{
-                                                      base: "10px",
-                                                      md: "30px",
-                                                    }}
-                                                  />
-                                                }
-                                                borderRadius={"18px"}
-                                                height={{
-                                                  base: "26px",
-                                                  md: "37px",
-                                                }}
-                                                w={{ base: "73px", md: "auto" }}
-                                                fontSize={{
-                                                  base: "10px",
-                                                  md: "24px",
-                                                }}
-                                                onClick={(e) =>
-                                                  handleLikeChat(true, chat?.id)
-                                                }
-                                              >
-                                                <Text
-                                                  fontSize={{
-                                                    base: "10px",
-                                                    md: "14px",
-                                                  }}
-                                                >
-                                                  {t("it_was_useful")}
-                                                </Text>
-                                                {console.log(chat)}
-                                              </Button>
-                                              <Button
-                                                bgColor={"white"}
-                                                color={
-                                                  chat?.is_like != "null" &&
-                                                  !chat?.is_like
-                                                    ? "red"
-                                                    : "#CCCCCC"
-                                                }
-                                                leftIcon={
-                                                  <svg
-                                                    width={
-                                                      size == "base"
-                                                        ? "17"
-                                                        : "24"
-                                                    }
-                                                    height={
-                                                      size == "base"
-                                                        ? "17"
-                                                        : "24"
-                                                    }
-                                                    viewBox="0 0 29 30"
-                                                    fill="none"
-                                                    xmlns="http://www.w3.org/2000/svg"
-                                                  >
-                                                    <g opacity="0.5">
-                                                      <path
-                                                        d="M10.1855 10.459L18.8438 19.349"
-                                                        stroke={
-                                                          chat?.is_like !=
-                                                            "null" &&
-                                                          !chat?.is_like
-                                                            ? "red"
-                                                            : "#999999"
-                                                        }
-                                                        stroke-width="3"
-                                                        stroke-linecap="round"
-                                                        stroke-linejoin="round"
-                                                      />
-                                                      <path
-                                                        d="M18.8457 10.459L10.1875 19.349"
-                                                        stroke={
-                                                          chat?.is_like !=
-                                                            "null" &&
-                                                          !chat?.is_like
-                                                            ? "red"
-                                                            : "#999999"
-                                                        }
-                                                        stroke-width="3"
-                                                        stroke-linecap="round"
-                                                        stroke-linejoin="round"
-                                                      />
-                                                    </g>
-                                                    <path
-                                                      opacity="0.5"
-                                                      d="M14.2607 1.50098C21.2711 1.50103 27.0215 7.34769 27.0215 14.6436C27.0213 21.9393 21.271 27.7851 14.2607 27.7852C7.25041 27.7852 1.50014 21.9393 1.5 14.6436C1.5 7.34766 7.25033 1.50098 14.2607 1.50098Z"
-                                                      stroke={
-                                                        chat?.is_like !=
-                                                          "null" &&
-                                                        !chat?.is_like
-                                                          ? "red"
-                                                          : "#A1A1A1"
-                                                      }
-                                                      stroke-width="3"
-                                                    />
-                                                  </svg>
-                                                }
-                                                borderRadius={"18px"}
-                                                fontSize={{
-                                                  base: "10px",
-                                                  md: "14px",
-                                                }}
-                                                height={{
-                                                  base: "26px",
-                                                  md: "37px",
-                                                }}
-                                                w={{ base: "73px", md: "auto" }}
-                                                onClick={(e) =>
-                                                  handleLikeChat(
-                                                    false,
-                                                    chat?.id,
-                                                  )
-                                                }
-                                              >
-                                                {t("it_was_wrong")}
-                                              </Button>
-                                            </HStack>
-                                          </Stack>
-                                          {!continueQuestion && isUserLogin && (
-                                            <Button
-                                              bgColor={"#3646B3"}
-                                              color={"white"}
-                                              fontSize={"14px"}
-                                              fontWeight={"500"}
-                                              borderRadius={"18px"}
-                                              width={"180px"}
-                                              onClick={(e) => {
-                                                if (isUserLogin) {
-                                                  continueConversation();
-                                                } else {
-                                                  router.push("/login");
-                                                }
-                                              }}
-                                            >
-                                              ادامه گفتگو
-                                            </Button>
-                                          )}
-                                        </Flex>
-                                      )}
-                                    </Box>
-                                  ) : (
-                                    <Text
-                                      fontSize={
-                                        chat.role === 2 ? "13px" : "14px"
-                                      }
-                                      fontWeight={"400"}
-                                      whiteSpace="pre-wrap"
-                                      color={
-                                        chat.role === 2 ? "white" : "black"
-                                      }
-                                      paddingX={"10px"}
-                                    >
-                                      {chat.content}
-                                    </Text>
-                                  )}
-                                </Box>
-                              );
-                            })
-                          )}
-                        </Box>
-                      </VStack>
-                    </TabPanel>
-                    {!isUserLogin && chatDone && (
-                      <DontLogin redirectPath={router.asPath} />
-                    )}
-                    {continueQuestion && (
+                                <path
+                                  d="M9 11.4C9 10.764 9.253 10.153 9.703 9.703C10.153 9.253 10.764 9 11.4 9H18.6C19.237 9 19.847 9.253 20.297 9.703C20.747 10.153 21 10.764 21 11.4V18.6C21 19.237 20.747 19.847 20.297 20.297C19.847 20.747 19.237 21 18.6 21H11.4C10.764 21 10.153 20.747 9.703 20.297C9.253 19.847 9 19.237 9 18.6V11.4Z"
+                                  fill="#CCCCCC"
+                                />
+                              </svg>
+                            }
+                            borderRadius={"18px"}
+                          >
+                            {t("copy")}
+                          </Button>
+
+                          {/* LIKE */}
+                          <Button
+                            bgColor={"white"}
+                            color={
+                              chat?.is_like !==
+                                "null" &&
+                              chat?.is_like
+                                ? "green"
+                                : "#CCCCCC"
+                            }
+                            leftIcon={
+                              <IoMdCheckmarkCircleOutline
+                                fontSize={{
+                                  base: "10px",
+                                  md: "30px",
+                                }}
+                              />
+                            }
+                            borderRadius={"18px"}
+                            height={{
+                              base: "26px",
+                              md: "37px",
+                            }}
+                            minW={{
+                              base: "73px",
+                              md: "auto",
+                            }}
+                            fontSize={{
+                              base: "10px",
+                              md: "24px",
+                            }}
+                            onClick={() =>
+                              handleLikeChat(
+                                true,
+                                chat?.id,
+                              )
+                            }
+                          >
+                            <Text
+                              fontSize={{
+                                base: "10px",
+                                md: "14px",
+                              }}
+                            >
+                              {t("it_was_useful")}
+                            </Text>
+                          </Button>
+
+                          {/* DISLIKE */}
+                          <Button
+                          
+                          leftIcon={<svg width="29" height="30" viewBox="0 0 29 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g opacity="0.5">
+<path d="M10.1855 10.4587L18.8438 19.3487" stroke="#999999" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M18.8438 10.4587L10.1855 19.3487" stroke="#999999" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path opacity="0.5" d="M14.2607 1.5C21.2711 1.50005 27.0215 7.34671 27.0215 14.6426C27.0213 21.9383 21.271 27.7841 14.2607 27.7842C7.25041 27.7842 1.50014 21.9384 1.5 14.6426C1.5 7.34668 7.25033 1.5 14.2607 1.5Z" stroke="#A1A1A1" stroke-width="3"/>
+</svg>
+}
+                            bgColor={"white"}
+                            color={
+                              chat?.is_like !==
+                                "null" &&
+                              !chat?.is_like
+                                ? "red"
+                                : "#CCCCCC"
+                            }
+                            borderRadius={"18px"}
+                            fontSize={{
+                              base: "10px",
+                              md: "14px",
+                            }}
+                            height={{
+                              base: "26px",
+                              md: "37px",
+                            }}
+                            minW={{
+                              base: "73px",
+                              md: "fit-content",
+                            }}
+                            onClick={() =>
+                              handleLikeChat(
+                                false,
+                                chat?.id,
+                              )
+                            }
+                          >
+                            {t("it_was_wrong")}
+                          </Button>
+                    
+                        </HStack>
+                      </Stack>
+
+                      {/* CONTINUE CONVERSATION */}
+                      {!continueQuestion &&
+                        !isUserLogin && (
+                          <Button
+                            bgColor={"#3646B3"}
+                            color={"white"}
+                            fontSize={"14px"}
+                            fontWeight={"500"}
+                            borderRadius={"18px"}
+                            width={"180px"}
+                            onClick={() => {
+                              if (isUserLogin) {
+                                continueConversation();
+                              } else {
+                                router.push(
+                                  "/login",
+                                );
+                              }
+                            }}
+                          >
+                            ادامه گفتگو
+                          </Button>
+                        )}
+                    </Flex>
+                  )}
+              </Box>
+            </Box>
+          )}
+        </Box>
+      );
+    })
+  )}
+</Box>
+ {isUserLogin && (
                       <VStack
-                        mb={{ base: "80px", md: "15px" }}
+                        mb={{ base: "80px", md: "0px" }}
                         gap={0}
                         alignItems={"center"}
                         position="relative"
@@ -1336,9 +1827,7 @@ const Index = ({
         0px 98px 27px 0px #00000000
       "
                         sx={{
-                          "@media (min-width: 120em)": {
-                            marginBottom: "80px",
-                          },
+                         
                           backdropFilter: "blur(23.3px)",
                           WebkitBackdropFilter: "blur(23.3px)",
                           overflow: "hidden", // for rounded corners
@@ -1429,188 +1918,14 @@ const Index = ({
                         </HStack>
                       </VStack>
                     )}
+                      </VStack>
+                    </TabPanel>
+                   
                   </TabPanels>
                 </Tabs>
                 <div ref={messagesEndRef} />
               </VStack>
             )}
-
-            <Flex
-              flexDir={{ base: "column", md: "row" }}
-              w={"100%"}
-              justifyContent={"space-between"}
-              alignItems={"start"}
-              height={"100%"}
-              width={"100%"}
-              className="questionlist"
-            >
-              <HStack mb={"10px"} ml={"20px"}>
-                <IoSearch color={"#3646B3"} fontSize={"22px"} />
-                <Text
-                  fontSize={{ base: "20px", md: "30px" }}
-                  color={"#3646B3"}
-                  whiteSpace={"nowrap"}
-                >
-                  {t("search_results_between_questions")}
-                </Text>
-                <Text
-                  color={"#C2C2C2"}
-                  fontSize={{ base: "11px", md: "16px" }}
-                  whiteSpace={"nowrap"}
-                >
-                  {dataQuestionSearch?.data?.data?.total_count} {t("question")}
-                </Text>
-              </HStack>
-              {!filter ? (
-                <Box
-                  position="relative"
-                  cursor="pointer"
-                  borderRadius="15px"
-                  overflow="hidden"
-                  role="group"
-                  onClick={() => setFilter(true)}
-                >
-                  {/* Background */}
-                  <Box
-                    position="absolute"
-                    top={0}
-                    left={0}
-                    width="0" // default: no background
-                    height="100%"
-                    bgColor="#3646B31A"
-                    transition="width 0.4s ease" // collapse smoothly on leave
-                    _groupHover={{
-                      width: "100%", // appear instantly on hover
-                      transition: "none", // no animation on hover enter
-                    }}
-                    zIndex={0}
-                  />
-
-                  {/* Content */}
-                  <HStack
-                    position="relative"
-                    alignItems="center"
-                    justifyContent="center"
-                    height="60px"
-                    px={4}
-                    spacing={2}
-                    zIndex={1}
-                  >
-                    {size != "base" && (
-                      <Text
-                        fontFamily="iransans"
-                        fontWeight="500"
-                        fontSize="20px"
-                        color="#3646B3"
-                        opacity={0} // hidden initially
-                        transition="opacity 0.4s ease" // smooth fade on leave
-                        _groupHover={{
-                          opacity: 1, // appear instantly
-                          transition: "none", // no animation on hover enter
-                        }}
-                        pointerEvents="none"
-                      >
-                        فیلترها
-                      </Text>
-                    )}
-
-                    <IconButton
-                      icon={<IoOptionsOutline color="#3646B3" />}
-                      fontSize="31px"
-                    />
-                  </HStack>
-                </Box>
-              ) : (
-                <Box
-                  flex="1"
-                  as={HStack}
-                  justifyContent={"space-between"}
-                  w={"calc( 100% - 40px )"}
-                  bgColor={"#006A7133"}
-                  overflow={"hidden"}
-                  height={"60px"}
-                  borderRadius={"10px"}
-                >
-                  <TextSlider
-                    source={source}
-                    setFilters={setFilters}
-                    filters={filters}
-                  />
-                  <Box>
-                    <IoMdClose
-                      color="#3646B3"
-                      fontSize={"24px"}
-                      width={"fit-content"}
-                      cursor={"pointer"}
-                      style={{ width: "24px", marginLeft: "14px" }}
-                      onClick={(e) => setFilter(false)}
-                    />
-                  </Box>
-                </Box>
-              )}
-            </Flex>
-
-            <VStack
-              w={"100%"}
-              bgColor={"white"}
-              padding={"14px"}
-              borderRadius={"15px"}
-            >
-              <HStack w={"100%"} justifyContent={"space-between"}></HStack>
-              {isLoadingQuestionSearch ? (
-                <HStack
-                  w={"100%"}
-                  alignItems={"center"}
-                  justifyContent={"center"}
-                >
-                  <Spinner />
-                </HStack>
-              ) : (
-                <>
-                {console.log(questions)}
-                  <VStack display={{ base: "none", md: "flex" }} w={"100%"}>
-                    {questions?.map((item, index) => (
-                      <QuestionCard
-                        key={index}
-                        data={item}
-                        t={t}
-                        bgColor={"#F7F7F7"}
-                      />
-                    ))}
-                  </VStack>
-                  <VStack display={{ base: "flex", md: "none" }} width={"100%"}>
-                    {questions?.map((item, index) => (
-                      <QuestionMCard key={index} data={item} t={t} />
-                    ))}
-                  </VStack>
-                  <HStack>
-                    <Button
-                      height={"32px"}
-                      width={"178px"}
-                      bgColor={"#3646B3"}
-                      borderRadius={"15px"}
-                      fontSize={"16px"}
-                      onClick={() => setSize(sizeQuestion + 1)}
-                    >
-                      {t("view_more")}
-                    </Button>
-                    {/* <Button
-                        height={"32px"}
-                        width={"178px"}
-                        bgColor={"#3646B31A"}
-                        color={"#3646B3"}
-                        variant={"outline"}
-                        borderRadius={"15px"}
-                        fontSize={"16px"}
-                        onClick={(e) => router.push("/new_question")}
-                        isDisabled={isValidating}
-                      >
-                        سوال خود را بپرسید
-                      </Button> */}
-                  </HStack>
-                </>
-              )}
-            </VStack>
           </Box>
         </Grid>
       </Box>

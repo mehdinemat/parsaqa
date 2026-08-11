@@ -4,18 +4,33 @@ import { CiSearch } from "react-icons/ci";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/router";
 import { TfiClose } from "react-icons/tfi";
+import { IoIosArrowDown } from "react-icons/io";
 
 
 
-const SideHeader = ({showMenu , menuDefault ,showInput , setShowInput  , inputRef ,registerSearch ,handleClickSearch , isUserLogin , dataMe , isOpen2 , setIsOpen2 , handleExit}) => {
+const menuList = [
+{title:'خانه' , en:"ai"},
+{title:'درباره پارسا'  , en:'aboutus'},
+{title:'ویژگی‌ها' , en:'features'},
+{title:'مراجع و منابع' , en:'resources'},
+{title:'سوالات متداول' , en:'questions'},
+{title:'راه‌های ارتباطی' , en:'contacts'}
+]
+
+
+const SideHeader = ({showMenu , menuDefault ,showInput , setShowInput  , inputRef ,registerSearch ,handleClickSearch , isUserLogin , dataMe , isOpen2 , setIsOpen2 , handleExit, scrollToSection}) => {
 
 const MotionMenuList = chakra(motion(MenuList));
+
 
   const MotionBox1 = motion.div
 
    const { t } = useTranslation();
 
    const router = useRouter()
+
+  const { locale, asPath } = router;
+
  
   return (showMenu || menuDefault) &&
         <Box
@@ -28,15 +43,25 @@ const MotionMenuList = chakra(motion(MenuList));
           height={{ base: "60px", md: "80px" }}
           alignItems={"center"}
           justifyContent={"center"}
-          bg="#FFFFFF80" // 👈 semi-transparent background
+          bg="#FFFFFF00" // 👈 semi-transparent background
           backdropFilter="blur(38.2px)" // 👈 blur effect
           p={2}
           px={{ base: 0, mode: 4 }}
+          sx={{
+    backdropFilter: "blur(20px)",
+    boxShadow: "0px 55px 200px 0px #0000000D",
+  }}
         >
           <HStack
-            maxW="container.xl"
+            // maxW="container.xl"
             justifyContent={"space-between"}
-            w={"100%"}
+             px="100px"
+  backdropFilter="blur(7px)"
+  bgColor="#FFFFFF00"
+  height="100px"
+  w="100%"
+  position="relative"
+  alignItems="center"
           >
             <HStack>
               <Image
@@ -54,7 +79,60 @@ const MotionMenuList = chakra(motion(MenuList));
                 onClick={(e) => router.push("/")}
                 cursor={"pointer"}
               />
+             <Menu marginRight={{ base: "5px", md: "20px" }}>
+                        <MenuButton
+                          zIndex={9999}
+                          px={4}
+                          py={2}
+                          transition="all 0.2s"
+                          _hover={{
+                            backdropFilter: "blur(12.8px)",
+                            boxShadow: `
+                  0px 3px 7px 0px #0000000D,
+                  0px 12px 12px 0px #0000000A,
+                  0px 28px 17px 0px #00000008,
+                  0px 50px 20px 0px #00000003,
+                  0px 77px 22px 0px #00000000
+                `,
+                          }}
+                          borderRadius={"15px"}
+                        >
+                          <HStack color="white">
+                            <Text fontSize="20px" color={'#3646B3'}>
+                              {locale == "en"
+                                ? t("header_english")
+                                : locale == "fa"
+                                  ? t("header_persian")
+                                  : locale == "ar" && t("header_arabic")}
+                            </Text>
+                            <IoIosArrowDown width="12px" fontSize="12px" color="#3646B3"/>
+                          </HStack>
+                        </MenuButton>
+                        <MenuList >
+                          <MenuItem onClick={() => router.push("/", "/", { locale: "en" })}>
+                            {t("header_english")}
+                          </MenuItem>
+                          <MenuItem onClick={() => router.push("/", "/", { locale: "ar" })}>
+                            {t("header_arabic")}
+                          </MenuItem>
+                          <MenuItem onClick={() => router.push("/", "/", { locale: "fa" })}>
+                            {t("header_persian")}
+                          </MenuItem>
+                        </MenuList>
+                      </Menu>
             </HStack>
+
+
+              <HStack gap={'40px'} position="absolute"
+    left="50%"
+    transform="translateX(-50%)">
+                      {
+                        menuList?.map((item)=>(
+                          <Text color={'#3646B3'} fontFamily={'iransans'} fontWeight={'400'} fontSize={'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid #3646B3'}} onClick={() => scrollToSection(item?.en)}>{item?.title}</Text>
+                        ))
+                      }
+                    </HStack>
+
             <HStack>
               <Box
                 position="relative"
@@ -90,7 +168,7 @@ const MotionMenuList = chakra(motion(MenuList));
                   {t("ask_your_question")}
                 </Button>
               </Box>
-              <Box height="60px" display="flex" alignItems="center" ml={"0px"}>
+              {/* <Box height="60px" display="flex" alignItems="center" ml={"0px"}>
                 {!showInput ? (
                   <Icon
                     as={CiSearch}
@@ -135,7 +213,7 @@ const MotionMenuList = chakra(motion(MenuList));
                     </InputRightElement>
                   </InputGroup>
                 )}
-              </Box>
+              </Box> */}
               {!isUserLogin ? (
                 <HStack
                   cursor="pointer"
@@ -179,7 +257,7 @@ const MotionMenuList = chakra(motion(MenuList));
                 />
               )}
 
-              <Menu
+              {/* <Menu
                 isOpen={isOpen2}
                 onOpen={() => setIsOpen2(true)}
                 onClose={() => setIsOpen2(false)}
@@ -300,7 +378,7 @@ const MotionMenuList = chakra(motion(MenuList));
                     </MotionMenuList>
                   )}
                 </AnimatePresence>
-              </Menu>
+              </Menu> */}
             </HStack>
           </HStack>
         </Box>
