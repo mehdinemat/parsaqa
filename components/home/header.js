@@ -42,6 +42,7 @@ import { useUser } from "@/context/UserContext";
 import NextLink from "next/link";
 import SliderProduct from "../product/slider";
 import HeaderSlider from "./headerSlider";
+import SuggestedQuestions from "./SuggestedQuestions";
 
 const siteData = [
   {
@@ -68,40 +69,13 @@ const siteData = [
 ];
 
 const menuList = [
-{title:'خانه' , en:"ai"},
-{title:'درباره پارسا'  , en:'aboutus'},
-{title:'ویژگی‌ها' , en:'features'},
-{title:'مراجع و منابع' , en:'resources'},
-{title:'سوالات متداول' , en:'questions'},
-{title:'راه‌های ارتباطی' , en:'contacts'}
-]
-
-const SuggestionList = {
-  rulings: [
-    "اگر کسی در نماز شک کند که رکعت سوم است یا چهارم، چه حکمی دارد؟",
-    "آیا روزه گرفتن برای فردی که مسافرت می‌رود واجب است یا باید افطار کند؟",
-    "شرایط صحیح بودن وضو چیست؟",
-    "اگر لباس نمازگزار نجس باشد ولی خبر نداشته باشد، حکم نماز چیست؟",
-  ],
-  beliefs: [
-    "اصول دین در مذهب شیعه کدام‌اند و چرا تقلید در آن‌ها جایز نیست؟",
-    "مفهوم امامت در اعتقاد شیعه چه جایگاهی دارد؟",
-    "چرا شیعیان به عصمت پیامبران و امامان معتقدند؟",
-    "تفاوت «عدل الهی» در اصول اعتقادی شیعه با برخی مکاتب دیگر اسلامی چیست؟",
-  ],
-  history: [
-    "مهم‌ترین وقایع دوران دعوت مخفیانه پیامبر اسلام چه بودند؟",
-    "پیمان عقبه اول و دوم چه نقشی در هجرت پیامبر به مدینه داشتند؟",
-    "چرا واقعه غدیر خم در تاریخ اسلام اهمیت ویژه‌ای دارد؟",
-    "صلح حدیبیه چه نتایجی برای گسترش اسلام داشت؟",
-  ],
-  family: [
-    "مهم‌ترین عوامل ایجاد تعارض بین زوجین چیست؟",
-    "چگونه می‌توان مهارت گفت‌وگوی سالم در خانواده را تقویت کرد؟",
-    "نقش همدلی در حل اختلافات خانوادگی چیست؟",
-    "مرزهای سالم (Boundaries) در روابط خانوادگی به چه معناست؟",
-  ],
-};
+  { title: "خانه", en: "ai" },
+  { title: "درباره پارسا", en: "aboutus" },
+  { title: "ویژگی‌ها", en: "features" },
+  { title: "مراجع و منابع", en: "resources" },
+  { title: "سوالات متداول", en: "questions" },
+  { title: "راه‌های ارتباطی", en: "contacts" },
+];
 
 const dataTranslate = {
   سوال: "question_count",
@@ -174,7 +148,7 @@ const Header = ({
   setIsUserLogin,
   isUserLogin,
   setValue,
-  scrollToSection
+  scrollToSection,
 }) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -184,7 +158,7 @@ const Header = ({
   const [displayed, setDisplayed] = useState("");
   const [index, setIndex] = useState(0); // which string
   const [charIndex, setCharIndex] = useState(0);
-  const [suggestion, setSuggestion] = useState("rulings");
+  // const [suggestion, setSuggestion] = useState("rulings");
 
   const toast = useToast();
 
@@ -206,7 +180,7 @@ const Header = ({
   const [recordingActive, setRecordingActive] = useState(false);
   const [showInput, setShowInput] = useState(false);
   const [loadingRecording, setLoadingRecording] = useState(false);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const audioContextRef = useRef(null);
   const streamRef = useRef(null);
@@ -394,6 +368,7 @@ const Header = ({
       ),
     });
   };
+
   return (
     <Box
       // marginTop={{ base: "60px", md: "100px" }}
@@ -412,19 +387,18 @@ const Header = ({
       bgRepeat="no-repeat"
       bgPosition="center"
       position={"relative"}
-       id="ai"
-
+      id="ai"
     >
-    <HStack
-  px="100px"
-  backdropFilter="blur(7px)"
-  bgColor="#FFFFFF00"
-  height="100px"
-  w="100%"
-  position="relative"
-  alignItems="center"
-  justifyContent={'space-between'}
->
+      <HStack
+        px="100px"
+        backdropFilter="blur(7px)"
+        bgColor="#FFFFFF00"
+        height="100px"
+        w="100%"
+        position="relative"
+        alignItems="center"
+        justifyContent={"space-between"}
+      >
         <HStack>
           <NextLink href="/" passHref>
             <Link>
@@ -491,14 +465,25 @@ const Header = ({
           </Menu>
         </HStack>
 
-        <HStack gap={'40px'}  position="absolute"
-    left="50%"
-    transform="translateX(-50%)">
-          {
-            menuList?.map((item)=>(
-              <Text color={'#FFFFFF'} fontFamily={'iransans'} fontWeight={'400'} fontSize={'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid white'}} onClick={() => scrollToSection(item?.en)}>{item?.title}</Text>
-            ))
-          }
+        <HStack
+          gap={"40px"}
+          position="absolute"
+          left="50%"
+          transform="translateX(-50%)"
+        >
+          {menuList?.map((item) => (
+            <Text
+              color={"#FFFFFF"}
+              fontFamily={"iransans"}
+              fontWeight={"400"}
+              fontSize={"20px"}
+              cursor={"pointer"}
+              _hover={{ borderBottom: "1px solid white" }}
+              onClick={() => scrollToSection(item?.en)}
+            >
+              {item?.title}
+            </Text>
+          ))}
         </HStack>
 
         <HStack align="center">
@@ -630,20 +615,20 @@ const Header = ({
                   >
                     {isUserLogin ? "پروفایل" : "ورود/ثبت‌نام"}
                   </MenuItem>
-                    { isUserLogin && <MenuItem
-                    _hover={{ bgColor: "#3646B333" }}
-                    borderRadius="15px"
-                    bgColor="#3646B30D"
-                    my="5px"
-                    h="35px"
-                    onClick={() =>
-                      handleProfileLink(
-                       "/admin_dashboard/dashboard"
-                      )
-                    }
-                  >
-                    پنل مدیریت
-                  </MenuItem>}
+                  {isUserLogin && (
+                    <MenuItem
+                      _hover={{ bgColor: "#3646B333" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      onClick={() =>
+                        handleProfileLink("/admin_dashboard/dashboard")
+                      }
+                    >
+                      پنل مدیریت
+                    </MenuItem>
+                  )}
                   <MenuItem
                     _hover={{ bgColor: "#3646B333" }}
                     borderRadius="15px"
@@ -706,14 +691,13 @@ const Header = ({
         alignItems={"center"}
         justifyContent={"space-between"}
         mt={{ base: "0px", md: "60px" }}
-       
       >
         <VStack
           w={"100%"}
           alignItems={"center"}
           justifyContent={"center"}
           height={"100%"}
-          mt={{ base: isMenuOpen ? "-260px" : "-80px", md: "-50px" }}
+          mt={{ base: "-80px", md: "-50px" }}
         >
           <Text
             fontFamily="morabba"
@@ -727,7 +711,7 @@ const Header = ({
                 marginBottom: "40px",
               },
             }}
-            display={{ base: isMenuOpen ? "none" : "block", md: "block" }}
+            // display={{ base: isMenuOpen ? "none" : "block", md: "block" }}
             textShadow={`
     0px -5px 13.4px #FFFFFF9E,
     0px 5px 11px #0000007D,
@@ -740,10 +724,8 @@ const Header = ({
             {t("home_parsa_header_title")}
           </Text>
 
-          
-
           <VStack
-            mb={{ base: "20px", md: "45px" }}
+            mb={{ base: "12px", md: "16px" }}
             gap={0}
             alignItems={"center"}
             position="relative"
@@ -761,7 +743,7 @@ const Header = ({
       `}
             sx={{
               "@media (min-width: 120em)": {
-                marginBottom: "80px",
+                // marginBottom: "80px",
               },
               backdropFilter: "blur(23.3px)",
               WebkitBackdropFilter: "blur(23.3px)",
@@ -898,181 +880,6 @@ const Header = ({
                     </HStack>
                   )}
                 </>
-
-                {!isRecording && (
-                  <Menu
-                    isOpen={isMenuOpen}
-                    onOpen={() => setIsMenuOpen(true)}
-                    onClose={() => setIsMenuOpen(false)}
-                  >
-                    {({ isOpen }) => (
-                      <>
-                        <MenuButton
-                          as={Button}
-                          rightIcon={
-                            <Box
-                              transition="transform 0.25s ease"
-                              transform={
-                                isOpen ? "rotate(180deg)" : "rotate(0deg)"
-                              }
-                              display="flex"
-                              alignItems="center"
-                              mr={"10px"}
-                            >
-                              <IoIosArrowDown fontSize={"20px"} />
-                            </Box>
-                          }
-                          mr="10px"
-                          bgColor="#EBEDF8"
-                          color="#3646B3"
-                          borderRadius="10px"
-                          h={{ base: "32px", md: "40px" }}
-                          fontSize={"12px"}
-                        >
-                          {t("suggested_questions")}
-                        </MenuButton>
-
-                        <Portal>
-                          <MenuList
-                            borderRadius="12px"
-                            zIndex={2000}
-                            width={{ base: "380px", md: "874px" }}
-                            bgColor="#EBEDF8"
-                            sx={{
-                              transform: `translate3d(${currentSize == "base" ? "20px" : currentSize == "md" ? "130px" : "65px"}, ${currentSize == "base" ? "0px" : "3px"}, 0) !important`,
-                            }}
-                          >
-                            <VStack
-                              align="stretch"
-                              px={{ base: "5px", md: "10px" }}
-                              py={{ base: "0px", md: "5px" }}
-                            >
-                              <HStack
-                                w="100%"
-                                gap={{ base: "5px", md: "12px" }}
-                              >
-                                <Button
-                                  h={{ base: "36px", md: "40px" }}
-                                  borderRadius="10px"
-                                  w="100%"
-                                  size="sm"
-                                  bgColor={
-                                    suggestion === "rulings"
-                                      ? "#3646B3"
-                                      : "#3646B31A"
-                                  }
-                                  color={
-                                    suggestion === "rulings"
-                                      ? "white"
-                                      : "#3646B3"
-                                  }
-                                  onClick={() => setSuggestion("rulings")}
-                                  fontSize={{ base: "12px", md: "12px" }}
-                                >
-                                  احکام
-                                </Button>
-
-                                <Button
-                                  h={{ base: "36px", md: "40px" }}
-                                  borderRadius="10px"
-                                  w="100%"
-                                  size="sm"
-                                  bgColor={
-                                    suggestion === "beliefs"
-                                      ? "#3646B3"
-                                      : "#3646B31A"
-                                  }
-                                  color={
-                                    suggestion === "beliefs"
-                                      ? "white"
-                                      : "#3646B3"
-                                  }
-                                  onClick={() => setSuggestion("beliefs")}
-                                  fontSize={{ base: "12px", md: "12px" }}
-                                >
-                                  اعتقادات
-                                </Button>
-
-                                <Button
-                                  h={{ base: "36px", md: "40px" }}
-                                  borderRadius="10px"
-                                  w="100%"
-                                  size="sm"
-                                  bgColor={
-                                    suggestion === "history"
-                                      ? "#3646B3"
-                                      : "#3646B31A"
-                                  }
-                                  color={
-                                    suggestion === "history"
-                                      ? "white"
-                                      : "#3646B3"
-                                  }
-                                  onClick={() => setSuggestion("history")}
-                                  fontSize={{ base: "12px", md: "12px" }}
-                                >
-                                  تاریخ و سیره
-                                </Button>
-
-                                <Button
-                                  h={{ base: "36px", md: "40px" }}
-                                  borderRadius="10px"
-                                  w="100%"
-                                  size="sm"
-                                  bgColor={
-                                    suggestion === "family"
-                                      ? "#3646B3"
-                                      : "#3646B31A"
-                                  }
-                                  color={
-                                    suggestion === "family"
-                                      ? "white"
-                                      : "#3646B3"
-                                  }
-                                  onClick={() => setSuggestion("family")}
-                                  fontSize={{ base: "12px", md: "12px" }}
-                                >
-                                  مشاوره و خانواده
-                                </Button>
-                              </HStack>
-
-                              <Box mt="15px" px="10px">
-                                {SuggestionList?.[suggestion]?.map(
-                                  (sug, index) => (
-                                    <VStack
-                                      key={sug}
-                                      w="100%"
-                                      alignItems="start"
-                                      cursor="pointer"
-                                      onClick={() => setValue("search", sug)}
-                                    >
-                                      <Text
-                                        fontWeight="400"
-                                        fontSize={{ base: "12px", md: "16px" }}
-                                      >
-                                        {sug}
-                                      </Text>
-
-                                      {index <
-                                        SuggestionList[suggestion].length -
-                                          1 && (
-                                        <Divider
-                                          my="8px"
-                                          borderColor="#000"
-                                          opacity="0.1"
-                                        />
-                                      )}
-                                    </VStack>
-                                  ),
-                                )}
-                              </Box>
-                            </VStack>
-                          </MenuList>
-                        </Portal>
-                      </>
-                    )}
-                  </Menu>
-                )}
               </Flex>
 
               <HStack
@@ -1175,8 +982,7 @@ const Header = ({
               </HStack>
             </HStack>
           </VStack>
-
-
+          <SuggestedQuestions t={t} setValue={setValue} />
           {/* <Box
             display={{ base: "none", md: "flex" }}
             flexDir={"column"}

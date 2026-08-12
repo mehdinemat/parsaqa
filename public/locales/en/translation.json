@@ -1,5 +1,5 @@
 {
-  "home_parsa_header_title": "Parsa; Intelligent Religious Q&A Network",
+  "home_parsa_header_title": "Parsa; Intelligent Q&A Network",
   "about": "Hello",
   "header_products": "Products",
   "header_users": "Users",
@@ -162,5 +162,11 @@
   "write_title": "Write a title...",
   "select": "select",
   "continue_the_conversation": "Continue the conversation",
-  "ai_response": "AI Response"
+  "ai_response": "AI Response",
+
+  "suggested_q1": "If someone doubts during prayer whether they are in the third or fourth rak'ah, what is the ruling?",
+  "suggested_q2": "Is fasting obligatory for a traveler, or should they break their fast?",
+  "suggested_q3": "What are the conditions for wudu to be valid?",
+  "suggested_q4": "If the prayer-garment of a person is najis but they are unaware of it, what is the ruling of their prayer?",
+  "suggested_q5": "Is using alcohol-based perfume problematic for prayer?"
 }

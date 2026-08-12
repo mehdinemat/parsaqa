@@ -1,5 +1,5 @@
 {
-  "home_parsa_header_title": "پارسا؛ شبکه هوشمند پرسش و پاسخ دینی",
+  "home_parsa_header_title": "پارسا؛ شبکه هوشمند پرسش و پاسخ",
   "about": "سلام",
   "header_products": "محصولات",
   "header_users": "کاربران",
@@ -43,7 +43,7 @@
   "copy": "کپی",
   "it_was_useful": "مفید بود",
   "it_was_wrong": "اشتباه بود",
-  "log_in_account":"ورود به حساب",
+  "log_in_account": "ورود به حساب",
   "to_continue_the_conversation_log_in_to_your_account": "برای ادامه گفتگو، وارد حساب کاربری خود شوید.",
   "login_to_user_account": "ورود به حساب کاربری",
   "search_results_between_questions": "نتایج جستجو بین سوالات",
@@ -164,5 +164,11 @@
   "create_an_account": "ساخت اکانت",
   "write_title": "نوشتن عنوان...",
   "select": "انتخاب",
-  "continue_the_conversation": "ادامه گفتگو"
+
+  "continue_the_conversation": "ادامه گفتگو",
+  "suggested_q1": "اگر کسی در نماز شک کند که رکعت سوم است یا چهارم، چه حکمی دارد؟",
+  "suggested_q2": "آیا روزه گرفتن برای فردی که مسافرت می‌رود واجب است یا باید افطار کند؟",
+  "suggested_q3": "شرایط صحیح بودن وضو چیست؟",
+  "suggested_q4": "اگر لباس نمازگزار نجس باشد ولی خبر نداشته باشد، حکم نماز چیست؟",
+  "suggested_q5": "آیا استفاده از عطر الکلی برای نماز اشکال دارد؟"
 }
