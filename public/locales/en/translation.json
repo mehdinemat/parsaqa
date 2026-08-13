@@ -168,5 +168,9 @@
   "suggested_q2": "Is fasting obligatory for a traveler, or should they break their fast?",
   "suggested_q3": "What are the conditions for wudu to be valid?",
   "suggested_q4": "If the prayer-garment of a person is najis but they are unaware of it, what is the ruling of their prayer?",
-  "suggested_q5": "Is using alcohol-based perfume problematic for prayer?"
+  "suggested_q5": "Is using alcohol-based perfume problematic for prayer?",
+
+  "suggested_questions_error": "Something went wrong while loading suggested questions. Please try again.",
+
+  "no_suggestions_available": "No suggestions available"
 }

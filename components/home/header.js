@@ -42,7 +42,7 @@ import { useUser } from "@/context/UserContext";
 import NextLink from "next/link";
 import SliderProduct from "../product/slider";
 import HeaderSlider from "./headerSlider";
-import SuggestedQuestions from "./SuggestedQuestions";
+import SuggestedQuestions from "./suggestedQuestion";
 
 const siteData = [
   {
@@ -158,7 +158,7 @@ const Header = ({
   const [displayed, setDisplayed] = useState("");
   const [index, setIndex] = useState(0); // which string
   const [charIndex, setCharIndex] = useState(0);
-  // const [suggestion, setSuggestion] = useState("rulings");
+  const [suggestion, setSuggestion] = useState("rulings");
 
   const toast = useToast();
 
@@ -180,7 +180,7 @@ const Header = ({
   const [recordingActive, setRecordingActive] = useState(false);
   const [showInput, setShowInput] = useState(false);
   const [loadingRecording, setLoadingRecording] = useState(false);
-  // const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const audioContextRef = useRef(null);
   const streamRef = useRef(null);
@@ -690,7 +690,7 @@ const Header = ({
         w={"100%"}
         alignItems={"center"}
         justifyContent={"space-between"}
-        mt={{ base: "0px", md: "60px" }}
+        mt={{ base: "90px", md: "60px" }}
       >
         <VStack
           w={"100%"}
@@ -732,8 +732,9 @@ const Header = ({
             borderRadius={{ base: "9px", md: "20px" }}
             p={{ base: "5px", md: "12px" }}
             bgColor={"#FFFFFF"}
-            height={{ base: "111px", md: "163px" }}
-            width={{ base: "380px", md: "874px" }}
+            minHeight={{ base: "111px", md: "163px" }}
+            height="auto"
+            width={{ base: "calc(100% - 32px)", md: "874px" }}
             boxShadow={`
         0px 18px 40px 0px #00000040,
         0px 73px 73px 0px #00000036,
@@ -769,11 +770,10 @@ const Header = ({
               ref={inputRef}
               fontSize={{ base: "14px", md: "20px" }}
               fontWeight={"500"}
-              width={{ base: "370px", md: "850px" }}
+              width="100%"
               bgColor="#EBEDF8"
               backdropFilter="blur(9px)"
               minHeight={{ base: "57px", md: "89px" }}
-              height={{ base: "57px", md: "89px" }}
               textIndent="5px"
               placeholder={
                 isRecording
@@ -794,6 +794,8 @@ const Header = ({
               w={"100%"}
               justifyContent={"space-between"}
               alignItems={"center"}
+              flexWrap={{ base: "wrap", md: "nowrap" }}
+              rowGap={{ base: "6px", md: 0 }}
               mt={{ base: "3px", md: "5px" }}
             >
               <Flex align="center" gap="2">
@@ -804,11 +806,15 @@ const Header = ({
                     ) : (
                       <Icon
                         as={IoMic}
-                        fontSize={{ base: "16px", md: "25px" }}
+                        fontSize={{ base: "35px", md: "45px" }}
                         color="#3646B3"
                         cursor="pointer"
-                        mr="10px"
+                        mt={{ base: "5px" }}
                         onClick={handleMicClick}
+                        p={"5px"}
+                        transition={"all 0.3s ease"}
+                        borderRadius="15px"
+                        _hover={{ bg: "#3646B31A" }}
                       />
                     )
                   ) : (
@@ -905,9 +911,9 @@ const Header = ({
                 >
                   <Button
                     bgColor={"#081438"}
-                    w={{ base: "80px", md: "179px" }}
-                    height={{ base: "32px", md: "40px" }}
-                    width={{ base: "150px" }}
+                    h={{ base: "32px", md: "40px" }}
+                    w={"fit-content"}
+                    px={{ base: "12px", md: "18px" }}
                     fontSize={{ base: "12px", md: "14px" }}
                     fontWeight={"700"}
                     color={"white"}
