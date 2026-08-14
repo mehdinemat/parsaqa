@@ -39,8 +39,8 @@ const MobileHeader = ({
         w="100%"
         alignItems="center"
         justifyContent="space-between"
-        dir={locale === "en" ? "ltr" : "rtl"}
         mt={"10px"}
+        // dir={locale === "en" ? "ltr" : "rtl"}
       >
         <HStack spacing="15px">
           <Box display={"flex"} flexDirection={"row"} spacing="5px">

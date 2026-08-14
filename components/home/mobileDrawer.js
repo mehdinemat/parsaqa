@@ -45,7 +45,12 @@ const MobileDrawer = ({
         dir={locale === "en" ? "ltr" : "rtl"}
         borderRadius={locale === "en" ? "0 25px 25px 0" : "25px 0 0 25px"}
       >
-        <DrawerCloseButton color="#3646B3" top="16px" />
+        <DrawerCloseButton
+          color="#3646B3"
+          top="16px"
+          right={locale === "en" ? "16px" : "auto"}
+          left={locale === "en" ? "auto" : "16px"}
+        />
         <DrawerBody px="0" py="60px">
           <VStack align="stretch" spacing={0}>
             {menuList?.map((item) => (
@@ -58,7 +63,6 @@ const MobileDrawer = ({
                 px="24px"
                 py="14px"
                 cursor="pointer"
-                borderBottom="1px solid #3646B31A"
                 _hover={{ bgColor: "#3646B31A" }}
                 onClick={() => closeAnd(() => scrollToSection(item?.en))}
               >
@@ -131,7 +135,7 @@ const MobileDrawer = ({
             )}
           </VStack>
         </DrawerBody>
-        <DrawerFooter px="24px" py="20px" borderTop="1px solid #3646B31A">
+        <DrawerFooter px="24px" py="20px">
           <VStack w="100%" spacing="16px" align="stretch">
             <HStack spacing="12px">
               <Box w="15px" h="15px" flexShrink={0}>
