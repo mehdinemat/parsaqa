@@ -44,6 +44,8 @@ import SliderProduct from "../product/slider";
 import HeaderSlider from "./headerSlider";
 import SuggestedQuestions from "./suggestedQuestion";
 
+import MobileHeader from "./mobileHeader";
+
 const siteData = [
   {
     title: "سوال",
@@ -69,12 +71,12 @@ const siteData = [
 ];
 
 const menuList = [
-  { title: "خانه", en: "ai" },
-  { title: "درباره پارسا", en: "aboutus" },
-  { title: "ویژگی‌ها", en: "features" },
-  { title: "مراجع و منابع", en: "resources" },
-  { title: "سوالات متداول", en: "questions" },
-  { title: "راه‌های ارتباطی", en: "contacts" },
+  { titleKey: "menu_home", en: "ai" },
+  { titleKey: "menu_about", en: "aboutus" },
+  { titleKey: "menu_features", en: "features" },
+  { titleKey: "menu_resources", en: "resources" },
+  { titleKey: "menu_questions", en: "questions" },
+  { titleKey: "menu_contacts", en: "contacts" },
 ];
 
 const dataTranslate = {
@@ -371,6 +373,7 @@ const Header = ({
 
   return (
     <Box
+      // dir={locale === "en" ? "ltr" : "rtl"}
       // marginTop={{ base: "60px", md: "100px" }}
       as={Stack}
       justifyContent={"center"}
@@ -390,6 +393,7 @@ const Header = ({
       id="ai"
     >
       <HStack
+        display={{ base: "none", md: "flex" }}
         px="100px"
         backdropFilter="blur(7px)"
         bgColor="#FFFFFF00"
@@ -470,6 +474,7 @@ const Header = ({
           position="absolute"
           left="50%"
           transform="translateX(-50%)"
+          dir={locale === "en" ? "ltr" : "rtl"}
         >
           {menuList?.map((item) => (
             <Text
@@ -481,7 +486,7 @@ const Header = ({
               _hover={{ borderBottom: "1px solid white" }}
               onClick={() => scrollToSection(item?.en)}
             >
-              {item?.title}
+              {t(item?.titleKey)}
             </Text>
           ))}
         </HStack>
@@ -613,7 +618,7 @@ const Header = ({
                       )
                     }
                   >
-                    {isUserLogin ? "پروفایل" : "ورود/ثبت‌نام"}
+                    {isUserLogin ? t("menu_profile") : t("log_sub")}
                   </MenuItem>
                   {isUserLogin && (
                     <MenuItem
@@ -626,7 +631,7 @@ const Header = ({
                         handleProfileLink("/admin_dashboard/dashboard")
                       }
                     >
-                      پنل مدیریت
+                      {t("menu_admin_panel")}
                     </MenuItem>
                   )}
                   <MenuItem
@@ -636,7 +641,7 @@ const Header = ({
                     my="5px"
                     h="35px"
                   >
-                    منابع و مراجع
+                    {t("sources_and_references")}
                   </MenuItem>
                   <MenuItem
                     _hover={{ bgColor: "#3646B333" }}
@@ -645,7 +650,7 @@ const Header = ({
                     my="5px"
                     h="35px"
                   >
-                    اخبار
+                    {t("news")}
                   </MenuItem>
                   <MenuItem
                     _hover={{ bgColor: "#3646B333" }}
@@ -654,7 +659,7 @@ const Header = ({
                     my="5px"
                     h="35px"
                   >
-                    کاربران
+                    {t("users")}
                   </MenuItem>
                   <MenuItem
                     _hover={{ bgColor: "#3646B333" }}
@@ -663,7 +668,7 @@ const Header = ({
                     my="5px"
                     h="35px"
                   >
-                    پشتیبانی و راه ارتباطی
+                    {t("support_and_communication")}
                   </MenuItem>
                   {isUserLogin && (
                     <MenuItem
@@ -674,7 +679,7 @@ const Header = ({
                       h="35px"
                       onClick={() => handleExit()}
                     >
-                      خروج از حساب کاربری
+                      {t("menu_logout")}
                     </MenuItem>
                   )}
                 </MotionMenuList>
@@ -683,6 +688,13 @@ const Header = ({
           </Menu>
         </HStack>
       </HStack>
+      <MobileHeader
+        t={t}
+        menuList={menuList}
+        scrollToSection={scrollToSection}
+        isUserLogin={isUserLogin}
+        handleExit={handleExit}
+      />
       <VStack
         height={"100vh"}
         as={Container}
@@ -701,10 +713,11 @@ const Header = ({
         >
           <Text
             fontFamily="morabba"
-            fontSize={{ base: "39px", md: "50px" }}
+            fontSize={{ base: "32px", md: "50px" }}
             color="white"
             textAlign="center"
             fontWeight="700"
+            mt={{ base: "30px" }}
             mb={{ base: "20px" }}
             sx={{
               "@media (min-width: 120em)": {
@@ -776,10 +789,16 @@ const Header = ({
               minHeight={{ base: "57px", md: "89px" }}
               textIndent="5px"
               placeholder={
-                isRecording
-                  ? t("listening")
-                  : "در میان هزاران پرسش و پاسخ جستجو کنید..."
+                isRecording ? t("listening") : t("home_parsa_placeholder_input")
               }
+              _placeholder={
+                {
+                  // direction: locale === "en" ? "ltr" : "rtl",
+                  // textAlign: locale === "en" ? "left" : "right",
+                }
+              }
+              dir={locale === "en" ? "ltr" : "rtl"}
+              // textAlign={locale === "en" ? "left" : "right"}
               color="black"
               border="none"
               {...register("search")}
@@ -910,6 +929,7 @@ const Header = ({
                   hasArrow
                 >
                   <Button
+                    dir={locale === "en" ? "ltr" : "rtl"}
                     bgColor={"#081438"}
                     h={{ base: "32px", md: "40px" }}
                     w={"fit-content"}
@@ -955,6 +975,9 @@ const Header = ({
                           viewBox="0 0 18 18"
                           fill="none"
                           xmlns="http://www.w3.org/2000/svg"
+                          style={{
+                            transform: locale === "en" ? "scaleX(-1)" : "none",
+                          }}
                         >
                           <path
                             fill-rule="evenodd"
@@ -970,6 +993,9 @@ const Header = ({
                           viewBox="0 0 9 9"
                           fill="none"
                           xmlns="http://www.w3.org/2000/svg"
+                          style={{
+                            transform: locale === "en" ? "scaleX(-1)" : "none",
+                          }}
                         >
                           <path
                             fill-rule="evenodd"

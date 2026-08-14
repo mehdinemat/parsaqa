@@ -1,4 +1,22 @@
-import { Avatar, Box, Button, chakra, HStack, Icon, IconButton, Image, Input, InputGroup, InputRightElement, Menu, MenuButton, MenuItem, MenuList, Stack, Text } from "@chakra-ui/react";
+import {
+  Avatar,
+  Box,
+  Button,
+  chakra,
+  HStack,
+  Icon,
+  IconButton,
+  Image,
+  Input,
+  InputGroup,
+  InputRightElement,
+  Menu,
+  MenuButton,
+  MenuItem,
+  MenuList,
+  Stack,
+  Text,
+} from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
 import { CiSearch } from "react-icons/ci";
 import { AnimatePresence, motion } from "framer-motion";
@@ -6,169 +24,201 @@ import { useRouter } from "next/router";
 import { TfiClose } from "react-icons/tfi";
 import { IoIosArrowDown } from "react-icons/io";
 
-
+import MobileSideHeader from "./mobileSideHeader";
 
 const menuList = [
-{title:'خانه' , en:"ai"},
-{title:'درباره پارسا'  , en:'aboutus'},
-{title:'ویژگی‌ها' , en:'features'},
-{title:'مراجع و منابع' , en:'resources'},
-{title:'سوالات متداول' , en:'questions'},
-{title:'راه‌های ارتباطی' , en:'contacts'}
-]
+  { titleKey: "menu_home", en: "ai" },
+  { titleKey: "menu_about", en: "aboutus" },
+  { titleKey: "menu_features", en: "features" },
+  { titleKey: "menu_resources", en: "resources" },
+  { titleKey: "menu_questions", en: "questions" },
+  { titleKey: "menu_contacts", en: "contacts" },
+];
+const SideHeader = ({
+  showMenu,
+  menuDefault,
+  showInput,
+  setShowInput,
+  inputRef,
+  registerSearch,
+  handleClickSearch,
+  isUserLogin,
+  dataMe,
+  isOpen2,
+  setIsOpen2,
+  handleExit,
+  scrollToSection,
+}) => {
+  const MotionMenuList = chakra(motion(MenuList));
 
+  const MotionBox1 = motion.div;
 
-const SideHeader = ({showMenu , menuDefault ,showInput , setShowInput  , inputRef ,registerSearch ,handleClickSearch , isUserLogin , dataMe , isOpen2 , setIsOpen2 , handleExit, scrollToSection}) => {
+  const { t } = useTranslation();
 
-const MotionMenuList = chakra(motion(MenuList));
-
-
-  const MotionBox1 = motion.div
-
-   const { t } = useTranslation();
-
-   const router = useRouter()
+  const router = useRouter();
 
   const { locale, asPath } = router;
 
- 
-  return (showMenu || menuDefault) &&
-        <Box
-          as={Stack}
-          position="fixed" // 👈 Make it fixed
-          top={0}
-          left={0}
-          zIndex={999} // 👈 Ensure it stays on top
-          width="100%"
-          height={{ base: "60px", md: "80px" }}
-          alignItems={"center"}
-          justifyContent={"center"}
-          bg="#FFFFFF00" // 👈 semi-transparent background
-          backdropFilter="blur(38.2px)" // 👈 blur effect
-          p={2}
-          px={{ base: 0, mode: 4 }}
-          sx={{
-    backdropFilter: "blur(20px)",
-    boxShadow: "0px 55px 200px 0px #0000000D",
-  }}
+  return (
+    (showMenu || menuDefault) && (
+      <Box
+        as={Stack}
+        position="fixed" // 👈 Make it fixed
+        top={0}
+        left={0}
+        zIndex={999} // 👈 Ensure it stays on top
+        width="100%"
+        height={{ base: "60px", md: "80px" }}
+        alignItems={"center"}
+        justifyContent={"center"}
+        bg="#FFFFFF00" // 👈 semi-transparent background
+        backdropFilter="blur(38.2px)" // 👈 blur effect
+        p={2}
+        px={{ base: 0, mode: 4 }}
+        sx={{
+          backdropFilter: "blur(20px)",
+          boxShadow: "0px 55px 200px 0px #0000000D",
+        }}
+      >
+        <HStack
+          // maxW="container.xl"
+          display={{ base: "none", md: "flex" }}
+          justifyContent={"space-between"}
+          px="100px"
+          backdropFilter="blur(7px)"
+          bgColor="#FFFFFF00"
+          height="100px"
+          w="100%"
+          position="relative"
+          alignItems="center"
         >
-          <HStack
-            // maxW="container.xl"
-            justifyContent={"space-between"}
-             px="100px"
-  backdropFilter="blur(7px)"
-  bgColor="#FFFFFF00"
-  height="100px"
-  w="100%"
-  position="relative"
-  alignItems="center"
-          >
-            <HStack>
-              <Image
-                src="/headerparsalogo2.png"
-                width={{ base: "16px", md: "29px" }}
-                height={{ base: "23px", md: "42px" }}
-                ml={"5px"}
-                onClick={(e) => router.push("/")}
-                cursor={"pointer"}
-              />
-              <Image
-                src="/headerlogo2.png"
-                width={{ base: "56px", md: "100px" }}
-                height={{ base: "23px", md: "41px" }}
-                onClick={(e) => router.push("/")}
-                cursor={"pointer"}
-              />
-             <Menu marginRight={{ base: "5px", md: "20px" }}>
-                        <MenuButton
-                          zIndex={9999}
-                          px={4}
-                          py={2}
-                          transition="all 0.2s"
-                          _hover={{
-                            backdropFilter: "blur(12.8px)",
-                            boxShadow: `
+          <HStack>
+            <Image
+              src="/headerparsalogo2.png"
+              width={{ base: "16px", md: "29px" }}
+              height={{ base: "23px", md: "42px" }}
+              ml={"5px"}
+              onClick={(e) => router.push("/")}
+              cursor={"pointer"}
+            />
+            <Image
+              src="/headerlogo2.png"
+              width={{ base: "56px", md: "100px" }}
+              height={{ base: "23px", md: "41px" }}
+              onClick={(e) => router.push("/")}
+              cursor={"pointer"}
+            />
+            <Menu marginRight={{ base: "5px", md: "20px" }}>
+              <MenuButton
+                zIndex={9999}
+                px={4}
+                py={2}
+                transition="all 0.2s"
+                _hover={{
+                  backdropFilter: "blur(12.8px)",
+                  boxShadow: `
                   0px 3px 7px 0px #0000000D,
                   0px 12px 12px 0px #0000000A,
                   0px 28px 17px 0px #00000008,
                   0px 50px 20px 0px #00000003,
                   0px 77px 22px 0px #00000000
                 `,
-                          }}
-                          borderRadius={"15px"}
-                        >
-                          <HStack color="white">
-                            <Text fontSize="20px" color={'#3646B3'}>
-                              {locale == "en"
-                                ? t("header_english")
-                                : locale == "fa"
-                                  ? t("header_persian")
-                                  : locale == "ar" && t("header_arabic")}
-                            </Text>
-                            <IoIosArrowDown width="12px" fontSize="12px" color="#3646B3"/>
-                          </HStack>
-                        </MenuButton>
-                        <MenuList >
-                          <MenuItem onClick={() => router.push("/", "/", { locale: "en" })}>
-                            {t("header_english")}
-                          </MenuItem>
-                          <MenuItem onClick={() => router.push("/", "/", { locale: "ar" })}>
-                            {t("header_arabic")}
-                          </MenuItem>
-                          <MenuItem onClick={() => router.push("/", "/", { locale: "fa" })}>
-                            {t("header_persian")}
-                          </MenuItem>
-                        </MenuList>
-                      </Menu>
-            </HStack>
-
-
-              <HStack gap={'40px'} position="absolute"
-    left="50%"
-    transform="translateX(-50%)">
-                      {
-                        menuList?.map((item)=>(
-                          <Text color={'#3646B3'} fontFamily={'iransans'} fontWeight={'400'} fontSize={'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid #3646B3'}} onClick={() => scrollToSection(item?.en)}>{item?.title}</Text>
-                        ))
-                      }
-                    </HStack>
-
-            <HStack>
-              <Box
-                position="relative"
-                cursor="pointer"
-                borderRadius={{ base: "10px", md: "15px" }}
-                overflow="hidden"
-                role="group"
-                ml={"10px"}
-                h={{ base: "30px", md: "60px" }}
-                alignItems={"center"}
-                justifyContent={"center"}
-                onClick={(e) => router.push("/new_question")}
+                }}
+                borderRadius={"15px"}
               >
-                <Box
-                  position="absolute"
-                  top={0}
-                  left={0}
-                  width="0" // default: no background
-                  height="100%"
-                  bgColor="#EBEDF8"
-                  transition="width 0.4s ease" // collapse smoothly on leave
-                  _groupHover={{
-                    width: "100%", // appear instantly on hover
-                    transition: "none", // no animation on hover enter
-                  }}
-                  zIndex={0}
-                />
-                <Button
-                  color={"#3646B3"}
-                  borderRadius={"10px"}
-                  h={{ base: "30px", md: "60px" }}
+                <HStack color="white">
+                  <Text fontSize="20px" color={"#3646B3"}>
+                    {locale == "en"
+                      ? t("header_english")
+                      : locale == "fa"
+                        ? t("header_persian")
+                        : locale == "ar" && t("header_arabic")}
+                  </Text>
+                  <IoIosArrowDown
+                    width="12px"
+                    fontSize="12px"
+                    color="#3646B3"
+                  />
+                </HStack>
+              </MenuButton>
+              <MenuList>
+                <MenuItem
+                  onClick={() => router.push("/", "/", { locale: "en" })}
                 >
-                  {t("ask_your_question")}
-                </Button>
-              </Box>
-              {/* <Box height="60px" display="flex" alignItems="center" ml={"0px"}>
+                  {t("header_english")}
+                </MenuItem>
+                <MenuItem
+                  onClick={() => router.push("/", "/", { locale: "ar" })}
+                >
+                  {t("header_arabic")}
+                </MenuItem>
+                <MenuItem
+                  onClick={() => router.push("/", "/", { locale: "fa" })}
+                >
+                  {t("header_persian")}
+                </MenuItem>
+              </MenuList>
+            </Menu>
+          </HStack>
+
+          <HStack
+            gap={"40px"}
+            position="absolute"
+            left="50%"
+            transform="translateX(-50%)"
+            dir={locale === "en" ? "ltr" : "rtl"}
+          >
+            {menuList?.map((item) => (
+              <Text
+                color={"#3646B3"}
+                fontFamily={"iransans"}
+                fontWeight={"400"}
+                fontSize={"20px"}
+                cursor={"pointer"}
+                _hover={{ borderBottom: "1px solid #3646B3" }}
+                onClick={() => scrollToSection(item?.en)}
+              >
+                {t(item?.titleKey)}
+              </Text>
+            ))}
+          </HStack>
+
+          <HStack>
+            <Box
+              position="relative"
+              cursor="pointer"
+              borderRadius={{ base: "10px", md: "15px" }}
+              overflow="hidden"
+              role="group"
+              ml={"10px"}
+              h={{ base: "30px", md: "60px" }}
+              alignItems={"center"}
+              justifyContent={"center"}
+              onClick={(e) => router.push("/new_question")}
+            >
+              <Box
+                position="absolute"
+                top={0}
+                left={0}
+                width="0" // default: no background
+                height="100%"
+                bgColor="#EBEDF8"
+                transition="width 0.4s ease" // collapse smoothly on leave
+                _groupHover={{
+                  width: "100%", // appear instantly on hover
+                  transition: "none", // no animation on hover enter
+                }}
+                zIndex={0}
+              />
+              <Button
+                color={"#3646B3"}
+                borderRadius={"10px"}
+                h={{ base: "30px", md: "60px" }}
+              >
+                {t("ask_your_question")}
+              </Button>
+            </Box>
+            {/* <Box height="60px" display="flex" alignItems="center" ml={"0px"}>
                 {!showInput ? (
                   <Icon
                     as={CiSearch}
@@ -214,50 +264,50 @@ const MotionMenuList = chakra(motion(MenuList));
                   </InputGroup>
                 )}
               </Box> */}
-              {!isUserLogin ? (
-                <HStack
-                  cursor="pointer"
-                  onClick={() => router.push("/login")}
-                  role="group" // 👈 important: allows child hover detection
-                  _hover={{ bgColor: "#3646B31A", width: "173px" }}
-                  alignItems={"center"}
-                  justifyContent={"center"}
-                  height={"60px"}
-                  width={"fit-content"}
-                  borderRadius={"15px"}
+            {!isUserLogin ? (
+              <HStack
+                cursor="pointer"
+                onClick={() => router.push("/login")}
+                role="group" // 👈 important: allows child hover detection
+                _hover={{ bgColor: "#3646B31A", width: "173px" }}
+                alignItems={"center"}
+                justifyContent={"center"}
+                height={"60px"}
+                width={"fit-content"}
+                borderRadius={"15px"}
+              >
+                <Text
+                  fontFamily="iransans"
+                  fontWeight="500"
+                  fontSize="20px"
+                  color="#3646B3"
+                  display={"none"} // hidden initially
+                  transform="translateX(-10px)" // slight left offset
+                  transition="all 0.3s ease"
+                  _groupHover={{
+                    display: "flex",
+                    transform: "translateX(0)", // slide in
+                  }}
                 >
-                  <Text
-                    fontFamily="iransans"
-                    fontWeight="500"
-                    fontSize="20px"
-                    color="#3646B3"
-                    display={"none"} // hidden initially
-                    transform="translateX(-10px)" // slight left offset
-                    transition="all 0.3s ease"
-                    _groupHover={{
-                      display: "flex",
-                      transform: "translateX(0)", // slide in
-                    }}
-                  >
-                    {t("log_sub")}
-                  </Text>
+                  {t("log_sub")}
+                </Text>
 
-                  <Image
-                    src="/headerpersonlogo.png"
-                    height={{ base: "15px", md: "29px" }}
-                    width={{ base: "15px", md: "28px" }}
-                  />
-                </HStack>
-              ) : (
-                <Avatar
-                  fontSize={"46px"}
-                  src={`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`}
-                  onClick={(e) => router.replace("/dashboard/activities")}
-                  cursor={"pointer"}
+                <Image
+                  src="/headerpersonlogo.png"
+                  height={{ base: "15px", md: "29px" }}
+                  width={{ base: "15px", md: "28px" }}
                 />
-              )}
+              </HStack>
+            ) : (
+              <Avatar
+                fontSize={"46px"}
+                src={`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`}
+                onClick={(e) => router.replace("/dashboard/activities")}
+                cursor={"pointer"}
+              />
+            )}
 
-              {/* <Menu
+            {/* <Menu
                 isOpen={isOpen2}
                 onOpen={() => setIsOpen2(true)}
                 onClose={() => setIsOpen2(false)}
@@ -379,11 +429,18 @@ const MotionMenuList = chakra(motion(MenuList));
                   )}
                 </AnimatePresence>
               </Menu> */}
-            </HStack>
           </HStack>
-        </Box>
-      
-  
+        </HStack>
+        <MobileSideHeader
+          t={t}
+          menuList={menuList}
+          scrollToSection={scrollToSection}
+          isUserLogin={isUserLogin}
+          handleExit={handleExit}
+        />
+      </Box>
+    )
+  );
 };
 
 export default SideHeader;

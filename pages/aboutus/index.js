@@ -65,6 +65,7 @@ const Index = () => {
                 fontFamily="morabba"
               >
                 درباره پارسا
+                {/* {t("about_parsa")} */}
               </Text>
 
               <Text
