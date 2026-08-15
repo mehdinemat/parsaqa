@@ -24,6 +24,7 @@ import {
   Tooltip,
   useBreakpoint,
   useBreakpointValue,
+  useMediaQuery,
   useToast,
   VStack,
 } from "@chakra-ui/react";
@@ -165,6 +166,14 @@ const Header = ({
   const toast = useToast();
 
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
+
+  const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
+  
+    const [isBetween, setIsBetween] = useMediaQuery(
+    "(min-width: 950px) and (max-width: 1450px)"
+  );
+    const finalSlidesToShow = isBetween ? 3 : slidesToShow;
+  
 
   const { locale, asPath } = router;
 
@@ -407,8 +416,8 @@ const Header = ({
             <Link>
               <Image
                 src="./headerquestionlogo.png"
-                width={{ base: "16px", md: "29px" }}
-                height={{ base: "23px", md: "42px" }}
+                     width={finalSlidesToShow ==  3 ? '18px':{ base: "16px", md: "29px" }}
+                height={finalSlidesToShow ==3 ? '25px':{ base: "23px", md: "42px" }}
                 ml={{ base: "0px", md: "5px" }}
                 cursor={"pointer"}
               />
@@ -418,8 +427,8 @@ const Header = ({
             <Link>
               <Image
                 src="/headerparsalogo.png"
-                width={{ base: "56px", md: "100px" }}
-                height={{ base: "23px", md: "41px" }}
+                   width={finalSlidesToShow ==3 ? '70px':{ base: "56px", md: "100px" }}
+                height={finalSlidesToShow == 3 ? '30px':{ base: "23px", md: "41px" }}
                 cursor="pointer"
               />
             </Link>
@@ -473,7 +482,7 @@ const Header = ({
     transform="translateX(-50%)" display={currentSize == 'base' ? 'none':'flex'}>
           {
             menuList?.map((item)=>(
-              <Text color={'#FFFFFF'} fontFamily={'iransans'} fontWeight={'400'} fontSize={'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid white'}} onClick={() => scrollToSection(item?.en)}>{item?.title}</Text>
+              <Text color={'#FFFFFF'} fontFamily={'iransans'} whiteSpace={'nowrap'} fontWeight={'400'} fontSize={finalSlidesToShow == 3 ? '15px':'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid white'}} onClick={() => scrollToSection(item?.en)}>{t(item?.titleKey)}</Text>
             ))
           }
         </HStack>
@@ -996,146 +1005,9 @@ const Header = ({
             </HStack>
           </VStack>
           <SuggestedQuestions t={t} setValue={setValue} />
-          {/* <Box
-            display={{ base: "none", md: "flex" }}
-            flexDir={"column"}
-            w={{ base: "380px", md: "545px" }}
-            h={{ base: "101px", md: "127px" }}
-              sx={{
-    '&::-webkit-scrollbar': {
-      display: 'none',
-    },
-    msOverflowStyle: 'none',  // IE and Edge
-    scrollbarWidth: 'none',   // Firefox
-  }}
-            overflowY={'auto'}
-            borderRadius="13px"
-            position="relative"
-            bg="#FFFFFF12"
-            backdropFilter="blur(5px)"
-            padding={"15px"}
-          >
-            <Text
-              color={"#76FFFF"}
-              wordBreak="break-word"
-              align={"justify"}
-              mb={"5px"}
-              fontSize={{ base: "6px", md: "10px" }}
-              fontFamily={"doran"}
-            >
-              {hadith?.Masoum?.MasoumTitle}:
-            </Text>
-            <Text
-              color={"#76FFFF"}
-              wordBreak="break-word"
-              align={"justify"}
-              mb={"15px"}
-              fontWeight={"700"}
-              fontSize={{ base: "9px", md: "14px" }}
-              fontFamily={"doran"}
-            >
-              {hadith?.Texts?.[0]?.HadithSimpleText}
-            </Text>
-            <Text
-              color={"#76FFFF"}
-              wordBreak="break-word"
-              align={"justify"}
-              fontWeight={"400"}
-              fontSize={{ base: "7px", md: "12px" }}
-              fontFamily={"doran"}
-            >
-              {hadith?.Texts?.[1]?.HadithSimpleText}
-            </Text>
-          </Box> */}
-          {/* <HStack
-            as={Center}
-            justifyContent="center"
-            w="fit-content"
-            mt={"20px"}
-          >
-            {siteData?.map((item, index) => (
-              <React.Fragment key={index}>
-                <VStack
-                  position="relative"
-                  bgColor="#FFFFFF12"
-                  borderRadius={{ base: "9px", md: "13px" }}
-                  spacing={0}
-                  w={{ base: "88px", md: "132px" }}
-                  h={{ base: "48px", md: "65px" }}
-                  textAlign="center"
-                  display={item?.size != breakpoint ? "flex" : "none"}
-                  justifyContent="center"
-                  p="5px"
-                  backdropFilter="blur(4px)"
-                  overflow="hidden"
-                >
-                  <CountUp
-                    start={0}
-                    end={data?.[dataTranslate?.[item?.title]]}
-                    duration={2.75}
-                    decimals={0}
-                    onEnd={() => console.log("Ended! 👏")}
-                    onStart={() => console.log("Started! 💨")}
-                  >
-                    {({ countUpRef, start }) => {
-                      useEffect(() => {
-                        start();
-                      }, [start]);
-
-                      return (
-                        <Stack>
-                          <Text
-                            color="white"
-                            fontWeight="300"
-                            ref={countUpRef}
-                            fontSize={{ base: "14px", md: "20px" }}
-                          >
-                            {item?.number}
-                          </Text>
-                        </Stack>
-                      );
-                    }}
-                  </CountUp>
-                  <Text
-                    color="white"
-                    fontWeight="200"
-                    fontSize={{ base: "9px", md: "14px" }}
-                  >
-                    {t(item?.t_title)}
-                  </Text>
-                </VStack>
-
-              </React.Fragment>
-            ))}
-          </HStack> */}
+    
         </VStack>
-        {/* <Box
-          as={VStack}
-          alignItems="center"
-          role="group"
-          cursor="pointer"
-          position={"relative"}
-          mb={"30px"}
-          width={"100px"}
-          bottom={"0px"}
-          onClick={() => {
-            const el = document.querySelector(".questions");
-            if (el) {
-              el.scrollIntoView({ behavior: "smooth" });
-            }
-          }}
-        >
-          <Image
-            src="./navigate2.png"
-            transition="all 0.3s ease"
-            height="7px"
-            w={"2px"}
-            _groupHover={{ height: "40px" }}
-            position={"absolute"}
-            bottom={"12px"}
-          />
-          <Image src="./navigate.png" w={"36px"} />
-        </Box> */}
+       
       </VStack>
     </Box>
   );

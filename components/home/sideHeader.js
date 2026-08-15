@@ -1,4 +1,4 @@
-import { Avatar, Box, Button, chakra, HStack, Icon, IconButton, Image, Input, InputGroup, InputRightElement, Menu, MenuButton, MenuItem, MenuList, Stack, Text, useBreakpointValue } from "@chakra-ui/react";
+import { Avatar, Box, Button, chakra, HStack, Icon, IconButton, Image, Input, InputGroup, InputRightElement, Menu, MenuButton, MenuItem, MenuList, Stack, Text, useBreakpointValue, useMediaQuery } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
 import { CiSearch } from "react-icons/ci";
 import { AnimatePresence, motion } from "framer-motion";
@@ -37,6 +37,11 @@ const MotionMenuList = chakra(motion(MenuList));
 
 const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
 
+  const [isBetween, setIsBetween] = useMediaQuery(
+  "(min-width: 950px) and (max-width: 1450px)"
+);
+  const finalSlidesToShow = isBetween ? 3 : slidesToShow;
+
   const MotionBox1 = motion.div
 
    const { t } = useTranslation();
@@ -60,8 +65,7 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
         bg="#FFFFFF00" // 👈 semi-transparent background
         backdropFilter="blur(38.2px)" // 👈 blur effect
         p={2}
-        px={{ base: 0, mode: 4 }}
-      
+         px={slidesToShow == 1? '20px':"80px"}
       >
         <HStack
           // maxW="container.xl"
@@ -78,7 +82,7 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
           <HStack
             // maxW="container.xl"
             justifyContent={"space-between"}
-             px={slidesToShow == 1? '20px':"100px"}
+          
   backdropFilter="blur(7px)"
   bgColor="#FFFFFF00"
   height="100px"
@@ -89,16 +93,16 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
             <HStack>
               <Image
                 src="/headerparsalogo2.png"
-                width={{ base: "16px", md: "29px" }}
-                height={{ base: "23px", md: "42px" }}
+                width={finalSlidesToShow ==  3 ? '18px':{ base: "16px", md: "29px" }}
+                height={finalSlidesToShow ==3 ? '25px':{ base: "23px", md: "42px" }}
                 ml={"5px"}
                 onClick={(e) => router.push("/")}
                 cursor={"pointer"}
               />
               <Image
                 src="/headerlogo2.png"
-                width={{ base: "56px", md: "100px" }}
-                height={{ base: "23px", md: "41px" }}
+                width={finalSlidesToShow ==3 ? '70px':{ base: "56px", md: "100px" }}
+                height={finalSlidesToShow == 3 ? '30px':{ base: "23px", md: "41px" }}
                 onClick={(e) => router.push("/")}
                 cursor={"pointer"}
               />
@@ -151,7 +155,7 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
     transform="translateX(-50%)" display={slidesToShow == 1 ? 'none':'flex'}>
                       {
                         menuList?.map((item)=>(
-                          <Text color={'#3646B3'} fontFamily={'iransans'} fontWeight={'400'} fontSize={'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid #3646B3'}} onClick={() => scrollToSection(item?.en)}>{item?.title}</Text>
+                          <Text color={'#3646B3'} fontFamily={'iransans'} fontWeight={'400'} fontSize={finalSlidesToShow == 3 ? '10px':'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid #3646B3'}} onClick={() => scrollToSection(item?.en)}>{item?.title}</Text>
                         ))
                       }
                     </HStack>
@@ -171,10 +175,11 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
                 color={"#3646B3"}
                 fontFamily={"iransans"}
                 fontWeight={"400"}
-                fontSize={"20px"}
+                fontSize={finalSlidesToShow ==3 ? '15px':"20px"}
                 cursor={"pointer"}
                 _hover={{ borderBottom: "1px solid #3646B3" }}
                 onClick={() => scrollToSection(item?.en)}
+                whiteSpace={'nowrap'}
               >
                 {t(item?.titleKey)}
               </Text>
@@ -182,40 +187,7 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
           </HStack>
 
           <HStack>
-            {/* <Box
-              position="relative"
-              cursor="pointer"
-              borderRadius={{ base: "10px", md: "15px" }}
-              overflow="hidden"
-              role="group"
-              ml={"10px"}
-              h={{ base: "30px", md: "60px" }}
-              alignItems={"center"}
-              justifyContent={"center"}
-              onClick={(e) => router.push("/new_question")}
-            >
-              <Box
-                position="absolute"
-                top={0}
-                left={0}
-                width="0" // default: no background
-                height="100%"
-                bgColor="#EBEDF8"
-                transition="width 0.4s ease" // collapse smoothly on leave
-                _groupHover={{
-                  width: "100%", // appear instantly on hover
-                  transition: "none", // no animation on hover enter
-                }}
-                zIndex={0}
-              />
-              <Button
-                color={"#3646B3"}
-                borderRadius={"10px"}
-                h={{ base: "30px", md: "60px" }}
-              >
-                {t("ask_your_question")}
-              </Button>
-            </Box> */}
+        
             {!isUserLogin ? (
               <HStack
                 cursor="pointer"
@@ -247,7 +219,7 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
                 <Image
                   src="/headerpersonlogo.png"
                   height={{ base: "15px", md: "29px" }}
-                  width={{ base: "25px", md: "28px" }}
+                  width={{ base: "25px", md: "34px" }}
                 />
               </HStack>
             ) : (

@@ -1485,7 +1485,7 @@ const ThinkingStepper = ({
       borderRadius: "10px",
     },
   }}
-  height={isUserLogin ? "calc( 100vh - 320px )":"calc( 100vh - 170px )"}
+  height={true ? "calc( 100vh - 320px )":"calc( 100vh - 170px )"}
 >
   <Box dir="rtl">
  { chatHistory?.length == 0 &&<Center h={'100%'} as={VStack}>
@@ -1856,7 +1856,7 @@ const ThinkingStepper = ({
   </Box>
 
 </Box>
- {isUserLogin && (
+ {true && (
                       <VStack
                         mb={{ base: "4px", md: "0px" }}
                         gap={0}
@@ -1908,15 +1908,19 @@ const ThinkingStepper = ({
                           height={{ base: "57px", md: "89px" }}
                           textIndent="5px"
                           placeholder={
-                            isRecording ? t("listening") : "نوشتن متن..."
+                            isRecording ? t("listening") : t("writing_text")
                           }
                           color="black"
                           border="none" // removes the border completely
                           _placeholder={{ color: "#000000" }}
                           {...register("search")}
                           onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              handleAiResponse();
+                            if (e.key === "Enter" ) {
+                              if(isUserLogin){
+                                handleAiResponse();
+                              }else{
+                                router.replace('/login')
+                              }
                             }
                           }}
                         />
@@ -1933,7 +1937,7 @@ const ThinkingStepper = ({
                             paddingY={"3px"}
                             w={"100%"}
                           >
-                            <Tooltip
+                           { isUserLogin ? <Tooltip
                               label="پاسخ معنایی با استفاده از هوش مصنوعی"
                               bgColor={"#D9D9D9"}
                               color={"#333333"}
@@ -1961,7 +1965,7 @@ const ThinkingStepper = ({
                                 icon={<IoSend color="#3646B3" />}
                                 onClick={(e) => handleAiResponse()}
                               />
-                            </Tooltip>
+                            </Tooltip> : <Button bgColor={'#F9C96D'} color={'black'} borderRadius={'10px'} fontSize={'12px'} fontFamily={'iransans'} fontWeight={'600'} onClick={e=>router.replace("/login")}>{t("log_in_account")}</Button>}
                           </HStack>
                         </HStack>
                       </VStack>

@@ -27,6 +27,7 @@ import {
   Text,
   useBreakpointValue,
   useDisclosure,
+  useMediaQuery,
   VStack,
 } from "@chakra-ui/react";
 import "slick-carousel/slick/slick-theme.css";
@@ -94,7 +95,13 @@ export default function Home({ children }) {
 
   const router = useRouter();
   const { locale } = useRouter();
-  const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
+
+  const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
+  
+    const [isBetween, setIsBetween] = useMediaQuery(
+    "(min-width: 950px) and (max-width: 1450px)"
+  );
+    const finalSlidesToShow = isBetween ? 3 : slidesToShow;
 
   const { isOpen, onOpen, onClose } = useDisclosure()
 
@@ -256,7 +263,7 @@ const getKey = (pageIndex, previousPageData) => {
         w="100%"
         alignItems={"center"}
         justifyContent={"center"}
-        maxW={slidesToShow == 1 ?'95%' :"90%"}
+        maxW={slidesToShow == 1 ?'95%' :"98%"}
         mx="auto"
         p={{ base: "0px", md: "0px" }}
         className="questions"
@@ -278,22 +285,22 @@ const getKey = (pageIndex, previousPageData) => {
 
 <GridItem
   as={VStack}
-  alignItems="start"
+  alignItems="center"
   h="calc(100vh - 150px)"
   bgColor="#EBEDF8B2"
   borderRadius="30px"
   py="21px"
-  px="14px"
+  px={finalSlidesToShow ==3 ? '5px':"14px"}
   gap="10px"
   overflow="hidden"
   display={slidesToShow == 1 ? 'none':'flex'}
 >
-           <HStack w={'100%'} justifyContent={'space-between'} px={'10px'}>
+           <HStack w={'100%'} justifyContent={openSlide ?'space-between' :'center'} alignItems={'center'} px={'10px'}>
              <HStack display={!openSlide ? 'none' : "flex" }>
-                <Image src="/aistar.png" width={'20px'}/>
-                <Text color={'#3646B3'} fontSize={'16px'} fontWeight={'800'} fontFamily={'iransans'}>چت‌بات پارسا</Text>
+                <Image src="/aistar.png" width={finalSlidesToShow == 3 ? '13px':'20px'}/>
+                <Text color={'#3646B3'} fontSize={finalSlidesToShow == 3 ? '12px':'16px'} fontWeight={'800'} fontFamily={'iransans'} whiteSpace={'nowrap'}>{t("parsa_chatbot")}</Text>
             </HStack>
-            <Icon fontSize={'20px'} color={'#3646B380'} cursor={'pointer'} onClick={e=>{
+            <Icon fontSize={finalSlidesToShow ==3 ? '18px':'20px'} color={'#3646B380'} cursor={'pointer'} onClick={e=>{
               setOpenSlide(!openSlide)
             }}>
             <BsLayoutSidebarReverse/>
@@ -308,14 +315,15 @@ const getKey = (pageIndex, previousPageData) => {
       borderRadius={'20px'}
       minH={'40px'}
       onClick={e=>setChatHistory([])}
->گفتگوی جدید</Button> : <IconButton   boxShadow="0px 6.06px 11.36px 0px #0000001C" fontSize={'30px'} icon={<IoAddCircleOutline/>} bgColor={'#3646B3'} borderRadius={'50%'} minW={'40px'} minH={'40px'} onClick={e=>setChatHistory([])}/>}
+      fontSize={finalSlidesToShow ==3 ? '12px':'15px'}
+>{t("new_chat")}</Button> : <IconButton   boxShadow="0px 6.06px 11.36px 0px #0000001C" fontSize={'30px'} icon={<IoAddCircleOutline/>} bgColor={'#3646B3'} borderRadius={'50%'} minW={'40px'} minH={'40px'} onClick={e=>setChatHistory([])}/>}
         <HStack display={!isUserLogin ? 'none' : 'flex'} justifyContent={'start'} w={'100%'} pr={'10px'} mt={'10px'}>
             <Icon fontSize={'22px'} color={'#3646B3'}>
                 <GoHistory/>
             </Icon>
             <Text display={openSlide ? 'flex' : 'none'} color={'#3646B3'} fontWeight={'600'} fontSize={'12px'} fontFamily={'iransans'} lineHeight={'178%'}>تاریخچه گفتگو</Text>
         </HStack>
-      { openSlide ?  <Input display={!isUserLogin && 'none'} bgColor={'#5F636826'} placeholder="جستجو" borderRadius={'20px'} opacity={'.5'} minH={'40px'} onChange={e=>setHistorySearch(e.target.value)}/> : <IconButton pr={'10px'} fontSize={'25px'} color={'#000000'} icon={<IoSearch/>}/>}
+      { openSlide ?  <Input display={!isUserLogin && 'none'} bgColor={'#5F636826'} placeholder="جستجو" borderRadius={'20px'} opacity={'.5'} minH={'40px'} onChange={e=>setHistorySearch(e.target.value)}/> : <IconButton opacity={'.5'} fontSize={'25px'} color={'#000000'} icon={<IoSearch/>}/>}
 
       {
         dataHistory?.data?.chat_sessions?.map((item)=>(
@@ -341,10 +349,7 @@ const getKey = (pageIndex, previousPageData) => {
         ))
       }
 
-       { !isUserLogin && <VStack w={'100%'} h={'100%'} alignItems={'end'} justifyContent={'end'}>
-          { openSlide ?  <Button onClick={e=>router.push('/login')} justifyContent={'start'} leftIcon={<HiOutlineLogin fontSize={'25px'}/>} bgColor={'white'} border={'1px solid #3646B3'} color={'#3646B3'} borderRadius={'20px'} 
-           h={'40px'} w={'100%'} fontSize={'17px'} fontWeight={'500'} fontFamily={'iransans'}>ورود به پارسا</Button> : <IconButton color={'#3646B3'} onClick={e=>router.push('/login')} icon={<HiOutlineLogin fontSize={'25px'}/>}/>}
-        </VStack>}
+      
         </GridItem>
 
          <GridItem
@@ -397,9 +402,9 @@ const getKey = (pageIndex, previousPageData) => {
                         <Icon fontSize={'25px'} color={'#3646B3'}>
                         <IoMenu/>
                     </Icon>
-                     <Text fontSize={'16px'} fontWeight={'800'} fontFamily={'iransans'} lineHeight={'178%'} color={'#3646B3'}>نتایج جستجو</Text>
+                     <Text fontSize={'16px'} fontWeight={'800'} fontFamily={'iransans'} lineHeight={'178%'} color={'#3646B3'}>{t("search_results")}</Text>
                     </HStack>
-                    <Text fontSize={'14px'} fontWeight={'500'} fontFamily={'iransans'} color={'#C2C2C2'}>{questions?.length} پرسش و پاسخ</Text>
+                    <Text fontSize={'14px'} fontWeight={'500'} fontFamily={'iransans'} color={'#C2C2C2'}>{questions?.length} {t("faq")}</Text>
                    </HStack>
                     {questions?.map((item, index) => (
                       <QuestionCard
@@ -465,24 +470,6 @@ const getKey = (pageIndex, previousPageData) => {
        
         </Grid>
       </Box>
-
-<Drawer
-        isOpen={isOpen}
-        placement='right'
-        onClose={onClose}
-      >
-        <DrawerOverlay />
-        <DrawerContent>
-          <DrawerCloseButton />
-          <DrawerHeader>Create your account</DrawerHeader>
-
-          <DrawerBody>
-            <Input placeholder='Type here...' />
-          </DrawerBody>
-
-        </DrawerContent>
-      </Drawer>
-      
     </MainLayout>
   );
 }

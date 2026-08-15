@@ -4,6 +4,7 @@ import {
   Image,
   Text,
   useBreakpointValue,
+  useMediaQuery,
   VStack
 } from "@chakra-ui/react";
 import { useRouter } from "next/router";
@@ -23,22 +24,22 @@ const items = [
 ]
 
 const SliderProduct = ({ height, borderRadius, width = "auto", bgColor, title = '' }) => {
+  const [isBetween, setIsBetween] = useMediaQuery(
+  "(min-width: 950px) and (max-width: 1450px)"
+);
   const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
+  const finalSlidesToShow = isBetween ? 3 : slidesToShow;
 const [activeIndex, setActiveIndex] = useState(0);
  const sliderSettings = {
  dots: false,
   infinite: true,
   speed: 500,
-  slidesToShow: slidesToShow === 1 ? 2 : 1,
+  slidesToShow: finalSlidesToShow == 3 ? 2:slidesToShow === 1 ? 2 : slidesToShow === 2 ? 1: 3,
   slidesToScroll: 1,
-  centerMode: true,
-  centerPadding: slidesToShow === 1 ? "0px" : "550px",
  afterChange: (current) => {
-  console.log(current)
   const realIndex = current % items.length;
   setActiveIndex(realIndex);
 }
-
 };
 
   const router = useRouter();
@@ -97,11 +98,11 @@ return  <Box key={index} px="12px" w="100%" h="100%" mx={'0px'} >
         position="relative"
         bg="#4276fb7f"
         h={slidesToShow == 1 ? '329px':"235px"}
-        w={slidesToShow == 1 ?'223px' :'fit-content'}
+        w={finalSlidesToShow ==3?'100%' :slidesToShow == 1 ?'223px' :'100%'}
         borderRadius="28px"
         backdropFilter="blur(20px)"
-        transform={isActive ? "scale(0.8)" : "scale(0.8)"}
-        opacity={ slidesToShow === 1 ? 1:isActive ? 1 : 0.5}
+        transform={isActive ? "scale(0.9)" : "scale(0.9)"}
+        opacity={ slidesToShow === 1 ? 1:isActive ? 1 : 1}
         transition="all 0.4s ease"
         zIndex={isActive ? 2 : 1}
       // boxShadow={`
@@ -111,9 +112,9 @@ return  <Box key={index} px="12px" w="100%" h="100%" mx={'0px'} >
   //   inset 0px 120px 250px rgba(0,33,255,0.25)
   // `}
   >
-          <VStack alignItems={'end'} pr={slidesToShow == 1 ? '20px':'240px'} py={'40px'} justifyContent={'end'} h={'100%'}>
-            <Text color="white" fontFamily={'morabba'} fontSize={slidesToShow == 1 ? '20px':'41px'} fontWeight={'700'} textAlign={'end'}>ترجمه  هوشمند</Text>
-          <Text color="white" fontFamily={'iransans'} fontWeight={300} textAlign={'end'} fontSize={slidesToShow == 1  ? '12px':'23px'}>{item}</Text>
+          <VStack alignItems={'end'} pr={slidesToShow == 1 ? '20px':'240px'} py={'40px'} ml={'10px'} justifyContent={'end'} h={'100%'}>
+            <Text color="white" fontFamily={'morabba'} fontSize={slidesToShow == 1 ? '20px':finalSlidesToShow == 3 ? '30px':'35px'} fontWeight={'700'} textAlign={'end'}>ترجمه  هوشمند</Text>
+          <Text color="white" fontFamily={'iransans'} fontWeight={300} textAlign={'end'} fontSize={finalSlidesToShow ==3 ? '17px':slidesToShow == 1  ? '12px':'19px'}>{item}</Text>
           </VStack>
           <Image src="/h_1.png" position={'absolute'} right={'-10px'} top={slidesToShow == 1 ? '0px':'20px'} w={slidesToShow == 1 ? '179px':'180px'} transform={'rotate(10deg)'}/>
         </Box>

@@ -212,6 +212,10 @@
   "menu_profile": "Profile",
   "menu_admin_panel": "Admin Panel",
   "menu_logout": "Log Out",
-
-  "footer_copyright": "All rights of this website belong to the Institute of Artificial Intelligence and Islamic Civilization (Hemta)."
+"search_results": "Search Results",
+  "footer_copyright": "All rights of this website belong to the Institute of Artificial Intelligence and Islamic Civilization (Hemta).",
+  "faq": "Frequently Asked Questions",
+  "log_in_account":"Log in to Account",
+  "parsa_chatbot": "Parsa Chatbot",
+  "new_chat": "New Chat"
 }
