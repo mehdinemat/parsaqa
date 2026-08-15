@@ -1,0 +1,120 @@
+import { Box, Spinner, Text, VStack } from "@chakra-ui/react";
+import { useRouter } from "next/router";
+import useRecommendedQuestions from "@/hooks/useRecommendedQuestions";
+
+const SuggestedQuestions = ({ t, setValue }) => {
+  const { locale } = useRouter();
+  const isEn = locale === "en";
+  const { questions, isLoading, error } = useRecommendedQuestions();
+
+  return (
+    <VStack
+      align="stretch"
+      width={{ base: "calc(100% - 32px)", md: "874px" }}
+      height={{ base: "280px", md: "315px" }} // ← تغییر: موبایل هم ارتفاع ثابت
+      bgColor="#EBEDF8"
+      borderRadius={{ base: "9px", md: "20px" }}
+      px={{ base: "15px", md: "25px" }}
+      py={{ base: "10px", md: "15px" }}
+      boxShadow="0px 18px 40px 0px #00000025"
+      dir={isEn ? "ltr" : "rtl"}
+      zIndex={99}
+    >
+      <Text
+        color="#3646B3"
+        fontWeight="700"
+        fontSize={{ base: "12px", md: "18px" }}
+        mb={{ base: "3px", md: "5px" }}
+        textAlign="start"
+      >
+        {t("suggested_questions")}
+      </Text>
+
+      <Box
+        flex="1"
+        minH="0"
+        overflowY="auto"
+        sx={{
+          "&::-webkit-scrollbar": { width: "2px" },
+          "&::-webkit-scrollbar-thumb": {
+            background: "#3646B333",
+            borderRadius: "10px",
+          },
+          scrollbarWidth: "2px",
+        }}
+        dir={isEn ? "rtl" : "ltr"}
+        mx={"-10px"}
+      >
+        {isLoading ? (
+          <Box
+            height="100%"
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Spinner color="#3646B3" size="md" />
+          </Box>
+        ) : error ? (
+          <Box
+            height="100%"
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Text
+              color="#C53030"
+              fontSize={{ base: "12px", md: "14px" }}
+              textAlign="center"
+              px="15px"
+            >
+              {t("suggested_questions_error")}
+            </Text>
+          </Box>
+        ) : questions.length === 0 ? (
+          <Box
+            height="100%"
+            display="flex"
+            justifyContent="center"
+            alignItems="center"
+          >
+            <Text
+              color="#3646B3"
+              fontSize={{ base: "12px", md: "14px" }}
+              textAlign="center"
+              opacity={0.7}
+              px="15px"
+            >
+              {t("no_suggestions_available")}
+            </Text>
+          </Box>
+        ) : (
+          <Box>
+            {questions.map((q, index) => (
+              <Text
+                key={q.id}
+                cursor="pointer"
+                textAlign="start"
+                fontSize={{ base: "12px", md: "16px" }}
+                fontWeight="400"
+                color="#1A202C"
+                py={{ base: "10px", md: "14px" }}
+                borderBottom={
+                  index < questions.length - 1 ? "1px solid" : "none"
+                }
+                borderColor="#0000001A"
+                _hover={{ color: "#3646B3" }}
+                onClick={() => setValue("search", q.text)}
+                mx={{ base: "10px", md: "15px" }}
+                dir={isEn ? "ltr" : "rtl"}
+              >
+                {q.text}
+              </Text>
+            ))}
+          </Box>
+        )}
+      </Box>
+    </VStack>
+  );
+};
+
+export default SuggestedQuestions;

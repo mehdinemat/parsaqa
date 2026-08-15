@@ -42,6 +42,9 @@ import { useUser } from "@/context/UserContext";
 import NextLink from "next/link";
 import SliderProduct from "../product/slider";
 import HeaderSlider from "./headerSlider";
+import SuggestedQuestions from "./suggestedQuestion";
+
+import MobileHeader from "./mobileHeader";
 
 const siteData = [
   {
@@ -68,40 +71,13 @@ const siteData = [
 ];
 
 const menuList = [
-{title:'خانه' , en:"ai"},
-{title:'درباره پارسا'  , en:'aboutus'},
-{title:'ویژگی‌ها' , en:'features'},
-{title:'مراجع و منابع' , en:'resources'},
-{title:'سوالات متداول' , en:'questions'},
-{title:'راه‌های ارتباطی' , en:'contacts'}
-]
-
-const SuggestionList = {
-  rulings: [
-    "اگر کسی در نماز شک کند که رکعت سوم است یا چهارم، چه حکمی دارد؟",
-    "آیا روزه گرفتن برای فردی که مسافرت می‌رود واجب است یا باید افطار کند؟",
-    "شرایط صحیح بودن وضو چیست؟",
-    "اگر لباس نمازگزار نجس باشد ولی خبر نداشته باشد، حکم نماز چیست؟",
-  ],
-  beliefs: [
-    "اصول دین در مذهب شیعه کدام‌اند و چرا تقلید در آن‌ها جایز نیست؟",
-    "مفهوم امامت در اعتقاد شیعه چه جایگاهی دارد؟",
-    "چرا شیعیان به عصمت پیامبران و امامان معتقدند؟",
-    "تفاوت «عدل الهی» در اصول اعتقادی شیعه با برخی مکاتب دیگر اسلامی چیست؟",
-  ],
-  history: [
-    "مهم‌ترین وقایع دوران دعوت مخفیانه پیامبر اسلام چه بودند؟",
-    "پیمان عقبه اول و دوم چه نقشی در هجرت پیامبر به مدینه داشتند؟",
-    "چرا واقعه غدیر خم در تاریخ اسلام اهمیت ویژه‌ای دارد؟",
-    "صلح حدیبیه چه نتایجی برای گسترش اسلام داشت؟",
-  ],
-  family: [
-    "مهم‌ترین عوامل ایجاد تعارض بین زوجین چیست؟",
-    "چگونه می‌توان مهارت گفت‌وگوی سالم در خانواده را تقویت کرد؟",
-    "نقش همدلی در حل اختلافات خانوادگی چیست؟",
-    "مرزهای سالم (Boundaries) در روابط خانوادگی به چه معناست؟",
-  ],
-};
+  { titleKey: "menu_home", en: "ai" },
+  { titleKey: "menu_about", en: "aboutus" },
+  { titleKey: "menu_features", en: "features" },
+  { titleKey: "menu_resources", en: "resources" },
+  { titleKey: "menu_questions", en: "questions" },
+  { titleKey: "menu_contacts", en: "contacts" },
+];
 
 const dataTranslate = {
   سوال: "question_count",
@@ -174,7 +150,7 @@ const Header = ({
   setIsUserLogin,
   isUserLogin,
   setValue,
-  scrollToSection
+  scrollToSection,
 }) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
@@ -394,8 +370,10 @@ const Header = ({
       ),
     });
   };
+
   return (
     <Box
+      // dir={locale === "en" ? "ltr" : "rtl"}
       // marginTop={{ base: "60px", md: "100px" }}
       as={Stack}
       justifyContent={"center"}
@@ -412,8 +390,7 @@ const Header = ({
       bgRepeat="no-repeat"
       bgPosition="center"
       position={"relative"}
-       id="ai"
-
+      id="ai"
     >
     <HStack
   px={currentSize == 'base'? '20px':"100px"}
@@ -628,22 +605,22 @@ const Header = ({
                       )
                     }
                   >
-                    {isUserLogin ? "پروفایل" : "ورود/ثبت‌نام"}
+                    {isUserLogin ? t("menu_profile") : t("log_sub")}
                   </MenuItem>
-                    { isUserLogin && <MenuItem
-                    _hover={{ bgColor: "#3646B333" }}
-                    borderRadius="15px"
-                    bgColor="#3646B30D"
-                    my="5px"
-                    h="35px"
-                    onClick={() =>
-                      handleProfileLink(
-                       "/admin_dashboard/dashboard"
-                      )
-                    }
-                  >
-                    پنل مدیریت
-                  </MenuItem>}
+                  {isUserLogin && (
+                    <MenuItem
+                      _hover={{ bgColor: "#3646B333" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      onClick={() =>
+                        handleProfileLink("/admin_dashboard/dashboard")
+                      }
+                    >
+                      {t("menu_admin_panel")}
+                    </MenuItem>
+                  )}
                   <MenuItem
                     _hover={{ bgColor: "#3646B333" }}
                     borderRadius="15px"
@@ -651,16 +628,7 @@ const Header = ({
                     my="5px"
                     h="35px"
                   >
-                    منابع و مراجع
-                  </MenuItem>
-                  <MenuItem
-                    _hover={{ bgColor: "#3646B333" }}
-                    borderRadius="15px"
-                    bgColor="#3646B30D"
-                    my="5px"
-                    h="35px"
-                  >
-                    اخبار
+                    {t("sources_and_references")}
                   </MenuItem>
                   <MenuItem
                     _hover={{ bgColor: "#3646B333" }}
@@ -669,7 +637,7 @@ const Header = ({
                     my="5px"
                     h="35px"
                   >
-                    کاربران
+                    {t("news")}
                   </MenuItem>
                   <MenuItem
                     _hover={{ bgColor: "#3646B333" }}
@@ -678,7 +646,16 @@ const Header = ({
                     my="5px"
                     h="35px"
                   >
-                    پشتیبانی و راه ارتباطی
+                    {t("users")}
+                  </MenuItem>
+                  <MenuItem
+                    _hover={{ bgColor: "#3646B333" }}
+                    borderRadius="15px"
+                    bgColor="#3646B30D"
+                    my="5px"
+                    h="35px"
+                  >
+                    {t("support_and_communication")}
                   </MenuItem>
                   {isUserLogin && (
                     <MenuItem
@@ -689,7 +666,7 @@ const Header = ({
                       h="35px"
                       onClick={() => handleExit()}
                     >
-                      خروج از حساب کاربری
+                      {t("menu_logout")}
                     </MenuItem>
                   )}
                 </MotionMenuList>
@@ -698,6 +675,7 @@ const Header = ({
           </Menu>
         </HStack>
       </HStack>
+  
       <VStack
         height={"100vh"}
         as={Container}
@@ -705,29 +683,29 @@ const Header = ({
         w={"100%"}
         alignItems={"center"}
         justifyContent={"space-between"}
-        mt={{ base: "0px", md: "60px" }}
-       
+        mt={{ base: "90px", md: "60px" }}
       >
         <VStack
           w={"100%"}
           alignItems={"center"}
           justifyContent={"center"}
           height={"100%"}
-          mt={{ base: isMenuOpen ? "-260px" : "-80px", md: "-50px" }}
+          mt={{ base: "-80px", md: "-50px" }}
         >
           <Text
             fontFamily="morabba"
-            fontSize={{ base: "39px", md: "50px" }}
+            fontSize={{ base: "32px", md: "50px" }}
             color="white"
             textAlign="center"
             fontWeight="700"
+            mt={{ base: "30px" }}
             mb={{ base: "20px" }}
             sx={{
               "@media (min-width: 120em)": {
                 marginBottom: "40px",
               },
             }}
-            display={{ base: isMenuOpen ? "none" : "block", md: "block" }}
+            // display={{ base: isMenuOpen ? "none" : "block", md: "block" }}
             textShadow={`
     0px -5px 13.4px #FFFFFF9E,
     0px 5px 11px #0000007D,
@@ -740,18 +718,17 @@ const Header = ({
             {t("home_parsa_header_title")}
           </Text>
 
-          
-
           <VStack
-            mb={{ base: "20px", md: "45px" }}
+            mb={{ base: "12px", md: "16px" }}
             gap={0}
             alignItems={"center"}
             position="relative"
             borderRadius={{ base: "9px", md: "20px" }}
             p={{ base: "5px", md: "12px" }}
             bgColor={"#FFFFFF"}
-            height={{ base: "111px", md: "163px" }}
-            width={{ base: "380px", md: "874px" }}
+            minHeight={{ base: "111px", md: "163px" }}
+            height="auto"
+            width={{ base: "calc(100% - 32px)", md: "874px" }}
             boxShadow={`
         0px 18px 40px 0px #00000040,
         0px 73px 73px 0px #00000036,
@@ -761,7 +738,7 @@ const Header = ({
       `}
             sx={{
               "@media (min-width: 120em)": {
-                marginBottom: "80px",
+                // marginBottom: "80px",
               },
               backdropFilter: "blur(23.3px)",
               WebkitBackdropFilter: "blur(23.3px)",
@@ -787,17 +764,22 @@ const Header = ({
               ref={inputRef}
               fontSize={{ base: "14px", md: "20px" }}
               fontWeight={"500"}
-              width={{ base: "370px", md: "850px" }}
+              width="100%"
               bgColor="#EBEDF8"
               backdropFilter="blur(9px)"
               minHeight={{ base: "57px", md: "89px" }}
-              height={{ base: "57px", md: "89px" }}
               textIndent="5px"
               placeholder={
-                isRecording
-                  ? t("listening")
-                  : "در میان هزاران پرسش و پاسخ جستجو کنید..."
+                isRecording ? t("listening") : t("home_parsa_placeholder_input")
               }
+              _placeholder={
+                {
+                  // direction: locale === "en" ? "ltr" : "rtl",
+                  // textAlign: locale === "en" ? "left" : "right",
+                }
+              }
+              dir={locale === "en" ? "ltr" : "rtl"}
+              // textAlign={locale === "en" ? "left" : "right"}
               color="black"
               border="none"
               {...register("search")}
@@ -812,6 +794,8 @@ const Header = ({
               w={"100%"}
               justifyContent={"space-between"}
               alignItems={"center"}
+              flexWrap={{ base: "wrap", md: "nowrap" }}
+              rowGap={{ base: "6px", md: 0 }}
               mt={{ base: "3px", md: "5px" }}
             >
               <Flex align="center" gap="2">
@@ -822,11 +806,15 @@ const Header = ({
                     ) : (
                       <Icon
                         as={IoMic}
-                        fontSize={{ base: "16px", md: "25px" }}
+                        fontSize={{ base: "35px", md: "45px" }}
                         color="#3646B3"
                         cursor="pointer"
-                        mr="10px"
+                        mt={{ base: "5px" }}
                         onClick={handleMicClick}
+                        p={"5px"}
+                        transition={"all 0.3s ease"}
+                        borderRadius="15px"
+                        _hover={{ bg: "#3646B31A" }}
                       />
                     )
                   ) : (
@@ -898,181 +886,6 @@ const Header = ({
                     </HStack>
                   )}
                 </>
-
-                {!isRecording && (
-                  <Menu
-                    isOpen={isMenuOpen}
-                    onOpen={() => setIsMenuOpen(true)}
-                    onClose={() => setIsMenuOpen(false)}
-                  >
-                    {({ isOpen }) => (
-                      <>
-                        <MenuButton
-                          as={Button}
-                          rightIcon={
-                            <Box
-                              transition="transform 0.25s ease"
-                              transform={
-                                isOpen ? "rotate(180deg)" : "rotate(0deg)"
-                              }
-                              display="flex"
-                              alignItems="center"
-                              mr={"10px"}
-                            >
-                              <IoIosArrowDown fontSize={"20px"} />
-                            </Box>
-                          }
-                          mr="10px"
-                          bgColor="#EBEDF8"
-                          color="#3646B3"
-                          borderRadius="10px"
-                          h={{ base: "32px", md: "40px" }}
-                          fontSize={"12px"}
-                        >
-                          {t("suggested_questions")}
-                        </MenuButton>
-
-                        <Portal>
-                          <MenuList
-                            borderRadius="12px"
-                            zIndex={2000}
-                            width={{ base: "380px", md: "874px" }}
-                            bgColor="#EBEDF8"
-                            sx={{
-                              transform: `translate3d(${currentSize == "base" ? "20px" : currentSize == "md" ? "130px" : "65px"}, ${currentSize == "base" ? "0px" : "3px"}, 0) !important`,
-                            }}
-                          >
-                            <VStack
-                              align="stretch"
-                              px={{ base: "5px", md: "10px" }}
-                              py={{ base: "0px", md: "5px" }}
-                            >
-                              <HStack
-                                w="100%"
-                                gap={{ base: "5px", md: "12px" }}
-                              >
-                                <Button
-                                  h={{ base: "36px", md: "40px" }}
-                                  borderRadius="10px"
-                                  w="100%"
-                                  size="sm"
-                                  bgColor={
-                                    suggestion === "rulings"
-                                      ? "#3646B3"
-                                      : "#3646B31A"
-                                  }
-                                  color={
-                                    suggestion === "rulings"
-                                      ? "white"
-                                      : "#3646B3"
-                                  }
-                                  onClick={() => setSuggestion("rulings")}
-                                  fontSize={{ base: "12px", md: "12px" }}
-                                >
-                                  احکام
-                                </Button>
-
-                                <Button
-                                  h={{ base: "36px", md: "40px" }}
-                                  borderRadius="10px"
-                                  w="100%"
-                                  size="sm"
-                                  bgColor={
-                                    suggestion === "beliefs"
-                                      ? "#3646B3"
-                                      : "#3646B31A"
-                                  }
-                                  color={
-                                    suggestion === "beliefs"
-                                      ? "white"
-                                      : "#3646B3"
-                                  }
-                                  onClick={() => setSuggestion("beliefs")}
-                                  fontSize={{ base: "12px", md: "12px" }}
-                                >
-                                  اعتقادات
-                                </Button>
-
-                                <Button
-                                  h={{ base: "36px", md: "40px" }}
-                                  borderRadius="10px"
-                                  w="100%"
-                                  size="sm"
-                                  bgColor={
-                                    suggestion === "history"
-                                      ? "#3646B3"
-                                      : "#3646B31A"
-                                  }
-                                  color={
-                                    suggestion === "history"
-                                      ? "white"
-                                      : "#3646B3"
-                                  }
-                                  onClick={() => setSuggestion("history")}
-                                  fontSize={{ base: "12px", md: "12px" }}
-                                >
-                                  تاریخ و سیره
-                                </Button>
-
-                                <Button
-                                  h={{ base: "36px", md: "40px" }}
-                                  borderRadius="10px"
-                                  w="100%"
-                                  size="sm"
-                                  bgColor={
-                                    suggestion === "family"
-                                      ? "#3646B3"
-                                      : "#3646B31A"
-                                  }
-                                  color={
-                                    suggestion === "family"
-                                      ? "white"
-                                      : "#3646B3"
-                                  }
-                                  onClick={() => setSuggestion("family")}
-                                  fontSize={{ base: "12px", md: "12px" }}
-                                >
-                                  مشاوره و خانواده
-                                </Button>
-                              </HStack>
-
-                              <Box mt="15px" px="10px">
-                                {SuggestionList?.[suggestion]?.map(
-                                  (sug, index) => (
-                                    <VStack
-                                      key={sug}
-                                      w="100%"
-                                      alignItems="start"
-                                      cursor="pointer"
-                                      onClick={() => setValue("search", sug)}
-                                    >
-                                      <Text
-                                        fontWeight="400"
-                                        fontSize={{ base: "12px", md: "16px" }}
-                                      >
-                                        {sug}
-                                      </Text>
-
-                                      {index <
-                                        SuggestionList[suggestion].length -
-                                          1 && (
-                                        <Divider
-                                          my="8px"
-                                          borderColor="#000"
-                                          opacity="0.1"
-                                        />
-                                      )}
-                                    </VStack>
-                                  ),
-                                )}
-                              </Box>
-                            </VStack>
-                          </MenuList>
-                        </Portal>
-                      </>
-                    )}
-                  </Menu>
-                )}
               </Flex>
 
               <HStack
@@ -1097,10 +910,11 @@ const Header = ({
                   hasArrow
                 >
                   <Button
+                    dir={locale === "en" ? "ltr" : "rtl"}
                     bgColor={"#081438"}
-                    w={{ base: "80px", md: "179px" }}
-                    height={{ base: "32px", md: "40px" }}
-                    width={{ base: "150px" }}
+                    h={{ base: "32px", md: "40px" }}
+                    w={"fit-content"}
+                    px={{ base: "12px", md: "18px" }}
                     fontSize={{ base: "12px", md: "14px" }}
                     fontWeight={"700"}
                     color={"white"}
@@ -1142,6 +956,9 @@ const Header = ({
                           viewBox="0 0 18 18"
                           fill="none"
                           xmlns="http://www.w3.org/2000/svg"
+                          style={{
+                            transform: locale === "en" ? "scaleX(-1)" : "none",
+                          }}
                         >
                           <path
                             fill-rule="evenodd"
@@ -1157,6 +974,9 @@ const Header = ({
                           viewBox="0 0 9 9"
                           fill="none"
                           xmlns="http://www.w3.org/2000/svg"
+                          style={{
+                            transform: locale === "en" ? "scaleX(-1)" : "none",
+                          }}
                         >
                           <path
                             fill-rule="evenodd"
@@ -1175,8 +995,7 @@ const Header = ({
               </HStack>
             </HStack>
           </VStack>
-
-
+          <SuggestedQuestions t={t} setValue={setValue} />
           {/* <Box
             display={{ base: "none", md: "flex" }}
             flexDir={"column"}

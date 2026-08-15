@@ -1,5 +1,38 @@
 {
-  "home_parsa_header_title": "Parsa; Intelligent Religious Q&A Network",
+  "home_parsa_header_title": "Parsa; Intelligent Q&A Network",
+  "home_parsa_placeholder_input": "Search through thousands of questions and answers...",
+
+  "menu_home": "Home",
+  "menu_about": "About Parsa",
+  "menu_features": "Features",
+  "menu_resources": "References & Sources",
+  "menu_questions": "FAQ",
+  "menu_contacts": "Contact Us",
+
+  "about_parsa_title": "ََAbout Parsa",
+  "about_parsa_description": "In recent years, religious question-and-answer centers have used text similarity tools, but these methods have not provided sufficient accuracy or efficiency for analyzing new and complex questions. Most existing systems do not employ modern technologies such as deep neural networks and natural language processing, and they lack features such as spelling-error correction, question recommendation, and automatic tagging.\n Existing research has also been conducted primarily for the English language and is difficult to apply to Persian and Arabic. Parsa uses deep learning to identify similar questions and provide authoritative answers, helping save time for both users and answer centers. Users can search multiple religious question-and-answer databases simultaneously and benefit from features such as intelligent search for similar questions, tagging, summarization, and automatic classification. This system makes finding answers to religious questions simpler and faster.",
+  "read_more": "Read More",
+
+  "Parsa_features": "Features of Parsa",
+
+  "Parsa_AI": "Parsa AI",
+  "parsa_ai_feature_1": "Finding similar, related, and duplicate questions",
+  "parsa_ai_feature_2": "Search engine for questions from all Islamic Q&A databases",
+  "parsa_ai_feature_3": "Automatic question tagging",
+  "parsa_ai_feature_4": "Question recommendation systems",
+  "parsa_ai_feature_5": "Text simplification",
+  "parsa_ai_feature_6": "Spell checking in questions, answers, and search text",
+  "parsa_ai_feature_7": "Finding answers from raw Islamic book texts",
+  "parsa_ai_feature_8": "Data labeling and dataset generation system",
+
+  "sources_title": "References",
+
+  "FAQ_title": "Frequently Asked Questions",
+
+  "ask_for_free_title": "You Can Ask For Free Right Now!",
+
+  "Chat_with_Parsa": "Chat with Parsa",
+
   "about": "Hello",
   "header_products": "Products",
   "header_users": "Users",
@@ -12,6 +45,8 @@
   "just_search": "Search",
   "artificial_intelligence_answer": "AI Answer",
   "footer_parsa_info": "Parsa is a search engine for Islamic Q&A in multiple languages from reliable sources, aimed at increasing users’ knowledge and structured access to religious questions and answers.",
+  "footer_support_title": "Help & Support",
+  "footer_support_button": "Submit a Ticket",
   "parsa": "Parsa",
   "privacy_policy": "Privacy Policy",
   "terms_of_use": "Terms of Use",
@@ -162,5 +197,21 @@
   "write_title": "Write a title...",
   "select": "select",
   "continue_the_conversation": "Continue the conversation",
-  "ai_response": "AI Response"
+  "ai_response": "AI Response",
+
+  "suggested_q1": "If someone doubts during prayer whether they are in the third or fourth rak'ah, what is the ruling?",
+  "suggested_q2": "Is fasting obligatory for a traveler, or should they break their fast?",
+  "suggested_q3": "What are the conditions for wudu to be valid?",
+  "suggested_q4": "If the prayer-garment of a person is najis but they are unaware of it, what is the ruling of their prayer?",
+  "suggested_q5": "Is using alcohol-based perfume problematic for prayer?",
+
+  "suggested_questions_error": "Something went wrong while loading suggested questions. Please try again.",
+
+  "no_suggestions_available": "No suggestions available",
+
+  "menu_profile": "Profile",
+  "menu_admin_panel": "Admin Panel",
+  "menu_logout": "Log Out",
+
+  "footer_copyright": "All rights of this website belong to the Institute of Artificial Intelligence and Islamic Civilization (Hemta)."
 }

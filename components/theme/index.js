@@ -1,5 +1,9 @@
 // theme.ts or theme.js
-import { defineStyleConfig, extendTheme, withDefaultColorScheme } from "@chakra-ui/react";
+import {
+  defineStyleConfig,
+  extendTheme,
+  withDefaultColorScheme,
+} from "@chakra-ui/react";
 
 export const getTheme = (language) => {
   const isFa = language === "fa";
@@ -9,27 +13,29 @@ export const getTheme = (language) => {
       direction: isFa ? "rtl" : "rtl",
       styles: {
         global: {
-           "@font-face": [
-        {
-          fontFamily: "iransans",
-          src: "url('/fonts/iransans/IRANSansXFaNum-Light.otf') format('truetype')",
-          fontStyle: "normal",
-          fontWeight: 300,
-          fontDisplay: "swap",
-        },{
-          fontFamily: "iransans",
-          src: "url('/fonts/iransans/IRANSansXFaNum-Bold.otf') format('truetype')",
-          fontStyle: "normal",
-          fontWeight: 700,
-          fontDisplay: "swap",
-        },{
-          fontFamily: "iransans",
-          src: "url('/fonts/iransans/IRANSansXFaNum-DemiBold.otf') format('truetype')",
-          fontStyle: "normal",
-          fontWeight: 600,
-          fontDisplay: "swap",
-        },
-      ],
+          "@font-face": [
+            {
+              fontFamily: "iransans",
+              src: "url('/fonts/iransans/IRANSansXFaNum-Light.otf') format('truetype')",
+              fontStyle: "normal",
+              fontWeight: 300,
+              fontDisplay: "swap",
+            },
+            {
+              fontFamily: "iransans",
+              src: "url('/fonts/iransans/IRANSansXFaNum-Bold.otf') format('truetype')",
+              fontStyle: "normal",
+              fontWeight: 700,
+              fontDisplay: "swap",
+            },
+            {
+              fontFamily: "iransans",
+              src: "url('/fonts/iransans/IRANSansXFaNum-DemiBold.otf') format('truetype')",
+              fontStyle: "normal",
+              fontWeight: 600,
+              fontDisplay: "swap",
+            },
+          ],
           html: {
             fontSize: "14px",
           },
@@ -57,6 +63,6 @@ export const getTheme = (language) => {
         }),
       },
     },
-    withDefaultColorScheme({ colorScheme: "facebook" })
+    withDefaultColorScheme({ colorScheme: "facebook" }),
   );
 };

@@ -46,7 +46,7 @@ const Index = () => {
   const { t } = useTranslation();
 
   const { data: dataTag, isLoading: isLoadingTag } = useSWR(
-    `user/category/tag?name__icontains=${inputValue}`
+    `user/category/tag?name__icontains=${inputValue}`,
   );
 
   const { data: dataReferences, error: errorReferences } =
@@ -62,14 +62,14 @@ const Index = () => {
         scrollSnapAlign="start"
         as={Stack}
         mt={"30px"}
-        pb={'100px'}
+        pb={"100px"}
         w={"100%"}
         bgImage={"/referencebg.jpg"}
         bgSize="cover"
         bgRepeat="no-repeat"
         justifyContent={"center"}
         alignItems={"center"}
-      bgPosition="center"
+        bgPosition="center"
       >
         <VStack w={"100%"} pt={"170px"} maxW="container.xl">
           <Text
@@ -132,7 +132,7 @@ const Index = () => {
                   }))}
                   height={"133px"}
                   borderRadius={"5px"}
-                  title={"منابع"}
+                  title={t("sources_title")}
                 />
               )}
             </VStack>

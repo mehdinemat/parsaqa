@@ -1612,17 +1612,16 @@ const ThinkingStepper = ({
                           as="strong"
                           fontSize="17px"
                           fontWeight="700"
-                          textAlign="justify"
                           {...props}
                         />
                       ),
 
                       p: (props) => (
                         <Text
-                          fontSize="20px"
+                          fontSize="14px"
                           fontWeight="400"
+                          lineHeight={'180%'}
                           my={1}
-                          textAlign="justify"
                           {...props}
                         />
                       ),
