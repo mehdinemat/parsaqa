@@ -91,7 +91,7 @@ const [activeIndex, setActiveIndex] = useState(0);
     {items.map((item, index) => { 
         const isActive = index === activeIndex;
 
-return  <Box key={index} px="12px" w="100%" h="100%" >
+return  <Box key={index} px="12px" w="100%" h="100%" mx={'0px'} >
           <Box
     className="slider-item"
         position="relative"
@@ -100,7 +100,7 @@ return  <Box key={index} px="12px" w="100%" h="100%" >
         w={slidesToShow == 1 ?'223px' :'fit-content'}
         borderRadius="28px"
         backdropFilter="blur(20px)"
-        transform={isActive ? "scale(0.9)" : "scale(0.9)"}
+        transform={isActive ? "scale(0.8)" : "scale(0.8)"}
         opacity={ slidesToShow === 1 ? 1:isActive ? 1 : 0.5}
         transition="all 0.4s ease"
         zIndex={isActive ? 2 : 1}

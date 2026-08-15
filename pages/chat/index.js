@@ -382,6 +382,13 @@ const getKey = (pageIndex, previousPageData) => {
   overflowY="auto"
   overflowX="hidden"
   display={slidesToShow == 1 ? 'none':'flex'}
+         sx={{
+    '&::-webkit-scrollbar': {
+      display: 'none',
+    },
+    msOverflowStyle: 'none',  // IE and Edge
+    scrollbarWidth: 'none',   // Firefox
+  }}
 >
  <>
                   <VStack display={{ base: "none", md: "flex" }} mt={"20px"} px={'20px'} gap={'15px'}>

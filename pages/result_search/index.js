@@ -174,11 +174,6 @@ const Index = ({
       },
     },
   );
-
-  useEffect(()=>{
-    console.log(chatHistory , 'chatHistory')
-  }, [chatHistory])
-
   const { trigger: triggerSession } = useSWRMutation(
   isUserLogin && `user/chat/session`,
   postRequest,
@@ -1383,8 +1378,8 @@ const ThinkingStepper = ({
                    {  isUserLogin ? <HStack w={'calc( 100% - 20px )'} display={size == 'base' ? 'flex':'none'} justifyContent={'space-between'} position={'sticky'} mx={'10px'} pb={'10px'}>
          <IconButton fontSize={'25px'} icon={<IoAddCircleOutline/>} bgColor={'#3646B3'} color={'white'} borderRadius={'50%'} onClick={e=>setChatHistory([])}/>
        <HStack>
-         <IconButton fontSize={'25px'} icon={<IoSearch/>} color={'#000000'}/>
-        <IconButton fontSize={'25px'} color={'#3646B3'} icon={<GoHistory/>}/>
+         <IconButton fontSize={'25px'} icon={<IoSearch/>} color={'#000000'} opacity={'.5'}/>
+        <IconButton fontSize={'25px'} color={'#3646B3'} icon={<GoHistory/>} onClick={e=>setHistoryType(!historyType)}/>
        </HStack>
        </HStack> : 
        <HStack w={'calc( 100% - 20px )'} display={size == 'base' ? 'flex':'none'} justifyContent={'space-between'} position={'sticky'} mx={'10px'} pb={'10px'}>
@@ -1396,35 +1391,23 @@ const ThinkingStepper = ({
                      { historyType ? <VStack
                           alignItems={"start"}
                           justifyContent={"start"}
-                          h={"100%"}
+                          h={"calc( 100vh - 200px )"}
                           padding={"20px"}
+                          overflowY={'auto'}
                         >
-                          <Text
-                            fontWeight={"800"}
-                            fontSize={"7px"}
-                            lineHeight={"178%"}
-                          >
-                            تاریخچه گفتگو
-                          </Text>
+                     
                           {dataHistory?.data?.chat_sessions?.map((item) => (
                             <Tooltip label={item?.title}>
                               <Box
                                 as={Stack}
-                                w={{ base: "110px", md: "140px" }}
-                                h="28px"
+                                w={{ base: "100%", md: "140px" }}
+                                minH="60px"
                                 position="relative" // important for child positioning
-                                sx={{
-                                  backdropFilter: "blur(30.282px)",
-                                  boxShadow: "0px 6.06px 11.36px 0px #0000001C",
-                                }}
-                                bg={
-                                  chatSelected == item?.id
-                                    ? "#DFE3FF"
-                                    : "#FFFFFF"
-                                }
-                                _hover={{ bgColor: "#DFE3FF" }}
-                                borderRadius="6px"
-                                alignItems="center"
+                                _hover={{bgColor:'#FFFFFF'}}
+                                bgColor={chatSelected == item?.id  ? '#FFFFFF': 'none'}
+                                borderRadius="30px"
+                                boxShadow={chatSelected == item?.id ? "0px 23.87px 21.93px 0px #0000001A" : 'none'}
+                                alignItems="start"
                                 justifyContent="center"
                                 cursor="pointer"
                                 overflow="hidden" // prevents icon overflow animation
@@ -1446,15 +1429,15 @@ const ThinkingStepper = ({
                                 >
                                   <Text
                                     textAlign="center"
-                                    color="#3646B3"
-                                    fontSize="9px"
+                                    color="#000000"
+                                    fontSize="18px"
                                     transition="all 0.3s ease"
                                   >
                                     {item?.title
                                       ? `${item?.title?.slice(
                                           0,
-                                          showHistory ? 10 : 20,
-                                        )}...`
+                                          showHistory ? 10 : 1060,
+                                        )}`
                                       : "بدون نام"}
                                   </Text>
                                 </HStack>
@@ -1492,8 +1475,19 @@ const ThinkingStepper = ({
   ref={chatContainerRef}
   id="chat-container"
   overflowY="auto"
-  height={isUserLogin ? "calc( 100vh - 340px )":"calc( 100vh - 170px )"}
+      sx={{
+        direction:'ltr',
+    "&::-webkit-scrollbar": {
+      width: "4px",
+    },
+    "&::-webkit-scrollbar-thumb": {
+      background: "gray.400",
+      borderRadius: "10px",
+    },
+  }}
+  height={isUserLogin ? "calc( 100vh - 320px )":"calc( 100vh - 170px )"}
 >
+  <Box dir="rtl">
  { chatHistory?.length == 0 &&<Center h={'100%'} as={VStack}>
    <Image src="/noquestion.png" w={size == 'base' ? '150px':'250px'}/>
   <Text fontFamily={'iransans'} fontSize={size == 'base' ? '12px' :'16px'} fontWeight={'500'} color={'#3646B380'}>در میان هزاران پرسش و پاسخ جستجو کنید.</Text>
@@ -1859,6 +1853,8 @@ const ThinkingStepper = ({
       );
     })
   )}
+  </Box>
+
 </Box>
  {isUserLogin && (
                       <VStack
