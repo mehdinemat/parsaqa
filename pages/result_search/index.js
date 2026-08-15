@@ -1,6 +1,7 @@
 import {
   Box,
   Button,
+  Center,
   Collapse,
   Flex,
   Grid,
@@ -112,7 +113,7 @@ const Index = ({
   handleClickSemanticSearch,
   handleClickSearch,
   isUserLogin,
-  chatType,chatSelected , setChatSelected , chatSession , setChatSession , onOpen
+  chatType,chatSelected , setChatSelected , chatSession , setChatSession , onOpen , setChatHistory , chatHistory
 }) => {
   const { t } = useTranslation();
 
@@ -136,7 +137,6 @@ const Index = ({
   const [conditionStream, setConditionStream] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [continueQuestion, setContinueQuestion] = useState(false);
-  const [chatHistory, setChatHistory] = useState([]);
   const [chatDone, setChatDone] = useState(false);
   const [input, setInput] = useState("");
   const [showHistory, setShowHistory] = useState(false);
@@ -1333,9 +1333,7 @@ const ThinkingStepper = ({
       
         <Grid
           templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(1, 1fr)" }}
-          templateAreas={{
-            base: `"main" "right" "left" "slider"`,
-          }}
+         overflow={'hidden'}
           gap={"20px"}
           w={"100%"}
           
@@ -1496,6 +1494,10 @@ const ThinkingStepper = ({
   overflowY="auto"
   height={isUserLogin ? "calc( 100vh - 340px )":"calc( 100vh - 170px )"}
 >
+ { chatHistory?.length == 0 &&<Center h={'100%'} as={VStack}>
+   <Image src="/noquestion.png" w={size == 'base' ? '150px':'250px'}/>
+  <Text fontFamily={'iransans'} fontSize={size == 'base' ? '12px' :'16px'} fontWeight={'500'} color={'#3646B380'}>در میان هزاران پرسش و پاسخ جستجو کنید.</Text>
+ </Center>}
   {isLoadingSessionChat ? (
     // Your loading component
     <></>
@@ -1518,7 +1520,7 @@ const ThinkingStepper = ({
             chat.role === 2 ? "#DFE3FF" : "transparent"
           }
           mx={size == 'base' ? '5px':"15px"}
-          py={"15px"}
+          py={"12px"}
           borderRadius={"30px"}
           borderBottomRightRadius={
             chat.role === 2 ? "0px" : "20px"
@@ -1529,7 +1531,7 @@ const ThinkingStepper = ({
               ? "fit-content"
               : "100%"
           }
-          mb={"15px"}
+          mb={"0px"}
           justifyContent={"start"}
         >
           
@@ -1618,7 +1620,7 @@ const ThinkingStepper = ({
 
                       p: (props) => (
                         <Text
-                          fontSize="14px"
+                          fontSize={size == 'base' ? '14px':"18px"}
                           fontWeight="400"
                           lineHeight={'180%'}
                           my={1}
@@ -1826,7 +1828,7 @@ const ThinkingStepper = ({
                       </Stack>
 
                       {/* CONTINUE CONVERSATION */}
-                      {!continueQuestion &&
+                      {/* {!continueQuestion &&
                         !isUserLogin && (
                           <Button
                             bgColor={"#3646B3"}
@@ -1847,7 +1849,7 @@ const ThinkingStepper = ({
                           >
                             ادامه گفتگو
                           </Button>
-                        )}
+                        )} */}
                     </Flex>
                   )}
               </Box>
@@ -1860,7 +1862,7 @@ const ThinkingStepper = ({
 </Box>
  {isUserLogin && (
                       <VStack
-                        mb={{ base: "80px", md: "0px" }}
+                        mb={{ base: "4px", md: "0px" }}
                         gap={0}
                         alignItems={"center"}
                         position="relative"
@@ -1868,7 +1870,7 @@ const ThinkingStepper = ({
                         p={{ base: "5px", md: "12px" }}
                         bgColor={"#FFFFFF"}
                         height={{ base: "111px", md: "163px" }}
-                        width={{ base: "100%", md: "100%" }}
+                        width={{ base: "98%", md: "100%" }}
                         boxShadow="
         0px 4px 9px 0px #0000000D,
         0px 16px 16px 0px #0000000A,

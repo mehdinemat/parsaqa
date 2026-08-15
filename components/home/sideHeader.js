@@ -61,10 +61,7 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
         backdropFilter="blur(38.2px)" // 👈 blur effect
         p={2}
         px={{ base: 0, mode: 4 }}
-        sx={{
-          backdropFilter: "blur(20px)",
-          boxShadow: "0px 55px 200px 0px #0000000D",
-        }}
+      
       >
         <HStack
           // maxW="container.xl"
@@ -185,7 +182,7 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
           </HStack>
 
           <HStack>
-            <Box
+            {/* <Box
               position="relative"
               cursor="pointer"
               borderRadius={{ base: "10px", md: "15px" }}
@@ -218,53 +215,7 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
               >
                 {t("ask_your_question")}
               </Button>
-            </Box>
-            {/* <Box height="60px" display="flex" alignItems="center" ml={"0px"}>
-                {!showInput ? (
-                  <Icon
-                    as={CiSearch}
-                    color={"#3646B3"}
-                    fontSize={{ base: "20px", md: "29px" }}
-                    style={{ marginLeft: "20px", cursor: "pointer" }}
-                    onClick={() => setShowInput(true)}
-                  />
-                ) : (
-                  <InputGroup
-                    width={{ base: "180px", md: "490px" }}
-                    height={{ base: "30px", md: "60px" }}
-                    ref={inputRef}
-                  >
-                    <Input
-                      border="1px"
-                      borderColor="#3647b381"
-                      width={{ base: "180px", md: "490px" }}
-                      height={{ base: "30px", md: "60px" }}
-                      placeholder="جستجو..."
-                      bg="white"
-                      borderRadius="10px"
-                      {...registerSearch("search")}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          handleClickSearch();
-                        }
-                      }}
-                      _focus={{ borderColor: "blue.400" }}
-                    />
-                    <InputRightElement
-                      height={{ base: "30px", md: "60px" }}
-                      ml={{ base: "0px", md: "16px" }}
-                    >
-                      <Icon
-                        as={CiSearch}
-                        cursor="pointer"
-                        onClick={handleClickSearch}
-                        fontSize={{ base: "20px", md: "30px" }}
-                        color="#3646B3"
-                      />
-                    </InputRightElement>
-                  </InputGroup>
-                )}
-              </Box> */}
+            </Box> */}
             {!isUserLogin ? (
               <HStack
                 cursor="pointer"
@@ -296,7 +247,7 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
                 <Image
                   src="/headerpersonlogo.png"
                   height={{ base: "15px", md: "29px" }}
-                  width={{ base: "15px", md: "28px" }}
+                  width={{ base: "25px", md: "28px" }}
                 />
               </HStack>
             ) : (
@@ -432,13 +383,6 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
               </Menu>
           </HStack>
         </HStack>
-        {/* <MobileSideHeader
-          t={t}
-          menuList={menuList}
-          scrollToSection={scrollToSection}
-          isUserLogin={isUserLogin}
-          handleExit={handleExit}
-        /> */}
       </Box>
     )
   );

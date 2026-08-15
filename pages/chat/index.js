@@ -71,6 +71,8 @@ export default function Home({ children }) {
 
   const [chatSelected , setChatSelected ] = useState('')
   const [chatSession , setChatSession ] = useState('')
+    const [chatHistory, setChatHistory] = useState([]);
+
 
   const [showMore, setShowMore] = useState(false);
 
@@ -254,7 +256,7 @@ const getKey = (pageIndex, previousPageData) => {
         w="100%"
         alignItems={"center"}
         justifyContent={"center"}
-        maxW="90%"
+        maxW={slidesToShow == 1 ?'95%' :"90%"}
         mx="auto"
         p={{ base: "0px", md: "0px" }}
         className="questions"
@@ -305,7 +307,8 @@ const getKey = (pageIndex, previousPageData) => {
       w={'100%'}
       borderRadius={'20px'}
       minH={'40px'}
->گفتگوی جدید</Button> : <IconButton   boxShadow="0px 6.06px 11.36px 0px #0000001C" fontSize={'30px'} icon={<IoAddCircleOutline/>} bgColor={'#3646B3'} borderRadius={'50%'} minW={'40px'} minH={'40px'}/>}
+      onClick={e=>setChatHistory([])}
+>گفتگوی جدید</Button> : <IconButton   boxShadow="0px 6.06px 11.36px 0px #0000001C" fontSize={'30px'} icon={<IoAddCircleOutline/>} bgColor={'#3646B3'} borderRadius={'50%'} minW={'40px'} minH={'40px'} onClick={e=>setChatHistory([])}/>}
         <HStack display={!isUserLogin ? 'none' : 'flex'} justifyContent={'start'} w={'100%'} pr={'10px'} mt={'10px'}>
             <Icon fontSize={'22px'} color={'#3646B3'}>
                 <GoHistory/>
@@ -367,6 +370,8 @@ const getKey = (pageIndex, previousPageData) => {
                  setChatSession={setChatSession}
                  chatSession={chatSession}
                  onOpen={onOpen}
+                 chatHistory={chatHistory}
+                 setChatHistory={setChatHistory}
               />
           </GridItem>
 
@@ -376,6 +381,7 @@ const getKey = (pageIndex, previousPageData) => {
   h="calc(100vh - 150px)"
   overflowY="auto"
   overflowX="hidden"
+  display={slidesToShow == 1 ? 'none':'flex'}
 >
  <>
                   <VStack display={{ base: "none", md: "flex" }} mt={"20px"} px={'20px'} gap={'15px'}>
