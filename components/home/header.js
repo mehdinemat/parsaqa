@@ -479,10 +479,10 @@ const Header = ({
 
         <HStack gap={'40px'}  position="absolute"
     left="50%"
-    transform="translateX(-50%)" display={currentSize == 'base' ? 'none':'flex'}>
+    transform="translateX(-50%)" display={currentSize == 'base' ? 'none':'flex'} dir={locale == 'en' ? 'ltr' :'rtl'}> 
           {
             menuList?.map((item)=>(
-              <Text color={'#FFFFFF'} fontFamily={'iransans'} whiteSpace={'nowrap'} fontWeight={'400'} fontSize={finalSlidesToShow == 3 ? '15px':'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid white'}} onClick={() => scrollToSection(item?.en)}>{t(item?.titleKey)}</Text>
+              <Text color={'#FFFFFF'}  fontFamily={'iransans'} whiteSpace={'nowrap'} fontWeight={'400'} fontSize={finalSlidesToShow == 3 ? '15px':'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid white'}} onClick={() => scrollToSection(item?.en)}>{t(item?.titleKey)}</Text>
             ))
           }
         </HStack>

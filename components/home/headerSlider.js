@@ -16,11 +16,10 @@ import "slick-carousel/slick/slick.css";
 
 
 const items = [
-  ' و چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی .',
-  ' و چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی .',
-  ' و چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی .',
-  ' و چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی .',
-  ' و چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است، و برای شرایط فعلی .',
+  {title:'ترجمه  هوشمند' , description:"استفاده از مدل‌های پیشرفته و سیستم ترجمه دقیق، روان و متناسب با سیاق‌های دینی." , image:'/h_1.png'},
+  {title:"جامعی از منابع متنوع" , description:'در پارسا، پرسش و پاسخ‌های دینی از منابع مختلف و متخصصان دینی متنوع، گردآوری و یکپارچه شده تا جامعیت موضوعات و معارف دینی پوشش داده شود.', image:"/features_slider2.png"} ,
+    {title:"جستجوی معنایی" , description:'پارسا به‌جای تطبیق کلمات، مفهوم واقعی پرسش شما را درک کرده و نتایج مرتبط‌تری ارائه می‌دهد.', image:"/features_slider3.png"} 
+
 ]
 
 const SliderProduct = ({ height, borderRadius, width = "auto", bgColor, title = '' }) => {
@@ -105,6 +104,7 @@ return  <Box key={index} px="12px" w="100%" h="100%" mx={'0px'} >
         opacity={ slidesToShow === 1 ? 1:isActive ? 1 : 1}
         transition="all 0.4s ease"
         zIndex={isActive ? 2 : 1}
+  
       // boxShadow={`
   //   0px 55.67px 165.36px 0px rgba(0,33,255,0.4),
   //   0px 35.05px 58.97px 0px rgba(0,33,255,0.25),
@@ -112,11 +112,11 @@ return  <Box key={index} px="12px" w="100%" h="100%" mx={'0px'} >
   //   inset 0px 120px 250px rgba(0,33,255,0.25)
   // `}
   >
-          <VStack alignItems={'end'} pr={slidesToShow == 1 ? '20px':'240px'} py={'40px'} ml={'10px'} justifyContent={'end'} h={'100%'}>
-            <Text color="white" fontFamily={'morabba'} fontSize={slidesToShow == 1 ? '20px':finalSlidesToShow == 3 ? '30px':'35px'} fontWeight={'700'} textAlign={'end'}>ترجمه  هوشمند</Text>
-          <Text color="white" fontFamily={'iransans'} fontWeight={300} textAlign={'end'} fontSize={finalSlidesToShow ==3 ? '17px':slidesToShow == 1  ? '12px':'19px'}>{item}</Text>
+          <VStack alignItems={'end'} pr={slidesToShow == 1 ? '20px':'240px'} py={'40px'} ml={'10px'}  h={'100%'}  justifyContent={'start'}>
+            <Text color="white" fontFamily={'morabba'} fontSize={slidesToShow == 1 ? '20px':finalSlidesToShow == 3 ? '30px':'35px'} fontWeight={'700'} textAlign={'end'}>{item?.title}</Text>
+          <Text color="white" fontFamily={'iransans'} fontWeight={300} textAlign={'end'} fontSize={finalSlidesToShow ==3 ? '17px':slidesToShow == 1  ? '12px':'19px'}>{item?.description}</Text>
           </VStack>
-          <Image src="/h_1.png" position={'absolute'} right={'-10px'} top={slidesToShow == 1 ? '0px':'20px'} w={slidesToShow == 1 ? '179px':'180px'} transform={'rotate(10deg)'}/>
+          <Image src={item?.image} position={'absolute'} right={'-10px'} top={slidesToShow == 1 ? '0px':'20px'} w={slidesToShow == 1 ? '179px':'160px'} />
         </Box>
       </Box>
 }
