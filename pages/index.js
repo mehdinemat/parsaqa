@@ -85,11 +85,11 @@ const parsaAiList = [
 ];
 
 const dropList = [
-  { title: "", description: "" },
-  { title: "", description: "" },
-  { title: "", description: "" },
-  { title: "", description: "" },
-  { title: "", description: "" },
+  { title: "faq_question_title_1", description: "faq_question_description_1" },
+  { title: "faq_question_title_2", description: "faq_question_description_2" },
+  { title: "faq_question_title_3", description: "faq_question_description_3" },
+  { title: "faq_question_title_4", description: "faq_question_description_4" },
+  { title: "faq_question_title_5", description: "faq_question_description_5" },
 ];
 
 export default function Home({ children }) {
@@ -132,29 +132,6 @@ export default function Home({ children }) {
     watch: watchSearch,
     reset: resetSearch,
   } = useForm();
-
-  const ArrowIcon = () => (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 14 14"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      style={{ transform: locale === "en" ? "scaleX(-1)" : "none" }}
-    >
-      <path
-        d="M1.07567 7.73095C0.977181 7.73088 0.879667 7.71142 0.788697 7.67366C0.697728 7.63591 0.615086 7.58061 0.545489 7.51092C0.475891 7.44123 0.420701 7.35852 0.383071 7.2675C0.345441 7.17648 0.326106 7.07894 0.326172 6.98045C0.326238 6.88195 0.345702 6.78444 0.383454 6.69347C0.421205 6.6025 0.476505 6.51986 0.546196 6.45026C0.615886 6.38066 0.698602 6.32547 0.789621 6.28784C0.880641 6.25021 0.978181 6.23088 1.07667 6.23095L1.07567 7.73095ZM2.20617 6.98145L2.20617 7.73145L2.20567 7.73145L2.20617 6.98145ZM7.22467 6.23145C7.42358 6.23145 7.61435 6.31046 7.755 6.45112C7.89565 6.59177 7.97467 6.78253 7.97467 6.98144C7.97467 7.18036 7.89565 7.37112 7.755 7.51178C7.61435 7.65243 7.42358 7.73145 7.22467 7.73145L7.22467 6.23145ZM7.23392 7.73145C7.03501 7.73145 6.84424 7.65243 6.70359 7.51178C6.56294 7.37112 6.48392 7.18036 6.48392 6.98145C6.48392 6.78253 6.56294 6.59177 6.70359 6.45112C6.84424 6.31046 7.03501 6.23145 7.23392 6.23145L7.23392 7.73145ZM12.6507 6.23144C12.8496 6.23144 13.0403 6.31046 13.181 6.45112C13.3217 6.59177 13.4007 6.78253 13.4007 6.98144C13.4007 7.18036 13.3217 7.37112 13.181 7.51178C13.0403 7.65243 12.8496 7.73144 12.6507 7.73144L12.6507 6.23144ZM1.07667 6.23095L1.09542 6.23095L1.09467 7.73095L1.07567 7.73095L1.07667 6.23095ZM1.09542 6.23095L1.31792 6.23095L1.31667 7.73095L1.09467 7.73095L1.09542 6.23095ZM1.31792 6.23095L1.53992 6.23095L1.53892 7.73095L1.31667 7.73095L1.31792 6.23095ZM1.53992 6.23095L1.76242 6.2312L1.76117 7.7312L1.53892 7.73095L1.53992 6.23095ZM1.76242 6.2312L1.98442 6.23145L1.98342 7.73145L1.76117 7.7312L1.76242 6.2312ZM1.98442 6.23145L2.20667 6.23145L2.20567 7.73145L1.98342 7.73145L1.98442 6.23145ZM2.20617 6.23145L7.22467 6.23145L7.22467 7.73145L2.20617 7.73145L2.20617 6.23145ZM7.23392 6.23145L12.6507 6.23144L12.6507 7.73144L7.23392 7.73145L7.23392 6.23145Z"
-        fill="#3646B3"
-      />
-      <path
-        d="M6.42847 13.1945L1.13447 7.90021C1.01258 7.77833 0.915888 7.63363 0.84992 7.47439C0.783953 7.31514 0.75 7.14445 0.75 6.97208C0.75 6.79971 0.783953 6.62903 0.84992 6.46978C0.915888 6.31053 1.01258 6.16584 1.13447 6.04396L6.42872 0.749958"
-        stroke="#3646B3"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-  );
 
   const getKey = (pageIndex, previousPageData) => {
     // stop if no more data
@@ -316,104 +293,198 @@ export default function Home({ children }) {
           gap={"0px"}
           w={"100%"}
         >
-           <GridItem
-  colSpan={{ md: 4 }}
-  position="relative"
-  overflow="hidden"
-  bgColor="#F2F2F2"
-  backdropFilter="blur(20px)"
-  height="880px"
-  display="flex"
-  flexDir={slidesToShow == 1 ? 'column':'row'}
-  alignItems="center"
-  justifyContent="center"
-  id="aboutus"
-   backgroundImage= "url('/bg3.jpg')"
-     bgSize="cover" // 👈 this makes it cover the container
-      bgRepeat="no-repeat"
-      bgPosition="center"
->
-  <Image src="/aboutus.png" w={slidesToShow == 1 ? '391px':'610px'} h={slidesToShow == 1  ? '391px':'610px'}/>
- <VStack w={slidesToShow == 1 ? '100%':'580px'} px={slidesToShow == 1 ? '30px':'0px'} alignItems={'start'} h={'400px'} gap={'20px'}>
-   <Text color={'#3646B3'} fontSize={slidesToShow == 1 ? '25px': '33px'} fontFamily={'morabba'} fontWeight={'800'}>{t("about_parsa_title")}</Text>
-  <Text fontSize={slidesToShow == 1 ? '12px': '16px'} lineHeight={'180%'} align={'justify'}> {t("about_parsa_description")}</Text>
-<Button leftIcon={<IoArrowBack/>} color={'#3646B3'} bgColor={'#F9C96D4D'} minH={slidesToShow == 1 ? '25px':'40px'} w={slidesToShow == 1 ? '114px':'178px'} borderRadius={'20px'} boxShadow="0px 19px 24.1px 0px #0000001A"
- border={'1px solid #f6efe34d'} fontSize={slidesToShow == 1 ? '10px':'16px'} fontFamily={'iransans'} fontWeight={'700'} >ادامه مطلب</Button>
- </VStack>
-</GridItem>
-
-<GridItem
-  colSpan={{ md: 4 }}
-  position="relative"
-  overflow="hidden"
-  minH="486px"
-  display="flex"
-  flexDir={'column'}
-  gap={'30px'}
-  alignItems="center"
-  justifyContent="start"
-  pt={'50px'}
-  id="features"
-  backgroundImage= "url('/bg2.jpg')"
-  bgSize="cover" // 👈 this makes it cover the container
-      bgRepeat="no-repeat"
-      bgPosition="center"
->   
-              <Text fontSize={slidesToShow == 1 ?'25px':'33px'} fontFamily={'morabba'} fontWeight={'800'} color={'#FFFFFF'}>ویژگی‌های پارسا</Text>
-           <HeaderSlider t={t}/>
-
-</GridItem>
-
-<GridItem
-  colSpan={{ md: 4 }}
-  position="relative"
-  overflow="hidden"
-  bgColor="#F2F2F2"
-  backdropFilter="blur(20px)"
-  minH="704px"
-  display="flex"
-  flexDir={'column'}
-  gap={'30px'}
-  alignItems="center"
-  justifyContent="center"
-  padding={slidesToShow == 1 ? '30px':'0px' }
->   
-<Box as={VStack} maxW="container.xl" gap={'20px'}>
-
-           <HStack position={'relative'}>
-            <Image src="/aistarb.png" color={'black'} position={'absolute'} right={'-45px'} top={'-10px'}/>
-            <Image src="/aistarb.png" color={'black'} w={'20px'} position={'absolute'} right={'-25px'} top={'15px'}/>
-             <Text fontSize={slidesToShow == 1 ?'25px':'33px'}  fontFamily={'morabba'} fontWeight={'800'} color={'#3646B3'}>هوش مصنوعی پارسا</Text>
-           </HStack>
-            <Grid templateColumns={{base:'repeat(2, 1fr)' , md:'repeat(4, 1fr)'}} gap={6} w={'100%'} 
+          <GridItem
+            colSpan={{ md: 4 }}
+            position="relative"
+            overflow="hidden"
+            bgColor="#F2F2F2"
+            backdropFilter="blur(20px)"
+            height="880px"
+            display="flex"
+            flexDir={slidesToShow == 1 ? "column" : "row"}
+            alignItems="center"
+            justifyContent="center"
+            id="aboutus"
+            backgroundImage="url('/bg3.jpg')"
+            bgSize="cover" // 👈 this makes it cover the container
+            bgRepeat="no-repeat"
+            bgPosition="center"
+          >
+            <Image
+              src="/aboutus.png"
+              w={slidesToShow == 1 ? "391px" : "610px"}
+              h={slidesToShow == 1 ? "391px" : "610px"}
+            />
+            <VStack
+              w={slidesToShow == 1 ? "100%" : "580px"}
+              px={slidesToShow == 1 ? "30px" : "0px"}
+              alignItems={"start"}
+              h={"400px"}
+              gap={"20px"}
+              dir={locale === "en" ? "ltr" : "rtl"}
             >
-              {
-                parsaAiList?.map((item)=>(
-              <GridItem as={VStack} alignItems={'center'} justifyContent={'center'} w={'100%'} h={'216px'} bgColor={item?.color} borderRadius={'30px'} p={'16px'} boxShadow="0px 32px 75.9px 0px #00000026"
->
-                <Image src={item?.icon} w={'110px'} h={'110px'}/>
-                <Text fontFamily={'iransans'} fontWeight={500} fontSize={'16px'} lineHeight={'150%'} textAlign={'center'}>{item?.title}</Text>
-              </GridItem>
-                ))
-              }
-               
-            </Grid>
-</Box>
+              <Text
+                color={"#3646B3"}
+                fontSize={slidesToShow == 1 ? "25px" : "33px"}
+                fontFamily={"morabba"}
+                fontWeight={"800"}
+              >
+                {t("about_parsa_title")}
+              </Text>
+              <Text
+                fontSize={slidesToShow == 1 ? "12px" : "16px"}
+                lineHeight={"180%"}
+                align={"justify"}
+              >
+                {" "}
+                {t("about_parsa_description")}
+              </Text>
+              <Button
+                leftIcon={<IoArrowBack />}
+                color={"#3646B3"}
+                bgColor={"#F9C96D4D"}
+                minH={slidesToShow == 1 ? "25px" : "40px"}
+                w={slidesToShow == 1 ? "114px" : "178px"}
+                borderRadius={"20px"}
+                boxShadow="0px 19px 24.1px 0px #0000001A"
+                border={"1px solid #f6efe34d"}
+                fontSize={slidesToShow == 1 ? "10px" : "16px"}
+                fontFamily={"iransans"}
+                fontWeight={"700"}
+              >
+                {t("read_more")}
+              </Button>
+            </VStack>
+          </GridItem>
 
-</GridItem>
+          <GridItem
+            colSpan={{ md: 4 }}
+            position="relative"
+            overflow="hidden"
+            minH="486px"
+            display="flex"
+            flexDir={"column"}
+            gap={"30px"}
+            alignItems="center"
+            justifyContent="start"
+            pt={"50px"}
+            id="features"
+            backgroundImage="url('/bg2.jpg')"
+            bgSize="cover" // 👈 this makes it cover the container
+            bgRepeat="no-repeat"
+            bgPosition="center"
+          >
+            <Text
+              fontSize={slidesToShow == 1 ? "25px" : "33px"}
+              fontFamily={"morabba"}
+              fontWeight={"800"}
+              color={"#FFFFFF"}
+            >
+              {t("Parsa_features")}
+            </Text>
+            <HeaderSlider t={t} />
+          </GridItem>
 
-   <GridItem
+          <GridItem
+            colSpan={{ md: 4 }}
+            position="relative"
+            overflow="hidden"
+            bgColor="#F2F2F2"
+            backdropFilter="blur(20px)"
+            minH="704px"
+            display="flex"
+            flexDir={"column"}
+            gap={"30px"}
+            alignItems="stretch"
+            justifyContent="center"
+            padding={slidesToShow == 1 ? "30px" : "0px"}
+          >
+            <Box
+              as={VStack}
+              maxW="container.xl"
+              mx={"auto"}
+              w={"100%"}
+              gap={"20px"}
+            >
+              <HStack position={"relative"}>
+                <Image
+                  src="/aistarb.png"
+                  color={"black"}
+                  position={"absolute"}
+                  right={"-45px"}
+                  top={"-10px"}
+                />
+                <Image
+                  src="/aistarb.png"
+                  color={"black"}
+                  w={"20px"}
+                  position={"absolute"}
+                  right={"-25px"}
+                  top={"15px"}
+                />
+                <Text
+                  fontSize={slidesToShow == 1 ? "25px" : "33px"}
+                  fontFamily={"morabba"}
+                  fontWeight={"800"}
+                  color={"#3646B3"}
+                >
+                  {t("Parsa_AI")}
+                </Text>
+              </HStack>
+              <Grid
+                templateColumns={{
+                  base: "repeat(2, 1fr)",
+                  md: "repeat(4, 1fr)",
+                }}
+                gap={6}
+                w={"100%"}
+              >
+                {parsaAiList?.map((item) => (
+                  <GridItem
+                    as={VStack}
+                    alignItems={"center"}
+                    justifyContent={"center"}
+                    w={"100%"}
+                    h={"216px"}
+                    bgColor={item?.color}
+                    borderRadius={"30px"}
+                    p={"16px"}
+                    boxShadow="0px 32px 75.9px 0px #00000026"
+                    gap={{ base: "10px" }}
+                  >
+                    <Image src={item?.icon} w={"110px"} h={"110px"} />
+                    <Text
+                      fontFamily={"iransans"}
+                      fontWeight={500}
+                      fontSize={slidesToShow == 1 ? "13px" : "16px"}
+                      lineHeight={"150%"}
+                      textAlign={"center"}
+                    >
+                      {t(item?.titleKey)}
+                    </Text>
+                  </GridItem>
+                ))}
+              </Grid>
+            </Box>
+          </GridItem>
+
+          <GridItem
             // order={4}
             colSpan={{ md: 4 }}
             maxW={{ base: "100vw", md: "100vw" }}
-            overflow={'hidden'}
+            overflow={"hidden"}
             whiteSpace="normal"
             as={Stack}
             alignItems={"center"}
             gap={"50px"}
             my={"100px"}
           >
-                <Box w={"100%"} height={"min-content"} maxW="container.xl" id="resources">
+            <Box
+              w={"100%"}
+              height={"min-content"}
+              maxW="container.xl"
+              id="resources"
+            >
               {dataReferences?.data && (
                 <SliderCom
                   items={dataReferences?.data?.result?.map((val) => ({
@@ -450,35 +521,50 @@ export default function Home({ children }) {
               </VStack>
             </Box>
 
-              <Box width={slidesToShow == 1 ? '100%':"container.md"} as={Stack} justifyContent={'center'} alignItems={'center'} gap={'20px'} id="questions" px={slidesToShow == 1 ? '20px':'0px'}>
-                <Text color="#3646B3" fontSize={slidesToShow == 1 ? '25px':'31px'} fontWeight={'800'} fontFamily="morabba" >پرسش‌های متداول</Text>
-         <Accordion allowToggle w={'100%'}>
-          {
-            dropList?.map((item)=>(
-<AccordionItem
-  w="100%"
-  border="none"
-  mb="10px"
-  borderRadius="12px"
->
-  {({ isExpanded }) => (
-    <Box
-      bg={isExpanded ? "#E2E6FF" : "#EBEDF880"}
-      borderRadius="12px"
-    >
-      <AccordionButton
-        as={HStack}
-        justifyContent="space-between"
-        height="78px"
-        borderRadius="12px"
-      >
-        <Box
-          fontSize="21px"
-          fontWeight="800"
-          fontFamily="iransans"
-        >
-          این ابزار هوشمند چگونه به سؤالات پاسخ می‌دهد؟
-        </Box>
+            <Box
+              width={slidesToShow == 1 ? "100%" : "container.md"}
+              as={Stack}
+              justifyContent={"center"}
+              alignItems={"center"}
+              gap={"20px"}
+              id="questions"
+              px={slidesToShow == 1 ? "20px" : "0px"}
+            >
+              <Text
+                color="#3646B3"
+                fontSize={slidesToShow == 1 ? "25px" : "31px"}
+                fontWeight={"800"}
+                fontFamily="morabba"
+              >
+                {t("FAQ_title")}
+              </Text>
+              <Accordion allowToggle w={"100%"}>
+                {dropList?.map((item) => (
+                  <AccordionItem
+                    w="100%"
+                    border="none"
+                    mb="10px"
+                    borderRadius="12px"
+                    dir={locale === "en" ? "ltr" : "rtl"}
+                  >
+                    {({ isExpanded }) => (
+                      <Box
+                        bg={isExpanded ? "#E2E6FF" : "#EBEDF880"}
+                        borderRadius="12px"
+                      >
+                        <AccordionButton
+                          as={HStack}
+                          justifyContent="space-between"
+                          height="78px"
+                          borderRadius="12px"
+                        >
+                          <Box
+                            fontSize={{ base: "15px", md: "21px" }}
+                            fontWeight="800"
+                            fontFamily="iransans"
+                          >
+                            {t(item?.title)}
+                          </Box>
 
                           {isExpanded ? (
                             <FiMinus fontSize="25px" />
@@ -488,8 +574,7 @@ export default function Home({ children }) {
                         </AccordionButton>
 
                         <AccordionPanel pb={4}>
-                          Lorem ipsum dolor sit amet, consectetur adipiscing
-                          elit.
+                          {t(item?.description)}
                         </AccordionPanel>
                       </Box>
                     )}
@@ -500,24 +585,50 @@ export default function Home({ children }) {
           </GridItem>
 
           <GridItem
-  colSpan={{ md: 4 }}
-  position="relative"
-  overflow="hidden"
-  bgColor="#62616176"
-  backdropFilter="blur(20px)"
-  minH="326px"
-  display="flex"
-  flexDir={slidesToShow == 1 ? 'column':'row'}
-  gap={'80px'}
-  alignItems="center"
-  justifyContent="center"
- backgroundImage="url('/homebg.jpg')"
- id="contacts"
->   
-            <Text fontSize={slidesToShow ==1?'29px' :'33px'} ß fontFamily={'morabba'} fontWeight={'800'} color={'#FFFFFF'} textAlign={'center'} px={slidesToShow == 1 ?'20px' :'0px'}>همین حالا می‌تونید بصورت رایــگان بپرسید!</Text>
-            <Button h={slidesToShow == 1 ? '59px':'83px'} bgColor={'#F9C96D'} color={'#3646B3'} borderRadius={'32px'} fontSize={slidesToShow == 1 ? '23px':'32px'} fontWeight={'800'} fontFamily={'iransans'} leftIcon={<Image src="/aistar.png"/>} w={slidesToShow == 1 ?'275px':'385px'}>گفتکو با پارسا</Button>
-
-</GridItem>
+            colSpan={{ md: 4 }}
+            position="relative"
+            overflow="hidden"
+            bgColor="#62616176"
+            backdropFilter="blur(20px)"
+            minH="326px"
+            display="flex"
+            flexDir={slidesToShow == 1 ? "column" : "row"}
+            gap={"80px"}
+            alignItems="center"
+            justifyContent="center"
+            backgroundImage="url('/homebg.jpg')"
+            id="contacts"
+            dir={locale === "en" ? "ltr" : "rtl"}
+          >
+            <Text
+              fontSize={slidesToShow == 1 ? "29px" : "33px"}
+              ß
+              fontFamily={"morabba"}
+              fontWeight={"800"}
+              color={"#FFFFFF"}
+              textAlign={"center"}
+              px={slidesToShow == 1 ? "20px" : "0px"}
+              letterSpacing={locale === "en" ? "3px" : "inherit"}
+            >
+              {t("ask_for_free_title")}
+            </Text>
+            <Button
+              h={slidesToShow == 1 ? "59px" : "83px"}
+              bgColor={"#F9C96D"}
+              color={"#3646B3"}
+              borderRadius={"32px"}
+              fontSize={slidesToShow == 1 ? "23px" : "32px"}
+              fontWeight={"800"}
+              fontFamily={"iransans"}
+              leftIcon={<Image src="/aistar.png" />}
+              w={slidesToShow == 1 ? "275px" : "385px"}
+              onClick={() => {
+                router.push("/chat?type=ai&search_type=semantic_search");
+              }}
+            >
+              {t("Chat_with_Parsa")}
+            </Button>
+          </GridItem>
 
           {/* <GridItem
             p={{ base: 0, md: "0" }}

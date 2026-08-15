@@ -25,6 +25,18 @@
   "parsa_ai_feature_7": "Finding answers from raw Islamic book texts",
   "parsa_ai_feature_8": "Data labeling and dataset generation system",
 
+  "faq_question_title_1": "How does the ParsaQA platform work?",
+  "faq_question_title_2": "What is semantic search, and how is it different from regular search?",
+  "faq_question_title_3": "What is the difference between the intelligent chatbot and the search section?",
+  "faq_question_title_4": "What sources are the system’s answers and information collected from?",
+  "faq_question_title_5": "How can I get the best answer from the chatbot?",
+
+  "faq_question_description_1": "This system is an intelligent religious question-and-answer platform that uses RAG (Retrieval-Augmented Generation) technology and language models to analyze your questions and retrieve the most accurate answers from its database.",
+  "faq_question_description_2": "With semantic search, you do not need to type exact keywords. The system understands the meaning and intent behind your question and displays relevant answers even when different words are used.",
+  "faq_question_description_3": "The search feature provides you with a list of answers and texts available in the database, while the chatbot combines and analyzes reliable information to formulate a unified, clear, and direct answer to your question.",
+  "faq_question_description_4": "The information has been crawled and collected from the most reliable religious question-and-answer databases, reference books, religious rulings issued by Islamic scholars, and official Islamic sources available on the web.",
+  "faq_question_description_5": "Simply ask your question clearly and, if necessary, provide the name of your religious authority (Marja') or the specific details of the issue.",
+
   "sources_title": "References",
 
   "FAQ_title": "Frequently Asked Questions",
