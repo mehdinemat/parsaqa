@@ -308,7 +308,7 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
               />
             )}
 
-            {/* <Menu
+            <Menu
                 isOpen={isOpen2}
                 onOpen={() => setIsOpen2(true)}
                 onClose={() => setIsOpen2(false)}
@@ -429,7 +429,7 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
                     </MotionMenuList>
                   )}
                 </AnimatePresence>
-              </Menu> */}
+              </Menu>
           </HStack>
         </HStack>
         {/* <MobileSideHeader
