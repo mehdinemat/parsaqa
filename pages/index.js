@@ -12,6 +12,7 @@ import {
   Grid,
   GridItem,
   HStack,
+  Icon,
   Image,
   Spinner,
   Stack,
@@ -566,11 +567,13 @@ export default function Home({ children }) {
                             {t(item?.title)}
                           </Box>
 
-                          {isExpanded ? (
-                            <FiMinus fontSize="25px" />
+                         <Icon fontSize={slidesToShow == 1 ? '22px':"25px"}>
+                           {isExpanded ? (
+                            <FiMinus  />
                           ) : (
-                            <IoAdd fontSize="25px" />
+                            <IoAdd  />
                           )}
+                         </Icon>
                         </AccordionButton>
 
                         <AccordionPanel pb={4}>
@@ -609,6 +612,7 @@ export default function Home({ children }) {
               textAlign={"center"}
               px={slidesToShow == 1 ? "20px" : "0px"}
               letterSpacing={locale === "en" ? "3px" : "inherit"}
+              sx={{wordSpacing:`${slidesToShow == 1 ?'5px':"6px"}`}}
             >
               {t("ask_for_free_title")}
             </Text>
@@ -620,7 +624,8 @@ export default function Home({ children }) {
               fontSize={slidesToShow == 1 ? "23px" : "32px"}
               fontWeight={"800"}
               fontFamily={"iransans"}
-              leftIcon={<Image src="/aistar.png" />}
+              leftIcon={ locale != 'en' &&<Image src="/aistar.png" />}
+              rightIcon={ locale == 'en' &&<Image src="/aistar.png"/>}
               w={slidesToShow == 1 ? "275px" : "385px"}
               onClick={() => {
                 router.push("/chat?type=ai&search_type=semantic_search");
@@ -630,117 +635,6 @@ export default function Home({ children }) {
             </Button>
           </GridItem>
 
-          {/* <GridItem
-            p={{ base: 0, md: "0" }}
-            order={{ base: 1, md: 2 }}
-            as={GridItem}
-            colSpan={{ md: 4 }}
-            w="calc( 100% - 10px )"
-            overflowWrap="break-word"
-            wordBreak="break-word"
-            maxW="100vw"
-            whiteSpace="normal"
-            pr={{ base: 0, md: "21px" }}
-            area={{ base: "main", md: "auto" }}
-          >
-            {!filters?.search ? (
-              false ? (
-                <HStack
-                  w={"100%"}
-                  alignItems={"center"}
-                  justifyContent={"center"}
-                >
-                  <Spinner />
-                </HStack>
-              ) : (
-                <>
-                  <VStack display={{ base: "none", md: "flex" }} mt={"70px"}>
-                    {questions?.map((item, index) => (
-                      <QuestionCard
-                        key={index}
-                        data={item}
-                        t={t}
-                        setFilters={setFilters}
-                        filters={filters}
-                      />
-                    ))}
-                    <Stack
-                      w={"100%"}
-                      justifyContent={"center"}
-                      alignItems={"center"}
-                      mt={"5px"}
-                    >
-                      {isValidating && (
-                        <Center>
-                          <Spinner />
-                        </Center>
-                      )}
-                      <HStack>
-                        <Button
-                          height={"32px"}
-                          width={"178px"}
-                          bgColor={"#3646B3"}
-                          borderRadius={"15px"}
-                          fontSize={"16px"}
-                          onClick={() => setSize(size + 1)}
-                        >
-                          {t("view_more")}
-                        </Button>
-                      
-                      </HStack>
-                    </Stack>
-                  </VStack>
-                  <VStack
-                    display={{ base: "flex", md: "none" }}
-                    mt={"50px"}
-                    mx={"10px"}
-                  >
-                    {questions?.map((item, index) => (
-                      <QuestionMCard key={index} data={item} t={t} />
-                    ))}
-
-                    <Stack
-                      w={"100%"}
-                      justifyContent={"center"}
-                      alignItems={"center"}
-                      mt={"5px"}
-                    >
-                      {isValidating && (
-                        <Center>
-                          <Spinner />
-                        </Center>
-                      )}
-                      <HStack>
-                        <Button
-                          height={"32px"}
-                          width={"178px"}
-                          bgColor={"#3646B3"}
-                          borderRadius={"15px"}
-                          fontSize={"16px"}
-                          onClick={() => setSize(size + 1)}
-                        >
-                          {t("view_more")}
-                        </Button>
-                   
-                      </HStack>
-                    </Stack>
-                  </VStack>
-                </>
-              )
-            ) : (
-              <ResultSearch
-                filters={filters}
-                setFilters={setFilters}
-                source={dataSource?.data}
-                register={registerSearch}
-                handleClickAiSearch={handleClickAiSearch}
-                handleClickSearch={handleClickSearch}
-                handleClickSemanticSearch={handleClickSemanticSearch}
-                isUserLogin={isUserLogin}
-                chatType={chatType}
-              />
-            )}
-          </GridItem> */}
         </Grid>
       </Box>
     </MainLayout>
