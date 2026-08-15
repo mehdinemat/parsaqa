@@ -1,4 +1,4 @@
-import { Avatar, Box, Button, chakra, HStack, Icon, IconButton, Image, Input, InputGroup, InputRightElement, Menu, MenuButton, MenuItem, MenuList, Stack, Text } from "@chakra-ui/react";
+import { Avatar, Box, Button, chakra, HStack, Icon, IconButton, Image, Input, InputGroup, InputRightElement, Menu, MenuButton, MenuItem, MenuList, Stack, Text, useBreakpointValue } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
 import { CiSearch } from "react-icons/ci";
 import { AnimatePresence, motion } from "framer-motion";
@@ -22,6 +22,7 @@ const SideHeader = ({showMenu , menuDefault ,showInput , setShowInput  , inputRe
 
 const MotionMenuList = chakra(motion(MenuList));
 
+const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
 
   const MotionBox1 = motion.div
 
@@ -55,11 +56,11 @@ const MotionMenuList = chakra(motion(MenuList));
           <HStack
             // maxW="container.xl"
             justifyContent={"space-between"}
-             px="100px"
+             px={slidesToShow == 1? '20px':"100px"}
   backdropFilter="blur(7px)"
   bgColor="#FFFFFF00"
   height="100px"
-  w="100%"
+  w={"100%"}
   position="relative"
   alignItems="center"
           >
@@ -125,7 +126,7 @@ const MotionMenuList = chakra(motion(MenuList));
 
               <HStack gap={'40px'} position="absolute"
     left="50%"
-    transform="translateX(-50%)">
+    transform="translateX(-50%)" display={slidesToShow == 1 ? 'none':'flex'}>
                       {
                         menuList?.map((item)=>(
                           <Text color={'#3646B3'} fontFamily={'iransans'} fontWeight={'400'} fontSize={'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid #3646B3'}} onClick={() => scrollToSection(item?.en)}>{item?.title}</Text>
@@ -144,6 +145,7 @@ const MotionMenuList = chakra(motion(MenuList));
                 h={{ base: "30px", md: "60px" }}
                 alignItems={"center"}
                 justifyContent={"center"}
+                display={slidesToShow == 1 ? 'none':'block'}
                 onClick={(e) => router.push("/new_question")}
               >
                 <Box

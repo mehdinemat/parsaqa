@@ -22,6 +22,7 @@ import {
   Textarea,
   Tooltip,
   useBreakpointValue,
+  useDisclosure,
   useToast,
   VStack,
 } from "@chakra-ui/react";
@@ -48,6 +49,7 @@ import {
 } from "react-icons/io";
 import {
   IoAdd,
+  IoAddCircleOutline,
   IoArrowBack,
   IoClose,
   IoCloseCircleOutline,
@@ -63,6 +65,8 @@ import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import DontLogin from "@/components/dontLogin";
 import useSWRInfinite from "swr/infinite";
+import { GoHistory } from "react-icons/go";
+import { HiOutlineLogin } from "react-icons/hi";
 
 export const fetcherWithTiming = async (url) => {
   const startTime = performance.now();
@@ -108,7 +112,7 @@ const Index = ({
   handleClickSemanticSearch,
   handleClickSearch,
   isUserLogin,
-  chatType,chatSelected , setChatSelected , chatSession , setChatSession
+  chatType,chatSelected , setChatSelected , chatSession , setChatSession , onOpen
 }) => {
   const { t } = useTranslation();
 
@@ -138,6 +142,7 @@ const Index = ({
   const [showHistory, setShowHistory] = useState(false);
   const [metaData, setMetaData] = useState("");
 
+  
 
   const [openThinking, setOpenThinking] = useState({});
 
@@ -147,6 +152,7 @@ const Index = ({
   const inputRef = useRef(null);
   const [isRecording, setIsRecording] = useState(false);
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
+  const [historyType , setHistoryType ] = useState(false)
 
   const { register, setValue, watch, reset } = useForm();
 
@@ -835,7 +841,7 @@ const Index = ({
           ) {
             thinkingMessage += parsed.chunk;
 
-            setConditionStream("thinking");
+            setConditionStream("در حال فکر کردن");
 
             setChatHistory((prev) =>
               prev.map((msg) =>
@@ -1092,7 +1098,10 @@ const ThinkingStepper = ({
       // borderColor="#E8E8E8"
       overflow="hidden"
     >
+
+      
       {/* HEADER */}
+      
       <Flex
         align="center"
         justify="space-between"
@@ -1319,8 +1328,9 @@ const ThinkingStepper = ({
         maxW="container.xl"
         mx="auto"
         py={"0px"}
-        mt={{ base: "60px", md: "0px" }}
+        mt={{ base: "0px", md: "0px" }}
       >
+      
         <Grid
           templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(1, 1fr)" }}
           templateAreas={{
@@ -1344,24 +1354,24 @@ const ThinkingStepper = ({
             whiteSpace="normal"
             pr={{ base: 0, md: "0px" }}
           >
+
+            
             {filters?.type == "ai" && (
               <VStack
-                mb={{ base: "20px", md: "0px" }}
+                mb={{ base: "0px", md: "0px" }}
                 alignItems={"start"}
                 w={"100%"}
               >
                 {/* <Text fontSize={{ base: "11px", md: "16px" }} color={"#C2C2C2"}>
                   {filters?.search}
                 </Text> */}
-                <Tabs colorScheme="green" variant="unstyled" w={"100%"}>
                 
 
-                  <TabPanels w={"100%"} px={"0px"}>
-                    <TabPanel
+                    <Box
                       w={"100%"}
                       as={Grid}
                       templateColumns={{
-                        base: "repeat(4, 1fr)",
+                        base: "repeat(1, 1fr)",
                         md: "repeat(5, 1fr)",
                       }}
                       bgColor={"#F7F7F7"}
@@ -1370,9 +1380,22 @@ const ThinkingStepper = ({
                       px={"0px"}
                       pb={"0px"}
                       alignItems={"start"}
+                      overflowY={'hidden'}
                     >
-                      {showHistory && (
-                        <VStack
+                   {  isUserLogin ? <HStack w={'calc( 100% - 20px )'} display={size == 'base' ? 'flex':'none'} justifyContent={'space-between'} position={'sticky'} mx={'10px'} pb={'10px'}>
+         <IconButton fontSize={'25px'} icon={<IoAddCircleOutline/>} bgColor={'#3646B3'} color={'white'} borderRadius={'50%'} onClick={e=>setChatHistory([])}/>
+       <HStack>
+         <IconButton fontSize={'25px'} icon={<IoSearch/>} color={'#000000'}/>
+        <IconButton fontSize={'25px'} color={'#3646B3'} icon={<GoHistory/>}/>
+       </HStack>
+       </HStack> : 
+       <HStack w={'calc( 100% - 20px )'} display={size == 'base' ? 'flex':'none'} justifyContent={'space-between'} position={'sticky'} mx={'10px'} pb={'10px'}>
+                 <IconButton fontSize={'25px'} icon={<IoAddCircleOutline/>} bgColor={'#3646B3'} color={'white'} borderRadius={'50%'} onClick={e=>setChatHistory([])}/>
+        <IconButton fontSize={'25px'} icon={<HiOutlineLogin/>} color={'#3646B3'} border={'1px'} borderColor={'#3646B3'} borderRadius={'50%'} onClick={e=>router.push('/login')}/>
+       </HStack>
+       }
+ 
+                     { historyType ? <VStack
                           alignItems={"start"}
                           justifyContent={"start"}
                           h={"100%"}
@@ -1458,10 +1481,7 @@ const ThinkingStepper = ({
                               </Box>
                             </Tooltip>
                           ))}
-                        </VStack>
-                      )}
-
-                      <VStack
+                        </VStack> : <VStack
                         as={GridItem}
                         colSpan={{
                           base: showHistory ? 3 : 4,
@@ -1497,7 +1517,7 @@ const ThinkingStepper = ({
           bgColor={
             chat.role === 2 ? "#DFE3FF" : "transparent"
           }
-          mx={"15px"}
+          mx={size == 'base' ? '5px':"15px"}
           py={"15px"}
           borderRadius={"30px"}
           borderBottomRightRadius={
@@ -1512,6 +1532,7 @@ const ThinkingStepper = ({
           mb={"15px"}
           justifyContent={"start"}
         >
+          
           {/* ================================= */}
           {/* USER MESSAGE */}
           {/* ================================= */}
@@ -1948,11 +1969,8 @@ const ThinkingStepper = ({
                         </HStack>
                       </VStack>
                     )}
-                      </VStack>
-                    </TabPanel>
-                   
-                  </TabPanels>
-                </Tabs>
+                      </VStack>}
+                </Box>
                 <div ref={messagesEndRef} />
               </VStack>
             )}

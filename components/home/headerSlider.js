@@ -29,7 +29,7 @@ const [activeIndex, setActiveIndex] = useState(0);
  dots: false,
   infinite: true,
   speed: 500,
-  slidesToShow: slidesToShow === 1 ? 1 : 1,
+  slidesToShow: slidesToShow === 1 ? 2 : 1,
   slidesToScroll: 1,
   centerMode: true,
   centerPadding: slidesToShow === 1 ? "0px" : "550px",
@@ -96,11 +96,12 @@ return  <Box key={index} px="12px" w="100%" h="100%" >
     className="slider-item"
         position="relative"
         bg="#4276fb7f"
-        h="235px"
+        h={slidesToShow == 1 ? '329px':"235px"}
+        w={slidesToShow == 1 ?'223px' :'fit-content'}
         borderRadius="28px"
         backdropFilter="blur(20px)"
-        transform={isActive ? "scale(1)" : "scale(0.8)"}
-        opacity={isActive ? 1 : 0.5}
+        transform={isActive ? "scale(0.9)" : "scale(0.9)"}
+        opacity={ slidesToShow === 1 ? 1:isActive ? 1 : 0.5}
         transition="all 0.4s ease"
         zIndex={isActive ? 2 : 1}
       // boxShadow={`
@@ -110,11 +111,11 @@ return  <Box key={index} px="12px" w="100%" h="100%" >
   //   inset 0px 120px 250px rgba(0,33,255,0.25)
   // `}
   >
-          <VStack alignItems={'end'} pr={slidesToShow == 1 ? '50px':'240px'} py={'40px'} justifyContent={'start'} h={'100%'}>
+          <VStack alignItems={'end'} pr={slidesToShow == 1 ? '20px':'240px'} py={'40px'} justifyContent={'end'} h={'100%'}>
             <Text color="white" fontFamily={'morabba'} fontSize={slidesToShow == 1 ? '20px':'41px'} fontWeight={'700'} textAlign={'end'}>ترجمه  هوشمند</Text>
           <Text color="white" fontFamily={'iransans'} fontWeight={300} textAlign={'end'} fontSize={slidesToShow == 1  ? '12px':'23px'}>{item}</Text>
           </VStack>
-          <Image src="/h_1.png" position={'absolute'} right={'-10px'} top={'20px'} w={slidesToShow == 1 ? '60px':'180px'} transform={'rotate(10deg)'}/>
+          <Image src="/h_1.png" position={'absolute'} right={'-10px'} top={slidesToShow == 1 ? '0px':'20px'} w={slidesToShow == 1 ? '179px':'180px'} transform={'rotate(10deg)'}/>
         </Box>
       </Box>
 }

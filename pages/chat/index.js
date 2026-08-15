@@ -9,6 +9,12 @@ import {
   Box,
   Button,
   Center,
+  Drawer,
+  DrawerBody,
+  DrawerCloseButton,
+  DrawerContent,
+  DrawerHeader,
+  DrawerOverlay,
   Grid,
   GridItem,
   HStack,
@@ -20,6 +26,7 @@ import {
   Stack,
   Text,
   useBreakpointValue,
+  useDisclosure,
   VStack,
 } from "@chakra-ui/react";
 import "slick-carousel/slick/slick-theme.css";
@@ -67,7 +74,7 @@ export default function Home({ children }) {
 
   const [showMore, setShowMore] = useState(false);
 
-  const [openSlide , setOpenSlide ] = useState(true)
+  const [openSlide , setOpenSlide ] = useState(false)
 
   const [historySearch , setHistorySearch ] = useState('')
 
@@ -86,6 +93,8 @@ export default function Home({ children }) {
   const router = useRouter();
   const { locale } = useRouter();
   const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
+
+  const { isOpen, onOpen, onClose } = useDisclosure()
 
   const [categoryId, setCategoryId] = useState("");
 
@@ -250,7 +259,7 @@ const getKey = (pageIndex, previousPageData) => {
         p={{ base: "0px", md: "0px" }}
         className="questions"
         ref={questionsRef}
-        mt={'120px'}
+        mt={slidesToShow == 1  ? '90px':'120px'}
       >
         <Grid
   templateColumns={{
@@ -261,7 +270,7 @@ const getKey = (pageIndex, previousPageData) => {
   }}
   gap="10px"
   w="100%"
-  h="calc(100vh - 135px)"
+  h={slidesToShow == 1 ? 'calc( 100vh - 135px )':"calc(100vh - 135px)"}
   overflowY="hidden"
 >
 
@@ -275,6 +284,7 @@ const getKey = (pageIndex, previousPageData) => {
   px="14px"
   gap="10px"
   overflow="hidden"
+  display={slidesToShow == 1 ? 'none':'flex'}
 >
            <HStack w={'100%'} justifyContent={'space-between'} px={'10px'}>
              <HStack display={!openSlide ? 'none' : "flex" }>
@@ -329,8 +339,8 @@ const getKey = (pageIndex, previousPageData) => {
       }
 
        { !isUserLogin && <VStack w={'100%'} h={'100%'} alignItems={'end'} justifyContent={'end'}>
-          { openSlide ?  <Button justifyContent={'start'} leftIcon={<HiOutlineLogin fontSize={'25px'}/>} bgColor={'white'} border={'1px solid #3646B3'} color={'#3646B3'} borderRadius={'20px'} 
-           h={'40px'} w={'100%'} fontSize={'17px'} fontWeight={'500'} fontFamily={'iransans'}>ورود به پارسا</Button> : <IconButton color={'#3646B3'} icon={<HiOutlineLogin fontSize={'25px'}/>}/>}
+          { openSlide ?  <Button onClick={e=>router.push('/login')} justifyContent={'start'} leftIcon={<HiOutlineLogin fontSize={'25px'}/>} bgColor={'white'} border={'1px solid #3646B3'} color={'#3646B3'} borderRadius={'20px'} 
+           h={'40px'} w={'100%'} fontSize={'17px'} fontWeight={'500'} fontFamily={'iransans'}>ورود به پارسا</Button> : <IconButton color={'#3646B3'} onClick={e=>router.push('/login')} icon={<HiOutlineLogin fontSize={'25px'}/>}/>}
         </VStack>}
         </GridItem>
 
@@ -356,6 +366,7 @@ const getKey = (pageIndex, previousPageData) => {
                 setChatSelected={setChatSelected}
                  setChatSession={setChatSession}
                  chatSession={chatSession}
+                 onOpen={onOpen}
               />
           </GridItem>
 
@@ -441,6 +452,24 @@ const getKey = (pageIndex, previousPageData) => {
        
         </Grid>
       </Box>
+
+<Drawer
+        isOpen={isOpen}
+        placement='right'
+        onClose={onClose}
+      >
+        <DrawerOverlay />
+        <DrawerContent>
+          <DrawerCloseButton />
+          <DrawerHeader>Create your account</DrawerHeader>
+
+          <DrawerBody>
+            <Input placeholder='Type here...' />
+          </DrawerBody>
+
+        </DrawerContent>
+      </Drawer>
+      
     </MainLayout>
   );
 }

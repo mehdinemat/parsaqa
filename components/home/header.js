@@ -416,7 +416,7 @@ const Header = ({
 
     >
     <HStack
-  px="100px"
+  px={currentSize == 'base'? '20px':"100px"}
   backdropFilter="blur(7px)"
   bgColor="#FFFFFF00"
   height="100px"
@@ -493,7 +493,7 @@ const Header = ({
 
         <HStack gap={'40px'}  position="absolute"
     left="50%"
-    transform="translateX(-50%)">
+    transform="translateX(-50%)" display={currentSize == 'base' ? 'none':'flex'}>
           {
             menuList?.map((item)=>(
               <Text color={'#FFFFFF'} fontFamily={'iransans'} fontWeight={'400'} fontSize={'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid white'}} onClick={() => scrollToSection(item?.en)}>{item?.title}</Text>

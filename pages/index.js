@@ -275,7 +275,7 @@ export default function Home({ children }) {
   backdropFilter="blur(20px)"
   height="880px"
   display="flex"
-  flexDir={'row'}
+  flexDir={slidesToShow == 1 ? 'column':'row'}
   alignItems="center"
   justifyContent="center"
   id="aboutus"
@@ -284,14 +284,14 @@ export default function Home({ children }) {
       bgRepeat="no-repeat"
       bgPosition="center"
 >
-  <Image src="/aboutus.png" w={'610px'} h={'610px'}/>
- <VStack w={'580px'} alignItems={'start'} h={'400px'} gap={'20px'}>
-   <Text color={'#3646B3'} fontSize={'33px'} fontFamily={'morabba'} fontWeight={'800'}>درباره پارسا</Text>
-  <Text fontSize={'16px'} lineHeight={'180%'} align={'justify'}>در سال‌های گذشته مراکز پاسخگویی به سؤالات شرعی از ابزارهای مشابه‌یابی متن استفاده کرده‌اند، اما این روش‌ها دقت و کارایی کافی در تحلیل پرسش‌های جدید و پیچیده را نداشته‌اند. بیشتر سامانه‌های موجود از فناوری‌های نو مانند شبکه‌های عصبی عمیق و پردازش زبان طبیعی بهره نمی‌برند و فاقد قابلیت‌هایی همچون تصحیح غلط املایی، توصیه‌گر سؤال یا برچسب‌گذاری خودکار هستند.
+  <Image src="/aboutus.png" w={slidesToShow == 1 ? '391px':'610px'} h={slidesToShow == 1  ? '391px':'610px'}/>
+ <VStack w={slidesToShow == 1 ? '100%':'580px'} px={slidesToShow == 1 ? '30px':'0px'} alignItems={'start'} h={'400px'} gap={'20px'}>
+   <Text color={'#3646B3'} fontSize={slidesToShow == 1 ? '25px': '33px'} fontFamily={'morabba'} fontWeight={'800'}>درباره پارسا</Text>
+  <Text fontSize={slidesToShow == 1 ? '12px': '16px'} lineHeight={'180%'} align={'justify'}>در سال‌های گذشته مراکز پاسخگویی به سؤالات شرعی از ابزارهای مشابه‌یابی متن استفاده کرده‌اند، اما این روش‌ها دقت و کارایی کافی در تحلیل پرسش‌های جدید و پیچیده را نداشته‌اند. بیشتر سامانه‌های موجود از فناوری‌های نو مانند شبکه‌های عصبی عمیق و پردازش زبان طبیعی بهره نمی‌برند و فاقد قابلیت‌هایی همچون تصحیح غلط املایی، توصیه‌گر سؤال یا برچسب‌گذاری خودکار هستند.
 پژوهش‌های موجود نیز عمدتاً برای زبان انگلیسی انجام شده و در زبان‌های فارسی و عربی به‌سختی قابل استفاده‌اند. پارسا با بهره‌گیری از یادگیری عمیق، سؤالات مشابه را شناسایی و پاسخ‌های معتبر را ارائه می‌کند تا در زمان کاربران و مراکز پاسخگویی صرفه‌جویی شود.
 کاربران می‌توانند هم‌زمان چندین پایگاه پرسش و پاسخ دینی را جستجو کرده و از قابلیت‌هایی مانند جستجوی هوشمند سؤالات مشابه، برچسب‌گذاری، خلاصه‌سازی و رده‌بندی خودکار بهره‌مند شوند. این سامانه پاسخ به سؤالات دینی را ساده‌تر و سریع‌تر می‌کند.</Text>
-<Button leftIcon={<IoArrowBack/>} color={'#3646B3'} bgColor={'#F9C96D4D'} minH={'40px'} w={'178px'} borderRadius={'20px'} boxShadow="0px 19px 24.1px 0px #0000001A"
- border={'1px solid #f6efe34d'} fontSize={'16px'} fontFamily={'iransans'} fontWeight={'700'} >ادامه مطلب</Button>
+<Button leftIcon={<IoArrowBack/>} color={'#3646B3'} bgColor={'#F9C96D4D'} minH={slidesToShow == 1 ? '25px':'40px'} w={slidesToShow == 1 ? '114px':'178px'} borderRadius={'20px'} boxShadow="0px 19px 24.1px 0px #0000001A"
+ border={'1px solid #f6efe34d'} fontSize={slidesToShow == 1 ? '10px':'16px'} fontFamily={'iransans'} fontWeight={'700'} >ادامه مطلب</Button>
  </VStack>
 </GridItem>
 
@@ -312,7 +312,7 @@ export default function Home({ children }) {
       bgRepeat="no-repeat"
       bgPosition="center"
 >   
-              <Text fontSize={'33px'} fontFamily={'morabba'} fontWeight={'800'} color={'#FFFFFF'}>ویژگی‌های پارسا</Text>
+              <Text fontSize={slidesToShow == 1 ?'25px':'33px'} fontFamily={'morabba'} fontWeight={'800'} color={'#FFFFFF'}>ویژگی‌های پارسا</Text>
            <HeaderSlider t={t}/>
 
 </GridItem>
@@ -329,16 +329,17 @@ export default function Home({ children }) {
   gap={'30px'}
   alignItems="center"
   justifyContent="center"
-
+  padding={slidesToShow == 1 ? '30px':'0px' }
 >   
 <Box as={VStack} maxW="container.xl" gap={'20px'}>
 
            <HStack position={'relative'}>
             <Image src="/aistarb.png" color={'black'} position={'absolute'} right={'-45px'} top={'-10px'}/>
             <Image src="/aistarb.png" color={'black'} w={'20px'} position={'absolute'} right={'-25px'} top={'15px'}/>
-             <Text fontSize={'33px'} fontFamily={'morabba'} fontWeight={'800'} color={'#3646B3'}>هوش مصنوعی پارسا</Text>
+             <Text fontSize={slidesToShow == 1 ?'25px':'33px'}  fontFamily={'morabba'} fontWeight={'800'} color={'#3646B3'}>هوش مصنوعی پارسا</Text>
            </HStack>
-            <Grid templateColumns='repeat(4, 1fr)' gap={6} w={'100%'} >
+            <Grid templateColumns={{base:'repeat(2, 1fr)' , md:'repeat(4, 1fr)'}} gap={6} w={'100%'} 
+            >
               {
                 parsaAiList?.map((item)=>(
               <GridItem as={VStack} alignItems={'center'} justifyContent={'center'} w={'100%'} h={'216px'} bgColor={item?.color} borderRadius={'30px'} p={'16px'} boxShadow="0px 32px 75.9px 0px #00000026"
@@ -357,15 +358,15 @@ export default function Home({ children }) {
    <GridItem
             // order={4}
             colSpan={{ md: 4 }}
-            w={"calc( 100% - 0px )"}
-            maxW={{ base: "calc( 100vw - 0px )", md: "100vw" }}
+            maxW={{ base: "100vw", md: "100vw" }}
+            overflow={'hidden'}
             whiteSpace="normal"
             as={Stack}
             alignItems={'center'}
             gap={'50px'}
             my={'100px'}
           >
-            <Box maxW="container.xl" id="resources">
+                <Box w={"100%"} height={"min-content"} maxW="container.xl" id="resources">
               {dataReferences?.data && (
               <SliderCom
                 items={dataReferences?.data?.result?.map((val) => ({
@@ -402,8 +403,8 @@ export default function Home({ children }) {
               </VStack>
             </Box>
 
-              <Box width="container.md" as={Stack} justifyContent={'center'} alignItems={'center'} gap={'20px'} id="questions">
-                <Text color="#3646B3" fontSize={'31px'} fontWeight={'800'} fontFamily="morabba" >پرسش‌های متداول</Text>
+              <Box width={slidesToShow == 1 ? '100%':"container.md"} as={Stack} justifyContent={'center'} alignItems={'center'} gap={'20px'} id="questions" px={slidesToShow == 1 ? '20px':'0px'}>
+                <Text color="#3646B3" fontSize={slidesToShow == 1 ? '25px':'31px'} fontWeight={'800'} fontFamily="morabba" >پرسش‌های متداول</Text>
          <Accordion allowToggle w={'100%'}>
           {
             dropList?.map((item)=>(
@@ -461,15 +462,15 @@ export default function Home({ children }) {
   backdropFilter="blur(20px)"
   minH="326px"
   display="flex"
-  flexDir={'row'}
+  flexDir={slidesToShow == 1 ? 'column':'row'}
   gap={'80px'}
   alignItems="center"
   justifyContent="center"
  backgroundImage="url('/homebg.jpg')"
  id="contacts"
 >   
-            <Text fontSize={'33px'} ß fontFamily={'morabba'} fontWeight={'800'} color={'#FFFFFF'} textAlign={'center'}>همین حالا می‌تونید بصورت رایــگان بپرسید!</Text>
-            <Button h={'83px'} bgColor={'#F9C96D'} color={'#3646B3'} borderRadius={'32px'} fontSize={'32px'} fontWeight={'800'} fontFamily={'iransans'} leftIcon={<Image src="/aistar.png"/>} w={'385px'}>گفتکو با پارسا</Button>
+            <Text fontSize={slidesToShow ==1?'29px' :'33px'} ß fontFamily={'morabba'} fontWeight={'800'} color={'#FFFFFF'} textAlign={'center'} px={slidesToShow == 1 ?'20px' :'0px'}>همین حالا می‌تونید بصورت رایــگان بپرسید!</Text>
+            <Button h={slidesToShow == 1 ? '59px':'83px'} bgColor={'#F9C96D'} color={'#3646B3'} borderRadius={'32px'} fontSize={slidesToShow == 1 ? '23px':'32px'} fontWeight={'800'} fontFamily={'iransans'} leftIcon={<Image src="/aistar.png"/>} w={slidesToShow == 1 ?'275px':'385px'}>گفتکو با پارسا</Button>
 
 </GridItem>
 
