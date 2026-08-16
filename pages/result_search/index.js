@@ -712,7 +712,6 @@ const Index = ({
       try {
         const parsed = JSON.parse(jsonStr);
 
-        console.log("STREAM:", parsed);
 
         // ======================================
         // ERROR
@@ -1712,10 +1711,11 @@ const ThinkingStepper = ({
   height={true ? "calc( 100vh - 320px )":"calc( 100vh - 170px )"}
 >
   <Box dir="rtl">
- { chatHistory?.length == 0 &&<Center h={'100%'} as={VStack}>
+ { chatHistory?.length == 0 &&<Center h={'calc( 100vh - 300px )'} as={VStack}>
    <Image src="/noquestion.png" w={size == 'base' ? '150px':'250px'}/>
   <Text fontFamily={'iransans'} fontSize={size == 'base' ? '12px' :'16px'} fontWeight={'500'} color={'#3646B380'}>در میان هزاران پرسش و پاسخ جستجو کنید.</Text>
  </Center>}
+                     {console.log(chatHistory)}
   {isLoadingSessionChat ? (
     // Your loading component
     <></>
@@ -2005,17 +2005,17 @@ const ThinkingStepper = ({
                           </Button>
 
                           {/* DISLIKE */}
+                          {console.log(chat)}
                           <Button
-                          
-                          leftIcon={<Icon fontSize={'25px'} color={chat?.is_like !==
+                          leftIcon={<Icon fontSize={'25px'} color={(chat?.is_like !=
                                 "null" &&
-                              !chat?.is_like ? 'red' :'#CCCCCC'}><IoCloseCircleOutline/></Icon>
+                              chat?.is_like == false) ? 'red' :'#CCCCCC'}><IoCloseCircleOutline/></Icon>
 }
                             bgColor={"white"}
                             color={
                               chat?.is_like !==
                                 "null" &&
-                              !chat?.is_like
+                              chat?.is_like == false
                                 ? "red"
                                 : "#CCCCCC"
                             }

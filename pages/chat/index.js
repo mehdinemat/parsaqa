@@ -239,7 +239,9 @@ const getKey = (pageIndex, previousPageData) => {
     }
   };
 
-
+useEffect(()=>{
+  console.log(chatHistory)
+},[chatHistory])
 
   return (
     <MainLayout
@@ -316,11 +318,14 @@ const getKey = (pageIndex, previousPageData) => {
       w={'100%'}
       borderRadius={'20px'}
       minH={'40px'}
-      onClick={e=>setChatHistory([])}
+      onClick={e=>{
+        setFilters({search:undefined})
+        setChatHistory([])
+      }}
       fontSize={finalSlidesToShow ==3 ? '12px':'15px'}
 >{t("new_chat")}</Button> : <IconButton   boxShadow="0px 6.06px 11.36px 0px #0000001C" fontSize={'30px'} icon={<IoAddCircleOutline/>} bgColor={'#3646B3'} borderRadius={'50%'} minW={'40px'} minH={'40px'} onClick={e=>setChatHistory([])}/>}
         <HStack display={!isUserLogin ? 'none' : 'flex'} justifyContent={'start'} w={'100%'} pr={'10px'} mt={'10px'}>
-            <Icon fontSize={'22px'} color={'#3646B3'}>
+            <Icon fontSize={'22px'} color={'#3646B3'} onClick={e=>setOpenSlide(!openSlide)} cursor={'pointer'}>
                 <GoHistory/>
             </Icon>
             <Text display={openSlide ? 'flex' : 'none'} color={'#3646B3'} fontWeight={'600'} fontSize={'12px'} fontFamily={'iransans'} lineHeight={'178%'}>تاریخچه گفتگو</Text>
@@ -345,8 +350,7 @@ const getKey = (pageIndex, previousPageData) => {
                                 }}> {item?.title
                                       ? `${item?.title?.slice(
                                           0, 20,
-                                        )}...`
-                                      : "بدون نام"}</Button>
+                                        )}...`: "بدون نام"}</Button>
         </Box>
         ))
       }
