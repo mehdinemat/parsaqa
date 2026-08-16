@@ -109,14 +109,15 @@ const MainLayout = ({
   questionsRef,
   menuDefault = false,
   setIsUserLogin,
-  isUserLogin,lockScroll , scrollToSection , footer=true
+  isUserLogin,
+  lockScroll,
+  scrollToSection,
+  footer = true,
 }) => {
   const { t } = useTranslation();
   const [isOpen2, setIsOpen2] = useState(false);
 
   const [showMenu, setShowMenu] = useState(false);
-
-  
 
   const toast = useToast();
 
@@ -222,7 +223,7 @@ const MainLayout = ({
     return () => container.removeEventListener("scroll", handleScroll);
   }, []);
 
-     useEffect(() => {
+  useEffect(() => {
     const container = scrollContainerRef.current;
     if (!container) return;
 
@@ -234,7 +235,6 @@ const MainLayout = ({
       container.style.height = "100vh";
     }
   }, [lockScroll]);
-
 
   const handleExit = () => {
     localStorage.removeItem("token");
@@ -317,8 +317,21 @@ const MainLayout = ({
       position={"relative"}
     >
       {/* header */}
-     <SideHeader showMenu={showMenu} menuDefault={menuDefault} showInput={showInput}  setShowInput={setShowInput} inputRef={inputRef} registerSearch={registerSearch} handleClickSearch={handleClickSearch} 
-      isUserLogin={isUserLogin} dataMe={dataMe} isOpen2={isOpen2} setIsOpen2={setIsOpen2} handleExit={handleExit} scrollToSection={scrollToSection}/>
+      <SideHeader
+        showMenu={showMenu}
+        menuDefault={menuDefault}
+        showInput={showInput}
+        setShowInput={setShowInput}
+        inputRef={inputRef}
+        registerSearch={registerSearch}
+        handleClickSearch={handleClickSearch}
+        isUserLogin={isUserLogin}
+        dataMe={dataMe}
+        isOpen2={isOpen2}
+        setIsOpen2={setIsOpen2}
+        handleExit={handleExit}
+        scrollToSection={scrollToSection}
+      />
       {/* header */}
       <HStack
         height={"calc( 100vh )"}
@@ -342,23 +355,23 @@ const MainLayout = ({
           justify="stretch"
         >
           {children}
-        {footer && <Footer handleFooterLink={handleFooterLink}/>}
+          {footer && <Footer handleFooterLink={handleFooterLink} />}
 
-        { footer &&  <Box
-            as="footer"
-            bg="gray.200"
-            color={"white"}
-            p={4}
-            textAlign="center"
-            w={"100%"}
-            bgColor={"#3646B3"}
-          >
-            تمامی حقوق این وبسایت متعلق به موسسه هوش مصنوعی و تمدن اسلامی (همتا)
-            است.
-          </Box>}
+          {footer && (
+            <Box
+              as="footer"
+              bg="gray.200"
+              color={"white"}
+              p={4}
+              textAlign="center"
+              w={"100%"}
+              bgColor={"#3646B3"}
+            >
+              {t("footer_copyright")}
+            </Box>
+          )}
         </VStack>
       </HStack>
-
     </VStack>
   );
 };

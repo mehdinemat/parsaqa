@@ -12,6 +12,7 @@ import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import Slider from "react-slick";
+import { loopHooks } from "react-table";
 import "slick-carousel/slick/slick-theme.css";
 import "slick-carousel/slick/slick.css";
 
@@ -20,7 +21,7 @@ const NextArrow = ({ onClick }) => (
     onClick={onClick}
     position="absolute"
     left="-45px"
-    top="50%"
+    top="40%"
     transform="translateY(-50%)"
     cursor="pointer"
     bg="#FFFFFF"
@@ -44,7 +45,7 @@ const PrevArrow = ({ onClick }) => (
     onClick={onClick}
     position="absolute"
     right="-45px"
-    top="50%"
+    top="40%"
     transform="translateY(-50%)"
     cursor="pointer"
     bg="#FFFFFF"
@@ -58,7 +59,7 @@ const PrevArrow = ({ onClick }) => (
       0px 26px 7px #00000000
     "
   >
-    <IoIosArrowForward color="#3646B3" w="24px" h="24px" />
+    <IoIosArrowForward color="#3646B3" w="34px" h="24px" />
   </Box>
 );
 
@@ -83,6 +84,9 @@ const SliderCom = ({
 
     nextArrow: <NextArrow />,
     prevArrow: <PrevArrow />,
+
+    waitForAnimate: false,
+    cssEase: "linear",
   };
 
   const handlePublicFiqure = (item) => {
@@ -97,12 +101,14 @@ const SliderCom = ({
     <VStack
       w={"100%"}
       borderRadius={"30px"}
-      p={"30px"}
+      p={"15px 30px 30px 30px"}
       alignItems={"start"}
       height={height}
       my={"20px"}
       position={"relative"}
-      bgColor={'#EBEDF8'}
+      bgColor={"#EBEDF8"}
+      gap={"25px"}
+      textAlign={router === "en" ? "ltr" : "rtl"}
     >
       <HStack w={"100%"} justifyContent={"space-between"}>
         <Text
@@ -112,10 +118,6 @@ const SliderCom = ({
           fontFamily={"morabba"}
           // bgColor={bgColor}
           position={"absolue"}
-          top={"-20px"}
-          px={"10px"}
-          mx={"10px"}
-          right={"20px"}
         >
           {title}
         </Text>
@@ -131,7 +133,6 @@ const SliderCom = ({
               direction="column"
               justifyContent="space-between"
               alignItems="center"
-              w={"50px"}
             >
               <Box
                 bgColor={"#FFFFFF"}

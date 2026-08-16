@@ -37,6 +37,14 @@
   "faq_question_description_4": "The information has been crawled and collected from the most reliable religious question-and-answer databases, reference books, religious rulings issued by Islamic scholars, and official Islamic sources available on the web.",
   "faq_question_description_5": "Simply ask your question clearly and, if necessary, provide the name of your religious authority (Marja') or the specific details of the issue.",
 
+  "feature_title_1": "Smart Translation",
+  "feature_title_2": "Comprehensive Sources",
+  "feature_title_3": "Semantic Search",
+
+  "feature_description_1": "The use of advanced models and an accurate translation system that provides fluent translations tailored to religious contexts.",
+  "feature_description_2": "Parsa brings together and integrates religious questions and answers from diverse sources and a wide range of religious experts, ensuring comprehensive coverage of religious topics and knowledge.",
+  "feature_description_3": "Instead of matching keywords, Parsa understands the actual meaning of your question and provides more relevant results.",
+
   "sources_title": "References",
 
   "FAQ_title": "Frequently Asked Questions",
@@ -224,10 +232,10 @@
   "menu_profile": "Profile",
   "menu_admin_panel": "Admin Panel",
   "menu_logout": "Log Out",
-"search_results": "Search Results",
+  "search_results": "Search Results",
   "footer_copyright": "All rights of this website belong to the Institute of Artificial Intelligence and Islamic Civilization (Hemta).",
   "faq": "Frequently Asked Questions",
-  "log_in_account":"Log in to Account",
+  "log_in_account": "Log in to Account",
   "parsa_chatbot": "Parsa Chatbot",
   "new_chat": "New Chat"
 }

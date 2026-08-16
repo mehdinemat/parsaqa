@@ -182,7 +182,7 @@ export default function ChatBot() {
             setConditionStream("");
             setIsStreaming(false);
             botMessage += parsed.chunk;
-            console.log(parsed);
+            // console.log(parsed);
             // update assistant message in history
             setChatHistory((prev) =>
               prev.map((msg) =>

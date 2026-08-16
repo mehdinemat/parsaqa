@@ -3,7 +3,8 @@ import { useRouter } from "next/router";
 import useRecommendedQuestions from "@/hooks/useRecommendedQuestions";
 
 const SuggestedQuestions = ({ t, setValue }) => {
-  const { locale } = useRouter();
+  const router = useRouter();
+  const { locale } = router;
   const isEn = locale === "en";
   const { questions, isLoading, error } = useRecommendedQuestions();
 
@@ -103,7 +104,8 @@ const SuggestedQuestions = ({ t, setValue }) => {
                 }
                 borderColor="#0000001A"
                 _hover={{ color: "#3646B3" }}
-                onClick={() => setValue("search", q.text)}
+                // onClick={() => setValue("search", q.text)}
+                onClick={() => router.push(`/question_answer/${q.id}`)}
                 mx={{ base: "10px", md: "15px" }}
                 dir={isEn ? "ltr" : "rtl"}
               >

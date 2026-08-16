@@ -168,12 +168,11 @@ const Header = ({
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
 
   const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
-  
-    const [isBetween, setIsBetween] = useMediaQuery(
-    "(min-width: 950px) and (max-width: 1450px)"
+
+  const [isBetween, setIsBetween] = useMediaQuery(
+    "(min-width: 950px) and (max-width: 1450px)",
   );
-    const finalSlidesToShow = isBetween ? 3 : slidesToShow;
-  
+  const finalSlidesToShow = isBetween ? 3 : slidesToShow;
 
   const { locale, asPath } = router;
 
@@ -401,23 +400,27 @@ const Header = ({
       position={"relative"}
       id="ai"
     >
-    <HStack
-  px={currentSize == 'base'? '20px':"100px"}
-  backdropFilter="blur(7px)"
-  bgColor="#FFFFFF00"
-  height="100px"
-  w="100%"
-  position="relative"
-  alignItems="center"
-  justifyContent={'space-between'}
->
+      <HStack
+        px={currentSize == "base" ? "20px" : "100px"}
+        backdropFilter="blur(7px)"
+        bgColor="#FFFFFF00"
+        height="100px"
+        w="100%"
+        position="relative"
+        alignItems="center"
+        justifyContent={"space-between"}
+      >
         <HStack>
           <NextLink href="/" passHref>
             <Link>
               <Image
                 src="./headerquestionlogo.png"
-                     width={finalSlidesToShow ==  3 ? '18px':{ base: "16px", md: "29px" }}
-                height={finalSlidesToShow ==3 ? '25px':{ base: "23px", md: "42px" }}
+                width={
+                  finalSlidesToShow == 3 ? "18px" : { base: "16px", md: "29px" }
+                }
+                height={
+                  finalSlidesToShow == 3 ? "25px" : { base: "23px", md: "42px" }
+                }
                 ml={{ base: "0px", md: "5px" }}
                 cursor={"pointer"}
               />
@@ -427,8 +430,14 @@ const Header = ({
             <Link>
               <Image
                 src="/headerparsalogo.png"
-                   width={finalSlidesToShow ==3 ? '70px':{ base: "56px", md: "100px" }}
-                height={finalSlidesToShow == 3 ? '30px':{ base: "23px", md: "41px" }}
+                width={
+                  finalSlidesToShow == 3
+                    ? "70px"
+                    : { base: "56px", md: "100px" }
+                }
+                height={
+                  finalSlidesToShow == 3 ? "30px" : { base: "23px", md: "41px" }
+                }
                 cursor="pointer"
               />
             </Link>
@@ -477,14 +486,28 @@ const Header = ({
           </Menu>
         </HStack>
 
-        <HStack gap={'40px'}  position="absolute"
-    left="50%"
-    transform="translateX(-50%)" display={currentSize == 'base' ? 'none':'flex'} dir={locale == 'en' ? 'ltr' :'rtl'}> 
-          {
-            menuList?.map((item)=>(
-              <Text color={'#FFFFFF'}  fontFamily={'iransans'} whiteSpace={'nowrap'} fontWeight={'400'} fontSize={finalSlidesToShow == 3 ? '15px':'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid white'}} onClick={() => scrollToSection(item?.en)}>{t(item?.titleKey)}</Text>
-            ))
-          }
+        <HStack
+          gap={"40px"}
+          position="absolute"
+          left="50%"
+          transform="translateX(-50%)"
+          display={currentSize == "base" ? "none" : "flex"}
+          dir={locale == "en" ? "ltr" : "rtl"}
+        >
+          {menuList?.map((item) => (
+            <Text
+              color={"#FFFFFF"}
+              fontFamily={"iransans"}
+              whiteSpace={"nowrap"}
+              fontWeight={"400"}
+              fontSize={finalSlidesToShow == 3 ? "15px" : "20px"}
+              cursor={"pointer"}
+              _hover={{ borderBottom: "1px solid white" }}
+              onClick={() => scrollToSection(item?.en)}
+            >
+              {t(item?.titleKey)}
+            </Text>
+          ))}
         </HStack>
 
         <HStack align="center">
@@ -684,7 +707,7 @@ const Header = ({
           </Menu>
         </HStack>
       </HStack>
-  
+
       <VStack
         height={"100vh"}
         as={Container}
@@ -1005,9 +1028,7 @@ const Header = ({
             </HStack>
           </VStack>
           <SuggestedQuestions t={t} setValue={setValue} />
-    
         </VStack>
-       
       </VStack>
     </Box>
   );
