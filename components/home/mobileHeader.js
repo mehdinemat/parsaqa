@@ -104,7 +104,7 @@ const MobileHeader = ({
           ) : (
             <Avatar
               size="xs"
-              src={`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`}
+              // src={`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`}
               onClick={() => router.replace("/dashboard/activities")}
               cursor="pointer"
             />

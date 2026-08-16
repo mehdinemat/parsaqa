@@ -552,7 +552,7 @@ const Header = ({
           ) : (
             <Avatar
               fontSize={"46px"}
-              src={`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`}
+              // src={`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`}
               onClick={(e) => router.replace("/dashboard/activities")}
               cursor={"pointer"}
             />

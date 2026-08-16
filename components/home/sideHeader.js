@@ -225,7 +225,7 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
             ) : (
               <Avatar
                 fontSize={"46px"}
-                src={`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`}
+                // src={`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`}
                 onClick={(e) => router.replace("/dashboard/activities")}
                 cursor={"pointer"}
               />

@@ -7,6 +7,7 @@ import {
   Badge,
   Box,
   Button,
+  Center,
   Collapse,
   Divider,
   Flex,
@@ -234,83 +235,83 @@ const Index = () => {
         }
 
         if (data?.data?.[0]?.content?.length < 700) return;
-        setLoadingSummerize(true);
+        // setLoadingSummerize(true);
 
-        const res = await fetch(
-          `https://api.t.parsaqa.com/user/general/summerize`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${localStorage.getItem("token")}`,
-            },
-            body: JSON.stringify({
-              content: data?.data?.[0]?.content,
-            }),
-          },
-        );
+        // const res = await fetch(
+        //   `https://api.t.parsaqa.com/user/general/summerize`,
+        //   {
+        //     method: "POST",
+        //     headers: {
+        //       "Content-Type": "application/json",
+        //       Authorization: `Bearer ${localStorage.getItem("token")}`,
+        //     },
+        //     body: JSON.stringify({
+        //       content: data?.data?.[0]?.content,
+        //     }),
+        //   },
+        // );
 
-        if (!res.body) {
-          console.error("No streaming body in response");
-          return;
-        }
+        // if (!res.body) {
+        //   console.error("No streaming body in response");
+        //   return;
+        // }
 
-        let botMessage = "";
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder("utf-8");
-        let buffer = "";
-        let done = false;
+        // let botMessage = "";
+        // const reader = res.body.getReader();
+        // const decoder = new TextDecoder("utf-8");
+        // let buffer = "";
+        // let done = false;
 
-        while (!done) {
-          const { value, done: doneReading } = await reader.read();
-          done = !!doneReading;
-          if (value) buffer += decoder.decode(value, { stream: true });
+        // while (!done) {
+        //   const { value, done: doneReading } = await reader.read();
+        //   done = !!doneReading;
+        //   if (value) buffer += decoder.decode(value, { stream: true });
 
-          const lines = buffer.split(/\r?\n/);
-          buffer = lines.pop() ?? "";
+        //   const lines = buffer.split(/\r?\n/);
+        //   buffer = lines.pop() ?? "";
 
-          for (const rawLine of lines) {
-            const line = rawLine.trim();
-            if (!line.startsWith("data:")) continue;
+        //   for (const rawLine of lines) {
+        //     const line = rawLine.trim();
+        //     if (!line.startsWith("data:")) continue;
 
-            const jsonStr = line.replace(/^data:\s*/, "");
-            if (jsonStr === "[DONE]") {
-              done = true;
-              break;
-            }
+        //     const jsonStr = line.replace(/^data:\s*/, "");
+        //     if (jsonStr === "[DONE]") {
+        //       done = true;
+        //       break;
+        //     }
 
-            try {
-              const parsed = JSON.parse(jsonStr);
-              if (parsed.error) {
-                console.error("Stream error:", parsed.error);
-                done = true;
-                break;
-              }
+        //     try {
+        //       const parsed = JSON.parse(jsonStr);
+        //       if (parsed.error) {
+        //         console.error("Stream error:", parsed.error);
+        //         done = true;
+        //         break;
+        //       }
 
-              if (!parsed?.chunk) {
-                // setConditionStream(parsed?.state);
-              }
+        //       if (!parsed?.chunk) {
+        //         // setConditionStream(parsed?.state);
+        //       }
 
-              if (parsed.token) {
-                setLoadingSummerize(false);
-                botMessage += parsed.token;
-                setSummerize(botMessage);
-              }
+        //       if (parsed.token) {
+        //         setLoadingSummerize(false);
+        //         botMessage += parsed.token;
+        //         setSummerize(botMessage);
+        //       }
 
-              if (parsed?.state == "is_metadata") {
-                setMetaData(parsed.metadata);
-              }
+        //       if (parsed?.state == "is_metadata") {
+        //         setMetaData(parsed.metadata);
+        //       }
 
-              if (parsed.done) {
-                setChatDone(true);
-                done = true;
-                break;
-              }
-            } catch (err) {
-              console.error("Could not parse stream JSON:", jsonStr, err);
-            }
-          }
-        }
+        //       if (parsed.done) {
+        //         setChatDone(true);
+        //         done = true;
+        //         break;
+        //       }
+        //     } catch (err) {
+        //       console.error("Could not parse stream JSON:", jsonStr, err);
+        //     }
+        //   }
+        // }
       },
       refreshInterval: false,
       revalidateOnFocus: false,
@@ -566,7 +567,7 @@ const Index = () => {
                 w={"100%"}
               >
                 {isLoadingQuestion ? (
-                  <Spinner />
+                  <Center h={'calc( 100vh - 80px )'}><Spinner  boxSize={'60px'}/></Center>
                 ) : (
                   <VStack w={"100%"} alignItems={"start"}>
                     <HStack alignItems={"start"} w={"100%"}>
