@@ -43,6 +43,7 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
+  IoIosArrowDown,
   IoIosList,
   IoMdArrowBack,
   IoMdCheckmarkCircleOutline,
@@ -113,7 +114,7 @@ const Index = ({
   handleClickSemanticSearch,
   handleClickSearch,
   isUserLogin,
-  chatType,chatSelected , setChatSelected , chatSession , setChatSession , onOpen , setChatHistory , chatHistory
+  chatType,chatSelected , setChatSelected , chatSession , setChatSession , onOpen , setChatHistory , chatHistory , setIsOpen , isOpen
 }) => {
   const { t } = useTranslation();
 
@@ -175,7 +176,7 @@ const Index = ({
     },
   );
   const { trigger: triggerSession } = useSWRMutation(
-  isUserLogin && `user/chat/session`,
+   `user/chat/session`,
   postRequest,
   {
     onSuccess: async (data) => {
@@ -554,135 +555,358 @@ const Index = ({
   },
 );
 
-  const handleSubmit = async (type = "") => {
-    setInput("");
-    setIsStreaming(true);
-    setChatDone(false);
-    const userId = Date.now();
+ const handleSubmit = async (type = "") => {
+  setInput("");
+  setIsStreaming(true);
+  setChatDone(false);
 
-    const newUserMsg = {
-      id: userId,
-      role: 2, // user
-      content: filters?.search,
-      level: (chatHistory?.length ?? 0) + 1, // increment level
-    };
+  const userId = Date.now();
+  const streamId = userId + 1;
 
-    // add user message
-    setChatHistory((prev) => {
-      const base = Array.isArray(prev) ? prev : [];
-      return [...base, newUserMsg];
-    });
+  // ==========================================
+  // USER MESSAGE
+  // ==========================================
 
-    // add placeholder assistant message
-    const streamId = userId + 1;
-    let botMessage = "";
-    setChatHistory((prev) => [
-      ...(Array.isArray(prev) ? prev : []),
+  const newUserMsg = {
+    id: userId,
+    role: 2,
+    content: filters?.search,
+    level: (chatHistory?.length ?? 0) + 1,
+  };
+
+  setChatHistory((prev) => {
+    const base = Array.isArray(prev) ? prev : [];
+
+    return [
+      ...base,
+      newUserMsg,
+    ];
+  });
+
+  // ==========================================
+  // BOT PLACEHOLDER
+  // ==========================================
+
+  let botMessage = "";
+  let thinkingMessage = "";
+
+  setChatHistory((prev) => {
+    const base = Array.isArray(prev) ? prev : [];
+
+    return [
+      ...base,
       {
         id: streamId,
         role: 3,
+
+        // Answer
         content: "",
-        level: (chatHistory?.length ?? 0) + 2,
+
+        // Thinking
+        thinking: "",
+        thinkingSteps: [],
+        thinkingDone: false,
+
+        level: base.length + 1,
         is_like: "null",
       },
-    ]);
+    ];
+  });
 
-    // reset stream state
-    setBotStream("");
+  setBotStream("");
+  setAiMessage("");
 
-    // make request
-    const res = await fetch(
-      `https://api.t.parsaqa.com/api/user/chat/${chatSession}?project_name=parsaqa${
-        type == "deep" ? `&always_search=false&deeper_search=true` : ""
-      }`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-        body: JSON.stringify({
-          content: filters?.search,
-          ...(metaData ? { metadata: metaData } : {}),
-        }),
+  // ==========================================
+  // REQUEST
+  // ==========================================
+
+  const res = await fetch(
+    `https://api.t.parsaqa.com/api/user/chat/${chatSession}?project_name=parsaqa${
+      type === "deep"
+        ? `&always_search=false&deeper_search=true`
+        : ""
+    }`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem(
+          "token",
+        )}`,
       },
+      body: JSON.stringify({
+        content: filters?.search,
+        ...(metaData
+          ? {
+              metadata: metaData,
+            }
+          : {}),
+      }),
+    },
+  );
+
+  if (!res.body) {
+    setIsStreaming(false);
+
+    console.error(
+      "No streaming body in response",
     );
 
-    if (!res.body) {
-      setIsStreaming(false);
-      console.error("No streaming body in response");
-      return;
+    return;
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+
+  let buffer = "";
+  let done = false;
+
+  // ==========================================
+  // STREAM
+  // ==========================================
+
+  while (!done) {
+    const {
+      value,
+      done: doneReading,
+    } = await reader.read();
+
+    done = !!doneReading;
+
+    if (value) {
+      buffer += decoder.decode(value, {
+        stream: true,
+      });
     }
 
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder("utf-8");
-    let buffer = "";
-    let done = false;
+    const lines = buffer.split(/\r?\n/);
 
-    while (!done) {
-      const { value, done: doneReading } = await reader.read();
-      done = !!doneReading;
-      if (value) buffer += decoder.decode(value, { stream: true });
+    // Keep incomplete line
+    buffer = lines.pop() ?? "";
 
-      const lines = buffer.split(/\r?\n/);
-      buffer = lines.pop() ?? "";
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
 
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line.startsWith("data:")) continue;
+      if (!line.startsWith("data:")) {
+        continue;
+      }
 
-        const jsonStr = line.replace(/^data:\s*/, "");
-        if (jsonStr === "[DONE]") {
+      const jsonStr = line.replace(
+        /^data:\s*/,
+        "",
+      );
+
+      if (!jsonStr) {
+        continue;
+      }
+
+      // ========================================
+      // STREAM DONE SIGNAL
+      // ========================================
+
+      if (jsonStr === "[DONE]") {
+        done = true;
+        break;
+      }
+
+      try {
+        const parsed = JSON.parse(jsonStr);
+
+        console.log("STREAM:", parsed);
+
+        // ======================================
+        // ERROR
+        // ======================================
+
+        if (parsed?.error) {
+          console.error(
+            "Stream error:",
+            parsed.error,
+          );
+
+          setIsStreaming(false);
+
           done = true;
+
           break;
         }
 
-        try {
-          const parsed = JSON.parse(jsonStr);
+        // ======================================
+        // THINKING
+        // ======================================
 
-          if (parsed.error) {
-            console.error("Stream error:", parsed.error);
-            done = true;
-            break;
-          }
+        if (
+          parsed?.state === "thinking" &&
+          parsed?.chunk
+        ) {
+          // Add chunk to thinking
+          thinkingMessage += parsed.chunk;
 
-          if (!parsed?.chunk) {
-            setConditionStream(parsed?.state);
-          }
+          // Split thinking into steps
+          const thinkingSteps =
+            thinkingMessage
+              .split(/\n+/)
+              .map((item) => item.trim())
+              .filter(Boolean);
 
-          if (parsed.chunk) {
-            setConditionStream("");
-            setIsStreaming(false);
-            botMessage += parsed.chunk;
-            console.log(parsed);
-            // update assistant message in history
-            setChatHistory((prev) =>
-              prev.map((msg) =>
-                msg.id === streamId ? { ...msg, content: botMessage } : msg,
-              ),
-            );
-          }
+          setConditionStream("thinking");
 
-          if (parsed?.state == "is_metadata") {
-            setMetaData(parsed.metadata);
-          }
+          setChatHistory((prev) =>
+            prev.map((msg) =>
+              msg.id === streamId
+                ? {
+                    ...msg,
 
-          if (parsed.done) {
-            setChatDone(true);
-            done = true;
-            break;
-          }
-        } catch (err) {
-          console.error("Could not parse stream JSON:", jsonStr, err);
+                    // Keep answer empty
+                    content: msg.content,
+
+                    // Update thinking
+                    thinking:
+                      thinkingMessage,
+
+                    thinkingSteps:
+                      thinkingSteps,
+
+                    thinkingDone: false,
+                  }
+                : msg,
+            ),
+          );
+
+          // VERY IMPORTANT:
+          // Don't process this chunk
+          // as answer content.
+          continue;
         }
+
+        // ======================================
+        // ANSWER
+        // ======================================
+
+        if (
+          parsed?.chunk &&
+          parsed?.state !== "thinking"
+        ) {
+          // Thinking is finished
+          setConditionStream("");
+
+          setChatHistory((prev) =>
+            prev.map((msg) =>
+              msg.id === streamId
+                ? {
+                    ...msg,
+                    thinkingDone: true,
+                  }
+                : msg,
+            ),
+          );
+
+          // Add answer chunk
+          botMessage += parsed.chunk;
+
+          setChatHistory((prev) =>
+            prev.map((msg) =>
+              msg.id === streamId
+                ? {
+                    ...msg,
+                    content: botMessage,
+                  }
+                : msg,
+            ),
+          );
+
+          setAiMessage(botMessage);
+
+          // DON'T do this here:
+          //
+          // setIsStreaming(false)
+          //
+          // Streaming is still happening.
+        }
+
+        // ======================================
+        // OTHER STATES
+        // ======================================
+
+        if (
+          !parsed?.chunk &&
+          parsed?.state
+        ) {
+          setConditionStream(
+            parsed.state,
+          );
+        }
+
+        // ======================================
+        // METADATA
+        // ======================================
+
+        if (
+          parsed?.state === "is_metadata"
+        ) {
+          setMetaData(
+            parsed.metadata,
+          );
+        }
+
+        // ======================================
+        // COMPLETE
+        // ======================================
+
+        if (parsed?.done) {
+          setChatHistory((prev) =>
+            prev.map((msg) =>
+              msg.id === streamId
+                ? {
+                    ...msg,
+                    thinkingDone: true,
+                    is_like: "null",
+                  }
+                : msg,
+            ),
+          );
+
+          setChatDone(true);
+          setIsStreaming(false);
+          setConditionStream("");
+
+          done = true;
+
+          break;
+        }
+      } catch (err) {
+        console.error(
+          "Could not parse stream JSON:",
+          jsonStr,
+          err,
+        );
       }
     }
+  }
 
-    // clear botStream state if you don’t need it
-    setBotStream("");
-  };
+  // ==========================================
+  // FINISH
+  // ==========================================
+
+  setIsStreaming(false);
+  setConditionStream("");
+  setBotStream("");
+
+  // Make sure thinking is marked finished
+  setChatHistory((prev) =>
+    prev.map((msg) =>
+      msg.id === streamId
+        ? {
+            ...msg,
+            thinkingDone: true,
+          }
+        : msg,
+    ),
+  );
+};
 
   const publicChat = async () => {
+    console.log('this is public chat')
   let botMessage = "";
   let thinkingMessage = "";
 
@@ -965,10 +1189,11 @@ const Index = ({
   }, [filters?.search]);
 
   useEffect(() => {
+    
     if (filters?.type == "ai") {
       setAiMessage("");
-      if (isUserLogin) {
-        if (chatType == 1) {
+      if (!!localStorage.getItem("token")) {
+        if (chatType == 1 && !chatSession) {
           triggerSession();
         } else {
           handleSubmit();
@@ -1057,7 +1282,6 @@ const ThinkingStepper = ({
   thinkingDone,
   isStreaming,
 }) => {
-  const [isOpen, setIsOpen] = useState(true);
 
   const steps = [
     // {
@@ -1121,9 +1345,6 @@ const ThinkingStepper = ({
               ? "فرآیند فکر کردن"
               : "درحال فکر کردن ..."}
           </Text>
-        </HStack>
-
-        {/* DROPDOWN ICON */}
         <Text
           fontSize="12px"
           color="#3646B3"
@@ -1134,8 +1355,11 @@ const ThinkingStepper = ({
               : "rotate(0deg)"
           }
         >
-          ▼
+          <IoIosArrowDown fontSize={'22px'}/>
         </Text>
+        </HStack>
+
+        {/* DROPDOWN ICON */}
       </Flex>
 
       {/* DROPDOWN CONTENT */}

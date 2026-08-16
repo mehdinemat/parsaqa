@@ -195,12 +195,7 @@ export default function Home({ children }) {
     moveToQuestionBox();
   };
   const handleClickAiSearch = (type = 1, search = "") => {
-    setChatType(type);
-    setFilters({
-      search_type: "semantic_search",
-      search: search || watchSearch("search"),
-      type: "ai",
-    });
+    setChatType(type)
     router.push({
       pathname: "/chat",
       query: {

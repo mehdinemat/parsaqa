@@ -795,7 +795,7 @@ const Header = ({
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
-                  handleAiResponse();
+                  handleClickAiSearch();
                 }
               }}
             />
@@ -996,7 +996,7 @@ const Header = ({
                         </svg>
                       )
                     }
-                    onClick={(e) => handleAiResponse()}
+                    onClick={(e) => handleClickAiSearch()}
                   >
                     {t("ai_response")}
                   </Button>

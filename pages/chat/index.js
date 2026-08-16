@@ -76,6 +76,8 @@ export default function Home({ children }) {
 
 
   const [showMore, setShowMore] = useState(false);
+    const [isOpenThinking, setIsOpenThinking] = useState(false);
+
 
   const [openSlide , setOpenSlide ] = useState(false)
 
@@ -263,7 +265,7 @@ const getKey = (pageIndex, previousPageData) => {
         w="100%"
         alignItems={"center"}
         justifyContent={"center"}
-        maxW={slidesToShow == 1 ?'95%' :"98%"}
+        maxW={slidesToShow == 1 ?'95%' :finalSlidesToShow ==3 ? "98%" : '90%'}
         mx="auto"
         p={{ base: "0px", md: "0px" }}
         className="questions"
@@ -377,6 +379,8 @@ const getKey = (pageIndex, previousPageData) => {
                  onOpen={onOpen}
                  chatHistory={chatHistory}
                  setChatHistory={setChatHistory}
+                 setIsOpen={setIsOpenThinking}
+                 isOpen={isOpenThinking}
               />
           </GridItem>
 
@@ -396,7 +400,7 @@ const getKey = (pageIndex, previousPageData) => {
   }}
 >
  <>
-                  <VStack display={{ base: "none", md: "flex" }} mt={"20px"} px={'20px'} gap={'15px'}>
+                  <VStack display={{ base: "none", md: "flex" }} mt={"20px"} px={'20px'} width={'100%'} gap={'15px'}>
                    <HStack w={'100%'} justifyContent={'space-between'}>
                     <HStack>
                         <Icon fontSize={'25px'} color={'#3646B3'}>
