@@ -43,7 +43,7 @@ import {
   withDefault,
 } from "use-query-params";
 import ResultSearch from "./result_search";
-import { IoAdd, IoArrowBack } from "react-icons/io5";
+import { IoAdd, IoArrowBack, IoArrowForward } from "react-icons/io5";
 import HeaderSlider from "@/components/home/headerSlider";
 import { FiMinus } from "react-icons/fi";
 const Lottie = dynamic(() => import("lottie-react"), {
@@ -300,21 +300,25 @@ export default function Home({ children }) {
             overflow="hidden"
             bgColor="#F2F2F2"
             backdropFilter="blur(20px)"
-            height="880px"
+            height={{ base: "1000px", md: "880px" }}
             display="flex"
             flexDir={slidesToShow == 1 ? "column" : "row"}
             alignItems="center"
-            justifyContent="center"
+            justifyContent={{ base: "start", md: "center" }}
+            gap={slidesToShow == 1 ? "20px" : "40px"}
+            // py={{ base: "40px", md: "0px" }}
             id="aboutus"
             backgroundImage="url('/bg3.jpg')"
-            bgSize="cover" // 👈 this makes it cover the container
+            bgSize="cover"
             bgRepeat="no-repeat"
             bgPosition="center"
+            dir={locale === "en" ? "ltr" : "rtl"}
           >
             <Image
               src="/aboutus.png"
               w={slidesToShow == 1 ? "391px" : "610px"}
               h={slidesToShow == 1 ? "391px" : "610px"}
+              mt={"50px"}
             />
             <VStack
               w={slidesToShow == 1 ? "100%" : "580px"}
@@ -322,7 +326,6 @@ export default function Home({ children }) {
               alignItems={"start"}
               h={"400px"}
               gap={"20px"}
-              dir={locale === "en" ? "ltr" : "rtl"}
             >
               <Text
                 color={"#3646B3"}
@@ -341,7 +344,9 @@ export default function Home({ children }) {
                 {t("about_parsa_description")}
               </Text>
               <Button
-                leftIcon={<IoArrowBack />}
+                leftIcon={
+                  locale === "en" ? <IoArrowForward /> : <IoArrowBack />
+                }
                 color={"#3646B3"}
                 bgColor={"#F9C96D4D"}
                 minH={slidesToShow == 1 ? "25px" : "40px"}
@@ -558,6 +563,7 @@ export default function Home({ children }) {
                           justifyContent="space-between"
                           height="78px"
                           borderRadius="12px"
+                          cursor={"pointer"}
                         >
                           <Box
                             fontSize={{ base: "15px", md: "21px" }}
@@ -567,13 +573,9 @@ export default function Home({ children }) {
                             {t(item?.title)}
                           </Box>
 
-                         <Icon fontSize={slidesToShow == 1 ? '22px':"25px"}>
-                           {isExpanded ? (
-                            <FiMinus  />
-                          ) : (
-                            <IoAdd  />
-                          )}
-                         </Icon>
+                          <Icon fontSize={slidesToShow == 1 ? "22px" : "25px"}>
+                            {isExpanded ? <FiMinus /> : <IoAdd />}
+                          </Icon>
                         </AccordionButton>
 
                         <AccordionPanel pb={4}>
@@ -612,7 +614,7 @@ export default function Home({ children }) {
               textAlign={"center"}
               px={slidesToShow == 1 ? "20px" : "0px"}
               letterSpacing={locale === "en" ? "3px" : "inherit"}
-              sx={{wordSpacing:`${slidesToShow == 1 ?'5px':"6px"}`}}
+              sx={{ wordSpacing: `${slidesToShow == 1 ? "5px" : "6px"}` }}
             >
               {t("ask_for_free_title")}
             </Text>
@@ -624,8 +626,8 @@ export default function Home({ children }) {
               fontSize={slidesToShow == 1 ? "23px" : "32px"}
               fontWeight={"800"}
               fontFamily={"iransans"}
-              leftIcon={ locale != 'en' &&<Image src="/aistar.png" />}
-              rightIcon={ locale == 'en' &&<Image src="/aistar.png"/>}
+              leftIcon={locale != "en" && <Image src="/aistar.png" />}
+              rightIcon={locale == "en" && <Image src="/aistar.png" />}
               w={slidesToShow == 1 ? "275px" : "385px"}
               onClick={() => {
                 router.push("/chat?type=ai&search_type=semantic_search");
@@ -634,7 +636,6 @@ export default function Home({ children }) {
               {t("Chat_with_Parsa")}
             </Button>
           </GridItem>
-
         </Grid>
       </Box>
     </MainLayout>

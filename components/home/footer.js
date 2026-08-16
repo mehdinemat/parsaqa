@@ -32,6 +32,7 @@ const Footer = ({ handleFooterLink }) => {
       bg="#F7F7F7"
       alignItems={"center"}
       scrollSnapAlign="start"
+      // dir={locale === "en" ? "ltr" : "rtl"}
     >
       <Box
         maxW="container.xl"

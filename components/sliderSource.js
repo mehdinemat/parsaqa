@@ -19,37 +19,14 @@ const NextArrow = ({ onClick }) => (
   <Box
     onClick={onClick}
     position="absolute"
-    left="-40px"
-    top="50%"
+    insetStart="-53px"
+    top="40%"
     transform="translateY(-50%)"
     cursor="pointer"
     bg="#EBEDF8"
     borderRadius="50%"
     p="8px"
-    boxShadow="
-      0px 1px 2px #0000000D,
-      0px 4px 4px #0000000A,
-      0px 10px 6px #00000008,
-      0px 17px 7px #00000003,
-      0px 26px 7px #00000000
-    "
-  >
-    {/* your custom icon */}
-    <IoIosArrowBack color="#3646B3" w="24px" h="24px" />
-  </Box>
-);
-
-const PrevArrow = ({ onClick }) => (
-  <Box
-    onClick={onClick}
-    position="absolute"
-    right="-130px"
-    top="50%"
-    transform="translateY(-50%)"
-    cursor="pointer"
-    bg="#EBEDF8"
-    borderRadius="50%"
-    p="8px"
+    zIndex={10}
     boxShadow="
       0px 1px 2px #0000000D,
       0px 4px 4px #0000000A,
@@ -59,6 +36,30 @@ const PrevArrow = ({ onClick }) => (
     "
   >
     <IoIosArrowForward color="#3646B3" w="24px" h="24px" />
+  </Box>
+);
+
+const PrevArrow = ({ onClick }) => (
+  <Box
+    onClick={onClick}
+    position="absolute"
+    insetEnd="-53px"
+    top="40%"
+    transform="translateY(-50%)"
+    cursor="pointer"
+    bg="#EBEDF8"
+    borderRadius="50%"
+    p="8px"
+    zIndex={10}
+    boxShadow="
+      0px 1px 2px #0000000D,
+      0px 4px 4px #0000000A,
+      0px 10px 6px #00000008,
+      0px 17px 7px #00000003,
+      0px 26px 7px #00000000
+    "
+  >
+    <IoIosArrowBack color="#3646B3" w="24px" h="24px" />
   </Box>
 );
 
@@ -75,11 +76,14 @@ const SliderSource = ({
     dots: false,
     infinite: true,
     speed: 500,
-    slidesToShow: slidesToShow == 1 ? 1 : 4, // or 1 or 2
+    slidesToShow: slidesToShow == 1 ? 1 : 5, // or 1 or 2
     slidesToScroll: 2,
     rtl: false, // for RTL support,
     nextArrow: <NextArrow />,
     prevArrow: <PrevArrow />,
+
+    waitForAnimate: false,
+    cssEase: "linear",
   };
 
   const handlePublicFiqure = (item) => {
@@ -90,15 +94,20 @@ const SliderSource = ({
   const { t } = useTranslation();
 
   return (
-    <HStack
+    <VStack
       w={"100%"}
       borderRadius={"30px"}
-      px={"40px"}
+      px={{ base: "20px", md: "35px" }}
+      // py={"10px"}
       alignItems={"center"}
+      justifyContent={"center"}
       height={height}
       my={"20px"}
       position={"relative"}
       bgColor={"#F7F7F7"}
+      h={{ md: "178px" }}
+      pb={"15px"}
+      textAlign={router === "en" ? "ltr" : "rtl"}
     >
       <HStack w={"100%"} justifyContent={"space-between"}>
         <Text
@@ -110,13 +119,7 @@ const SliderSource = ({
           {title}
         </Text>
       </HStack>
-      <Box
-        w="calc( 100% - 60px )"
-        alignItems={"center"}
-        justifyContent={"center"}
-        mx="auto"
-        mr={"20px"}
-      >
+      <Box w="calc( 100% - 10px )">
         <Slider {...sliderSettings}>
           {items.map((item, index) => (
             <Flex
@@ -124,19 +127,19 @@ const SliderSource = ({
               textAlign={"center"}
               h="100%"
               key={index}
-              p={"10px"}
               direction="row"
-              justifyContent="space-between"
+              justifyContent="center"
               alignItems="center"
-              padding={"6px"}
-              mx={"6px"}
-              w={"50px"}
+              px={{ base: "4px", md: "8px" }}
+              pt={"20px"}
             >
               <HStack
                 height={"100%"}
+                w="100%"
                 bgColor={"white"}
                 borderRadius={"10px"}
-                padding={"4px"}
+                padding={{ base: "8px", md: "12px" }}
+                spacing={{ base: "6px", md: "10px" }}
                 boxShadow={`
     0px 0px 1px 0px #0000000D,
     0px 2px 2px 0px #0000000A,
@@ -172,7 +175,7 @@ const SliderSource = ({
           ))}
         </Slider>
       </Box>
-    </HStack>
+    </VStack>
   );
 };
 
