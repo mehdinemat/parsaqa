@@ -74,17 +74,18 @@ const SliderCom = ({
 }) => {
   const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
 
+  const router = useRouter();
+  const { t } = useTranslation();
+
   const sliderSettings = {
     dots: false,
     infinite: true,
     speed: 500,
-    slidesToShow: slidesToShow == 1 ? 2 : 6, // or 1 or 2
-    slidesToScroll: 2,
-    rtl: false, // for RTL support
-
+    slidesToShow: slidesToShow == 1 ? 1.5 : 5.4, // ← اعشاری: peek از سمت چپ
+    slidesToScroll: 1,
+    rtl: router.locale !== "en", // ← RTL در فارسی/عربی، LTR در انگلیسی
     nextArrow: <NextArrow />,
     prevArrow: <PrevArrow />,
-
     waitForAnimate: false,
     cssEase: "linear",
   };
@@ -94,12 +95,10 @@ const SliderCom = ({
     // router.push(`/questions/public_fiqure/${item?.id}/${item?.title}`);
   };
 
-  const router = useRouter();
-  const { t } = useTranslation();
-
   return (
     <VStack
-      w={"100%"}
+      w={{ base: "calc(100% - 50px)", md: "100%" }}
+      mx={{ base: "25px", md: "0" }}
       borderRadius={"30px"}
       p={"15px 30px 30px 30px"}
       alignItems={"start"}
@@ -108,7 +107,7 @@ const SliderCom = ({
       position={"relative"}
       bgColor={"#EBEDF8"}
       gap={"25px"}
-      textAlign={router === "en" ? "ltr" : "rtl"}
+      dir={router.locale === "en" ? "ltr" : "rtl"}
     >
       <HStack w={"100%"} justifyContent={"space-between"}>
         <Text

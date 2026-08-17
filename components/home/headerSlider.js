@@ -53,11 +53,13 @@ const SliderProduct = ({
       finalSlidesToShow == 3
         ? 2
         : slidesToShow === 1
-          ? 2
+          ? 1
           : slidesToShow === 2
             ? 1
             : 3,
     slidesToScroll: 1,
+    centerMode: slidesToShow === 1, // ← اضافه: در موبایل center mode فعال
+    centerPadding: "15%", // ← اضافه: از هر طرف 15% peek
     afterChange: (current) => {
       const realIndex = current % items.length;
       setActiveIndex(realIndex);
@@ -127,19 +129,14 @@ const SliderProduct = ({
               const isActive = index === activeIndex;
 
               return (
-                <Box key={index} px="12px" w="100%" h="100%" mx={"0px"}>
+                <Box key={index} px="0" w="100%" h="100%" mx={"0px"}>
                   <Box
                     className="slider-item"
                     position="relative"
                     bg="#4276fb7f"
                     h={slidesToShow == 1 ? "329px" : "235px"}
-                    w={
-                      finalSlidesToShow == 3
-                        ? "100%"
-                        : slidesToShow == 1
-                          ? "223px"
-                          : "100%"
-                    }
+                    w="100%" // ← همیشه 100%
+                    mx="auto" // ← اضافه: center شدن
                     borderRadius="28px"
                     backdropFilter="blur(20px)"
                     transform={isActive ? "scale(0.9)" : "scale(0.9)"}
@@ -160,7 +157,7 @@ const SliderProduct = ({
                       py={"40px"}
                       ml={"20px"}
                       h={"100%"}
-                      justifyContent={"start"}
+                      justifyContent={{ base: "end", md: "start" }}
                       dir={isEn ? "rtl" : "ltr"}
                     >
                       <Text
@@ -209,9 +206,9 @@ const SliderProduct = ({
                     <Image
                       src={item?.image}
                       position={"absolute"}
-                      right={"-10px"}
+                      right={{ base: "30px", md: "-10px" }}
                       top={slidesToShow == 1 ? "0px" : "20px"}
-                      w={slidesToShow == 1 ? "179px" : "160px"}
+                      w={slidesToShow == 1 ? "139px" : "160px"}
                     />
                   </Box>
                 </Box>

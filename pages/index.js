@@ -195,7 +195,7 @@ export default function Home({ children }) {
     moveToQuestionBox();
   };
   const handleClickAiSearch = (type = 1, search = "") => {
-    setChatType(type)
+    setChatType(type);
     router.push({
       pathname: "/chat",
       query: {
@@ -437,7 +437,7 @@ export default function Home({ children }) {
                   base: "repeat(2, 1fr)",
                   md: "repeat(4, 1fr)",
                 }}
-                gap={6}
+                gap={{ base: 5, md: 6 }}
                 w={"100%"}
               >
                 {parsaAiList?.map((item) => (
@@ -446,18 +446,22 @@ export default function Home({ children }) {
                     alignItems={"center"}
                     justifyContent={"center"}
                     w={"100%"}
-                    h={"216px"}
+                    h={{ base: "141px", md: "216px" }}
                     bgColor={item?.color}
                     borderRadius={"30px"}
                     p={"16px"}
                     boxShadow="0px 32px 75.9px 0px #00000026"
                     gap={{ base: "10px" }}
                   >
-                    <Image src={item?.icon} w={"110px"} h={"110px"} />
+                    <Image
+                      src={item?.icon}
+                      w={{ base: "70px", md: "110px" }}
+                      h={{ base: "70px", md: "110px" }}
+                    />
                     <Text
                       fontFamily={"iransans"}
                       fontWeight={500}
-                      fontSize={slidesToShow == 1 ? "13px" : "16px"}
+                      fontSize={slidesToShow == 1 ? "12px" : "16px"}
                       lineHeight={"150%"}
                       textAlign={"center"}
                     >
@@ -479,6 +483,7 @@ export default function Home({ children }) {
             alignItems={"center"}
             gap={"50px"}
             my={"100px"}
+            // mx={{ base: "10px" }}
           >
             <Box
               w={"100%"}

@@ -35,8 +35,7 @@ const Footer = ({ handleFooterLink }) => {
       bg="#F7F7F7"
       alignItems={"center"}
       scrollSnapAlign="start"
-      // dir={locale === "en" ? "ltr" : "rtl"}
-      px={{ base: "10px" }}
+      dir={locale === "en" ? "ltr" : "rtl"}
     >
       <Box
         maxW="container.xl"
@@ -67,7 +66,12 @@ const Footer = ({ handleFooterLink }) => {
             w={"100%"}
           >
             <VStack alignItems={"start"} gap={"20px"}>
-              <Flex flexDir="row" gap={"10px"} alignItems={"center"}>
+              <Flex
+                flexDir="row"
+                dir={locale === "en" ? "ltr" : "rtl"}
+                gap={"10px"}
+                alignItems={"center"}
+              >
                 <Image src="/question.png" width={"51px"} height={"72px"} />
                 <Image src="/parsaheader.png" width={"118px"} height={"48px"} />
               </Flex>
@@ -91,12 +95,21 @@ const Footer = ({ handleFooterLink }) => {
               borderRadius={"9px"}
               alignItems={"center"}
               justifyContent={"space-between"}
-              w={["en", "ar"].includes(locale) ? "360px" : "314px"}
+              w={{
+                base: "340px",
+                md: ["en", "ar"].includes(locale) ? "360px" : "314px",
+              }}
               h={"48px"}
               gap={"15px"}
-              px={"8px"}
+              p={locale === "en" ? "5px 5px 5px 22px" : "5px 22px 5px 5px"}
             >
-              <Text color={"#3646B3"} fontWeight={"600"} fontSize={"14px"}>
+              <Text
+                color={"#3646B3"}
+                fontWeight={"600"}
+                fontSize={
+                  locale === "fa" ? "13px" : { base: "11px", md: "14px" }
+                }
+              >
                 {t("footer_hamta_gate")}
               </Text>
 
@@ -109,7 +122,10 @@ const Footer = ({ handleFooterLink }) => {
                 alignItems={"center"}
                 justifyContent={"center"}
               >
-                <Icon width="18" height="18">
+                <Icon
+                  w={{ base: "15px", md: "18px" }}
+                  h={{ base: "15px", md: "18px" }}
+                >
                   <svg
                     viewBox="0 0 18 18"
                     fill="none"
@@ -127,7 +143,9 @@ const Footer = ({ handleFooterLink }) => {
                 <Link
                   color={"#3646B3"}
                   fontWeight={"600"}
-                  fontSize={"14px"}
+                  fontSize={
+                    locale === "fa" ? "13px" : { base: "11px", md: "14px" }
+                  }
                   letterSpacing={"15%"}
                   href="https://hamtaa.org/"
                   target="_blank"
@@ -157,7 +175,7 @@ const Footer = ({ handleFooterLink }) => {
                 fontWeight={"bold"}
                 fontFamily={"morabba"}
                 // width={{ base: "none", md: "fit-content" }}
-                mx="20px"
+                ms={{ base: "0", md: locale === "en" ? "-90px" : "-50px" }}
               >
                 {t("parsa")}
               </Text>
@@ -169,7 +187,7 @@ const Footer = ({ handleFooterLink }) => {
                   md: "repeat(1, 1fr)",
                 }}
                 gap={{ base: "10px", md: "10px" }}
-                ms={"7%"}
+                ms={"0%"}
                 textAlign="start"
                 listStyleType={"none"}
                 dir={locale === "en" ? "ltr" : "rtl"}
@@ -177,15 +195,15 @@ const Footer = ({ handleFooterLink }) => {
                   li: {
                     color: "black",
                     position: "relative",
-                    paddingInlineStart: "25px", // ← direction-aware
+                    paddingInline: "25px", // ← direction-aware
                     "::before": {
                       content: '"•"',
                       position: "absolute",
-                      insetInlineStart: "0", // ← direction-aware
+                      insetInline: "0", // ← direction-aware
                       color: "#29CCCC",
                       fontSize: "35px",
                       lineHeight: "1",
-                      top: "30%",
+                      top: "20%",
                       transform: "translateY(-50%)",
                     },
                   },
@@ -315,23 +333,26 @@ const Footer = ({ handleFooterLink }) => {
 
             {/* شبکه‌های اجتماعی - بیرون از جعبه آبی */}
             <Flex
-              flexDir={{ base: "column", md: "row" }}
+              flexDir={"row"}
               alignItems={"start"}
-              justifyContent={locale === "en" ? "end" : "start"}
+              justifyContent={{
+                base: "space-between",
+                md: locale === "en" ? "end" : "start",
+              }}
               w={"100%"}
-              gap={"20px"}
+              gap={{ base: "10px", md: "20px" }}
               dir={locale === "en" ? "ltr" : "rtl"}
             >
               <Text
                 color={"#3646B3"}
-                fontSize={"22px"}
+                fontSize={{ base: "20px", md: "22px" }}
                 fontWeight={"bold"}
                 fontFamily={"morabba"}
                 width={"fit-content"}
               >
                 {t("social_media")}
               </Text>
-              <HStack gap={"20px"}>
+              <HStack gap={{ base: "15px", md: "20px" }}>
                 <IconButton
                   icon={<IoLogoTwitter color="#29CCCC" fontSize={"20px"} />}
                   boxShadow={`

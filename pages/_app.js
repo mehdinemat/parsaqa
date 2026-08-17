@@ -13,6 +13,9 @@ import { SWRConfig } from "swr";
 import { QueryParamProvider } from "use-query-params";
 import i18n from "../i18n"; // Assuming i18n.js is in the root directory
 import animationData from "../public/animations/loading.json";
+
+import Head from "next/head";
+
 import "../styles/globals.css";
 const Lottie = dynamic(() => import("lottie-react"), {
   ssr: false,
@@ -65,16 +68,26 @@ function MyApp({ Component, pageProps }) {
   }
 
   return (
-    <ChakraProvider theme={theme}>
-      <QueryParamProvider adapter={Adapter} options={{ enableBatching: true }}>
-        <SWRConfig value={{ fetcher }}>
-          <UserProvider>
-            <AppWrapper Component={Component} pageProps={pageProps} />
-          </UserProvider>
-        </SWRConfig>
-        <Fonts lang={locale || "en"} />
-      </QueryParamProvider>
-    </ChakraProvider>
+    <>
+      <Head>
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="googlebot" content="noindex, nofollow" />
+      </Head>
+
+      <ChakraProvider theme={theme}>
+        <QueryParamProvider
+          adapter={Adapter}
+          options={{ enableBatching: true }}
+        >
+          <SWRConfig value={{ fetcher }}>
+            <UserProvider>
+              <AppWrapper Component={Component} pageProps={pageProps} />
+            </UserProvider>
+          </SWRConfig>
+          <Fonts lang={locale || "en"} />
+        </QueryParamProvider>
+      </ChakraProvider>
+    </>
   );
 }
 
