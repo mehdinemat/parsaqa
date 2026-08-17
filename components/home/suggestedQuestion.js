@@ -53,7 +53,7 @@ const SuggestedQuestions = ({ t, setValue }) => {
             justifyContent="center"
             alignItems="center"
           >
-            <Spinner color="#3646B3" size="md" />
+            <Spinner color="#3646B3" boxSize={"50px"} />
           </Box>
         ) : error ? (
           <Box
