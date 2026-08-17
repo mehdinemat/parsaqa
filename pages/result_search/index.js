@@ -69,6 +69,7 @@ import DontLogin from "@/components/dontLogin";
 import useSWRInfinite from "swr/infinite";
 import { GoHistory } from "react-icons/go";
 import { HiOutlineLogin } from "react-icons/hi";
+import { stubTrue } from "lodash";
 
 export const fetcherWithTiming = async (url) => {
   const startTime = performance.now();
@@ -142,6 +143,8 @@ const Index = ({
   const [input, setInput] = useState("");
   const [showHistory, setShowHistory] = useState(false);
   const [metaData, setMetaData] = useState("");
+
+  const [sended , setSended ] = useState(false)
 
   
 
@@ -559,6 +562,7 @@ const Index = ({
   setInput("");
   setIsStreaming(true);
   setChatDone(false);
+  setSended(true)
 
   const userId = Date.now();
   const streamId = userId + 1;
@@ -1183,13 +1187,10 @@ const Index = ({
   }
 };
 
-  useEffect(() => {
-    setPage(1);
-  }, [filters?.search]);
 
   useEffect(() => {
     
-    if (filters?.type == "ai") {
+    if (filters?.type == "ai" && filters?.search) {
       setAiMessage("");
       if (!!localStorage.getItem("token")) {
         if (chatType == 1 && !chatSession) {
@@ -1715,7 +1716,6 @@ const ThinkingStepper = ({
    <Image src="/noquestion.png" w={size == 'base' ? '150px':'250px'}/>
   <Text fontFamily={'iransans'} fontSize={size == 'base' ? '12px' :'16px'} fontWeight={'500'} color={'#3646B380'}>در میان هزاران پرسش و پاسخ جستجو کنید.</Text>
  </Center>}
-                     {console.log(chatHistory)}
   {isLoadingSessionChat ? (
     // Your loading component
     <></>
