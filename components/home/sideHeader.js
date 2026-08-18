@@ -153,7 +153,7 @@ const SideHeader = ({
                 >
                   <HStack color="white">
                     <Text
-                      ontSize={{ base: "19px", md: "20px" }}
+                      fontSize={{ base: "19px", md: "20px" }}
                       color={"#3646B3"}
                     >
                       {locale == "en"
