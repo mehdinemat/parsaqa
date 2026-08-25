@@ -76,8 +76,8 @@ const SliderSource = ({
     dots: false,
     infinite: true,
     speed: 500,
-    slidesToShow: slidesToShow == 1 ? 1 : 5, // or 1 or 2
-    slidesToScroll: 2,
+    slidesToShow: slidesToShow == 1 ? 1.5 : 5.4, // or 1 or 2
+    slidesToScroll: 1,
     rtl: false, // for RTL support,
     nextArrow: <NextArrow />,
     prevArrow: <PrevArrow />,
@@ -95,10 +95,10 @@ const SliderSource = ({
 
   return (
     <VStack
-      w={"100%"}
+      w={{ base: "calc(100% - 50px)", md: "100%" }}
+      mx={{ base: "25px", md: "0" }}
       borderRadius={"30px"}
-      px={{ base: "20px", md: "35px" }}
-      // py={"10px"}
+      px={{ base: "35px", md: "35px" }}
       alignItems={"center"}
       justifyContent={"center"}
       height={height}

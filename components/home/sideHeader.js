@@ -1,4 +1,24 @@
-import { Avatar, Box, Button, chakra, HStack, Icon, IconButton, Image, Input, InputGroup, InputRightElement, Menu, MenuButton, MenuItem, MenuList, Stack, Text, useBreakpointValue, useMediaQuery } from "@chakra-ui/react";
+import {
+  Avatar,
+  Box,
+  Button,
+  chakra,
+  HStack,
+  Icon,
+  IconButton,
+  Image,
+  Input,
+  InputGroup,
+  InputRightElement,
+  Menu,
+  MenuButton,
+  MenuItem,
+  MenuList,
+  Stack,
+  Text,
+  useBreakpointValue,
+  useMediaQuery,
+} from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
 import { CiSearch } from "react-icons/ci";
 import { AnimatePresence, motion } from "framer-motion";
@@ -31,22 +51,20 @@ const SideHeader = ({
   handleExit,
   scrollToSection,
 }) => {
-  
+  const MotionMenuList = chakra(motion(MenuList));
 
-const MotionMenuList = chakra(motion(MenuList));
-
-const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
+  const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
 
   const [isBetween, setIsBetween] = useMediaQuery(
-  "(min-width: 950px) and (max-width: 1450px)"
-);
+    "(min-width: 950px) and (max-width: 1450px)",
+  );
   const finalSlidesToShow = isBetween ? 3 : slidesToShow;
 
-  const MotionBox1 = motion.div
+  const MotionBox1 = motion.div;
 
-   const { t } = useTranslation();
+  const { t } = useTranslation();
 
-   const router = useRouter()
+  const router = useRouter();
 
   const { locale, asPath } = router;
 
@@ -65,13 +83,13 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
         bg="#FFFFFF00" // 👈 semi-transparent background
         backdropFilter="blur(38.2px)" // 👈 blur effect
         p={2}
-         px={slidesToShow == 1? '20px':"80px"}
+        px={slidesToShow == 1 ? "20px" : "80px"}
       >
         <HStack
           // maxW="container.xl"
           display={{ base: "flex", md: "flex" }}
           justifyContent={"space-between"}
-          px={slidesToShow  ? '10px':"100px"}
+          px={slidesToShow ? "10px" : "100px"}
           backdropFilter="blur(7px)"
           bgColor="#FFFFFF00"
           height="100px"
@@ -82,84 +100,116 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
           <HStack
             // maxW="container.xl"
             justifyContent={"space-between"}
-          
-  backdropFilter="blur(7px)"
-  bgColor="#FFFFFF00"
-  height="100px"
-  w={"100%"}
-  position="relative"
-  alignItems="center"
+            backdropFilter="blur(7px)"
+            bgColor="#FFFFFF00"
+            height="100px"
+            w={"100%"}
+            position="relative"
+            alignItems="center"
           >
             <HStack>
               <Image
                 src="/headerparsalogo2.png"
-                width={finalSlidesToShow ==  3 ? '18px':{ base: "16px", md: "29px" }}
-                height={finalSlidesToShow ==3 ? '25px':{ base: "23px", md: "42px" }}
+                width={
+                  finalSlidesToShow == 3 ? "18px" : { base: "16px", md: "29px" }
+                }
+                height={
+                  finalSlidesToShow == 3 ? "25px" : { base: "23px", md: "42px" }
+                }
                 ml={"5px"}
                 onClick={(e) => router.push("/")}
                 cursor={"pointer"}
               />
               <Image
                 src="/headerlogo2.png"
-                width={finalSlidesToShow ==3 ? '70px':{ base: "56px", md: "100px" }}
-                height={finalSlidesToShow == 3 ? '30px':{ base: "23px", md: "41px" }}
+                width={
+                  finalSlidesToShow == 3
+                    ? "70px"
+                    : { base: "56px", md: "100px" }
+                }
+                height={
+                  finalSlidesToShow == 3 ? "30px" : { base: "23px", md: "41px" }
+                }
                 onClick={(e) => router.push("/")}
                 cursor={"pointer"}
               />
-             <Menu marginRight={{ base: "5px", md: "20px" }}>
-                        <MenuButton
-                          zIndex={9999}
-                          px={4}
-                          py={2}
-                          transition="all 0.2s"
-                          _hover={{
-                            backdropFilter: "blur(12.8px)",
-                            boxShadow: `
+              <Menu marginRight={{ base: "5px", md: "20px" }}>
+                <MenuButton
+                  zIndex={9999}
+                  px={4}
+                  py={2}
+                  transition="all 0.2s"
+                  _hover={{
+                    backdropFilter: "blur(12.8px)",
+                    boxShadow: `
                   0px 3px 7px 0px #0000000D,
                   0px 12px 12px 0px #0000000A,
                   0px 28px 17px 0px #00000008,
                   0px 50px 20px 0px #00000003,
                   0px 77px 22px 0px #00000000
                 `,
-                          }}
-                          borderRadius={"15px"}
-                        >
-                          <HStack color="white">
-                            <Text fontSize="20px" color={'#3646B3'}>
-                              {locale == "en"
-                                ? t("header_english")
-                                : locale == "fa"
-                                  ? t("header_persian")
-                                  : locale == "ar" && t("header_arabic")}
-                            </Text>
-                            <IoIosArrowDown width="12px" fontSize="12px" color="#3646B3"/>
-                          </HStack>
-                        </MenuButton>
-                        <MenuList >
-                          <MenuItem onClick={() => router.push("/", "/", { locale: "en" })}>
-                            {t("header_english")}
-                          </MenuItem>
-                          <MenuItem onClick={() => router.push("/", "/", { locale: "ar" })}>
-                            {t("header_arabic")}
-                          </MenuItem>
-                          <MenuItem onClick={() => router.push("/", "/", { locale: "fa" })}>
-                            {t("header_persian")}
-                          </MenuItem>
-                        </MenuList>
-                      </Menu>
+                  }}
+                  borderRadius={"15px"}
+                >
+                  <HStack color="white">
+                    <Text
+                      fontSize={{ base: "19px", md: "20px" }}
+                      color={"#3646B3"}
+                    >
+                      {locale == "en"
+                        ? t("header_english")
+                        : locale == "fa"
+                          ? t("header_persian")
+                          : locale == "ar" && t("header_arabic")}
+                    </Text>
+                    <IoIosArrowDown
+                      width="12px"
+                      fontSize="12px"
+                      color="#3646B3"
+                    />
+                  </HStack>
+                </MenuButton>
+                <MenuList>
+                  <MenuItem
+                    onClick={() => router.push("/", "/", { locale: "en" })}
+                  >
+                    {t("header_english")}
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => router.push("/", "/", { locale: "ar" })}
+                  >
+                    {t("header_arabic")}
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => router.push("/", "/", { locale: "fa" })}
+                  >
+                    {t("header_persian")}
+                  </MenuItem>
+                </MenuList>
+              </Menu>
             </HStack>
 
-
-              <HStack gap={'40px'} position="absolute"
-    left="50%"
-    transform="translateX(-50%)" display={slidesToShow == 1 ? 'none':'flex'}>
-                      {
-                        menuList?.map((item)=>(
-                          <Text color={'#3646B3'} fontFamily={'iransans'} fontWeight={'400'} fontSize={finalSlidesToShow == 3 ? '10px':'20px'} cursor={'pointer'} _hover={{borderBottom:'1px solid #3646B3'}} onClick={() => scrollToSection(item?.en)}>{item?.title}</Text>
-                        ))
-                      }
-                    </HStack>
-
+            <HStack
+              gap={"40px"}
+              position="absolute"
+              left="50%"
+              transform="translateX(-50%)"
+              display={slidesToShow == 1 ? "none" : "flex"}
+            >
+              {menuList?.map((item) => (
+                <Text
+                  color={"#3646B3"}
+                  fontFamily={"iransans"}
+                  fontWeight={"400"}
+                  fontSize={finalSlidesToShow == 3 ? "10px" : "20px"}
+                  cursor={"pointer"}
+                  _hover={{ borderBottom: "1px solid #3646B3" }}
+                  onClick={() => scrollToSection(item?.en)}
+                >
+                  {item?.title}
+                </Text>
+              ))}
+            </HStack>
           </HStack>
 
           <HStack
@@ -168,18 +218,18 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
             left="50%"
             transform="translateX(-50%)"
             dir={locale === "en" ? "ltr" : "rtl"}
-            display={slidesToShow == 1 ? 'none':'flex'}
+            display={slidesToShow == 1 ? "none" : "flex"}
           >
             {menuList?.map((item) => (
               <Text
                 color={"#3646B3"}
                 fontFamily={"iransans"}
                 fontWeight={"400"}
-                fontSize={finalSlidesToShow ==3 ? '15px':"20px"}
+                fontSize={finalSlidesToShow == 3 ? "15px" : "20px"}
                 cursor={"pointer"}
                 _hover={{ borderBottom: "1px solid #3646B3" }}
                 onClick={() => scrollToSection(item?.en)}
-                whiteSpace={'nowrap'}
+                whiteSpace={"nowrap"}
               >
                 {t(item?.titleKey)}
               </Text>
@@ -187,13 +237,12 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
           </HStack>
 
           <HStack>
-        
             {!isUserLogin ? (
               <HStack
                 cursor="pointer"
                 onClick={() => router.push("/login")}
                 role="group" // 👈 important: allows child hover detection
-                _hover={{ bgColor: "#3646B31A", width: "173px" }}
+                // _hover={{ bgColor: "#3646B31A", width: "173px" }}
                 alignItems={"center"}
                 justifyContent={"center"}
                 height={"60px"}
@@ -208,10 +257,10 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
                   display={"none"} // hidden initially
                   transform="translateX(-10px)" // slight left offset
                   transition="all 0.3s ease"
-                  _groupHover={{
-                    display: "flex",
-                    transform: "translateX(0)", // slide in
-                  }}
+                  // _groupHover={{
+                  //   display: "flex",
+                  //   transform: "translateX(0)", // slide in
+                  // }}
                 >
                   {t("log_sub")}
                 </Text>
@@ -232,127 +281,127 @@ const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 });
             )}
 
             <Menu
-                isOpen={isOpen2}
-                onOpen={() => setIsOpen2(true)}
-                onClose={() => setIsOpen2(false)}
-                placement="bottom-end"
-              >
-                <MenuButton as={Button}>
-                  <AnimatePresence mode="wait" initial={false}>
-                    <MotionBox1
-                      key={isOpen2 ? "close" : "menu"}
-                      initial={{ rotate: 0, opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.8 }}
-                      transition={{ duration: 0.25 }}
-                    >
-                      {isOpen2 ? (
-                        <IconButton
-                          icon={<TfiClose size={"20px"} />}
-                          color={"#3646B3"}
-                        />
-                      ) : (
-                        <Image
-                          src="/headermenu.png"
-                          height={{ base: "27px", md: "49px" }}
-                          width={{ base: "27px", md: "45px" }}
-                          mr={{ base: "5px", md: "20px" }}
-                        />
-                      )}
-                    </MotionBox1>
-                  </AnimatePresence>
-                </MenuButton>
+              isOpen={isOpen2}
+              onOpen={() => setIsOpen2(true)}
+              onClose={() => setIsOpen2(false)}
+              placement="bottom-end"
+            >
+              <MenuButton as={Button}>
+                <AnimatePresence mode="wait" initial={false}>
+                  <MotionBox1
+                    key={isOpen2 ? "close" : "menu"}
+                    initial={{ rotate: 0, opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    {isOpen2 ? (
+                      <IconButton
+                        icon={<TfiClose size={"20px"} />}
+                        color={"#3646B3"}
+                      />
+                    ) : (
+                      <Image
+                        src="/headermenu.png"
+                        height={{ base: "27px", md: "49px" }}
+                        width={{ base: "27px", md: "45px" }}
+                        mr={{ base: "5px", md: "20px" }}
+                      />
+                    )}
+                  </MotionBox1>
+                </AnimatePresence>
+              </MenuButton>
 
-                <AnimatePresence>
-                  {isOpen2 && (
-                    <MotionMenuList
-                      // 👇 animation
-                      initial={{ opacity: 0, height: "0px" }}
-                      animate={{ opacity: 1, height: "fit-content" }}
-                      exit={{ opacity: 0, height: "0px" }}
-                      transition={{ duration: 1.6, ease: "easeInOut" }}
-                      // 👇 your original Chakra UI props
-                      bgColor={"#EBEDF8E5"}
-                      padding={"12px"}
-                      w={"237px"}
-                      h={"289px"}
-                      backdropFilter="blur(27.6px)"
-                      boxShadow={`
+              <AnimatePresence>
+                {isOpen2 && (
+                  <MotionMenuList
+                    // 👇 animation
+                    initial={{ opacity: 0, height: "0px" }}
+                    animate={{ opacity: 1, height: "fit-content" }}
+                    exit={{ opacity: 0, height: "0px" }}
+                    transition={{ duration: 1.6, ease: "easeInOut" }}
+                    // 👇 your original Chakra UI props
+                    bgColor={"#EBEDF8E5"}
+                    padding={"12px"}
+                    w={"237px"}
+                    h={"289px"}
+                    backdropFilter="blur(27.6px)"
+                    boxShadow={`
               0px 14px 30px 0px #0000001A,
               0px 54px 54px 0px #00000017,
               0px 122px 73px 0px #0000000D,
               0px 216px 86px 0px #00000003,
               0px 338px 95px 0px #00000000
             `}
-                      borderRadius={"30px"}
+                    borderRadius={"30px"}
+                  >
+                    <MenuItem
+                      _hover={{ bgColor: "#3646B333" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      onClick={() =>
+                        handleProfileLink(
+                          isUserLogin ? "/dashboard/profile" : "/login",
+                        )
+                      }
                     >
+                      {isUserLogin ? "پروفایل" : "ورود/ثبت‌نام"}
+                    </MenuItem>
+                    <MenuItem
+                      _hover={{ bgColor: "#3646B333" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                    >
+                      منابع و مراجع
+                    </MenuItem>
+                    <MenuItem
+                      _hover={{ bgColor: "#3646B333" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      // onClick={installPWA}
+                    >
+                      اخبار
+                    </MenuItem>
+                    <MenuItem
+                      _hover={{ bgColor: "#3646B333" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                    >
+                      کاربران
+                    </MenuItem>
+                    <MenuItem
+                      _hover={{ bgColor: "#3646B333" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                    >
+                      پشتیبانی و راه ارتباطی
+                    </MenuItem>
+                    {isUserLogin && (
                       <MenuItem
                         _hover={{ bgColor: "#3646B333" }}
                         borderRadius="15px"
                         bgColor="#3646B30D"
                         my="5px"
                         h="35px"
-                        onClick={() =>
-                          handleProfileLink(
-                            isUserLogin ? "/dashboard/profile" : "/login",
-                          )
-                        }
+                        onClick={() => handleExit()}
                       >
-                        {isUserLogin ? "پروفایل" : "ورود/ثبت‌نام"}
+                        خروج از حساب کاربری
                       </MenuItem>
-                      <MenuItem
-                        _hover={{ bgColor: "#3646B333" }}
-                        borderRadius="15px"
-                        bgColor="#3646B30D"
-                        my="5px"
-                        h="35px"
-                      >
-                        منابع و مراجع
-                      </MenuItem>
-                      <MenuItem
-                        _hover={{ bgColor: "#3646B333" }}
-                        borderRadius="15px"
-                        bgColor="#3646B30D"
-                        my="5px"
-                        h="35px"
-                        // onClick={installPWA}
-                      >
-                        اخبار
-                      </MenuItem>
-                      <MenuItem
-                        _hover={{ bgColor: "#3646B333" }}
-                        borderRadius="15px"
-                        bgColor="#3646B30D"
-                        my="5px"
-                        h="35px"
-                      >
-                        کاربران
-                      </MenuItem>
-                      <MenuItem
-                        _hover={{ bgColor: "#3646B333" }}
-                        borderRadius="15px"
-                        bgColor="#3646B30D"
-                        my="5px"
-                        h="35px"
-                      >
-                        پشتیبانی و راه ارتباطی
-                      </MenuItem>
-                      {isUserLogin && (
-                        <MenuItem
-                          _hover={{ bgColor: "#3646B333" }}
-                          borderRadius="15px"
-                          bgColor="#3646B30D"
-                          my="5px"
-                          h="35px"
-                          onClick={() => handleExit()}
-                        >
-                          خروج از حساب کاربری
-                        </MenuItem>
-                      )}
-                    </MotionMenuList>
-                  )}
-                </AnimatePresence>
-              </Menu>
+                    )}
+                  </MotionMenuList>
+                )}
+              </AnimatePresence>
+            </Menu>
           </HStack>
         </HStack>
       </Box>

@@ -462,7 +462,7 @@ const Header = ({
               borderRadius={"15px"}
             >
               <HStack color="white">
-                <Text fontSize="20px">
+                <Text fontSize={{ base: "17px", md: "20px" }}>
                   {locale == "en"
                     ? t("header_english")
                     : locale == "fa"
@@ -522,32 +522,45 @@ const Header = ({
               alignItems={"center"}
               justifyContent={"center"}
               transition="all 0.3s ease" // smooth hover
-              _hover={{
-                backdropFilter: "blur(12.8px)",
-                boxShadow: `
-      0px 3px 7px 0px #0000000D,
-      0px 12px 12px 0px #0000000A,
-      0px 28px 17px 0px #00000008,
-      0px 50px 20px 0px #00000003,
-      0px 77px 22px 0px #00000000
-    `,
-              }}
-              borderRadius={"15px"}
+              bg={"#F9C96D"}
+              w={{ base: "99px", md: "188px" }}
+              h={{ base: "30px", md: "60px" }}
+              //           _hover={{
+              //             backdropFilter: "blur(12.8px)",
+              //             boxShadow: `
+              //   0px 3px 7px 0px #0000000D,
+              //   0px 12px 12px 0px #0000000A,
+              //   0px 28px 17px 0px #00000008,
+              //   0px 50px 20px 0px #00000003,
+              //   0px 77px 22px 0px #00000000
+              // `,
+              //           }}
+              borderRadius={{ base: "10px", md: "20px" }}
             >
               <Text
                 fontFamily="iransans"
                 fontWeight="500"
-                fontSize={{ base: "10px", md: "20px" }}
-                color="white"
+                fontSize={{ base: "11px", md: "20px" }}
+                color="#3646B3"
               >
                 {t("log_sub")}
               </Text>
 
-              <Image
-                src="/adduserheader.png"
+              <Icon
                 height={{ base: "15px", md: "29px" }}
                 width={{ base: "15px", md: "28px" }}
-              />
+              >
+                <svg
+                  viewBox="0 0 16 15"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M5.67368 9.46763C8.75018 9.46763 11.3474 9.97385 11.3474 11.9289C11.3474 13.884 8.73352 14.3733 5.67368 14.3733C2.59719 14.3733 0 13.8664 0 11.912C0 9.95698 2.61309 9.46763 5.67368 9.46763ZM12.8596 3.78246C13.235 3.78246 13.5396 4.0922 13.5396 4.47209V5.36191H14.4498C14.8244 5.36191 15.1298 5.67165 15.1298 6.05154C15.1298 6.43142 14.8244 6.74117 14.4498 6.74117H13.5396V7.63177C13.5396 8.01166 13.235 8.3214 12.8596 8.3214C12.485 8.3214 12.1795 8.01166 12.1795 7.63177V6.74117H11.2709C10.8955 6.74117 10.5909 6.43142 10.5909 6.05154C10.5909 5.67165 10.8955 5.36191 11.2709 5.36191H12.1795V4.47209C12.1795 4.0922 12.485 3.78246 12.8596 3.78246ZM5.67368 0C7.75749 0 9.42787 1.69199 9.42787 3.80276C9.42787 5.91353 7.75749 7.60552 5.67368 7.60552C3.58988 7.60552 1.9195 5.91353 1.9195 3.80276C1.9195 1.69199 3.58988 0 5.67368 0Z"
+                    fill="#3646B3"
+                  />
+                </svg>
+              </Icon>
             </HStack>
           ) : (
             <Avatar
@@ -599,7 +612,6 @@ const Header = ({
                   )}
                 </MotionBox1>
               </AnimatePresence>
-           
             </MenuButton> */}
 
             <AnimatePresence>
@@ -751,6 +763,7 @@ const Header = ({
           </Text>
 
           <VStack
+            dir={locale === "en" ? "ltr" : "rtl"}
             mb={{ base: "12px", md: "16px" }}
             gap={0}
             alignItems={"center"}

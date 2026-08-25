@@ -199,9 +199,10 @@ const MainLayout = ({
   }, [router]);
 
   useEffect(() => {
-    setIsUserLogin(!!localStorage.getItem("token"));
-  }, []);
-
+    if (setIsUserLogin) {
+      setIsUserLogin(!!localStorage.getItem("token"));
+    }
+  }, [setIsUserLogin]);
   const handleFooterLink = (link) => {
     router.push(link);
   };
