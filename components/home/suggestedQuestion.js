@@ -11,8 +11,8 @@ const SuggestedQuestions = ({ t, setValue }) => {
   return (
     <VStack
       align="stretch"
-      width={{ base: "calc(100% - 32px)", md: "874px" }}
-      height={{ base: "280px", md: "315px" }} // ← تغییر: موبایل هم ارتفاع ثابت
+      minW={{ base: "398px", md: "874px" }}
+      height={{ base: "404px", md: "315px" }} // ← تغییر: موبایل هم ارتفاع ثابت
       bgColor="#EBEDF8"
       borderRadius={{ base: "9px", md: "20px" }}
       px={{ base: "15px", md: "25px" }}
@@ -24,7 +24,7 @@ const SuggestedQuestions = ({ t, setValue }) => {
       <Text
         color="#3646B3"
         fontWeight="700"
-        fontSize={{ base: "12px", md: "18px" }}
+        fontSize={{ base: "14px", md: "18px" }}
         mb={{ base: "3px", md: "5px" }}
         textAlign="start"
       >
@@ -53,7 +53,7 @@ const SuggestedQuestions = ({ t, setValue }) => {
             justifyContent="center"
             alignItems="center"
           >
-            <Spinner color="#3646B3" boxSize={"50px"} />
+            <Spinner color="#3646B3" boxSize={{ base: "20px", md: "30px" }} />
           </Box>
         ) : error ? (
           <Box
@@ -95,7 +95,7 @@ const SuggestedQuestions = ({ t, setValue }) => {
                 key={q.id}
                 cursor="pointer"
                 textAlign="start"
-                fontSize={{ base: "12px", md: "16px" }}
+                fontSize={{ base: "13px", md: "16px" }}
                 fontWeight="400"
                 color="#1A202C"
                 py={{ base: "10px", md: "14px" }}

@@ -11,7 +11,7 @@ import {
   InputRightElement,
   Select,
   Stack,
-  Text
+  Text,
 } from "@chakra-ui/react";
 import Head from "next/head";
 import { useRouter } from "next/router";
@@ -29,7 +29,7 @@ const Index = () => {
 
   const { t } = useTranslation();
   const { data: dataUser, isLoading: isLoadingUser } = useSWR(
-    `user/client?page=${filters?.page}&size=10`
+    `user/client?page=${filters?.page}&size=10`,
   );
 
   const handleOpenProfileUser = (id) => {
@@ -39,7 +39,9 @@ const Index = () => {
   return (
     <MainLayout menuDefault={true}>
       <Head>
-        <title>لیست کاربران</title>
+        <title>
+          {t("parsa")} | {t("users_list")}
+        </title>
         <link rel="icon" href="/question.png" />
       </Head>
       <Box
@@ -53,28 +55,36 @@ const Index = () => {
         mx="auto"
         p={{ base: "0px", md: "20px" }}
         px={{ base: "20px" }}
-        pt={{ base: '120px', md: '120px' }}
+        pt={{ base: "120px", md: "120px" }}
       >
-
         <HStack
           w={"100%"}
           justifyContent={"space-between"}
           display={{ base: "none", md: "flex" }}
         >
-          <Text fontWeight={"800"} fontSize={'33px'} fontFamily={'morabba'} >{t("users")}</Text>
+          <Text fontWeight={"800"} fontSize={"33px"} fontFamily={"morabba"}>
+            {t("users")}
+          </Text>
           <HStack w={"100%"} alignItems={"end"} justifyContent={"end"}>
             <HStack justifyContent={{ base: "start" }}>
               <Button
-                color={'#979797'}
+                color={"#979797"}
                 variant={"ghost"}
                 fontSize={"18px"}
-                fontWeight={'600'}
+                fontWeight={"600"}
                 padding={{ base: "0px" }}
                 display={{ base: "none", md: "flex" }}
               >
                 {t("sort_by")}
               </Button>
-              <Select bgColor={'#F3F3F3'} color={'#3646B3'} borderRadius={'13px'} height={'40px'} width={'117px'} border={'none'}>
+              <Select
+                bgColor={"#F3F3F3"}
+                color={"#3646B3"}
+                borderRadius={"13px"}
+                height={"40px"}
+                width={"117px"}
+                border={"none"}
+              >
                 <option>{t("latest")}</option>
                 <option>{t("most_viewed")}</option>
                 <option>{t("most_popular")}</option>
@@ -100,9 +110,15 @@ const Index = () => {
             </Button>
           </HStack> */}
           </HStack>
-          <InputGroup width={"290px"} height={"40px"} bgColor={'#F3F3F3'} color={'#3646B3'} borderRadius={'13px'}>
+          <InputGroup
+            width={"290px"}
+            height={"40px"}
+            bgColor={"#F3F3F3"}
+            color={"#3646B3"}
+            borderRadius={"13px"}
+          >
             <Input
-              borderRadius={'13px'}
+              borderRadius={"13px"}
               width={"290px"}
               height={"40px"}
               placeholder={t("search_user")}
@@ -118,12 +134,11 @@ const Index = () => {
         </HStack>
         <HStack w={"100%"} justifyContent={"space-between"} my={"20px"}>
           {/* <Text fontWeight={'bold'} >کاربر</Text> */}
-
         </HStack>
         <Grid
-          bgColor={'#F3F3F3'}
-          padding={'26px'}
-          borderRadius={'15px'}
+          bgColor={"#F3F3F3"}
+          padding={"26px"}
+          borderRadius={"15px"}
           templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(4, 1fr)" }}
           gap={"20px"}
           w={"100%"}

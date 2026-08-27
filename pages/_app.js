@@ -2,6 +2,7 @@
 import { Fonts } from "@/components/base/global";
 import { fetcher, useAxiosInterceptors } from "@/components/lib/api";
 import { getTheme } from "@/components/theme";
+import { renderToast } from "@/components/toast";
 import { UserProvider } from "@/context/UserContext";
 import { Box, Center, ChakraProvider, useToast } from "@chakra-ui/react";
 import { NextAdapter } from "next-query-params";
@@ -74,7 +75,10 @@ function MyApp({ Component, pageProps }) {
         <meta name="googlebot" content="noindex, nofollow" />
       </Head>
 
-      <ChakraProvider theme={theme}>
+      <ChakraProvider
+        theme={theme}
+        toastOptions={{ defaultOptions: { render: renderToast, position: "top" } }}
+      >
         <QueryParamProvider
           adapter={Adapter}
           options={{ enableBatching: true }}

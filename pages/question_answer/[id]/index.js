@@ -336,7 +336,6 @@ const Index = () => {
       `user/action?table_id=${dataQuestionAnswer?.data?.[0]?.id}&table_type=answer&type_param=like`,
   );
 
- 
   // const { data: dataQuestionSave, isLoading: isLoadingSave } = useSWR(
   //   query?.id &&
   //   `user/action?table_id=${query?.id}&table_type=question&type_param=save_message`
@@ -442,23 +441,17 @@ const Index = () => {
     triggerAnswer({ ...e, id: query?.id, lang: "fa" });
   };
 
-  const handleAddAction = (type, action, id, content = false) => {
+  const handleAddAction = async (type, action, id, content = false) => {
     if (!isUserLogin) return router.push(`/login?redirect=${router.asPath}`);
     setLike(true);
-    if (!content) {
-      triggerAddLike({
-        table_id: id || query?.id,
-        table_type: type,
-        type_param: action,
-        content: {},
-      });
-    } else {
-      triggerAddLike({
-        table_id: id || query?.id,
-        table_type: type,
-        type_param: action,
-        content,
-      });
+    const result = await triggerAddLike({
+      table_id: id || query?.id,
+      table_type: type,
+      type_param: action,
+      content: content || {},
+    }).catch(() => null);
+    if (action === "comment" && result) {
+      toast({ status: "success", title: "نظر شما با موفقیت ثبت شد." });
     }
   };
 
@@ -567,7 +560,9 @@ const Index = () => {
                 w={"100%"}
               >
                 {isLoadingQuestion ? (
-                  <Center h={'calc( 100vh - 80px )'}><Spinner  boxSize={'60px'}/></Center>
+                  <Center h={"calc( 100vh - 80px )"}>
+                    <Spinner boxSize={"60px"} />
+                  </Center>
                 ) : (
                   <VStack w={"100%"} alignItems={"start"}>
                     <HStack alignItems={"start"} w={"100%"}>
@@ -584,12 +579,18 @@ const Index = () => {
                           onClick={(e) => router.back()}
                         />
 
-                        <VStack w={"100%"} alignItems={"start"} mr={"10px"}>
+                        <VStack
+                          w={"100%"}
+                          alignItems={"start"}
+                          mr={"10px"}
+                          mt={{ base: "8px", md: "5px" }}
+                        >
+                          {/* Title */}
                           <Text
                             lineHeight={"taller"}
                             textAlign={"justify"}
-                            fontSize={{ base: "16px", md: "22px" }}
-                            fontWeight={"500"}
+                            fontSize={{ base: "14px", md: "16px" }}
+                            fontWeight={"700"}
                           >
                             {dataQuestion?.data?.result?.[0]?.content}
                           </Text>
@@ -728,7 +729,10 @@ const Index = () => {
                                   }
                                 >
                                   <Avatar w="28px" h="28px" />
-                                  <Text fontSize="16px" color="#999999">
+                                  <Text
+                                    fontSize={{ base: "14px", md: "16px" }}
+                                    color="#999999"
+                                  >
                                     {
                                       dataQuestionAnswer?.data?.[answerPage]
                                         ?.source
@@ -780,7 +784,7 @@ const Index = () => {
                                 (cat) => (
                                   <Text
                                     color={"#999999"}
-                                    fontSize={"14px"}
+                                    fontSize={{ base: "14px", md: "16px" }}
                                     fontWeight={"400"}
                                   >
                                     {cat?.name}

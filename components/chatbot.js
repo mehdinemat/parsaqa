@@ -331,7 +331,11 @@ export default function ChatBot() {
                   justifyContent={"start"}
                 >
                   {chat.role != 2 ? (
-                    <Box padding={"5px"} borderRadius={"30px"}>
+                    <Box
+                      padding={"5px"}
+                      borderRadius={"30px"}
+                      textAlign={"justify"}
+                    >
                       <ReactMarkdown
                         remarkPlugins={[remarkBreaks]}
                         components={{
@@ -348,6 +352,7 @@ export default function ChatBot() {
                             <Text
                               fontSize="20px"
                               fontWeight="400"
+                              textAlign="justify"
                               my={1}
                               {...props}
                             />
@@ -413,14 +418,20 @@ export default function ChatBot() {
             >
               <AiFillAudio color="#BCBCBC" width={"29px"} height={"29px"} />
               <Input
-                placeholder="نوشتن متن..."
+                placeholder={t("writing_text")}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSubmit(input)}
-                color={"black"}
-                height={"auto"}
-                bgColor={"#EBEBEB"}
-                w={"100%"}
+                color="black"
+                height="auto"
+                bgColor="#EBEBEB"
+                w="100%"
+                sx={{
+                  "&::placeholder": {
+                    color: "#000000 !important",
+                    opacity: "0.2 !important",
+                  },
+                }}
               />
               <IoSend
                 color="#29CCCC"

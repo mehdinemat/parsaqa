@@ -24,13 +24,15 @@ const Index = () => {
 
   const [page, setPage] = useState(1);
   const { data: dataReferences, isLoading: isLoadingReferences } = useSWR(
-    `user/public-figure?page=${page}&size=20`
+    `user/public-figure?page=${page}&size=20`,
   );
 
   return (
     <MainLayout>
-         <Head>
-        <title>{t('sources')}</title>
+      <Head>
+        <title>
+          {t("parsa")} | {t("sources")}
+        </title>
         <link rel="icon" href="/question.png" />
       </Head>
       <Box
@@ -105,7 +107,7 @@ const Index = () => {
           w={"100%"}
         >
           {dataReferences?.data?.result?.map((item, index) => (
-            <ReferencesCard key={index} data={item} t={t}/>
+            <ReferencesCard key={index} data={item} t={t} />
           ))}
         </Grid>
         <Stack w={"100%"} justifyContent={"center"} alignItems={"center"}>

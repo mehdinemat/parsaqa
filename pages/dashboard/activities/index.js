@@ -30,9 +30,9 @@ const Index = () => {
 
   const [isUserLogin, setIsUserLogin] = useState("");
 
-  const [query , setQuery ] = useQueryParams({
-    type:withDefault(StringParam , 'questions')
-  })
+  const [query, setQuery] = useQueryParams({
+    type: withDefault(StringParam, "questions"),
+  });
 
   const isMobile = useBreakpointValue({ base: true, md: false });
 
@@ -40,11 +40,11 @@ const Index = () => {
     `user/client/my-actions?table_type=answer&action_type=like`,
   );
 
-   const { data: dataAnswer, isLoading: isLoadingAnswer } = useSWR(
+  const { data: dataAnswer, isLoading: isLoadingAnswer } = useSWR(
     `user/client/my-answers`,
   );
 
-   const { data: dataQuestion, isLoading: isLoadingQuestion } = useSWR(
+  const { data: dataQuestion, isLoading: isLoadingQuestion } = useSWR(
     `user/client/my-questions`,
   );
 
@@ -55,7 +55,9 @@ const Index = () => {
       setIsUserLogin={setIsUserLogin}
     >
       <Head>
-        <title>{t("parsa")} |فعالیت‌ها</title>
+        <title>
+          {t("parsa")} | {t("activities")}
+        </title>
         <link rel="icon" href="/javbnet.png" />
       </Head>
       {isMobile ? (
@@ -84,8 +86,8 @@ const Index = () => {
               colSpan={5}
               mr={"8px"}
               height={"100vh"}
-              bgColor={'#F9F9F9'}
-              borderRadius={'20px'}
+              bgColor={"#F9F9F9"}
+              borderRadius={"20px"}
             >
               <Grid
                 templateColumns="repeat(4, 1fr)"
@@ -108,12 +110,26 @@ const Index = () => {
                     paddingX={"16px"}
                   >
                     <HStack color="#000000" alignItems={"center"}>
-                      <Icon fontSize={'24px'}>
-                        <IoListOutline/>
+                      <Icon fontSize={"24px"}>
+                        <IoListOutline />
                       </Icon>
-                      <Text fontSize={'21px'} fontWeight={'900'} fontFamily={'iransans'}>فعالیت‌ها</Text>
+                      <Text
+                        fontSize={"21px"}
+                        fontWeight={"900"}
+                        fontFamily={"iransans"}
+                      >
+                        فعالیت‌ها
+                      </Text>
                     </HStack>
-                    <Box bgColor={'white'} as={HStack} gap={'3px'} height={'37px'} width={'fit-content'} px={'9px'} borderRadius={'15px'}>
+                    <Box
+                      bgColor={"white"}
+                      as={HStack}
+                      gap={"3px"}
+                      height={"37px"}
+                      width={"fit-content"}
+                      px={"9px"}
+                      borderRadius={"15px"}
+                    >
                       {filters.map((f) => {
                         const isActive = query.type === f.type;
                         return (
@@ -121,21 +137,25 @@ const Index = () => {
                             key={f.type}
                             onClick={() => setQuery({ type: f.type })}
                             as={Stack}
-                            alignItems={'center'}
-                            justifyContent={'center'}
-                            bgColor={isActive ? '#D2D7FF' : 'white'}
-                            w={'88px'}
-                            borderRadius={'15px'}
-                            height={'100%'}
-                            cursor={'pointer'}
-                            boxShadow={isActive ? '3.32px 3.32px 3.32px 0px #1619240D, -3.32px -1.66px 3.32px 0px #FFFFFF' : undefined}
+                            alignItems={"center"}
+                            justifyContent={"center"}
+                            bgColor={isActive ? "#D2D7FF" : "white"}
+                            w={"88px"}
+                            borderRadius={"15px"}
+                            height={"100%"}
+                            cursor={"pointer"}
+                            boxShadow={
+                              isActive
+                                ? "3.32px 3.32px 3.32px 0px #1619240D, -3.32px -1.66px 3.32px 0px #FFFFFF"
+                                : undefined
+                            }
                           >
                             <Text
-                              fontFamily={'iransans'}
-                              fontWeight={isActive ? '800' : '700'}
-                              fontSize={isActive ? '13px' : '14px'}
-                              color={isActive ? '#3646B3' : undefined}
-                              opacity={isActive ? undefined : '.6'}
+                              fontFamily={"iransans"}
+                              fontWeight={isActive ? "800" : "700"}
+                              fontSize={isActive ? "13px" : "14px"}
+                              color={isActive ? "#3646B3" : undefined}
+                              opacity={isActive ? undefined : ".6"}
                             >
                               {f.label}
                             </Text>
@@ -150,13 +170,24 @@ const Index = () => {
                     height={"calc( 100vh - 160px )"}
                     padding={"10px"}
                     gap={"15px"}
-                    mt={'20px'}
-                    pt={'10px'}
+                    mt={"20px"}
+                    pt={"10px"}
                     overflowY={"auto"}
                   >
-                    {(query?.type == 'likes' ? dataLike?.data : query.type == 'comments' ? dataAnswer?.data?.result : dataQuestion?.data?.result)?.map((item) => (
-                    query.type == 'likes' ?  <LikeCard item={item} /> : query.type == 'comments' ? <CommentCard data={item}/> : <QuestionCard data={item}/>
-                    ))}
+                    {(query?.type == "likes"
+                      ? dataLike?.data
+                      : query.type == "comments"
+                        ? dataAnswer?.data?.result
+                        : dataQuestion?.data?.result
+                    )?.map((item) =>
+                      query.type == "likes" ? (
+                        <LikeCard item={item} />
+                      ) : query.type == "comments" ? (
+                        <CommentCard data={item} />
+                      ) : (
+                        <QuestionCard data={item} />
+                      ),
+                    )}
                   </Box>
                 </GridItem>
               </Grid>

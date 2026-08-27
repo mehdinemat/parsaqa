@@ -300,13 +300,13 @@ export default function Home({ children }) {
             flexDir={slidesToShow == 1 ? "column" : "row"}
             alignItems="center"
             justifyContent={{ base: "start", md: "center" }}
-            gap={slidesToShow == 1 ? "20px" : "40px"}
+            gap={slidesToShow == 1 ? "20px" : "0"}
             // py={{ base: "40px", md: "0px" }}
             id="aboutus"
             backgroundImage="url('/bg3.jpg')"
             bgSize="cover"
             bgRepeat="no-repeat"
-            bgPosition="center"
+            bgPosition={{ base: "left", md: "center" }}
             dir={locale === "en" ? "ltr" : "rtl"}
           >
             <Image
@@ -334,6 +334,7 @@ export default function Home({ children }) {
                 fontSize={slidesToShow == 1 ? "12px" : "16px"}
                 lineHeight={"180%"}
                 align={"justify"}
+                ml={"0px"}
               >
                 {" "}
                 {t("about_parsa_description")}
@@ -362,7 +363,7 @@ export default function Home({ children }) {
             colSpan={{ md: 4 }}
             position="relative"
             overflow="hidden"
-            minH="486px"
+            minH={{ base: "555px", md: "486px" }}
             display="flex"
             flexDir={"column"}
             gap={"30px"}
@@ -438,14 +439,14 @@ export default function Home({ children }) {
                   md: "repeat(4, 1fr)",
                 }}
                 gap={{ base: 5, md: 6 }}
-                w={"100%"}
+                // w={"100%"}
               >
                 {parsaAiList?.map((item) => (
                   <GridItem
                     as={VStack}
                     alignItems={"center"}
                     justifyContent={"center"}
-                    w={"100%"}
+                    w={{ base: "162px", md: "250px" }}
                     h={{ base: "141px", md: "216px" }}
                     bgColor={item?.color}
                     borderRadius={"30px"}
@@ -461,7 +462,7 @@ export default function Home({ children }) {
                     <Text
                       fontFamily={"iransans"}
                       fontWeight={500}
-                      fontSize={slidesToShow == 1 ? "12px" : "16px"}
+                      fontSize={slidesToShow == 1 ? "10px" : "16px"}
                       lineHeight={"150%"}
                       textAlign={"center"}
                     >
@@ -501,7 +502,7 @@ export default function Home({ children }) {
                     buttoh: "اطلاعات بیشتر",
                   }))}
                   height={"fit-content"}
-                  borderRadius={"5px"}
+                  borderRadius={"13px"}
                   title={t("sources")}
                 />
               )}
@@ -520,7 +521,7 @@ export default function Home({ children }) {
                       buttoh: "اطلاعات بیشتر",
                     }))}
                     height={"133px"}
-                    borderRadius={"5px"}
+                    borderRadius={"16px"}
                     title={t("sources_title")}
                   />
                 )}
@@ -606,29 +607,55 @@ export default function Home({ children }) {
             dir={locale === "en" ? "ltr" : "rtl"}
           >
             <Text
-              fontSize={slidesToShow == 1 ? "29px" : "33px"}
-              ß
-              fontFamily={"morabba"}
-              fontWeight={"800"}
+              fontSize={slidesToShow == 1 ? "22.68px" : "33px"}
+              fontFamily={"iransans"}
+              fontWeight={"400"}
               color={"#FFFFFF"}
               textAlign={"center"}
               px={slidesToShow == 1 ? "20px" : "0px"}
               letterSpacing={locale === "en" ? "3px" : "inherit"}
               sx={{ wordSpacing: `${slidesToShow == 1 ? "5px" : "6px"}` }}
             >
-              {t("ask_for_free_title")}
+              {t("ask_for_free_title")
+                .split(/(رایــگان|مجانًا|Free)/)
+                .map((part, i) =>
+                  ["رایــگان", "مجانًا", "Free"].includes(part) ? (
+                    <Text key={i} as="span" fontWeight={900}>
+                      {part}
+                    </Text>
+                  ) : (
+                    part
+                  ),
+                )}
             </Text>
             <Button
-              h={slidesToShow == 1 ? "59px" : "83px"}
+              h={slidesToShow == 1 ? "48px" : "57px"}
+              w={slidesToShow == 1 ? "223px" : "265px"}
               bgColor={"#F9C96D"}
               color={"#3646B3"}
-              borderRadius={"32px"}
-              fontSize={slidesToShow == 1 ? "23px" : "32px"}
+              borderRadius={{ base: "18px", md: "23px" }}
+              fontSize={slidesToShow == 1 ? "18px" : "22px"}
               fontWeight={"800"}
               fontFamily={"iransans"}
-              leftIcon={locale != "en" && <Image src="/aistar.png" />}
-              rightIcon={locale == "en" && <Image src="/aistar.png" />}
-              w={slidesToShow == 1 ? "275px" : "385px"}
+              gap={{ base: "5px", md: "10px" }}
+              leftIcon={
+                locale != "en" && (
+                  <Image
+                    src="/aistar.png"
+                    w={{ base: "18px", md: "21px" }}
+                    h={{ base: "19px", md: "23px" }}
+                  />
+                )
+              }
+              rightIcon={
+                locale == "en" && (
+                  <Image
+                    src="/aistar.png"
+                    w={{ base: "18px", md: "21px" }}
+                    h={{ base: "19px", md: "23px" }}
+                  />
+                )
+              }
               onClick={() => {
                 router.push("/chat?type=ai&search_type=semantic_search");
               }}

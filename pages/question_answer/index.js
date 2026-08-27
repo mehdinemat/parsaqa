@@ -44,7 +44,7 @@ const postRequest = (url, { arg: { id, ...data } }) => {
 };
 const patchRequest = (
   url,
-  { arg: { table_id, table_type, type_param, ...data } }
+  { arg: { table_id, table_type, type_param, ...data } },
 ) => {
   return axios.post(
     baseUrl +
@@ -55,7 +55,7 @@ const patchRequest = (
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
-    }
+    },
   );
 };
 
@@ -84,17 +84,17 @@ const Index = () => {
 
   const { data: dataQuestionComment, isLoading: isLoadingComment } = useSWR(
     query?.id &&
-      `user/action?table_id=${query?.id}&table_type=question&type_param=comment`
+      `user/action?table_id=${query?.id}&table_type=question&type_param=comment`,
   );
 
   const { data: dataQuestionSimilar, isLoading: isLoadingSimilar } = useSWR(
     dataQuestion?.data &&
-      `user/question/similar-questions?question_elastic_id=${dataQuestion?.data?.result?.[0]?.elastic_id}`
+      `user/question/similar-questions?question_elastic_id=${dataQuestion?.data?.result?.[0]?.elastic_id}`,
   );
 
   const { trigger: triggerAnswer, isLoading: isLoadingAnswer } = useSWRMutation(
     `user/question/answer`,
-    postRequest
+    postRequest,
   );
 
   const { trigger: triggerLike, isLoading: isLoadingLike } = useSWRMutation(
@@ -104,7 +104,7 @@ const Index = () => {
       onSuccess: () => {
         mutateQuestion();
       },
-    }
+    },
   );
 
   const handleAddAnswer = (e) => {
@@ -123,14 +123,14 @@ const Index = () => {
     router.push(`question_answer?id=${id}`);
   };
   const { data: dataSource, error: errorSource } = useSWR(
-    "user/source?size=10"
+    "user/source?size=10",
   );
 
   const handleClickSource = (source) => {
     router.replace(
       `/questions?source=${
         dataSource?.data?.find((it) => it?.fa_source_name == source)?.id
-      }`
+      }`,
     );
   };
 
@@ -223,7 +223,7 @@ const Index = () => {
                           cursor={"pointer"}
                           onClick={(e) =>
                             handleClickSource(
-                              dataQuestion?.data?.result?.[0]?.source
+                              dataQuestion?.data?.result?.[0]?.source,
                             )
                           }
                         >
@@ -247,7 +247,7 @@ const Index = () => {
                         >
                           <Text fontSize={"sm"} color={"gray.400"}>
                             {moment(
-                              dataQuestion?.data?.result?.[0]?.created_at
+                              dataQuestion?.data?.result?.[0]?.created_at,
                             ).format("jYYYY/jMM/jDD")}
                           </Text>
                         </HStack>
@@ -501,7 +501,7 @@ const Index = () => {
                             <HStack order={{ base: 1 }}>
                               <Text fontSize={"sm"} color={"gray.500"}>
                                 {moment(
-                                  dataQuestionAnswer?.data?.[0]?.created_at
+                                  dataQuestionAnswer?.data?.[0]?.created_at,
                                 ).format("jYYYY/jMM/jDD")}
                               </Text>
                               <Divider
