@@ -18,6 +18,7 @@ import { IoAddCircleOutline } from "react-icons/io5";
 import NextLink from "next/link";
 import { useUser } from "@/context/UserContext";
 import MobileDrawer from "./mobileDrawer";
+import { buildLoginUrl } from "@/components/lib/redirect";
 
 const MobileSideHeader = ({
   t,
@@ -136,7 +137,7 @@ const MobileSideHeader = ({
               height="20px"
               width="20px"
               cursor="pointer"
-              onClick={() => router.push("/login")}
+              onClick={() => router.push(buildLoginUrl(router.asPath))}
             />
           ) : (
             <Avatar

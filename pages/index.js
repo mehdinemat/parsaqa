@@ -311,8 +311,8 @@ export default function Home({ children }) {
           >
             <Image
               src="/aboutus.png"
-              w={slidesToShow == 1 ? "391px" : "610px"}
-              h={slidesToShow == 1 ? "391px" : "610px"}
+              w={slidesToShow == 1 ? "300px" : "610px"}
+              h={slidesToShow == 1 ? "300px" : "610px"}
               mt={"50px"}
             />
             <VStack
@@ -446,7 +446,7 @@ export default function Home({ children }) {
                     as={VStack}
                     alignItems={"center"}
                     justifyContent={"center"}
-                    w={{ base: "162px", md: "250px" }}
+                    w={{ base: "100%", md: "250px" }}
                     h={{ base: "141px", md: "216px" }}
                     bgColor={item?.color}
                     borderRadius={"30px"}

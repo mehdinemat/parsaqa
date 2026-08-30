@@ -11,10 +11,10 @@ const SuggestedQuestions = ({ t, setValue }) => {
   return (
     <VStack
       align="stretch"
-      minW={{ base: "398px", md: "874px" }}
-      height={{ base: "404px", md: "315px" }} // ← تغییر: موبایل هم ارتفاع ثابت
+      w={{ base: "100%", md: "874px" }}
+      height={{ base: "400px", md: "315px" }}
       bgColor="#EBEDF8"
-      borderRadius={{ base: "9px", md: "20px" }}
+      borderRadius={{ base: "20px", md: "20px" }}
       px={{ base: "15px", md: "25px" }}
       py={{ base: "10px", md: "15px" }}
       boxShadow="0px 18px 40px 0px #00000025"

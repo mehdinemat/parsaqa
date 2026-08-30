@@ -16,6 +16,7 @@ import { useState } from "react";
 import { IoIosArrowDown } from "react-icons/io";
 import { useUser } from "@/context/UserContext";
 import MobileDrawer from "./mobileDrawer";
+import { buildLoginUrl } from "@/components/lib/redirect";
 
 const MobileHeader = ({
   t,
@@ -99,7 +100,7 @@ const MobileHeader = ({
               height="20px"
               width="20px"
               cursor="pointer"
-              onClick={() => router.push("/login")}
+              onClick={() => router.push(buildLoginUrl(router.asPath))}
             />
           ) : (
             <Avatar

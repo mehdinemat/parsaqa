@@ -32,6 +32,7 @@ import "slick-carousel/slick/slick.css";
 
 import QuestionMCard from "@/components/home/mobile/questionMCard";
 import { baseUrl } from "@/components/lib/api";
+import { buildLoginUrl } from "@/components/lib/redirect";
 import LoadingDots from "@/components/loadingDots";
 import Pagination from "@/components/pagination";
 import QuestionCard from "@/components/questionCars";
@@ -178,6 +179,8 @@ const Index = ({
       onSuccess: (data) => {
         setChatHistory(data?.data?.chats?.reverse());
       },
+      revalidateOnFocus: false,
+      revalidateIfStale: false,
     },
   );
   const { trigger: triggerSession } = useSWRMutation(
@@ -512,6 +515,9 @@ const Index = ({
   );
 
   const handleSubmit = async (type = "") => {
+    const content = (filters?.search || "").trim();
+    if (!content) return;
+
     setInput("");
     setIsStreaming(true);
     setChatDone(false);
@@ -821,6 +827,9 @@ const Index = ({
 
   const publicChat = async () => {
     console.log("this is public chat");
+    const content = (filters?.search || "").trim();
+    if (!content) return;
+
     let botMessage = "";
     let thinkingMessage = "";
 
@@ -1087,18 +1096,32 @@ const Index = ({
     setPage(1);
   }, [filters?.search]);
 
+  const userInitiatedSendRef = useRef(false);
+  const initialChatRef = useRef("");
+
   useEffect(() => {
-    if (filters?.type == "ai") {
-      setAiMessage("");
-      if (!!localStorage.getItem("token")) {
-        if (chatType == 1 && !chatSession) {
-          triggerSession();
-        } else {
-          handleSubmit();
-        }
+    const params = new URLSearchParams(window.location.search);
+    initialChatRef.current = params.get("chat") || "";
+  }, []);
+
+  useEffect(() => {
+    const userInitiated = userInitiatedSendRef.current;
+    userInitiatedSendRef.current = false;
+
+    if (filters?.type !== "ai") return;
+    if (!(filters?.search || "").trim()) return;
+    if (!userInitiated && !!localStorage.getItem("token") && initialChatRef.current)
+      return;
+
+    setAiMessage("");
+    if (!!localStorage.getItem("token")) {
+      if (chatType == 1 && !chatSession) {
+        triggerSession();
       } else {
-        publicChat();
+        handleSubmit();
       }
+    } else {
+      publicChat();
     }
   }, [filters?.search]);
 
@@ -1107,7 +1130,11 @@ const Index = ({
   };
 
   const handleAiResponse = () => {
-    handleClickAiSearch(1, watch("search"));
+    const value = (watch("search") || "").trim();
+    if (!value) return;
+    userInitiatedSendRef.current = true;
+    forceScrollRef.current = true;
+    handleClickAiSearch(1, value);
     reset();
   };
 
@@ -1119,25 +1146,43 @@ const Index = ({
     }
   }, [chatType]);
 
+  const forceScrollRef = useRef(false);
+  const isUserScrolledUpRef = useRef(false);
+
+  const handleChatScroll = () => {
+    const container = chatContainerRef.current;
+    if (!container) return;
+    const distanceFromBottom =
+      container.scrollHeight - container.scrollTop - container.clientHeight;
+    isUserScrolledUpRef.current = distanceFromBottom > 80;
+  };
+
   useEffect(() => {
     const container = chatContainerRef.current;
     if (!container) return;
 
-    const distanceFromBottom =
-      container.scrollHeight - container.scrollTop - container.clientHeight;
-
-    // Only scroll if user is near the bottom (e.g., within 150px)
-    if (distanceFromBottom < 150) {
+    if (forceScrollRef.current) {
+      forceScrollRef.current = false;
+      isUserScrolledUpRef.current = false;
       container.scrollTo({
         top: container.scrollHeight,
         behavior: "smooth",
       });
+      return;
     }
+
+    // User manually scrolled up: let them read, don't pull back down.
+    if (isUserScrolledUpRef.current) return;
+
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior: "auto",
+    });
   }, [chatHistory, isStreaming]);
 
   const handleLikeChat = (like, id) => {
     if (!isUserLogin) {
-      router.push("/login");
+      router.push(buildLoginUrl(router.asPath));
       return;
     }
     setChatHistory((prev) =>
@@ -1425,15 +1470,15 @@ const Index = ({
                   as={Grid}
                   templateColumns={{
                     base: "repeat(1, 1fr)",
-                    md: "repeat(5, 1fr)",
+                    md: "repeat(5, minmax(0, 1fr))",
                   }}
                   // bgColor={"#F7F7F7"}
-                  borderRadius={"30px"}
+                  // borderRadius={"30px"}
                   padding={"15px"}
                   px={"0px"}
                   pb={"0px"}
                   alignItems={"start"}
-                  overflowY={"hidden"}
+                  overflow={"hidden"}
                 >
                   {isUserLogin ? (
                     <HStack
@@ -1491,7 +1536,9 @@ const Index = ({
                         border={"1px"}
                         borderColor={"#3646B3"}
                         borderRadius={"50%"}
-                        onClick={(e) => router.push("/login")}
+                        onClick={(e) =>
+                          router.push(buildLoginUrl(router.asPath))
+                        }
                       />
                     </HStack>
                   )}
@@ -1591,6 +1638,8 @@ const Index = ({
                         ref={chatContainerRef}
                         id="chat-container"
                         overflowY="auto"
+                        overflowX="hidden"
+                        onScroll={handleChatScroll}
                         sx={{
                           direction: "ltr",
                           "&::-webkit-scrollbar": {
@@ -1608,7 +1657,13 @@ const Index = ({
                       >
                         <Box dir="rtl">
                           {chatHistory?.length == 0 && (
-                            <Center h={"calc( 100vh - 300px )"} as={VStack}>
+                            <Center
+                              h={{
+                                base: "calc(100vh - 320px)",
+                                md: "calc(100vh - 366px)",
+                              }}
+                              as={VStack}
+                            >
                               <Image
                                 src="/noquestion.png"
                                 w={size == "base" ? "150px" : "250px"}
@@ -2056,11 +2111,12 @@ const Index = ({
                             border="none" // removes the border completely
                             {...register("search")}
                             onKeyDown={(e) => {
-                              if (e.key === "Enter") {
+                              if (e.key === "Enter" && !e.shiftKey) {
+                                e.preventDefault();
                                 if (isUserLogin) {
                                   handleAiResponse();
                                 } else {
-                                  router.replace("/login");
+                                  router.replace(buildLoginUrl(router.asPath));
                                 }
                               }
                             }}
@@ -2122,12 +2178,16 @@ const Index = ({
                               ) : (
                                 <Button
                                   bgColor={"#F9C96D"}
-                                  color={"black"}
-                                  borderRadius={"10px"}
+                                  color={"#3646B3"}
+                                  borderRadius={{ base: "15px", md: "15px" }}
                                   fontSize={"12px"}
                                   fontFamily={"iransans"}
                                   fontWeight={"600"}
-                                  onClick={(e) => router.replace("/login")}
+                                  w={{ base: "109px", md: "126px" }}
+                                  h={{ base: "33px", md: "40px" }}
+                                  onClick={(e) =>
+                                    router.replace(buildLoginUrl(router.asPath))
+                                  }
                                 >
                                   {t("log_in_account")}
                                 </Button>

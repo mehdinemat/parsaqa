@@ -1,4 +1,5 @@
 import { baseUrl, baseUrlUser } from "@/components/lib/api";
+import { sanitizeRedirectPath } from "@/components/lib/redirect";
 import { useCustomToast } from "@/components/toast";
 import {
   Box,
@@ -37,6 +38,7 @@ const Index = () => {
   const router = useRouter();
   const phone = searchParams.get("phone");
   const username = searchParams.get("username");
+  const redirect = searchParams.get("redirect");
   const [otp, setOtp] = useState(["", "", "", "", ""]);
   const inputsRef = useRef([]);
 
@@ -49,7 +51,7 @@ const Index = () => {
         if (data?.data?.success) {
           localStorage.setItem("token", data?.data?.data?.access_token);
           if (username) {
-            router.replace("/");
+            router.replace(sanitizeRedirectPath(redirect));
           } else {
             router.replace("/login/reset_password");
           }

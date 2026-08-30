@@ -121,7 +121,7 @@ export const ToastContent = ({ status, message, onClose, duration = 5000 }) => {
       initial="initial"
       animate="animate"
       exit="exit"
-      backdropFilter="blur(30px)"
+      backdropFilter="blur(10px)"
     >
       <Box
         position="absolute"

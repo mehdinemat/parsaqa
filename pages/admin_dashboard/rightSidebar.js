@@ -1,5 +1,6 @@
 import Scores from "@/components/dashboard/scores";
 import { baseUrl, baseUrlUser } from "@/components/lib/api";
+import { sanitizeRedirectPath } from "@/components/lib/redirect";
 import {
   Avatar,
   Box,
@@ -208,7 +209,7 @@ const RightSidebar = () => {
 
   const handleExit =()=>{
     localStorage.removeItem('token')
-    router.replace('/')
+    router.replace(sanitizeRedirectPath(router.asPath))
   }
 
   const handleHome=()=>{

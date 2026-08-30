@@ -29,6 +29,11 @@ import { IoIosArrowDown } from "react-icons/io";
 import MobileSideHeader from "./mobileSideHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { buildLoginUrl } from "@/components/lib/redirect";
+import { IoLogOut, IoNewspaper } from "react-icons/io5";
+import { TbMessageReportFilled } from "react-icons/tb";
+import { FaUserCircle, FaUserCog, FaUsers } from "react-icons/fa";
+import { PiBooksFill } from "react-icons/pi";
 
 const menuList = [
   { titleKey: "menu_home", en: "ai" },
@@ -109,6 +114,31 @@ const SideHeader = ({
     };
   }, []); // آرایه خالی یعنی فقط یک بار هنگام لود صفحه اجرا شود
 
+  const humbergerMenu = () => (
+    <svg
+      width="174"
+      height="263"
+      viewBox="0 0 174 263"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M22.877 22.0254H7.22429"
+        stroke="#3646B3"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M16.8059 16.6072H7.27366M22.8262 27.4436H13.2941"
+        stroke="#3646B3"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  );
+
   return (
     (showMenu || menuDefault) && (
       <Box
@@ -124,14 +154,14 @@ const SideHeader = ({
         bg="#FFFFFF00" // 👈 semi-transparent background
         backdropFilter="blur(38.2px)" // 👈 blur effect
         p={2}
-        px={slidesToShow == 1 ? "20px" : "80px"}
+        px={slidesToShow === 1 ? "5px" : "35px"}
         boxShadow={"sm"}
       >
         <HStack
           // maxW="container.xl"
           display={{ base: "flex", md: "flex" }}
           justifyContent={"space-between"}
-          px={slidesToShow ? "10px" : "100px"}
+          px={{ base: "10px", md: "0px" }}
           backdropFilter="blur(7px)"
           bgColor="#FFFFFF00"
           height="100px"
@@ -163,7 +193,7 @@ const SideHeader = ({
                       ? "25px"
                       : { base: "23px", md: "42px" }
                   }
-                  ml={"5px"}
+                  ml={{ base: "0", md: "5px" }}
                   onClick={(e) => router.push("/")}
                   cursor={"pointer"}
                 />
@@ -332,7 +362,7 @@ const SideHeader = ({
                 height={"60px"}
                 width={"fit-content"}
                 cursor="pointer"
-                onClick={() => router.push("/login")}
+                onClick={() => router.push(buildLoginUrl(router.asPath))}
                 role="group" // 👈 important: allows child hover detection
                 alignItems={"center"}
                 justifyContent={"center"}
@@ -375,7 +405,7 @@ const SideHeader = ({
               </HStack>
             ) : (
               <Avatar
-                fontSize={"46px"}
+                boxSize={{ base: "35px", md: "46px" }}
                 // src={`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`}
                 onClick={(e) => router.replace("/dashboard/activities")}
                 cursor={"pointer"}
@@ -401,16 +431,19 @@ const SideHeader = ({
                     transition={{ duration: 0.25 }}
                   >
                     {isOpen2 ? (
-                      <IconButton
-                        icon={<TfiClose size={"20px"} />}
-                        color={"#3646B3"}
-                      />
+                      <Box
+                        boxSize={{ base: "27px", md: "45px" }}
+                        display="flex"
+                        alignItems="center"
+                        justifyContent="center"
+                      >
+                        <TfiClose size={"20px"} color={"#3646B3"} />
+                      </Box>
                     ) : (
                       <Image
                         src="/headermenu.png"
-                        height={{ base: "27px", md: "49px" }}
-                        width={{ base: "27px", md: "45px" }}
-                        mr={{ base: "5px", md: "20px" }}
+                        width={{ base: "50px", md: "40px" }}
+                        h={{ base: "14px", md: "25px" }}
                       />
                     )}
                   </MotionBox1>
@@ -424,24 +457,26 @@ const SideHeader = ({
                     initial={{ opacity: 0, height: "0px" }}
                     animate={{ opacity: 1, height: "fit-content" }}
                     exit={{ opacity: 0, height: "0px" }}
-                    transition={{ duration: 1.6, ease: "easeInOut" }}
+                    transition={{ all: 1.6, ease: "easeInOut" }}
                     // 👇 your original Chakra UI props
-                    bgColor={"#EBEDF8E5"}
+                    bgColor={"#ebedf9"}
                     padding={"12px"}
                     w={"237px"}
                     h={"289px"}
                     backdropFilter="blur(27.6px)"
                     boxShadow={`
-              0px 14px 30px 0px #0000001A,
-              0px 54px 54px 0px #00000017,
-              0px 122px 73px 0px #0000000D,
-              0px 216px 86px 0px #00000003,
-              0px 338px 95px 0px #00000000
-            `}
-                    borderRadius={"30px"}
+                          0px 14px 30px 0px #0000001A,
+                          0px 54px 54px 0px #00000017,
+                          0px 122px 73px 0px #0000000D,
+                          0px 216px 86px 0px #00000003,
+                          0px 338px 95px 0px #00000000
+                          
+                        `}
+                    ml={"20px"}
+                    borderRadius={"0px 30px 30px 30px"}
                   >
                     <MenuItem
-                      _hover={{ bgColor: "#3646B333" }}
+                      _hover={{ bgColor: "#3647b318" }}
                       borderRadius="15px"
                       bgColor="#3646B30D"
                       my="5px"
@@ -451,56 +486,84 @@ const SideHeader = ({
                           isUserLogin ? "/dashboard/profile" : "/login",
                         )
                       }
+                      gap={"10px"}
                     >
-                      {isUserLogin ? "پروفایل" : "ورود/ثبت‌نام"}
-                    </MenuItem>
-                    <MenuItem
-                      _hover={{ bgColor: "#3646B333" }}
-                      borderRadius="15px"
-                      bgColor="#3646B30D"
-                      my="5px"
-                      h="35px"
-                    >
-                      منابع و مراجع
-                    </MenuItem>
-                    <MenuItem
-                      _hover={{ bgColor: "#3646B333" }}
-                      borderRadius="15px"
-                      bgColor="#3646B30D"
-                      my="5px"
-                      h="35px"
-                      // onClick={installPWA}
-                    >
-                      اخبار
-                    </MenuItem>
-                    <MenuItem
-                      _hover={{ bgColor: "#3646B333" }}
-                      borderRadius="15px"
-                      bgColor="#3646B30D"
-                      my="5px"
-                      h="35px"
-                    >
-                      کاربران
-                    </MenuItem>
-                    <MenuItem
-                      _hover={{ bgColor: "#3646B333" }}
-                      borderRadius="15px"
-                      bgColor="#3646B30D"
-                      my="5px"
-                      h="35px"
-                    >
-                      پشتیبانی و راه ارتباطی
+                      <FaUserCircle size="22px" color="#3348ae" />
+                      {isUserLogin ? t("menu_profile") : t("log_sub")}
                     </MenuItem>
                     {isUserLogin && (
                       <MenuItem
-                        _hover={{ bgColor: "#3646B333" }}
+                        _hover={{ bgColor: "#3647b318" }}
+                        borderRadius="15px"
+                        bgColor="#3646B30D"
+                        my="5px"
+                        h="35px"
+                        onClick={() =>
+                          handleProfileLink("/admin_dashboard/dashboard")
+                        }
+                        gap={"10px"}
+                      >
+                        <FaUserCog size="22px" color="#3348ae" />
+                        {t("menu_admin_panel")}
+                      </MenuItem>
+                    )}
+                    <MenuItem
+                      _hover={{ bgColor: "#3647b318" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      gap={"10px"}
+                    >
+                      <PiBooksFill size="22px" color="#3348ae" />
+
+                      {t("sources_and_references")}
+                    </MenuItem>
+                    <MenuItem
+                      _hover={{ bgColor: "#3647b318" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      gap={"10px"}
+                    >
+                      <IoNewspaper size="22px" color="#3348ae" />
+                      {t("news")}
+                    </MenuItem>
+                    <MenuItem
+                      _hover={{ bgColor: "#3647b318" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      gap={"10px"}
+                    >
+                      <FaUsers size="22px" color="#3348ae" />
+                      {t("users")}
+                    </MenuItem>
+                    <MenuItem
+                      _hover={{ bgColor: "#3647b318" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      gap={"10px"}
+                    >
+                      <TbMessageReportFilled size="22px" color="#3348ae" />
+                      {t("support_and_communication")}
+                    </MenuItem>
+                    {isUserLogin && (
+                      <MenuItem
+                        _hover={{ bgColor: "#3647b318" }}
                         borderRadius="15px"
                         bgColor="#3646B30D"
                         my="5px"
                         h="35px"
                         onClick={() => handleExit()}
+                        gap={"10px"}
                       >
-                        خروج از حساب کاربری
+                        <IoLogOut size="22px" color="#3348ae" />
+                        {t("menu_logout")}
                       </MenuItem>
                     )}
                   </MotionMenuList>

@@ -1,5 +1,6 @@
 import PhoneInput from "@/components/base/PhoneInput";
 import { baseUrl, baseUrlUser } from "@/components/lib/api";
+import { sanitizeRedirectPath } from "@/components/lib/redirect";
 import { ToastContent, useCustomToast } from "@/components/toast";
 import {
   Box,
@@ -46,7 +47,7 @@ const Index = () => {
   const showToast = useCustomToast();
 
   const router = useRouter();
-  const redirectPath = router.query.redirect || "/";
+  const redirectPath = sanitizeRedirectPath(router.query.redirect);
   const [fullNumber, setFullNumber] = useState("");
   const [phoneError, setPhoneError] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -63,7 +64,7 @@ const Index = () => {
             router.push(
               `/two_step_login/verify_code?username=${encodeURIComponent(
                 fullNumber,
-              )}`,
+              )}&redirect=${encodeURIComponent(redirectPath)}`,
             );
           } else {
             localStorage.setItem("token", data?.data?.data?.access_token);

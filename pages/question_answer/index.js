@@ -1,4 +1,5 @@
 import { baseUrl } from "@/components/lib/api";
+import { buildLoginUrl } from "@/components/lib/redirect";
 import MainLayout from "@/components/mainLayout";
 import {
   Avatar,
@@ -607,7 +608,7 @@ const Index = () => {
                           </Text>
                         </VStack>
                         <Button
-                          onClick={(e) => router.push("/login")}
+                          onClick={(e) => router.push(buildLoginUrl(router.asPath))}
                           bgColor={"#29CCCC"}
                           fontWeight={"normal"}
                           p={"10px"}

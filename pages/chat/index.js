@@ -79,7 +79,6 @@ export default function Home({ children }) {
   const [chatType, setChatType] = useState(1);
 
   const [chatSelected, setChatSelected] = useState("");
-  const [chatSession, setChatSession] = useState("");
   const [chatHistory, setChatHistory] = useState([]);
 
   const [showMore, setShowMore] = useState(false);
@@ -99,7 +98,11 @@ export default function Home({ children }) {
     source: withDefault(ArrayParam, []),
     category_id: withDefault(StringParam, "28"),
     tag: withDefault(StringParam, ""),
+    chat: withDefault(StringParam, ""),
   });
+
+  const chatSession = filters.chat;
+  const setChatSession = (id) => setFilters({ chat: id });
 
   const router = useRouter();
   const { locale } = useRouter();
@@ -221,6 +224,14 @@ export default function Home({ children }) {
   }, []);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const chatId = params.get("chat");
+    if (chatId) {
+      setChatSelected(chatId);
+    }
+  }, []);
+
+  useEffect(() => {
     function handleClickOutside(e) {
       if (panelsRef.current && !panelsRef.current.contains(e.target)) {
         setHoveredIndex({ selected: "", val: "" }); // reset on outside click
@@ -303,6 +314,8 @@ export default function Home({ children }) {
     </svg>
   );
 
+  const isNewChatDisabled = !isUserLogin && chatHistory?.length > 0;
+
   return (
     <MainLayout
       questionsRef={questionsRef}
@@ -341,17 +354,18 @@ export default function Home({ children }) {
           templateColumns={{
             base: "1fr",
             md: openSlide
-              ? "246px minmax(0, 1fr) minmax(0, 874px) minmax(0, 449px)"
-              : "60px minmax(0, 1fr) minmax(0, 874px) minmax(0, 449px)",
+              ? "246px minmax(0, 1fr) minmax(0, 449px)"
+              : "60px minmax(0, 1fr) minmax(0, 449px)",
           }}
           gap={{ base: "10px", md: "32px" }}
           w="100%"
+          transition="all 0.4s ease"
           // پس‌زمینه سراسری کادر چت
           bgColor="#F7F7F7"
           borderRadius={{ base: "30px", md: "40px" }}
           // فاصله داخلی کادر (در صورت نیاز تغییر دهید)
           padding={{ base: "10px 20px 10px 20px", md: "20px 24px 20px 24px" }}
-          h={{ base: "calc(100vh - 110px)", md: "calc(100vh - 140px)" }}
+          h={{ base: "calc(100vh - 110px)", md: "calc(100vh - 135px)" }}
           overflow="hidden"
         >
           <Box
@@ -359,7 +373,7 @@ export default function Home({ children }) {
             inset={0}
             // bgGradient="linear(to top, rgba(93, 139, 255, 0.1) 0%, rgba(93, 139, 255, 0.1) 20%, rgba(93,139,255,0) 100%)"
             bgImage={"url('/Ellipse-Chat.png')"}
-            bgPosition={"60% 20%"}
+            bgPosition={"50% 20%"}
             bgRepeat={"no-repeat"}
             pointerEvents="none"
             zIndex={0}
@@ -370,7 +384,7 @@ export default function Home({ children }) {
             position="relative"
             zIndex={1}
             alignItems="center"
-            h="97%"
+            h="100%"
             bgColor="#FFFFFF66"
             borderRadius="30px"
             py="21px"
@@ -379,6 +393,7 @@ export default function Home({ children }) {
             overflow="hidden"
             display={slidesToShow == 1 ? "none" : "flex"}
             // transition={"all 3s ease"}
+            boxShadow={"sm"}
           >
             <HStack
               w={"100%"}
@@ -424,6 +439,7 @@ export default function Home({ children }) {
                   </Icon>
                 }
                 color={"#3646B3"}
+                isDisabled={isNewChatDisabled}
                 // bgColor={"#3646B3"}
                 // boxShadow="0px 6.06px 11.36px 0px #0000001C"
                 // _hover={{
@@ -433,8 +449,9 @@ export default function Home({ children }) {
                 borderRadius={"20px"}
                 minH={"40px"}
                 onClick={(e) => {
-                  setFilters({ search: undefined });
+                  setFilters({ search: undefined, chat: undefined });
                   setChatHistory([]);
+                  setChatSelected("");
                 }}
                 fontSize={finalSlidesToShow == 3 ? "12px" : "16px"}
               >
@@ -446,11 +463,16 @@ export default function Home({ children }) {
                 fontSize={"30px"}
                 icon={<IoAddCircleOutline />}
                 color={"#3646B3"}
+                isDisabled={isNewChatDisabled}
                 // bgColor={"#3646B3"}
                 borderRadius={"50%"}
                 minW={"40px"}
                 minH={"40px"}
-                onClick={(e) => setChatHistory([])}
+                onClick={(e) => {
+                  setFilters({ search: undefined, chat: undefined });
+                  setChatHistory([]);
+                  setChatSelected("");
+                }}
               />
             )}
             <HStack
@@ -479,81 +501,102 @@ export default function Home({ children }) {
                 تاریخچه گفتگو
               </Text>
             </HStack>
-            {openSlide ? (
-              <InputGroup>
-                <InputLeftElement>
-                  <IconButton
+            {isUserLogin &&
+              (openSlide ? (
+                <InputGroup>
+                  <InputLeftElement>
+                    <IconButton
+                      opacity={".5"}
+                      fontSize={"25px"}
+                      color={"#000000"}
+                      icon={<IoSearch />}
+                    />
+                  </InputLeftElement>
+                  <Input
+                    bgColor={"#5F636826"}
+                    placeholder="جستجو"
+                    borderRadius={"20px"}
                     opacity={".5"}
-                    fontSize={"25px"}
-                    color={"#000000"}
-                    icon={<IoSearch />}
+                    minH={"40px"}
+                    onChange={(e) => setHistorySearch(e.target.value)}
                   />
-                </InputLeftElement>
-                <Input
-                  display={!isUserLogin && "none"}
-                  bgColor={"#5F636826"}
-                  placeholder="جستجو"
-                  borderRadius={"20px"}
+                </InputGroup>
+              ) : (
+                <IconButton
                   opacity={".5"}
-                  minH={"40px"}
-                  onChange={(e) => setHistorySearch(e.target.value)}
-                />
-              </InputGroup>
-            ) : (
-              <IconButton
-                opacity={".5"}
-                fontSize={"25px"}
-                color={"#000000"}
-                icon={<IoSearch />}
-              />
-            )}
-
-            {dataHistory?.data?.chat_sessions?.map((item) => (
-              <Box
-                as={VStack}
-                display={(!isUserLogin || !openSlide) && "none"}
-                w={"100%"}
-              >
-                <Button
+                  fontSize={"25px"}
                   color={"#000000"}
-                  bgColor={"#FFFFFF4D"}
-                  // boxShadow="
-                  //   0px 6.06px 11.36px 0px #0000001C,
-                  //   0px 16px 14.7px 0px #0000001A
-                  // "
-                  boxShadow={"sm"}
-                  _hover={{
-                    //   boxShadow: `
-                    //   0px 8px 16px 0px #0000002A,
-                    //   0px 18px 18px 0px #00000022
-                    // `,
-                    boxShadow: "xl",
-                  }}
-                  borderRadius={"20px"}
+                  icon={<IoSearch />}
+                />
+              ))}
+
+            <VStack
+              flex="1"
+              minH="0"
+              w="100%"
+              gap="10px"
+              overflowY="auto"
+              overflowX="hidden"
+              sx={{
+                "&::-webkit-scrollbar": {
+                  display: "none",
+                },
+                msOverflowStyle: "none",
+                scrollbarWidth: "none",
+              }}
+            >
+              {dataHistory?.data?.chat_sessions?.map((item) => (
+                <Box
+                  as={VStack}
+                  display={(!isUserLogin || !openSlide) && "none"}
                   w={"100%"}
-                  justifyContent={"start"}
-                  onClick={(e) => {
-                    setChatSelected(item?.id);
-                    setChatSession(item?.id);
-                  }}
                 >
-                  {" "}
-                  {item?.title ? `${item?.title?.slice(0, 20)}...` : "بدون نام"}
-                </Button>
-              </Box>
-            ))}
+                  <Button
+                    color={"#000000"}
+                    bgColor={"#FFFFFF4D"}
+                    // boxShadow="
+                    //   0px 6.06px 11.36px 0px #0000001C,
+                    //   0px 16px 14.7px 0px #0000001A
+                    // "
+                    boxShadow={"sm"}
+                    _hover={{
+                      //   boxShadow: `
+                      //   0px 8px 16px 0px #0000002A,
+                      //   0px 18px 18px 0px #00000022
+                      // `,
+                      boxShadow: "xl",
+                    }}
+                    borderRadius={"20px"}
+                    w={"100%"}
+                    justifyContent={"start"}
+                    onClick={(e) => {
+                      setChatSelected(item?.id);
+                      setChatSession(item?.id);
+                    }}
+                  >
+                    {" "}
+                    {item?.title
+                      ? `${item?.title?.slice(0, 20)}...`
+                      : "بدون نام"}
+                  </Button>
+                </Box>
+              ))}
+            </VStack>
           </GridItem>
 
           <GridItem
             dir="rtl"
-            gridColumn={{ base: "auto", md: "3" }}
+            gridColumn={{ base: "auto", md: "2" }}
             position="relative"
             zIndex={1}
             p="0"
+            minW={0}
+            overflow="hidden"
             overflowWrap="break-word"
             wordBreak="break-word"
             maxW="100%"
             whiteSpace="normal"
+            h="100%"
           >
             <ResultSearch
               filters={filters}
@@ -578,23 +621,16 @@ export default function Home({ children }) {
           </GridItem>
 
           <GridItem
-            gridColumn={{ base: "auto", md: "4" }}
+            gridColumn={{ base: "auto", md: "3" }}
             position="relative"
             zIndex={1}
             bgColor="#FFFFFF66"
             boxShadow={"sm"}
             borderRadius="30px"
-            h="97%"
-            overflowY="auto"
-            overflowX="hidden"
+            h="100%"
+            overflow="hidden"
             display={slidesToShow == 1 ? "none" : "flex"}
-            sx={{
-              "&::-webkit-scrollbar": {
-                display: "none",
-              },
-              msOverflowStyle: "none", // IE and Edge
-              scrollbarWidth: "none", // Firefox
-            }}
+            flexDirection="column"
           >
             <>
               <VStack
@@ -603,8 +639,14 @@ export default function Home({ children }) {
                 px={"20px"}
                 width={"100%"}
                 gap={"15px"}
+                flex="1"
+                minH="0"
               >
-                <HStack w={"100%"} justifyContent={"space-between"}>
+                <HStack
+                  w={"100%"}
+                  justifyContent={"space-between"}
+                  flexShrink={0}
+                >
                   <HStack>
                     <Icon fontSize={"25px"} color={"#3646B3"}>
                       <IoMenu />
@@ -628,28 +670,44 @@ export default function Home({ children }) {
                     {questions?.length} {t("faq")}
                   </Text>
                 </HStack>
-                {questions?.map((item, index) => (
-                  <QuestionCard
-                    key={index}
-                    data={item}
-                    bgColor={"#FFFFFFB2"}
-                    t={t}
-                    setFilters={setFilters}
-                    filters={filters}
-                  />
-                ))}
-                <Stack
-                  w={"100%"}
-                  justifyContent={"center"}
-                  alignItems={"center"}
-                  mt={"5px"}
+                <VStack
+                  flex="1"
+                  minH="0"
+                  w="100%"
+                  gap="15px"
+                  overflowY="auto"
+                  overflowX="hidden"
+                  sx={{
+                    "&::-webkit-scrollbar": {
+                      display: "none",
+                    },
+                    msOverflowStyle: "none", // IE and Edge
+                    scrollbarWidth: "none", // Firefox
+                  }}
                 >
-                  {isValidating && (
-                    <Center>
-                      <Spinner />
-                    </Center>
-                  )}
-                </Stack>
+                  {questions?.map((item, index) => (
+                    <QuestionCard
+                      key={index}
+                      data={item}
+                      bgColor={"#FFFFFFB2"}
+                      t={t}
+                      setFilters={setFilters}
+                      filters={filters}
+                    />
+                  ))}
+                  <Stack
+                    w={"100%"}
+                    justifyContent={"center"}
+                    alignItems={"center"}
+                    mt={"5px"}
+                  >
+                    {isValidating && (
+                      <Center>
+                        <Spinner />
+                      </Center>
+                    )}
+                  </Stack>
+                </VStack>
               </VStack>
               <VStack
                 display={{ base: "flex", md: "none" }}
