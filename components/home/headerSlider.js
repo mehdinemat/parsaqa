@@ -58,7 +58,7 @@ const SliderProduct = ({
   const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
   const finalSlidesToShow = isBetween ? 3 : slidesToShow;
   const [activeIndex, setActiveIndex] = useState(0);
-  const centerPadding = useBreakpointValue({ base: "21%", md: "31%" });
+  const centerPadding = useBreakpointValue({ base: "18%", md: "31%" });
   const sliderSettings = {
     dots: false,
     infinite: true,

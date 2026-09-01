@@ -35,7 +35,7 @@ const QuestionLineCard = ({
       _hover={{
         // border: "1px",
         // borderColor: "#29CCCC",
-        boxShadow: "xl",
+        // boxShadow: "xl",
         //   boxShadow: `
         //   0px 8px 17px 0px #0000001A,
         //   0px 32px 32px 0px #00000017,
@@ -43,6 +43,7 @@ const QuestionLineCard = ({
         //   0px 126px 50px 0px #00000003,
         //   0px 197px 55px 0px #00000000
         // `,
+        bgColor: "#3647b30e",
       }}
       alignItems="center"
       mb="0px"

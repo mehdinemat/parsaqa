@@ -295,7 +295,7 @@ export default function Home({ children }) {
             overflow="hidden"
             bgColor="#F2F2F2"
             backdropFilter="blur(20px)"
-            height={{ base: "1000px", md: "880px" }}
+            height={{ base: "950px", md: "880px" }}
             display="flex"
             flexDir={slidesToShow == 1 ? "column" : "row"}
             alignItems="center"
@@ -311,8 +311,8 @@ export default function Home({ children }) {
           >
             <Image
               src="/aboutus.png"
-              w={slidesToShow == 1 ? "300px" : "610px"}
-              h={slidesToShow == 1 ? "300px" : "610px"}
+              w={slidesToShow == 1 ? "391px" : "610px"}
+              h={slidesToShow == 1 ? "391px" : "610px"}
               mt={"50px"}
             />
             <VStack
@@ -599,7 +599,7 @@ export default function Home({ children }) {
             minH="326px"
             display="flex"
             flexDir={slidesToShow == 1 ? "column" : "row"}
-            gap={"80px"}
+            gap={{ base: "50px", md: "80px" }}
             alignItems="center"
             justifyContent="center"
             backgroundImage="url('/homebg.jpg')"
@@ -612,9 +612,9 @@ export default function Home({ children }) {
               fontWeight={"400"}
               color={"#FFFFFF"}
               textAlign={"center"}
-              px={slidesToShow == 1 ? "20px" : "0px"}
+              px={slidesToShow == 1 ? "80px" : "0px"}
               letterSpacing={locale === "en" ? "3px" : "inherit"}
-              sx={{ wordSpacing: `${slidesToShow == 1 ? "5px" : "6px"}` }}
+              sx={{ wordSpacing: `${slidesToShow == 1 ? "0px" : "6px"}` }}
             >
               {t("ask_for_free_title")
                 .split(/(رایــگان|مجانًا|Free)/)

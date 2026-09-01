@@ -79,6 +79,7 @@ export default function Home({ children }) {
   const [chatType, setChatType] = useState(1);
 
   const [chatSelected, setChatSelected] = useState("");
+  const [chatSession, setChatSessionState] = useState("");
   const [chatHistory, setChatHistory] = useState([]);
 
   const [showMore, setShowMore] = useState(false);
@@ -98,11 +99,20 @@ export default function Home({ children }) {
     source: withDefault(ArrayParam, []),
     category_id: withDefault(StringParam, "28"),
     tag: withDefault(StringParam, ""),
-    chat: withDefault(StringParam, ""),
   });
 
-  const chatSession = filters.chat;
-  const setChatSession = (id) => setFilters({ chat: id });
+  const setChatSession = (id) => {
+    setChatSessionState(id || "");
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (id) {
+        url.searchParams.set("chat", id);
+      } else {
+        url.searchParams.delete("chat");
+      }
+      window.history.replaceState({}, "", url);
+    }
+  };
 
   const router = useRouter();
   const { locale } = useRouter();
@@ -228,6 +238,7 @@ export default function Home({ children }) {
     const chatId = params.get("chat");
     if (chatId) {
       setChatSelected(chatId);
+      setChatSessionState(chatId);
     }
   }, []);
 
@@ -316,6 +327,9 @@ export default function Home({ children }) {
 
   const isNewChatDisabled = !isUserLogin && chatHistory?.length > 0;
 
+  const isChatLanding =
+    !filters?.search && filters?.type !== "ai" && !chatSession && !chatSelected;
+
   return (
     <MainLayout
       questionsRef={questionsRef}
@@ -353,13 +367,26 @@ export default function Home({ children }) {
           position="relative"
           templateColumns={{
             base: "1fr",
-            md: openSlide
-              ? "246px minmax(0, 1fr) minmax(0, 449px)"
-              : "60px minmax(0, 1fr) minmax(0, 449px)",
+            md: isChatLanding
+              ? openSlide
+                ? "246px minmax(0, 900px)"
+                : "60px minmax(0, 900px)"
+              : openSlide
+                ? "246px minmax(0, 900px) minmax(0, 449px)"
+                : "60px minmax(0, 900px) minmax(0, 449px)",
           }}
-          gap={{ base: "10px", md: "32px" }}
+          gap={{
+            base: "10px",
+            md:
+              isChatLanding && !openSlide
+                ? "200px"
+                : openSlide
+                  ? "32px"
+                  : "125px",
+          }}
+          // justifyContent="center"
           w="100%"
-          transition="all 0.4s ease"
+          transition="all 0.3s ease"
           // پس‌زمینه سراسری کادر چت
           bgColor="#F7F7F7"
           borderRadius={{ base: "30px", md: "40px" }}
@@ -449,9 +476,10 @@ export default function Home({ children }) {
                 borderRadius={"20px"}
                 minH={"40px"}
                 onClick={(e) => {
-                  setFilters({ search: undefined, chat: undefined });
+                  setFilters({ search: undefined });
                   setChatHistory([]);
                   setChatSelected("");
+                  setChatSession("");
                 }}
                 fontSize={finalSlidesToShow == 3 ? "12px" : "16px"}
               >
@@ -469,9 +497,10 @@ export default function Home({ children }) {
                 minW={"40px"}
                 minH={"40px"}
                 onClick={(e) => {
-                  setFilters({ search: undefined, chat: undefined });
+                  setFilters({ search: undefined });
                   setChatHistory([]);
                   setChatSelected("");
+                  setChatSession("");
                 }}
               />
             )}
@@ -553,7 +582,11 @@ export default function Home({ children }) {
                 >
                   <Button
                     color={"#000000"}
-                    bgColor={"#FFFFFF4D"}
+                    bgColor={
+                      String(chatSelected) === String(item?.id)
+                        ? "#3647b30e"
+                        : "#FFFFFF4D"
+                    }
                     // boxShadow="
                     //   0px 6.06px 11.36px 0px #0000001C,
                     //   0px 16px 14.7px 0px #0000001A
@@ -564,7 +597,8 @@ export default function Home({ children }) {
                       //   0px 8px 16px 0px #0000002A,
                       //   0px 18px 18px 0px #00000022
                       // `,
-                      boxShadow: "xl",
+                      // boxShadow: "md",
+                      bgColor: "#3647b30e",
                     }}
                     borderRadius={"20px"}
                     w={"100%"}
@@ -617,6 +651,7 @@ export default function Home({ children }) {
               setChatHistory={setChatHistory}
               setIsOpen={setIsOpenThinking}
               isOpen={isOpenThinking}
+              isChatLanding={isChatLanding}
             />
           </GridItem>
 
@@ -629,7 +664,7 @@ export default function Home({ children }) {
             borderRadius="30px"
             h="100%"
             overflow="hidden"
-            display={slidesToShow == 1 ? "none" : "flex"}
+            display={slidesToShow == 1 || isChatLanding ? "none" : "flex"}
             flexDirection="column"
           >
             <>

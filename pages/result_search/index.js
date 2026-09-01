@@ -36,6 +36,7 @@ import { buildLoginUrl } from "@/components/lib/redirect";
 import LoadingDots from "@/components/loadingDots";
 import Pagination from "@/components/pagination";
 import QuestionCard from "@/components/questionCars";
+import { ToastContent } from "@/components/toast";
 import TextSlider from "@/components/textSlider";
 import axios from "axios";
 import Head from "next/head";
@@ -123,6 +124,7 @@ const Index = ({
   chatHistory,
   setIsOpen,
   isOpen,
+  isChatLanding,
 }) => {
   const { t } = useTranslation();
 
@@ -155,6 +157,7 @@ const Index = ({
 
   const messagesEndRef = useRef(null);
   const chatContainerRef = useRef(null);
+  const abortControllerRef = useRef(null);
 
   const inputRef = useRef(null);
   const [isRecording, setIsRecording] = useState(false);
@@ -176,13 +179,16 @@ const Index = ({
     isUserLogin && chatSelected && `user/chat/${chatSelected}`,
     null,
     {
-      onSuccess: (data) => {
-        setChatHistory(data?.data?.chats?.reverse());
-      },
       revalidateOnFocus: false,
       revalidateIfStale: false,
     },
   );
+
+  useEffect(() => {
+    if (dataSessionChat?.data?.chats) {
+      setChatHistory(dataSessionChat.data.chats.slice().reverse());
+    }
+  }, [dataSessionChat]);
   const { trigger: triggerSession } = useSWRMutation(
     `user/chat/session`,
     postRequest,
@@ -254,6 +260,9 @@ const Index = ({
         // REQUEST
         // ==========================================
 
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
+
         try {
           const res = await fetch(
             `https://api.t.parsaqa.com/api/user/chat/${sessionId}?project_name=parsaqa`,
@@ -263,6 +272,7 @@ const Index = ({
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${localStorage.getItem("token")}`,
               },
+              signal: controller.signal,
               body: JSON.stringify({
                 content: filters?.search,
                 ...(metaData
@@ -493,6 +503,24 @@ const Index = ({
             ),
           );
         } catch (error) {
+          if (error?.name === "AbortError") {
+            setIsStreaming(false);
+            setConditionStream("");
+            setBotStream("");
+
+            setChatHistory((prev) =>
+              prev.map((msg) =>
+                msg.id === streamId
+                  ? {
+                      ...msg,
+                      thinkingDone: true,
+                    }
+                  : msg,
+              ),
+            );
+            return;
+          }
+
           console.error("Session chat stream error:", error);
 
           setIsStreaming(false);
@@ -579,250 +607,264 @@ const Index = ({
     // REQUEST
     // ==========================================
 
-    const res = await fetch(
-      `https://api.t.parsaqa.com/api/user/chat/${chatSession}?project_name=parsaqa${
-        type === "deep" ? `&always_search=false&deeper_search=true` : ""
-      }`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    try {
+      const res = await fetch(
+        `https://api.t.parsaqa.com/api/user/chat/${chatSession}?project_name=parsaqa${
+          type === "deep" ? `&always_search=false&deeper_search=true` : ""
+        }`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            content: filters?.search,
+            ...(metaData
+              ? {
+                  metadata: metaData,
+                }
+              : {}),
+          }),
         },
-        body: JSON.stringify({
-          content: filters?.search,
-          ...(metaData
-            ? {
-                metadata: metaData,
-              }
-            : {}),
-        }),
-      },
-    );
+      );
 
-    if (!res.body) {
-      setIsStreaming(false);
+      if (!res.body) {
+        setIsStreaming(false);
 
-      console.error("No streaming body in response");
+        console.error("No streaming body in response");
 
-      return;
-    }
-
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder("utf-8");
-
-    let buffer = "";
-    let done = false;
-
-    // ==========================================
-    // STREAM
-    // ==========================================
-
-    while (!done) {
-      const { value, done: doneReading } = await reader.read();
-
-      done = !!doneReading;
-
-      if (value) {
-        buffer += decoder.decode(value, {
-          stream: true,
-        });
+        return;
       }
 
-      const lines = buffer.split(/\r?\n/);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
 
-      // Keep incomplete line
-      buffer = lines.pop() ?? "";
+      let buffer = "";
+      let done = false;
 
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
+      // ==========================================
+      // STREAM
+      // ==========================================
 
-        if (!line.startsWith("data:")) {
-          continue;
+      while (!done) {
+        const { value, done: doneReading } = await reader.read();
+
+        done = !!doneReading;
+
+        if (value) {
+          buffer += decoder.decode(value, {
+            stream: true,
+          });
         }
 
-        const jsonStr = line.replace(/^data:\s*/, "");
+        const lines = buffer.split(/\r?\n/);
 
-        if (!jsonStr) {
-          continue;
-        }
+        // Keep incomplete line
+        buffer = lines.pop() ?? "";
 
-        // ========================================
-        // STREAM DONE SIGNAL
-        // ========================================
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
 
-        if (jsonStr === "[DONE]") {
-          done = true;
-          break;
-        }
-
-        try {
-          const parsed = JSON.parse(jsonStr);
-
-          // ======================================
-          // ERROR
-          // ======================================
-
-          if (parsed?.error) {
-            console.error("Stream error:", parsed.error);
-
-            setIsStreaming(false);
-
-            done = true;
-
-            break;
-          }
-
-          // ======================================
-          // THINKING
-          // ======================================
-
-          if (parsed?.state === "thinking" && parsed?.chunk) {
-            // Add chunk to thinking
-            thinkingMessage += parsed.chunk;
-
-            // Split thinking into steps
-            const thinkingSteps = thinkingMessage
-              .split(/\n+/)
-              .map((item) => item.trim())
-              .filter(Boolean);
-
-            setConditionStream("thinking");
-
-            setChatHistory((prev) =>
-              prev.map((msg) =>
-                msg.id === streamId
-                  ? {
-                      ...msg,
-
-                      // Keep answer empty
-                      content: msg.content,
-
-                      // Update thinking
-                      thinking: thinkingMessage,
-
-                      thinkingSteps: thinkingSteps,
-
-                      thinkingDone: false,
-                    }
-                  : msg,
-              ),
-            );
-
-            // VERY IMPORTANT:
-            // Don't process this chunk
-            // as answer content.
+          if (!line.startsWith("data:")) {
             continue;
           }
 
-          // ======================================
-          // ANSWER
-          // ======================================
+          const jsonStr = line.replace(/^data:\s*/, "");
 
-          if (parsed?.chunk && parsed?.state !== "thinking") {
-            // Thinking is finished
-            setConditionStream("");
-
-            setChatHistory((prev) =>
-              prev.map((msg) =>
-                msg.id === streamId
-                  ? {
-                      ...msg,
-                      thinkingDone: true,
-                    }
-                  : msg,
-              ),
-            );
-
-            // Add answer chunk
-            botMessage += parsed.chunk;
-
-            setChatHistory((prev) =>
-              prev.map((msg) =>
-                msg.id === streamId
-                  ? {
-                      ...msg,
-                      content: botMessage,
-                    }
-                  : msg,
-              ),
-            );
-
-            setAiMessage(botMessage);
-
-            // DON'T do this here:
-            //
-            // setIsStreaming(false)
-            //
-            // Streaming is still happening.
+          if (!jsonStr) {
+            continue;
           }
 
-          // ======================================
-          // OTHER STATES
-          // ======================================
+          // ========================================
+          // STREAM DONE SIGNAL
+          // ========================================
 
-          if (!parsed?.chunk && parsed?.state) {
-            setConditionStream(parsed.state);
-          }
-
-          // ======================================
-          // METADATA
-          // ======================================
-
-          if (parsed?.state === "is_metadata") {
-            setMetaData(parsed.metadata);
-          }
-
-          // ======================================
-          // COMPLETE
-          // ======================================
-
-          if (parsed?.done) {
-            setChatHistory((prev) =>
-              prev.map((msg) =>
-                msg.id === streamId
-                  ? {
-                      ...msg,
-                      thinkingDone: true,
-                      is_like: "null",
-                    }
-                  : msg,
-              ),
-            );
-
-            setChatDone(true);
-            setIsStreaming(false);
-            setConditionStream("");
-
+          if (jsonStr === "[DONE]") {
             done = true;
-
             break;
           }
-        } catch (err) {
-          console.error("Could not parse stream JSON:", jsonStr, err);
+
+          try {
+            const parsed = JSON.parse(jsonStr);
+
+            // ======================================
+            // ERROR
+            // ======================================
+
+            if (parsed?.error) {
+              console.error("Stream error:", parsed.error);
+
+              setIsStreaming(false);
+
+              done = true;
+
+              break;
+            }
+
+            // ======================================
+            // THINKING
+            // ======================================
+
+            if (parsed?.state === "thinking" && parsed?.chunk) {
+              // Add chunk to thinking
+              thinkingMessage += parsed.chunk;
+
+              // Split thinking into steps
+              const thinkingSteps = thinkingMessage
+                .split(/\n+/)
+                .map((item) => item.trim())
+                .filter(Boolean);
+
+              setConditionStream("thinking");
+
+              setChatHistory((prev) =>
+                prev.map((msg) =>
+                  msg.id === streamId
+                    ? {
+                        ...msg,
+
+                        // Keep answer empty
+                        content: msg.content,
+
+                        // Update thinking
+                        thinking: thinkingMessage,
+
+                        thinkingSteps: thinkingSteps,
+
+                        thinkingDone: false,
+                      }
+                    : msg,
+                ),
+              );
+
+              // VERY IMPORTANT:
+              // Don't process this chunk
+              // as answer content.
+              continue;
+            }
+
+            // ======================================
+            // ANSWER
+            // ======================================
+
+            if (parsed?.chunk && parsed?.state !== "thinking") {
+              // Thinking is finished
+              setConditionStream("");
+
+              setChatHistory((prev) =>
+                prev.map((msg) =>
+                  msg.id === streamId
+                    ? {
+                        ...msg,
+                        thinkingDone: true,
+                      }
+                    : msg,
+                ),
+              );
+
+              // Add answer chunk
+              botMessage += parsed.chunk;
+
+              setChatHistory((prev) =>
+                prev.map((msg) =>
+                  msg.id === streamId
+                    ? {
+                        ...msg,
+                        content: botMessage,
+                      }
+                    : msg,
+                ),
+              );
+
+              setAiMessage(botMessage);
+
+              // DON'T do this here:
+              //
+              // setIsStreaming(false)
+              //
+              // Streaming is still happening.
+            }
+
+            // ======================================
+            // OTHER STATES
+            // ======================================
+
+            if (!parsed?.chunk && parsed?.state) {
+              setConditionStream(parsed.state);
+            }
+
+            // ======================================
+            // METADATA
+            // ======================================
+
+            if (parsed?.state === "is_metadata") {
+              setMetaData(parsed.metadata);
+            }
+
+            // ======================================
+            // COMPLETE
+            // ======================================
+
+            if (parsed?.done) {
+              setChatHistory((prev) =>
+                prev.map((msg) =>
+                  msg.id === streamId
+                    ? {
+                        ...msg,
+                        thinkingDone: true,
+                        is_like: "null",
+                      }
+                    : msg,
+                ),
+              );
+
+              setChatDone(true);
+              setIsStreaming(false);
+              setConditionStream("");
+
+              done = true;
+
+              break;
+            }
+          } catch (err) {
+            console.error("Could not parse stream JSON:", jsonStr, err);
+          }
         }
       }
+    } catch (err) {
+      if (err?.name !== "AbortError") {
+        console.error("Chat stream error:", err);
+      }
+    } finally {
+      // ==========================================
+      // FINISH
+      // ==========================================
+
+      setIsStreaming(false);
+      setConditionStream("");
+      setBotStream("");
+
+      // Make sure thinking is marked finished
+      setChatHistory((prev) =>
+        prev.map((msg) =>
+          msg.id === streamId
+            ? {
+                ...msg,
+                thinkingDone: true,
+              }
+            : msg,
+        ),
+      );
+
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
     }
-
-    // ==========================================
-    // FINISH
-    // ==========================================
-
-    setIsStreaming(false);
-    setConditionStream("");
-    setBotStream("");
-
-    // Make sure thinking is marked finished
-    setChatHistory((prev) =>
-      prev.map((msg) =>
-        msg.id === streamId
-          ? {
-              ...msg,
-              thinkingDone: true,
-            }
-          : msg,
-      ),
-    );
   };
 
   const publicChat = async () => {
@@ -881,6 +923,9 @@ const Index = ({
       ];
     });
 
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     try {
       const res = await fetch(
         `https://api.t.parsaqa.com/api/user/chat/anonymous?project_name=parsaqa`,
@@ -890,6 +935,7 @@ const Index = ({
             "Content-Type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
+          signal: controller.signal,
           body: JSON.stringify({
             messages: [
               {
@@ -1073,6 +1119,24 @@ const Index = ({
       setConditionStream("");
       setBotStream("");
     } catch (error) {
+      if (error?.name === "AbortError") {
+        setIsStreaming(false);
+        setConditionStream("");
+        setBotStream("");
+
+        setChatHistory((prev) =>
+          prev.map((msg) =>
+            msg.id === streamId
+              ? {
+                  ...msg,
+                  thinkingDone: true,
+                }
+              : msg,
+          ),
+        );
+        return;
+      }
+
       console.error("Chat stream error:", error);
 
       setIsStreaming(false);
@@ -1110,7 +1174,11 @@ const Index = ({
 
     if (filters?.type !== "ai") return;
     if (!(filters?.search || "").trim()) return;
-    if (!userInitiated && !!localStorage.getItem("token") && initialChatRef.current)
+    if (
+      !userInitiated &&
+      !!localStorage.getItem("token") &&
+      initialChatRef.current
+    )
       return;
 
     setAiMessage("");
@@ -1130,12 +1198,24 @@ const Index = ({
   };
 
   const handleAiResponse = () => {
+    if (isStreaming) return;
     const value = (watch("search") || "").trim();
     if (!value) return;
     userInitiatedSendRef.current = true;
     forceScrollRef.current = true;
     handleClickAiSearch(1, value);
     reset();
+  };
+
+  const handleStopResponse = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+    setIsStreaming(false);
+    setConditionStream("");
+    setBotStream("");
+    setChatDone(true);
   };
 
   useEffect(() => {
@@ -1195,11 +1275,14 @@ const Index = ({
     try {
       await navigator.clipboard.writeText(text);
       toast({
-        position: "bottom-left",
-        render: () => (
-          <Box color="white" p={3} bg="blue.500">
-            کپی شد!
-          </Box>
+        position: "top",
+        render: (props) => (
+          <ToastContent
+            status="copy"
+            message="کپی شد!"
+            onClose={props.onClose}
+            duration={3000}
+          />
         ),
       });
     } catch (err) {
@@ -1220,7 +1303,13 @@ const Index = ({
     }, 500);
   };
 
-  const ThinkingStepper = ({ thinking, thinkingDone, isStreaming }) => {
+  const ThinkingStepper = ({
+    thinking,
+    thinkingDone,
+    isStreaming,
+    isOpen,
+    onToggle,
+  }) => {
     const steps = [
       // {
       //   id: 1,
@@ -1263,7 +1352,7 @@ const Index = ({
           px="10px"
           pb="13px"
           cursor="pointer"
-          onClick={() => setIsOpen((prev) => !prev)}
+          onClick={onToggle}
         >
           <HStack spacing="9px">
             <Image src="/thinking.png" w={"18px"} />
@@ -1455,7 +1544,7 @@ const Index = ({
             whiteSpace="normal"
             pr={{ base: 0, md: "0px" }}
           >
-            {filters?.type == "ai" && (
+            {(filters?.type == "ai" || isChatLanding || chatSelected) && (
               <VStack
                 mb={{ base: "0px", md: "0px" }}
                 alignItems={"start"}
@@ -1476,7 +1565,7 @@ const Index = ({
                   // borderRadius={"30px"}
                   padding={"15px"}
                   px={"0px"}
-                  pb={"0px"}
+                  pb={"24px"}
                   alignItems={"start"}
                   overflow={"hidden"}
                 >
@@ -1665,16 +1754,20 @@ const Index = ({
                               as={VStack}
                             >
                               <Image
-                                src="/noquestion.png"
+                                src="/noquestion-2.png"
                                 w={size == "base" ? "150px" : "250px"}
                               />
                               <Text
-                                fontFamily={"iransans"}
-                                fontSize={size == "base" ? "12px" : "16px"}
-                                fontWeight={"500"}
-                                color={"#3646B380"}
+                                fontFamily={"morabba"}
+                                fontSize={size == "base" ? "12px" : "37.35px"}
+                                fontWeight={"800"}
+                                color={"#00000080"}
                               >
-                                در میان هزاران پرسش و پاسخ جستجو کنید.
+                                از{" "}
+                                <Box as="span" color={"#3646B3"}>
+                                  پارسا
+                                </Box>{" "}
+                                بپرس!
                               </Text>
                             </Center>
                           )}
@@ -1687,7 +1780,7 @@ const Index = ({
                               const isLast = index === chatHistory.length - 1;
 
                               const isThinkingOpen =
-                                openThinking[chat.id] ?? true;
+                                openThinking[chat.id] ?? false;
 
                               return (
                                 <Box
@@ -1750,6 +1843,15 @@ const Index = ({
                                             thinking={chat.thinking}
                                             thinkingDone={chat.thinkingDone}
                                             isStreaming={isStreaming}
+                                            isOpen={isThinkingOpen}
+                                            onToggle={() =>
+                                              setOpenThinking((prev) => ({
+                                                ...prev,
+                                                [chat.id]: !(
+                                                  prev[chat.id] ?? false
+                                                ),
+                                              }))
+                                            }
                                           />
                                         )}
 
@@ -2052,26 +2154,24 @@ const Index = ({
                           gap={0}
                           alignItems={"center"}
                           position="relative"
-                          borderRadius={{ base: "9px", md: "20px" }}
+                          borderRadius={{ base: "20px", md: "30px" }}
                           p={{ base: "5px", md: "10px" }}
                           bgColor={"#FFFFFF"}
                           minHeight={{ base: "111px", md: "163px" }}
                           height="auto"
                           width={{ base: "98%", md: "100%" }}
-                          //                           box-shadow={`0px 11px 25px 0px #0000000D;
-
-                          // box-shadow: 0px 45px 45px 0px #0000000A;
-
-                          // box-shadow: 0px 101px 61px 0px #00000008;
-
-                          // box-shadow: 0px 180px 72px 0px #00000003;
-
-                          // box-shadow: 0px 281px 79px 0px #00000000;`}
+                          //                         boxShadow={`
+                          //   0px 11px 25px 0px #0000000D,
+                          //   0px 45px 45px 0px #0000000A,
+                          //   0px 101px 61px 0px #00000008,
+                          //   0px 180px 72px 0px #00000003,
+                          //   0px 281px 79px 0px #00000000
+                          // `}
                           boxShadow={"md"}
                           sx={{
                             backdropFilter: "blur(23.3px)",
                             WebkitBackdropFilter: "blur(23.3px)",
-                            overflow: "hidden", // for rounded corners
+                            overflow: "hidden",
                             _before: {
                               content: '""',
                               position: "absolute",
@@ -2091,7 +2191,7 @@ const Index = ({
                           <Textarea
                             resize={"none"}
                             id="search_box"
-                            borderRadius={{ base: "5px", md: "10px" }}
+                            borderRadius={{ base: "10px", md: "20px" }}
                             ref={inputRef}
                             fontSize={{ base: "14px", md: "20px" }}
                             fontWeight={"500"}
@@ -2113,10 +2213,10 @@ const Index = ({
                             onKeyDown={(e) => {
                               if (e.key === "Enter" && !e.shiftKey) {
                                 e.preventDefault();
-                                if (isUserLogin) {
+                                if (isUserLogin || chatHistory?.length === 0) {
                                   handleAiResponse();
                                 } else {
-                                  router.replace(buildLoginUrl(router.asPath));
+                                  router.replace(buildLoginUrl("/chat"));
                                 }
                               }
                             }}
@@ -2135,6 +2235,101 @@ const Index = ({
                               paddingY={"5px"}
                             >
                               {isUserLogin ? (
+                                isStreaming ? (
+                                  <Tooltip
+                                    label="توقف پاسخ"
+                                    bgColor={"#D9D9D9"}
+                                    color={"#333333"}
+                                    hasArrow
+                                  >
+                                    <IconButton
+                                      aria-label="توقف پاسخ"
+                                      borderRadius="50%"
+                                      bg="#3646B3"
+                                      height={{ base: "32px", md: "40px" }}
+                                      width={{ base: "32px", md: "40px" }}
+                                      _hover={{ bg: "#3646B3", opacity: 0.9 }}
+                                      _active={{ bg: "#3646B3" }}
+                                      icon={
+                                        <svg
+                                          width="24"
+                                          height="24"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                          xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                          <rect
+                                            x="7"
+                                            y="7"
+                                            width="10"
+                                            height="10"
+                                            rx="1.5"
+                                            fill="#FFFFFF"
+                                          />
+                                        </svg>
+                                      }
+                                      onClick={(e) => handleStopResponse()}
+                                    />
+                                  </Tooltip>
+                                ) : (
+                                  <Tooltip
+                                    label="پاسخ معنایی با استفاده از هوش مصنوعی"
+                                    bgColor={"#D9D9D9"}
+                                    color={"#333333"}
+                                    sx={{
+                                      boxShadow: `
+                                  0px 20px 45px 0px #00000033,
+                                  0px 82px 82px 0px #0000002B,
+                                  0px 184px 111px 0px #0000001A,
+                                  0px 328px 131px 0px #00000008,
+                                  0px 512px 143px 0px #00000000
+                                `,
+                                    }}
+                                    hasArrow
+                                  >
+                                    <IconButton
+                                      bgColor={"white"}
+                                      height={{ base: "32px", md: "40px" }}
+                                      width={{ base: "32px", md: "40px" }}
+                                      borderRadius="10px"
+                                      aria-label="send"
+                                      icon={
+                                        <svg
+                                          width="18"
+                                          height="18"
+                                          viewBox="0 0 18 18"
+                                          fill="none"
+                                          xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                          <path
+                                            fill-rule="evenodd"
+                                            clip-rule="evenodd"
+                                            d="M0.720694 7.78459L16.2645 0.12078C17.0776 -0.28007 18 0.365831 18 1.33614V5.32419C18 6.16725 17.4516 6.89296 16.6905 7.05663L11.0017 8.28076C10.2766 8.43656 10.2766 9.56335 11.0017 9.71937L16.6905 10.9435C17.4516 11.1072 18 11.8327 18 12.676L18 16.6638C18 17.6341 17.0776 18.2802 16.2645 17.8791L0.720694 10.2155C-0.240232 9.74163 -0.240232 8.25828 0.720694 7.78459Z"
+                                            fill="#081438"
+                                          />
+                                        </svg>
+                                      }
+                                      onClick={(e) => handleAiResponse()}
+                                    />
+                                  </Tooltip>
+                                )
+                              ) : chatHistory?.length > 0 ? (
+                                <Button
+                                  bgColor={"#F9C96D"}
+                                  color={"#3646B3"}
+                                  borderRadius={{ base: "15px", md: "15px" }}
+                                  fontSize={"12px"}
+                                  fontFamily={"iransans"}
+                                  fontWeight={"600"}
+                                  w={{ base: "109px", md: "126px" }}
+                                  h={{ base: "33px", md: "40px" }}
+                                  onClick={(e) =>
+                                    router.replace(buildLoginUrl("/chat"))
+                                  }
+                                >
+                                  {t("log_in_account")}
+                                </Button>
+                              ) : (
                                 <Tooltip
                                   label="پاسخ معنایی با استفاده از هوش مصنوعی"
                                   bgColor={"#D9D9D9"}
@@ -2175,22 +2370,6 @@ const Index = ({
                                     onClick={(e) => handleAiResponse()}
                                   />
                                 </Tooltip>
-                              ) : (
-                                <Button
-                                  bgColor={"#F9C96D"}
-                                  color={"#3646B3"}
-                                  borderRadius={{ base: "15px", md: "15px" }}
-                                  fontSize={"12px"}
-                                  fontFamily={"iransans"}
-                                  fontWeight={"600"}
-                                  w={{ base: "109px", md: "126px" }}
-                                  h={{ base: "33px", md: "40px" }}
-                                  onClick={(e) =>
-                                    router.replace(buildLoginUrl(router.asPath))
-                                  }
-                                >
-                                  {t("log_in_account")}
-                                </Button>
                               )}
                             </HStack>
                           </HStack>

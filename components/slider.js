@@ -86,7 +86,7 @@ const SliderCom = ({
     slidesToScroll: 1,
     rtl: router.locale !== "en", // ← RTL در فارسی/عربی، LTR در انگلیسی
     centerMode: true,
-    centerPadding: slidesToShow === 1 ? "30px" : "20px",
+    centerPadding: slidesToShow === 1 ? "20px" : "20px",
     nextArrow: <NextArrow />,
     prevArrow: <PrevArrow />,
     waitForAnimate: false,
