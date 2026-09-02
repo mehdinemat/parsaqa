@@ -173,7 +173,7 @@ export default function Home({ children }) {
     useSWR("user/public-figure");
 
   const { data: dataHistory, isLoading: isLoadingHistory } = useSWR(
-    isUserLogin && `user/chat/session?query=${historySearch || ""}`,
+    isUserLogin && `user/chat/session?title__icontains=${historySearch || ""}`,
   );
 
   // Helper function to update treeData immutably
