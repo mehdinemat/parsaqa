@@ -55,6 +55,7 @@ import RecordingWave from "./recordingWave";
 
 import MobileHeader from "./mobileHeader";
 import { buildLoginUrl, sanitizeRedirectPath } from "@/components/lib/redirect";
+import useLocaleSwitch from "@/hooks/useLocaleSwitch";
 import { FaUserCircle, FaUserCog, FaUsers } from "react-icons/fa";
 import { PiBooksFill } from "react-icons/pi";
 import { TbMessageReportFilled } from "react-icons/tb";
@@ -187,6 +188,9 @@ const Header = ({
   const finalSlidesToShow = isBetween ? 3 : slidesToShow;
 
   const { locale, asPath } = router;
+
+  const { localeOptions, currentLocaleLabelKey, changeLocale } =
+    useLocaleSwitch();
 
   const [activeSection, setActiveSection] = useState("ai");
 
@@ -468,25 +472,20 @@ const Header = ({
             >
               <HStack color="white">
                 <Text fontSize={{ base: "12px", md: "20px" }}>
-                  {locale == "en"
-                    ? t("header_english")
-                    : locale == "fa"
-                      ? t("header_persian")
-                      : locale == "ar" && t("header_arabic")}
+                  {t(currentLocaleLabelKey)}
                 </Text>
                 <IoIosArrowDown width="12px" fontSize="12px" />
               </HStack>
             </MenuButton>
             <MenuList minW="90px" w="90px" p="4px" borderRadius={"10px"}>
-              <MenuItem onClick={() => router.push("/", "/", { locale: "en" })}>
-                {t("header_english")}
-              </MenuItem>
-              <MenuItem onClick={() => router.push("/", "/", { locale: "ar" })}>
-                {t("header_arabic")}
-              </MenuItem>
-              <MenuItem onClick={() => router.push("/", "/", { locale: "fa" })}>
-                {t("header_persian")}
-              </MenuItem>
+              {localeOptions.map((option) => (
+                <MenuItem
+                  key={option.code}
+                  onClick={() => changeLocale(option.code)}
+                >
+                  {t(option.labelKey)}
+                </MenuItem>
+              ))}
             </MenuList>
           </Menu>
         </HStack>

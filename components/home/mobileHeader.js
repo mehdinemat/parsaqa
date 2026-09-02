@@ -17,6 +17,7 @@ import { IoIosArrowDown } from "react-icons/io";
 import { useUser } from "@/context/UserContext";
 import MobileDrawer from "./mobileDrawer";
 import { buildLoginUrl } from "@/components/lib/redirect";
+import useLocaleSwitch from "@/hooks/useLocaleSwitch";
 
 const MobileHeader = ({
   t,
@@ -27,6 +28,8 @@ const MobileHeader = ({
 }) => {
   const router = useRouter();
   const { locale } = router;
+  const { localeOptions, currentLocaleLabelKey, changeLocale } =
+    useLocaleSwitch();
   const { dataMe } = useUser();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -69,26 +72,19 @@ const MobileHeader = ({
           <Menu>
             <MenuButton>
               <HStack color="white" spacing="4px">
-                <Text fontSize="14px">
-                  {locale == "en"
-                    ? t("header_english")
-                    : locale == "fa"
-                      ? t("header_persian")
-                      : t("header_arabic")}
-                </Text>
+                <Text fontSize="14px">{t(currentLocaleLabelKey)}</Text>
                 <IoIosArrowDown fontSize="10px" />
               </HStack>
             </MenuButton>
             <MenuList>
-              <MenuItem onClick={() => router.push("/", "/", { locale: "en" })}>
-                {t("header_english")}
-              </MenuItem>
-              <MenuItem onClick={() => router.push("/", "/", { locale: "ar" })}>
-                {t("header_arabic")}
-              </MenuItem>
-              <MenuItem onClick={() => router.push("/", "/", { locale: "fa" })}>
-                {t("header_persian")}
-              </MenuItem>
+              {localeOptions.map((option) => (
+                <MenuItem
+                  key={option.code}
+                  onClick={() => changeLocale(option.code)}
+                >
+                  {t(option.labelKey)}
+                </MenuItem>
+              ))}
             </MenuList>
           </Menu>
         </HStack>

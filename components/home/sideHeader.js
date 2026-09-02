@@ -30,6 +30,7 @@ import MobileSideHeader from "./mobileSideHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { buildLoginUrl } from "@/components/lib/redirect";
+import useLocaleSwitch from "@/hooks/useLocaleSwitch";
 import { IoLogOut, IoNewspaper } from "react-icons/io5";
 import { TbMessageReportFilled } from "react-icons/tb";
 import { FaUserCircle, FaUserCog, FaUsers } from "react-icons/fa";
@@ -74,6 +75,9 @@ const SideHeader = ({
   const router = useRouter();
 
   const { locale, asPath } = router;
+
+  const { localeOptions, currentLocaleLabelKey, changeLocale } =
+    useLocaleSwitch();
 
   // 1. تعریف State برای نگهداری نام سکشن فعال
   const [activeSection, setActiveSection] = useState("ai"); // "ai" به عنوان پیش‌فرض اولین سکشن
@@ -238,11 +242,7 @@ const SideHeader = ({
                       fontSize={{ base: "12px", md: "20px" }}
                       color={"#3646B3"}
                     >
-                      {locale == "en"
-                        ? t("header_english")
-                        : locale == "fa"
-                          ? t("header_persian")
-                          : locale == "ar" && t("header_arabic")}
+                      {t(currentLocaleLabelKey)}
                     </Text>
                     <IoIosArrowDown
                       width="12px"
@@ -252,21 +252,14 @@ const SideHeader = ({
                   </HStack>
                 </MenuButton>
                 <MenuList minW="90px" w="90px" p="4px" borderRadius={"10px"}>
-                  <MenuItem
-                    onClick={() => router.push("/", "/", { locale: "en" })}
-                  >
-                    {t("header_english")}
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => router.push("/", "/", { locale: "ar" })}
-                  >
-                    {t("header_arabic")}
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => router.push("/", "/", { locale: "fa" })}
-                  >
-                    {t("header_persian")}
-                  </MenuItem>
+                  {localeOptions.map((option) => (
+                    <MenuItem
+                      key={option.code}
+                      onClick={() => changeLocale(option.code)}
+                    >
+                      {t(option.labelKey)}
+                    </MenuItem>
+                  ))}
                 </MenuList>
               </Menu>
             </HStack>

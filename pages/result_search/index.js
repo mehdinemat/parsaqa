@@ -31,7 +31,9 @@ import "slick-carousel/slick/slick-theme.css";
 import "slick-carousel/slick/slick.css";
 
 import QuestionMCard from "@/components/home/mobile/questionMCard";
+import RecordingWave from "@/components/home/recordingWave";
 import { baseUrl } from "@/components/lib/api";
+import { encodeMonoWav } from "@/components/lib/wav";
 import { buildLoginUrl } from "@/components/lib/redirect";
 import LoadingDots from "@/components/loadingDots";
 import Pagination from "@/components/pagination";
@@ -39,6 +41,7 @@ import QuestionCard from "@/components/questionCars";
 import { ToastContent } from "@/components/toast";
 import TextSlider from "@/components/textSlider";
 import axios from "axios";
+import Recorder from "recorder-js";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
@@ -59,6 +62,7 @@ import {
   IoCloseCircleOutline,
   IoEllipsisHorizontalSharp,
   IoMenuOutline,
+  IoMic,
   IoOptionsOutline,
   IoSearch,
 } from "react-icons/io5";
@@ -161,6 +165,9 @@ const Index = ({
 
   const inputRef = useRef(null);
   const [isRecording, setIsRecording] = useState(false);
+  const audioContextRef = useRef(null);
+  const streamRef = useRef(null);
+  const recorderRef = useRef(null);
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
   const [historyType, setHistoryType] = useState(false);
 
@@ -1218,6 +1225,67 @@ const Index = ({
     setChatDone(true);
   };
 
+  const { trigger: uploadAudio, isMutating: isAudioUploading } = useSWRMutation(
+    "user/asr",
+    sendAudio,
+    {
+      onSuccess: (data) => {
+        setValue("search", data?.data?.text);
+      },
+    },
+  );
+
+  const handleMicClick = async () => {
+    if (isRecording) return;
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const audioContext = new (
+        window.AudioContext || window.webkitAudioContext
+      )();
+      const recorder = new Recorder(audioContext);
+
+      await recorder.init(stream);
+      recorder.start();
+
+      audioContextRef.current = audioContext;
+      streamRef.current = stream;
+      recorderRef.current = recorder;
+
+      setIsRecording(true);
+    } catch (error) {
+      console.error("Microphone access denied:", error);
+    }
+  };
+
+  const handleStopRecording = async () => {
+    if (!recorderRef.current || !isRecording) return;
+
+    try {
+      const { blob } = await recorderRef.current.stop();
+
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      setIsRecording(false);
+
+      const audioContext = audioContextRef.current;
+      const arrayBuffer = await blob.arrayBuffer();
+      const decodedBuffer = await audioContext.decodeAudioData(arrayBuffer);
+
+      const monoBuffer = audioContext.createBuffer(
+        1,
+        decodedBuffer.length,
+        decodedBuffer.sampleRate,
+      );
+      monoBuffer.copyToChannel(decodedBuffer.getChannelData(0), 0);
+
+      const monoWavBlob = encodeMonoWav(monoBuffer);
+
+      await uploadAudio(monoWavBlob);
+    } catch (err) {
+      console.error("Upload failed:", err);
+    }
+  };
+
   useEffect(() => {
     if (chatType == 1) {
       setContinueQuestion(false);
@@ -2223,11 +2291,111 @@ const Index = ({
                           />
                           <HStack
                             w={"100%"}
-                            justifyContent={"end"}
+                            justifyContent={"space-between"}
                             alignItems={"center"}
                             mt={{ base: "3px", md: "8px" }}
                             mb={{ base: "0", md: "-3px" }}
                           >
+                            <Flex align="center" gap="2">
+                              {!isRecording ? (
+                                isAudioUploading ? (
+                                  <Spinner color="#3646B3" />
+                                ) : (
+                                  <Icon
+                                    // as={IoMic}
+                                    // fontSize={{ base: "35px", md: "45px" }}
+                                    color="#3646B3"
+                                    cursor="pointer"
+                                    ms={"8px"}
+                                    onClick={handleMicClick}
+                                    p={"5px"}
+                                    transition={"all 0.3s ease"}
+                                    borderRadius="15px"
+                                    _hover={{ bg: "#3646B31A" }}
+                                    width="35px"
+                                    height="35px"
+                                  >
+                                    <svg
+                                      viewBox="0 0 16 23"
+                                      fill="none"
+                                      xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                      <path
+                                        d="M8 14.5263C9.89714 14.5263 11.4171 12.9042 11.4171 10.8947L11.4286 3.63158C11.4286 1.62211 9.89714 0 8 0C6.10286 0 4.57143 1.62211 4.57143 3.63158V10.8947C4.57143 12.9042 6.10286 14.5263 8 14.5263ZM14.0571 10.8947C14.0571 14.5263 11.1543 17.0684 8 17.0684C4.84571 17.0684 1.94286 14.5263 1.94286 10.8947H0C0 15.0226 3.10857 18.4363 6.85714 19.0295V23H9.14286V19.0295C12.8914 18.4484 16 15.0347 16 10.8947H14.0571Z"
+                                        fill="#3646B3"
+                                      />
+                                    </svg>
+                                  </Icon>
+                                )
+                              ) : (
+                                <HStack gap={0}>
+                                  <svg
+                                    cursor={"pointer"}
+                                    width="38"
+                                    height="38"
+                                    viewBox="0 0 38 38"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    onClick={handleStopRecording}
+                                  >
+                                    <g filter="url(#filter0_d_832_10734)">
+                                      <rect
+                                        x="11.5"
+                                        y="11.5"
+                                        width="15"
+                                        height="15"
+                                        rx="2"
+                                        fill="#FF0000"
+                                      />
+                                    </g>
+                                    <defs>
+                                      <filter
+                                        id="filter0_d_832_10734"
+                                        x="0.7"
+                                        y="0.7"
+                                        width="36.6"
+                                        height="36.6"
+                                        filterUnits="userSpaceOnUse"
+                                        color-interpolation-filters="sRGB"
+                                      >
+                                        <feFlood
+                                          flood-opacity="0"
+                                          result="BackgroundImageFix"
+                                        />
+                                        <feColorMatrix
+                                          in="SourceAlpha"
+                                          type="matrix"
+                                          values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
+                                          result="hardAlpha"
+                                        />
+                                        <feOffset />
+                                        <feGaussianBlur stdDeviation="5.4" />
+                                        <feComposite
+                                          in2="hardAlpha"
+                                          operator="out"
+                                        />
+                                        <feColorMatrix
+                                          type="matrix"
+                                          values="0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"
+                                        />
+                                        <feBlend
+                                          mode="normal"
+                                          in2="BackgroundImageFix"
+                                          result="effect1_dropShadow_832_10734"
+                                        />
+                                        <feBlend
+                                          mode="normal"
+                                          in="SourceGraphic"
+                                          in2="effect1_dropShadow_832_10734"
+                                          result="shape"
+                                        />
+                                      </filter>
+                                    </defs>
+                                  </svg>
+                                  <RecordingWave />
+                                </HStack>
+                              )}
+                            </Flex>
                             <HStack
                               height={"100%"}
                               alignItems={"center"}
