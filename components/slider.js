@@ -20,7 +20,7 @@ const NextArrow = ({ onClick }) => (
   <Box
     onClick={onClick}
     position="absolute"
-    left="-45px"
+    left="-15px"
     top="40%"
     transform="translateY(-50%)"
     cursor="pointer"
@@ -44,7 +44,7 @@ const PrevArrow = ({ onClick }) => (
   <Box
     onClick={onClick}
     position="absolute"
-    right="-45px"
+    right="-15px"
     top="40%"
     transform="translateY(-50%)"
     cursor="pointer"
@@ -58,6 +58,7 @@ const PrevArrow = ({ onClick }) => (
       0px 17px 7px #00000003,
       0px 26px 7px #00000000
     "
+    zIndex={9}
   >
     <IoIosArrowForward color="#3646B3" w="34px" h="24px" />
   </Box>
@@ -84,6 +85,8 @@ const SliderCom = ({
     slidesToShow: slidesToShow == 1 ? 1.5 : 5.4, // ← اعشاری: peek از سمت چپ
     slidesToScroll: 1,
     rtl: router.locale !== "en", // ← RTL در فارسی/عربی، LTR در انگلیسی
+    centerMode: true,
+    centerPadding: slidesToShow === 1 ? "20px" : "20px",
     nextArrow: <NextArrow />,
     prevArrow: <PrevArrow />,
     waitForAnimate: false,
@@ -100,7 +103,7 @@ const SliderCom = ({
       w={{ base: "calc(100% - 50px)", md: "100%" }}
       mx={{ base: "25px", md: "0" }}
       borderRadius={"30px"}
-      p={"15px 30px 30px 30px"}
+      p={"15px 0px 30px 0px"}
       alignItems={"start"}
       height={height}
       my={"20px"}
@@ -117,6 +120,7 @@ const SliderCom = ({
           fontFamily={"morabba"}
           // bgColor={bgColor}
           position={"absolue"}
+          px={{ base: "20px", md: "35px" }}
         >
           {title}
         </Text>
@@ -132,16 +136,19 @@ const SliderCom = ({
               direction="column"
               justifyContent="space-between"
               alignItems="center"
+              pl={{ base: "130px", md: "150px" }}
             >
               <Box
                 bgColor={"#FFFFFF"}
                 padding={"6px"}
                 w={"min-content"}
-                borderRadius={"10px"}
+                borderRadius={"16px"}
+                h={{ base: "225px", md: "225px" }}
+                overflow={"hidden"}
               >
                 <Avatar
-                  w="128px"
-                  h="128px"
+                  w="150px"
+                  h="154px"
                   borderRadius={borderRadius}
                   src={item?.image}
                 />
@@ -149,8 +156,9 @@ const SliderCom = ({
                   <Text
                     fontWeight="bold"
                     my={"20px"}
-                    fontSize={"8px"}
+                    fontSize={"11px"}
                     onClick={(e) => handlePublicFiqure(item)}
+                    px={{ base: "", md: "10px" }}
                   >
                     {item.title}
                   </Text>

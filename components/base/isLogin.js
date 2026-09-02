@@ -1,6 +1,7 @@
 import { Box, Button, HStack, Stack, Text, VStack } from "@chakra-ui/react";
 import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
+import { buildLoginUrl } from "@/components/lib/redirect";
 
 const IsLogin = ({ type }) => {
   const router = useRouter()
@@ -33,7 +34,7 @@ const IsLogin = ({ type }) => {
             </Text>
           </VStack>
           <Button
-            onClick={e => router.push('/login')}
+            onClick={e => router.push(buildLoginUrl(router.asPath))}
             bgColor={"#29CCCC"}
             fontWeight={"normal"}
             p={"10px"}

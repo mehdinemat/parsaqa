@@ -55,7 +55,9 @@ const Index = () => {
   return (
     <MainLayout menuDefault={true}>
       <Head>
-        <title>{t("submit_your_question")}</title>
+        <title>
+          {t("parsa")} | {t("submit_your_question")}
+        </title>
         <link rel="icon" href="/question.png" />
       </Head>
       <Box

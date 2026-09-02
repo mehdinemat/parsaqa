@@ -19,11 +19,11 @@ const NextArrow = ({ onClick }) => (
   <Box
     onClick={onClick}
     position="absolute"
-    insetStart="-53px"
-    top="40%"
+    insetStart="-20px"
+    top={{ base: "30%", md: "38%" }}
     transform="translateY(-50%)"
     cursor="pointer"
-    bg="#EBEDF8"
+    bg="#FFFFFF"
     borderRadius="50%"
     p="8px"
     zIndex={10}
@@ -43,11 +43,11 @@ const PrevArrow = ({ onClick }) => (
   <Box
     onClick={onClick}
     position="absolute"
-    insetEnd="-53px"
-    top="40%"
+    insetEnd="-20px"
+    top={{ base: "30%", md: "38%" }}
     transform="translateY(-50%)"
     cursor="pointer"
-    bg="#EBEDF8"
+    bg="#FFFFFF"
     borderRadius="50%"
     p="8px"
     zIndex={10}
@@ -76,9 +76,11 @@ const SliderSource = ({
     dots: false,
     infinite: true,
     speed: 500,
-    slidesToShow: slidesToShow == 1 ? 1.5 : 5.4, // or 1 or 2
+    slidesToShow: slidesToShow == 1 ? 1 : 3.7, // or 1 or 2
     slidesToScroll: 1,
     rtl: false, // for RTL support,
+    centerMode: true,
+    centerPadding: slidesToShow == 1 ? "30px" : "100px",
     nextArrow: <NextArrow />,
     prevArrow: <PrevArrow />,
 
@@ -98,16 +100,16 @@ const SliderSource = ({
       w={{ base: "calc(100% - 50px)", md: "100%" }}
       mx={{ base: "25px", md: "0" }}
       borderRadius={"30px"}
-      px={{ base: "35px", md: "35px" }}
+      // px={{ base: "15px", md: "35px" }}
       alignItems={"center"}
       justifyContent={"center"}
       height={height}
       my={"20px"}
       position={"relative"}
       bgColor={"#F7F7F7"}
-      h={{ md: "178px" }}
-      pb={"15px"}
-      textAlign={router === "en" ? "ltr" : "rtl"}
+      h={{ base: "178px", md: "178px" }}
+      pt={{ base: "00px", md: "40px" }}
+      dir={router.locale === "en" ? "ltr" : "rtl"}
     >
       <HStack w={"100%"} justifyContent={"space-between"}>
         <Text
@@ -115,6 +117,7 @@ const SliderSource = ({
           fontSize={"22px"}
           fontFamily={"morabba"}
           color={"#3646B3"}
+          px={{ base: "20px", md: "35px" }}
         >
           {title}
         </Text>
@@ -130,14 +133,15 @@ const SliderSource = ({
               direction="row"
               justifyContent="center"
               alignItems="center"
-              px={{ base: "4px", md: "8px" }}
+              px={{ base: "4px", md: "10px" }}
               pt={"20px"}
+              pl={{ base: "30px" }}
             >
               <HStack
                 height={"100%"}
                 w="100%"
                 bgColor={"white"}
-                borderRadius={"10px"}
+                borderRadius={"16px"}
                 padding={{ base: "8px", md: "12px" }}
                 spacing={{ base: "6px", md: "10px" }}
                 boxShadow={`
@@ -152,15 +156,19 @@ const SliderSource = ({
                   {item.title && (
                     <Text
                       fontWeight="500"
-                      fontSize={"11px"}
+                      fontSize={{ base: "11px", md: "18px" }}
                       textAlign={"end"}
                       onClick={(e) => handlePublicFiqure(item)}
                     >
                       {item.title}
                     </Text>
                   )}
-                  <Text fontWeight="300" fontSize={"10px"} color={"#999999"}>
-                    {item.count}پرسش
+                  <Text
+                    fontWeight="300"
+                    fontSize={{ base: "10px", md: "15px" }}
+                    color={"#999999"}
+                  >
+                    پرسش {item.count}
                   </Text>
                 </VStack>
                 <Avatar

@@ -108,7 +108,7 @@ const Index = () => {
   const { t } = useTranslation();
 
   const { data: dataTag, isLoading: isLoadingTag } = useSWR(
-    `user/category/tag?name__icontains=${inputValue}`
+    `user/category/tag?name__icontains=${inputValue}`,
   );
 
   const { data: dataReferences, error: errorReferences } =
@@ -117,8 +117,8 @@ const Index = () => {
   const { data: dataSearchQuestion, isLoading: isLoadingSearchQuestion } =
     useSWR(
       `user/question/search?content=${encodeURIComponent(
-        queryToSearch
-      )}&search_type=search&lang=${locale}`
+        queryToSearch,
+      )}&search_type=search&lang=${locale}`,
     );
   const { trigger: triggerQuestion, isLoading: isLoadingQuestion } =
     useSWRMutation(`user/question`, postRequest);
@@ -173,7 +173,9 @@ const Index = () => {
       isUserLogin={isUserLogin}
     >
       <Head>
-        <title>{t("submit_your_question")}</title>
+        <title>
+          {t("parsa")} | {t("submit_your_question")}
+        </title>
         <link rel="icon" href="/question.png" />
       </Head>
 

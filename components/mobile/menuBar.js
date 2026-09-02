@@ -22,6 +22,7 @@ import {
 import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
 import { IoIosArrowDown, IoIosMenu } from "react-icons/io";
+import useLocaleSwitch from "@/hooks/useLocaleSwitch";
 
 const menuList = [
   {
@@ -73,6 +74,8 @@ const MenuBar = () => {
 
   const router = useRouter();
   const { locale } = router;
+  const { localeOptions, currentLocaleLabelKey, changeLocale } =
+    useLocaleSwitch();
 
   const { isOpen, onOpen, onClose } = useDisclosure();
 
@@ -145,36 +148,21 @@ const MenuBar = () => {
                     bgColor={"#3646B3"}
                   >
                     <HStack w={"100%"} justifyContent={"space-between"}>
-                      <Text fontSize={"sm"}>
-                        {locale == "en"
-                          ? t("header_english")
-                          : locale == "fa"
-                            ? t("header_persian")
-                            : locale == "ar" && t("header_arabic")}
-                      </Text>
+                      <Text fontSize={"sm"}>{t(currentLocaleLabelKey)}</Text>
                       <IoIosArrowDown />
                     </HStack>
                   </MenuButton>
                 </HStack>
                 <MenuList w={"100%"}>
-                  <MenuItem
-                    color={"black"}
-                    onClick={(e) => router.push("/", "/", { locale: "en" })}
-                  >
-                    {t("header_english")}
-                  </MenuItem>
-                  <MenuItem
-                    color={"black"}
-                    onClick={(e) => router.push("/", "/", { locale: "ar" })}
-                  >
-                    {t("header_arabic")}
-                  </MenuItem>
-                  <MenuItem
-                    color={"black"}
-                    onClick={(e) => router.push("/", "/", { locale: "fa" })}
-                  >
-                    {t("header_persian")}
-                  </MenuItem>
+                  {localeOptions.map((option) => (
+                    <MenuItem
+                      key={option.code}
+                      color={"black"}
+                      onClick={() => changeLocale(option.code)}
+                    >
+                      {t(option.labelKey)}
+                    </MenuItem>
+                  ))}
                 </MenuList>
               </Menu>
               <Stack

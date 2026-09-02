@@ -39,7 +39,9 @@ const Index = () => {
       setIsUserLogin={setIsUserLogin}
     >
       <Head>
-        <title>{t("parsa")} |ذخیره ها</title>
+        <title>
+          {t("parsa")} | {t("reserves")}
+        </title>
         <link rel="icon" href="/javbnet.png" />
       </Head>
       {isMobile ? (
@@ -68,8 +70,8 @@ const Index = () => {
               colSpan={5}
               mr={"8px"}
               height={"100vh"}
-              bgColor={'#F9F9F9'}
-              borderRadius={'20px'}
+              bgColor={"#F9F9F9"}
+              borderRadius={"20px"}
             >
               <Grid
                 templateColumns="repeat(4, 1fr)"
@@ -92,10 +94,16 @@ const Index = () => {
                     paddingX={"16px"}
                   >
                     <HStack color="#000000" alignItems={"center"}>
-                      <Icon fontSize={'24px'}>
-                        <PiBookmarkSimpleBold/>
+                      <Icon fontSize={"24px"}>
+                        <PiBookmarkSimpleBold />
                       </Icon>
-                      <Text fontSize={'21px'} fontWeight={'900'} fontFamily={'iransans'}>ذخیره ها</Text>
+                      <Text
+                        fontSize={"21px"}
+                        fontWeight={"900"}
+                        fontFamily={"iransans"}
+                      >
+                        ذخیره ها
+                      </Text>
                     </HStack>
                   </HStack>
                   <Box

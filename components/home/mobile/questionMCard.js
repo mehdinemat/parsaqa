@@ -25,15 +25,16 @@ const QuestionMCard = ({ data, t, type = "question", bgColor }) => {
       }
       w="100%"
       _hover={{
-        border: "1px",
-        boxShadow: `
-        0px 8px 17px 0px #0000001A,
-        0px 32px 32px 0px #00000017,
-        0px 71px 43px 0px #0000000D,
-        0px 126px 50px 0px #00000003,
-        0px 197px 55px 0px #00000000
-      `,
-        borderColor: "#29CCCC",
+        //   border: "1px",
+        //   boxShadow: `
+        //   0px 8px 17px 0px #0000001A,
+        //   0px 32px 32px 0px #00000017,
+        //   0px 71px 43px 0px #0000000D,
+        //   0px 126px 50px 0px #00000003,
+        //   0px 197px 55px 0px #00000000
+        // `,
+        // borderColor: "#29CCCC",
+        bgColor: "#3647b30e",
       }}
       alignItems="start"
       mb="30px"

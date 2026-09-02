@@ -5,6 +5,7 @@ export default function Document() {
     <Html lang="en">
       <Head>
         <link rel="manifest" href="/manifest.json" />
+        <link rel="icon" href="/headerparsalogo2.png" />
       </Head>
       <body dir="rtl">
         <Main />

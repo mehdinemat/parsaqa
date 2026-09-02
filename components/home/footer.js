@@ -67,8 +67,8 @@ const Footer = ({ handleFooterLink }) => {
           >
             <VStack alignItems={"start"} gap={"20px"}>
               <Flex
-                flexDir="row"
-                dir={locale === "en" ? "ltr" : "rtl"}
+                flexDir={locale === "en" ? "row-reverse" : "row"}
+                // dir={locale === "en" ? "ltr" : "rtl"}
                 gap={"10px"}
                 alignItems={"center"}
               >
@@ -107,7 +107,7 @@ const Footer = ({ handleFooterLink }) => {
                 color={"#3646B3"}
                 fontWeight={"600"}
                 fontSize={
-                  locale === "fa" ? "13px" : { base: "11px", md: "14px" }
+                  locale === "fa" ? "13px" : { base: "11px", md: "13px" }
                 }
               >
                 {t("footer_hamta_gate")}
@@ -144,7 +144,7 @@ const Footer = ({ handleFooterLink }) => {
                   color={"#3646B3"}
                   fontWeight={"600"}
                   fontSize={
-                    locale === "fa" ? "13px" : { base: "11px", md: "14px" }
+                    locale === "fa" ? "13px" : { base: "11px", md: "13px" }
                   }
                   letterSpacing={"15%"}
                   href="https://hamtaa.org/"
@@ -175,7 +175,7 @@ const Footer = ({ handleFooterLink }) => {
                 fontWeight={"bold"}
                 fontFamily={"morabba"}
                 // width={{ base: "none", md: "fit-content" }}
-                ms={{ base: "0", md: locale === "en" ? "-90px" : "-50px" }}
+                ms={{ base: "0", md: locale === "en" ? "-130px" : "-80px" }}
               >
                 {t("parsa")}
               </Text>
@@ -352,9 +352,22 @@ const Footer = ({ handleFooterLink }) => {
               >
                 {t("social_media")}
               </Text>
-              <HStack gap={{ base: "15px", md: "20px" }}>
+              <HStack gap={{ base: "15px", md: "30px" }}>
                 <IconButton
-                  icon={<IoLogoTwitter color="#29CCCC" fontSize={"20px"} />}
+                  boxSize={"37px"}
+                  icon={<IoLogoTwitter color="#29CCCC" fontSize={"25px"} />}
+                  boxShadow={`
+          0px 2px 4px 0px #0000000D,
+          0px 8px 8px 0px #0000000A,
+          0px 18px 11px 0px #00000008,
+          0px 32px 13px 0px #00000003,
+          0px 50px 14px 0px #00000000
+        `}
+                />
+
+                <IconButton
+                  boxSize={"37px"}
+                  icon={<IoLogoInstagram color="#29CCCC" fontSize={"25px"} />}
                   boxShadow={`
           0px 2px 4px 0px #0000000D,
           0px 8px 8px 0px #0000000A,
@@ -364,17 +377,8 @@ const Footer = ({ handleFooterLink }) => {
         `}
                 />
                 <IconButton
-                  icon={<IoLogoInstagram color="#29CCCC" fontSize={"20px"} />}
-                  boxShadow={`
-          0px 2px 4px 0px #0000000D,
-          0px 8px 8px 0px #0000000A,
-          0px 18px 11px 0px #00000008,
-          0px 32px 13px 0px #00000003,
-          0px 50px 14px 0px #00000000
-        `}
-                />
-                <IconButton
-                  icon={<FaTelegram color="#29CCCC" fontSize={"20px"} />}
+                  boxSize={"37px"}
+                  icon={<FaTelegram color="#29CCCC" fontSize={"25px"} />}
                   boxShadow={`
           0px 2px 4px 0px #0000000D,
           0px 8px 8px 0px #0000000A,

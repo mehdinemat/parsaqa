@@ -16,19 +16,32 @@ import "slick-carousel/slick/slick.css";
 
 const items = [
   {
-    title: "feature_title_1",
-    description: "feature_description_1",
-    image: "/h_1.png",
+    title: "feature_title_4",
+    description: "feature_description_4",
+    image: "/features_slider4.png",
   },
   {
+    title: "feature_title_1",
+    description: "feature_description_1",
+    image: "/features_slider2.png",
+  },
+
+  {
+    id: 1,
     title: "feature_title_2",
     description: "feature_description_2",
-    image: "/features_slider2.png",
+    image: "/h_1.png",
   },
   {
     title: "feature_title_3",
     description: "feature_description_3",
     image: "/features_slider3.png",
+  },
+
+  {
+    title: "feature_title_5",
+    description: "feature_description_5",
+    image: "/features_slider5.png",
   },
 ];
 
@@ -45,24 +58,17 @@ const SliderProduct = ({
   const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
   const finalSlidesToShow = isBetween ? 3 : slidesToShow;
   const [activeIndex, setActiveIndex] = useState(0);
+  const centerPadding = useBreakpointValue({ base: "18%", md: "31%" });
   const sliderSettings = {
     dots: false,
     infinite: true,
     speed: 500,
-    slidesToShow:
-      finalSlidesToShow == 3
-        ? 2
-        : slidesToShow === 1
-          ? 1
-          : slidesToShow === 2
-            ? 1
-            : 3,
+    slidesToShow: 1,
     slidesToScroll: 1,
-    centerMode: slidesToShow === 1, // ← اضافه: در موبایل center mode فعال
-    centerPadding: "15%", // ← اضافه: از هر طرف 15% peek
-    afterChange: (current) => {
-      const realIndex = current % items.length;
-      setActiveIndex(realIndex);
+    centerMode: true,
+    centerPadding,
+    beforeChange: (oldIndex, newIndex) => {
+      setActiveIndex(newIndex % items.length);
     },
   };
 
@@ -133,10 +139,12 @@ const SliderProduct = ({
                   <Box
                     className="slider-item"
                     position="relative"
-                    bg="#4276fb7f"
-                    h={slidesToShow == 1 ? "329px" : "235px"}
-                    w="100%" // ← همیشه 100%
-                    mx="auto" // ← اضافه: center شدن
+                    // bg={isActive ? "#2865FFB2" : "#5D8BFF33"}
+                    bg={"#5D8BFF33"}
+                    h={slidesToShow == 1 ? "381px" : "235px"}
+                    w="100%"
+                    minW={{ base: "245px", md: "715px" }}
+                    mx="auto"
                     borderRadius="28px"
                     backdropFilter="blur(20px)"
                     transform={isActive ? "scale(0.9)" : "scale(0.9)"}
@@ -153,7 +161,7 @@ const SliderProduct = ({
                   >
                     <VStack
                       alignItems={"end"}
-                      pr={slidesToShow == 1 ? "20px" : "240px"}
+                      pr={slidesToShow == 1 ? "20px" : "220px"}
                       py={"40px"}
                       ml={"20px"}
                       h={"100%"}
@@ -167,7 +175,7 @@ const SliderProduct = ({
                           slidesToShow == 1
                             ? isEn
                               ? "17px"
-                              : "20px"
+                              : "22px"
                             : finalSlidesToShow == 3
                               ? isEn
                                 ? "24px"
@@ -178,6 +186,7 @@ const SliderProduct = ({
                         }
                         fontWeight={"700"}
                         textAlign={"end"}
+                        lineHeight={"190%"}
                       >
                         {t(item?.title)}
                       </Text>
@@ -206,9 +215,11 @@ const SliderProduct = ({
                     <Image
                       src={item?.image}
                       position={"absolute"}
-                      right={{ base: "30px", md: "-10px" }}
-                      top={slidesToShow == 1 ? "0px" : "20px"}
-                      w={slidesToShow == 1 ? "139px" : "160px"}
+                      right={{ base: "30px", md: "10px" }}
+                      top={slidesToShow == 1 ? "0px" : "30px"}
+                      w={slidesToShow == 1 ? "159px" : "175px"}
+                      h={slidesToShow == 1 ? "159px" : "180px"}
+                      // transform={"rotate(10deg)"}
                     />
                   </Box>
                 </Box>

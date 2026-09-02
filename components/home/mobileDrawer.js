@@ -12,6 +12,7 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { useRouter } from "next/router";
+import { buildLoginUrl } from "@/components/lib/redirect";
 
 const MobileDrawer = ({
   isOpen,
@@ -80,7 +81,7 @@ const MobileDrawer = ({
                 py="14px"
                 cursor="pointer"
                 _hover={{ bgColor: "#3646B31A" }}
-                onClick={() => closeAnd(() => router.push("/login"))}
+                onClick={() => closeAnd(() => router.push(buildLoginUrl(router.asPath)))}
               >
                 {t("log_sub")}
               </Text>

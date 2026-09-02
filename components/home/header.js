@@ -25,7 +25,6 @@ import {
   useBreakpoint,
   useBreakpointValue,
   useMediaQuery,
-  useToast,
   VStack,
 } from "@chakra-ui/react";
 import axios from "axios";
@@ -34,18 +33,32 @@ import { useRouter } from "next/router";
 import React, { useEffect, useRef, useState } from "react";
 import CountUp from "react-countup";
 import { IoIosArrowDown } from "react-icons/io";
-import { IoArrowBack, IoMic, IoSearch } from "react-icons/io5";
+import {
+  IoArrowBack,
+  IoLogOut,
+  IoMic,
+  IoNewspaper,
+  IoSearch,
+} from "react-icons/io5";
 import { TfiClose } from "react-icons/tfi";
 import Recorder from "recorder-js";
 import useSWRMutation from "swr/mutation";
 import { baseUrl } from "../lib/api";
+import { encodeMonoWav } from "../lib/wav";
+import { useCustomToast } from "@/components/toast";
 import { useUser } from "@/context/UserContext";
 import NextLink from "next/link";
 import SliderProduct from "../product/slider";
 import HeaderSlider from "./headerSlider";
 import SuggestedQuestions from "./suggestedQuestion";
+import RecordingWave from "./recordingWave";
 
 import MobileHeader from "./mobileHeader";
+import { buildLoginUrl, sanitizeRedirectPath } from "@/components/lib/redirect";
+import useLocaleSwitch from "@/hooks/useLocaleSwitch";
+import { FaUserCircle, FaUserCog, FaUsers } from "react-icons/fa";
+import { PiBooksFill } from "react-icons/pi";
+import { TbMessageReportFilled } from "react-icons/tb";
 
 const siteData = [
   {
@@ -163,7 +176,7 @@ const Header = ({
   const [charIndex, setCharIndex] = useState(0);
   const [suggestion, setSuggestion] = useState("rulings");
 
-  const toast = useToast();
+  const showToast = useCustomToast();
 
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
 
@@ -175,6 +188,43 @@ const Header = ({
   const finalSlidesToShow = isBetween ? 3 : slidesToShow;
 
   const { locale, asPath } = router;
+
+  const { localeOptions, currentLocaleLabelKey, changeLocale } =
+    useLocaleSwitch();
+
+  const [activeSection, setActiveSection] = useState("ai");
+
+  useEffect(() => {
+    const observerOptions = {
+      root: null,
+      rootMargin: "-100px 0px -60% 0px",
+      threshold: 0,
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setActiveSection(entry.target.id);
+        }
+      });
+    }, observerOptions);
+
+    menuList.forEach((item) => {
+      const element = document.getElementById(item.en);
+      if (element) {
+        observer.observe(element);
+      }
+    });
+
+    return () => {
+      menuList.forEach((item) => {
+        const element = document.getElementById(item.en);
+        if (element) {
+          observer.unobserve(element);
+        }
+      });
+    };
+  }, []);
 
   const inputRef = useRef(null);
   const mediaRecorderRef = useRef(null);
@@ -333,50 +383,8 @@ const Header = ({
   const handleExit = () => {
     localStorage.removeItem("token");
     setIsUserLogin(false);
-    router.replace("/");
-    toast({
-      position: "top",
-      duration: 3000,
-      isClosable: true,
-      render: () => (
-        <Box
-          bg="#2EB8B8"
-          color="white"
-          p={4}
-          borderRadius="50px"
-          height={"52px"}
-          width={"250px"}
-        >
-          <HStack alignItems={"center"} justifyContent={"center"}>
-            <svg
-              width="27"
-              height="26"
-              viewBox="0 0 27 26"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M21.1614 18V11.3333C21.1614 7.24 18.9748 3.81333 15.1614 2.90667V2C15.1614 0.893333 14.2548 0 13.1481 0C12.0414 0 11.1614 0.893333 11.1614 2V2.90667C7.33476 3.81333 5.16143 7.22667 5.16143 11.3333V18L3.42809 19.72C2.58809 20.56 3.17476 22 4.36143 22H21.9214C23.1081 22 23.7081 20.56 22.8681 19.72L21.1614 18ZM13.1481 26C14.6148 26 15.8148 24.8 15.8148 23.3333H10.4814C10.4814 24.0406 10.7624 24.7189 11.2625 25.219C11.7626 25.719 12.4409 26 13.1481 26ZM6.18809 2.97333C6.74809 2.46667 6.76143 1.6 6.2281 1.06667C5.98295 0.822738 5.65261 0.683601 5.30682 0.678626C4.96102 0.67365 4.62682 0.803225 4.37476 1.04C2.04777 3.16142 0.510454 6.0104 0.0147613 9.12C-0.105239 9.93333 0.521428 10.6667 1.34809 10.6667C1.98809 10.6667 2.54809 10.2 2.65476 9.56C3.04769 7.026 4.29427 4.7022 6.18809 2.97333ZM21.9614 1.04C21.4281 0.546667 20.6014 0.56 20.0948 1.06667C19.5614 1.6 19.5881 2.45333 20.1348 2.96C21.9748 4.65333 23.2681 6.96 23.6681 9.54667C23.7614 10.1867 24.3214 10.6533 24.9748 10.6533C25.7881 10.6533 26.4281 9.92 26.2948 9.10667C25.7881 5.94667 24.2281 3.13333 21.9614 1.04Z"
-                fill="white"
-              />
-            </svg>
-            <Text
-              textShadow="
-            0px 1px 3px #00000026,
-            0px 5px 5px #00000021,
-            0px 11px 7px #00000014,
-            0px 20px 8px #00000005,
-            0px 31px 9px #00000000
-          "
-              fontSize={"17px"}
-              fontWeight={"800"}
-            >
-              خروج
-            </Text>
-          </HStack>
-        </Box>
-      ),
-    });
+    router.replace(sanitizeRedirectPath(router.asPath));
+    showToast({ status: "success", message: t("logout_success") });
   };
 
   return (
@@ -401,7 +409,7 @@ const Header = ({
       id="ai"
     >
       <HStack
-        px={currentSize == "base" ? "20px" : "100px"}
+        px={currentSize == "base" ? "10px" : "35px"}
         backdropFilter="blur(7px)"
         bgColor="#FFFFFF00"
         height="100px"
@@ -409,6 +417,7 @@ const Header = ({
         position="relative"
         alignItems="center"
         justifyContent={"space-between"}
+        boxShadow={"sm"}
       >
         <HStack>
           <NextLink href="/" passHref>
@@ -462,26 +471,21 @@ const Header = ({
               borderRadius={"15px"}
             >
               <HStack color="white">
-                <Text fontSize={{ base: "17px", md: "20px" }}>
-                  {locale == "en"
-                    ? t("header_english")
-                    : locale == "fa"
-                      ? t("header_persian")
-                      : locale == "ar" && t("header_arabic")}
+                <Text fontSize={{ base: "12px", md: "20px" }}>
+                  {t(currentLocaleLabelKey)}
                 </Text>
                 <IoIosArrowDown width="12px" fontSize="12px" />
               </HStack>
             </MenuButton>
-            <MenuList>
-              <MenuItem onClick={() => router.push("/", "/", { locale: "en" })}>
-                {t("header_english")}
-              </MenuItem>
-              <MenuItem onClick={() => router.push("/", "/", { locale: "ar" })}>
-                {t("header_arabic")}
-              </MenuItem>
-              <MenuItem onClick={() => router.push("/", "/", { locale: "fa" })}>
-                {t("header_persian")}
-              </MenuItem>
+            <MenuList minW="90px" w="90px" p="4px" borderRadius={"10px"}>
+              {localeOptions.map((option) => (
+                <MenuItem
+                  key={option.code}
+                  onClick={() => changeLocale(option.code)}
+                >
+                  {t(option.labelKey)}
+                </MenuItem>
+              ))}
             </MenuList>
           </Menu>
         </HStack>
@@ -494,20 +498,31 @@ const Header = ({
           display={currentSize == "base" ? "none" : "flex"}
           dir={locale == "en" ? "ltr" : "rtl"}
         >
-          {menuList?.map((item) => (
-            <Text
-              color={"#FFFFFF"}
-              fontFamily={"iransans"}
-              whiteSpace={"nowrap"}
-              fontWeight={"400"}
-              fontSize={finalSlidesToShow == 3 ? "15px" : "20px"}
-              cursor={"pointer"}
-              _hover={{ borderBottom: "1px solid white" }}
-              onClick={() => scrollToSection(item?.en)}
-            >
-              {t(item?.titleKey)}
-            </Text>
-          ))}
+          {menuList?.map((item) => {
+            const isActive = item.en === activeSection;
+
+            return (
+              <Text
+                key={item.en}
+                color={"#FFFFFF"}
+                fontFamily={"iransans"}
+                whiteSpace={"nowrap"}
+                fontWeight={isActive ? "700" : "400"}
+                fontSize={finalSlidesToShow == 3 ? "15px" : "20px"}
+                cursor={"pointer"}
+                borderBottom={
+                  isActive ? "2px solid #FFFFFF" : "2px solid transparent"
+                }
+                transition="all 0.3s ease"
+                onClick={() => {
+                  scrollToSection(item?.en);
+                  setActiveSection(item?.en);
+                }}
+              >
+                {t(item?.titleKey)}
+              </Text>
+            );
+          })}
         </HStack>
 
         <HStack align="center">
@@ -517,7 +532,7 @@ const Header = ({
               height={"60px"}
               width={"fit-content"}
               cursor="pointer"
-              onClick={() => router.push("/login")}
+              onClick={() => router.push(buildLoginUrl(router.asPath))}
               role="group" // 👈 important: allows child hover detection
               alignItems={"center"}
               justifyContent={"center"}
@@ -540,7 +555,13 @@ const Header = ({
               <Text
                 fontFamily="iransans"
                 fontWeight="500"
-                fontSize={{ base: "11px", md: "20px" }}
+                fontSize={
+                  locale === "en"
+                    ? { base: "9px", md: "17px" }
+                    : locale == "ar"
+                      ? { base: "7px", md: "13px" }
+                      : { base: "11px", md: "20px" }
+                }
                 color="#3646B3"
               >
                 {t("log_sub")}
@@ -564,7 +585,7 @@ const Header = ({
             </HStack>
           ) : (
             <Avatar
-              fontSize={"46px"}
+              boxSize={{ base: "35px", md: "46px" }}
               // src={`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`}
               onClick={(e) => router.replace("/dashboard/activities")}
               cursor={"pointer"}
@@ -576,8 +597,9 @@ const Header = ({
             onClose={() => setIsOpen(false)}
             placement="bottom-end"
           >
-            {/* <MenuButton
+            <MenuButton
               as={Button}
+              display={isUserLogin ? "inline-flex" : "none"}
               _hover={{
                 backdropFilter: "blur(12.8px)",
                 boxShadow: `
@@ -612,7 +634,7 @@ const Header = ({
                   )}
                 </MotionBox1>
               </AnimatePresence>
-            </MenuButton> */}
+            </MenuButton>
 
             <AnimatePresence>
               {isOpen && (
@@ -621,9 +643,9 @@ const Header = ({
                   initial={{ opacity: 0, height: "0px" }}
                   animate={{ opacity: 1, height: "fit-content" }}
                   exit={{ opacity: 0, height: "0px" }}
-                  transition={{ duration: 1.6, ease: "easeInOut" }}
+                  transition={{ all: 1.6, ease: "easeInOut" }}
                   // 👇 your original Chakra UI props
-                  bgColor={"#EBEDF8E5"}
+                  bgColor={"#ebedf9"}
                   padding={"12px"}
                   w={"237px"}
                   h={"289px"}
@@ -634,11 +656,13 @@ const Header = ({
               0px 122px 73px 0px #0000000D,
               0px 216px 86px 0px #00000003,
               0px 338px 95px 0px #00000000
+              
             `}
-                  borderRadius={"30px"}
+                  ml={"20px"}
+                  borderRadius={"0px 30px 30px 30px"}
                 >
                   <MenuItem
-                    _hover={{ bgColor: "#3646B333" }}
+                    _hover={{ bgColor: "#3647b318" }}
                     borderRadius="15px"
                     bgColor="#3646B30D"
                     my="5px"
@@ -648,12 +672,14 @@ const Header = ({
                         isUserLogin ? "/dashboard/profile" : "/login",
                       )
                     }
+                    gap={"10px"}
                   >
+                    <FaUserCircle size="22px" color="#3348ae" />
                     {isUserLogin ? t("menu_profile") : t("log_sub")}
                   </MenuItem>
                   {isUserLogin && (
                     <MenuItem
-                      _hover={{ bgColor: "#3646B333" }}
+                      _hover={{ bgColor: "#3647b318" }}
                       borderRadius="15px"
                       bgColor="#3646B30D"
                       my="5px"
@@ -661,55 +687,68 @@ const Header = ({
                       onClick={() =>
                         handleProfileLink("/admin_dashboard/dashboard")
                       }
+                      gap={"10px"}
                     >
+                      <FaUserCog size="22px" color="#3348ae" />
                       {t("menu_admin_panel")}
                     </MenuItem>
                   )}
                   <MenuItem
-                    _hover={{ bgColor: "#3646B333" }}
+                    _hover={{ bgColor: "#3647b318" }}
                     borderRadius="15px"
                     bgColor="#3646B30D"
                     my="5px"
                     h="35px"
+                    gap={"10px"}
                   >
+                    <PiBooksFill size="22px" color="#3348ae" />
+
                     {t("sources_and_references")}
                   </MenuItem>
                   <MenuItem
-                    _hover={{ bgColor: "#3646B333" }}
+                    _hover={{ bgColor: "#3647b318" }}
                     borderRadius="15px"
                     bgColor="#3646B30D"
                     my="5px"
                     h="35px"
+                    gap={"10px"}
                   >
+                    <IoNewspaper size="22px" color="#3348ae" />
                     {t("news")}
                   </MenuItem>
                   <MenuItem
-                    _hover={{ bgColor: "#3646B333" }}
+                    _hover={{ bgColor: "#3647b318" }}
                     borderRadius="15px"
                     bgColor="#3646B30D"
                     my="5px"
                     h="35px"
+                    gap={"10px"}
                   >
+                    <FaUsers size="22px" color="#3348ae" />
                     {t("users")}
                   </MenuItem>
                   <MenuItem
-                    _hover={{ bgColor: "#3646B333" }}
+                    _hover={{ bgColor: "#3647b318" }}
                     borderRadius="15px"
                     bgColor="#3646B30D"
                     my="5px"
                     h="35px"
+                    gap={"10px"}
                   >
+                    <TbMessageReportFilled size="22px" color="#3348ae" />
                     {t("support_and_communication")}
                   </MenuItem>
                   {isUserLogin && (
                     <MenuItem
-                      _hover={{ bgColor: "#3646B333" }}
+                      _hover={{ bgColor: "#3647b318" }}
                       borderRadius="15px"
                       bgColor="#3646B30D"
                       my="5px"
                       h="35px"
                       onClick={() => handleExit()}
+                      gap={"10px"}
                     >
+                      <IoLogOut size="22px" color="#3348ae" />
                       {t("menu_logout")}
                     </MenuItem>
                   )}
@@ -721,29 +760,30 @@ const Header = ({
       </HStack>
 
       <VStack
-        height={"100vh"}
+        height={{ base: "100vh", md: "100vh" }}
         as={Container}
         maxW="5xl"
         w={"100%"}
         alignItems={"center"}
         justifyContent={"space-between"}
-        mt={{ base: "90px", md: "60px" }}
+        mt={{ base: "25px", md: "60px" }}
+        px={{ base: "16px", md: "0px" }}
       >
         <VStack
           w={"100%"}
           alignItems={"center"}
           justifyContent={"center"}
-          height={"100%"}
-          mt={{ base: "-80px", md: "-50px" }}
+          height={{ base: "auto", md: "100%" }}
+          mt={{ base: "0px", md: "-50px" }}
         >
           <Text
             fontFamily="morabba"
-            fontSize={{ base: "32px", md: "50px" }}
+            fontSize={{ base: "25px", md: "50px" }}
             color="white"
             textAlign="center"
             fontWeight="700"
-            mt={{ base: "30px" }}
-            mb={{ base: "20px" }}
+            mt={{ base: "10px", md: "50px" }}
+            mb={{ base: "20px", md: "50px" }}
             sx={{
               "@media (min-width: 120em)": {
                 marginBottom: "40px",
@@ -765,15 +805,16 @@ const Header = ({
           <VStack
             dir={locale === "en" ? "ltr" : "rtl"}
             mb={{ base: "12px", md: "16px" }}
+            mt={{ base: "25px" }}
             gap={0}
             alignItems={"center"}
             position="relative"
-            borderRadius={{ base: "9px", md: "20px" }}
-            p={{ base: "5px", md: "12px" }}
+            borderRadius={{ base: "20px", md: "20px" }}
+            p={{ base: "5px", md: "10px" }}
             bgColor={"#FFFFFF"}
             minHeight={{ base: "111px", md: "163px" }}
             height="auto"
-            width={{ base: "calc(100% - 32px)", md: "874px" }}
+            w={{ base: "100%", md: "874px" }}
             boxShadow={`
         0px 18px 40px 0px #00000040,
         0px 73px 73px 0px #00000036,
@@ -805,26 +846,24 @@ const Header = ({
             }}
           >
             <Textarea
+              resize={"none"}
               borderRadius={{ base: "5px", md: "10px" }}
               ref={inputRef}
               fontSize={{ base: "14px", md: "20px" }}
               fontWeight={"500"}
               width="100%"
-              bgColor="#EBEDF8"
+              bgColor="#FFFFFF"
               backdropFilter="blur(9px)"
               minHeight={{ base: "57px", md: "89px" }}
               textIndent="5px"
               placeholder={
                 isRecording ? t("listening") : t("home_parsa_placeholder_input")
               }
-              _placeholder={
-                {
-                  // direction: locale === "en" ? "ltr" : "rtl",
-                  // textAlign: locale === "en" ? "left" : "right",
-                }
-              }
+              _placeholder={{
+                color: "#000000",
+                opacity: 0.3,
+              }}
               dir={locale === "en" ? "ltr" : "rtl"}
-              // textAlign={locale === "en" ? "left" : "right"}
               color="black"
               border="none"
               {...register("search")}
@@ -841,7 +880,8 @@ const Header = ({
               alignItems={"center"}
               flexWrap={{ base: "wrap", md: "nowrap" }}
               rowGap={{ base: "6px", md: 0 }}
-              mt={{ base: "3px", md: "5px" }}
+              mt={{ base: "3px", md: "8px" }}
+              mb={{ base: "0", md: "-3px" }}
             >
               <Flex align="center" gap="2">
                 <>
@@ -927,7 +967,7 @@ const Header = ({
                           </filter>
                         </defs>
                       </svg>
-                      <Image src="/Device.png" height={"40px"} />
+                      <RecordingWave />
                     </HStack>
                   )}
                 </>
