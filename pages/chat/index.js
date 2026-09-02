@@ -384,7 +384,7 @@ export default function Home({ children }) {
                   ? "32px"
                   : "125px",
           }}
-          // justifyContent="center"
+          justifyContent="space-between"
           w="100%"
           transition="all 0.3s ease"
           // پس‌زمینه سراسری کادر چت
