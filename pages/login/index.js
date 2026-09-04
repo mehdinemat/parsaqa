@@ -304,7 +304,7 @@ const Index = () => {
               />
               <InputRightElement h={"40px"}>
                 <Icon
-                  as={showPassword ? GoEyeClosed : GoEye}
+                  as={showPassword ? GoEye : GoEyeClosed}
                   onClick={() => setShowPassword(!showPassword)}
                   cursor="pointer"
                   color="#B7B7B7"

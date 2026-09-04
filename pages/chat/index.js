@@ -378,13 +378,15 @@ export default function Home({ children }) {
           gap={{
             base: "10px",
             md:
-              isChatLanding && !openSlide
+              isChatLanding && openSlide
                 ? "200px"
-                : openSlide
-                  ? "32px"
-                  : "125px",
+                : isChatLanding && !openSlide
+                  ? "380px"
+                  : openSlide
+                    ? "32px"
+                    : "125px",
           }}
-          justifyContent="space-between"
+          justifyContent={{ md: !isChatLanding ? "space-between" : "start" }}
           w="100%"
           transition="all 0.3s ease"
           // پس‌زمینه سراسری کادر چت

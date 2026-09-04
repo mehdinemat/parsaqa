@@ -106,3 +106,56 @@ input:autofill {
   order: 1; /* Move switcher to the left */
   margin-right: 8px;
 }
+
+/* Thinking state shimmer animation */
+@keyframes thinking-shimmer-text {
+  from {
+    background-position: -100% 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+@keyframes thinking-shimmer-icon {
+  0% {
+    transform: rotate(0deg);
+    opacity: 1;
+  }
+  15% {
+    opacity: 0.5;
+  }
+  85% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: rotate(360deg);
+    opacity: 1;
+  }
+}
+
+.thinking-shimmer-text {
+  background-image: linear-gradient(
+    to left,
+    #3646b3 0%,
+    #3646b3 40%,
+    #a5aff0 50%,
+    #3646b3 60%,
+    #3646b3 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  transform: translateZ(0);
+  will-change: background-position;
+  animation: thinking-shimmer-text 3s linear infinite;
+}
+
+.thinking-shimmer-icon {
+  display: inline-block;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: thinking-shimmer-icon 3s linear infinite;
+}
