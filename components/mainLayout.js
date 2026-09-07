@@ -233,7 +233,7 @@ const MainLayout = ({
       container.style.overflowY = "hidden";
       container.style.height = "100vh";
     } else {
-      container.style.overflowY = "scroll";
+      container.style.overflowY = "auto";
       container.style.height = "100vh";
     }
   }, [lockScroll]);
@@ -301,7 +301,7 @@ const MainLayout = ({
         w={"100%"}
         gap={0}
         alignItems={"start"}
-        overflowY={"scroll"}
+        overflowY={"auto"}
         ref={scrollContainerRef}
         // scrollSnapType="y mandatory"
         // scrollBehavior="smooth"

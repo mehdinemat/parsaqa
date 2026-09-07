@@ -159,3 +159,40 @@ input:autofill {
   will-change: transform, opacity;
   animation: thinking-shimmer-icon 3s linear infinite;
 }
+
+/* AI chat answer: prevent horizontal overflow (lists, code, tables) */
+.answer-markdown {
+  min-width: 0;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+.answer-markdown ul,
+.answer-markdown ol {
+  list-style-position: inside !important;
+  padding-inline-start: 1.25rem;
+  margin: 0.5rem 0;
+}
+
+.answer-markdown li {
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+.answer-markdown pre {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+.answer-markdown code {
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+.answer-markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}

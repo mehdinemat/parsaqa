@@ -330,6 +330,10 @@ export default function Home({ children }) {
   const isChatLanding =
     !filters?.search && filters?.type !== "ai" && !chatSession && !chatSelected;
 
+  // Single source of truth for showing Search Results:
+  // the same boolean drives the Desktop column and the Mobile Search Results box.
+  const showSearchResults = !isChatLanding;
+
   return (
     <MainLayout
       questionsRef={questionsRef}
@@ -357,11 +361,11 @@ export default function Home({ children }) {
         className="questions"
         ref={questionsRef}
         // فاصله از هدر
-        mt={slidesToShow == 1 ? "90px" : "110px"}
+        mt={slidesToShow == 1 ? "70px" : "110px"}
         // فاصله از پایین صفحه
-        mb={{ base: "20px", md: "24px" }}
+        mb={{ base: "0px", md: "24px" }}
         // فاصله از چپ و راست صفحه
-        px={{ base: "20px", md: "24px" }}
+        px={{ base: "0px", md: "24px" }}
       >
         <Grid
           position="relative"
@@ -392,10 +396,10 @@ export default function Home({ children }) {
           // پس‌زمینه سراسری کادر چت
           bgColor="#F7F7F7"
           borderRadius={{ base: "30px", md: "40px" }}
-          // فاصله داخلی کادر (در صورت نیاز تغییر دهید)
-          padding={{ base: "10px 20px 10px 20px", md: "20px 24px 20px 24px" }}
-          h={{ base: "calc(100vh - 110px)", md: "calc(100vh - 135px)" }}
-          overflow="hidden"
+          // فاصله داخلی کادر
+          padding={{ base: "0px", md: "20px 24px 20px 24px" }}
+          h={{ base: "calc(100vh - 70px)", md: "calc(100vh - 135px)" }}
+          overflow={{ base: "visible", md: "hidden" }}
         >
           <Box
             position="absolute"
@@ -627,7 +631,7 @@ export default function Home({ children }) {
             zIndex={1}
             p="0"
             minW={0}
-            overflow="hidden"
+            overflow={{ base: "visible", md: "hidden" }}
             overflowWrap="break-word"
             wordBreak="break-word"
             maxW="100%"
@@ -654,6 +658,11 @@ export default function Home({ children }) {
               setIsOpen={setIsOpenThinking}
               isOpen={isOpenThinking}
               isChatLanding={isChatLanding}
+              showSearchResults={showSearchResults}
+              questions={questions}
+              isValidating={isValidating}
+              questionsSize={size}
+              setQuestionsSize={setSize}
             />
           </GridItem>
 
@@ -666,7 +675,7 @@ export default function Home({ children }) {
             borderRadius="30px"
             h="100%"
             overflow="hidden"
-            display={slidesToShow == 1 || isChatLanding ? "none" : "flex"}
+            display={slidesToShow == 1 || !showSearchResults ? "none" : "flex"}
             flexDirection="column"
           >
             <>

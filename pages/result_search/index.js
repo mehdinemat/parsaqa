@@ -37,7 +37,7 @@ import { encodeMonoWav } from "@/components/lib/wav";
 import { buildLoginUrl } from "@/components/lib/redirect";
 import LoadingDots from "@/components/loadingDots";
 import Pagination from "@/components/pagination";
-import QuestionCard from "@/components/questionCars";
+import QuestionCard from "@/components/questionLineCard";
 import { ToastContent } from "@/components/toast";
 import TextSlider from "@/components/textSlider";
 import axios from "axios";
@@ -61,6 +61,7 @@ import {
   IoClose,
   IoCloseCircleOutline,
   IoEllipsisHorizontalSharp,
+  IoMenu,
   IoMenuOutline,
   IoMic,
   IoOptionsOutline,
@@ -235,11 +236,7 @@ const ThinkingStepper = ({
                     alignItems="center"
                     justifyContent="center"
                     bg={
-                      isCompleted
-                        ? "#3646B3"
-                        : isActive
-                          ? "#E9EBFF"
-                          : "#EEEEEE"
+                      isCompleted ? "#3646B3" : isActive ? "#E9EBFF" : "#EEEEEE"
                     }
                     border={isActive ? "2px solid #3646B3" : "none"}
                   >
@@ -248,7 +245,10 @@ const ThinkingStepper = ({
                         ✓
                       </Text>
                     ) : (
-                      <Text fontSize="13px" color={isActive ? "#3646B3" : "#999"}>
+                      <Text
+                        fontSize="13px"
+                        color={isActive ? "#3646B3" : "#999"}
+                      >
                         {step.icon}
                       </Text>
                     )}
@@ -287,6 +287,7 @@ const ThinkingStepper = ({
               mr={"40px"}
               mb="16px"
               borderRadius="12px"
+              minW={0}
               // bg="white"
               // border="1px solid"
               // borderColor="#EEEEEE"
@@ -299,6 +300,8 @@ const ThinkingStepper = ({
                 lineHeight="1.8"
                 color="#777"
                 whiteSpace="pre-wrap"
+                overflowWrap="break-word"
+                wordBreak="break-word"
               >
                 {thinking}
               </Text>
@@ -330,6 +333,11 @@ const Index = ({
   setIsOpen,
   isOpen,
   isChatLanding,
+  showSearchResults,
+  questions,
+  isValidating,
+  questionsSize,
+  setQuestionsSize,
 }) => {
   const { t } = useTranslation();
 
@@ -371,6 +379,21 @@ const Index = ({
   const recorderRef = useRef(null);
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
   const [historyType, setHistoryType] = useState(false);
+
+  const [isResultsOpen, setIsResultsOpen] = useState(false);
+  const resultsRef = useRef(null);
+
+  useEffect(() => {
+    if (!isResultsOpen) return;
+
+    function handleClickOutside(e) {
+      if (resultsRef.current && !resultsRef.current.contains(e.target)) {
+        setIsResultsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isResultsOpen]);
 
   const { register, setValue, watch, reset } = useForm();
 
@@ -1364,7 +1387,6 @@ const Index = ({
     }
   };
 
-
   const userInitiatedSendRef = useRef(false);
   const initialChatRef = useRef("");
 
@@ -1593,8 +1615,11 @@ const Index = ({
         mt={{ base: "0px", md: "0px" }}
       >
         <Grid
-          templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(1, 1fr)" }}
-          overflow={"hidden"}
+          templateColumns={{
+            base: "repeat(1, minmax(0, 1fr))",
+            md: "repeat(1, minmax(0, 1fr))",
+          }}
+          overflow={{ base: "visible", md: "hidden" }}
           gap={"20px"}
           w={"100%"}
         >
@@ -1626,16 +1651,16 @@ const Index = ({
                   w={"100%"}
                   as={Grid}
                   templateColumns={{
-                    base: "repeat(1, 1fr)",
+                    base: "repeat(1, minmax(0, 1fr))",
                     md: "repeat(5, minmax(0, 1fr))",
                   }}
                   // bgColor={"#F7F7F7"}
                   // borderRadius={"30px"}
                   padding={"15px"}
                   px={"0px"}
-                  pb={"24px"}
+                  pb={{ base: "0px", md: "24px" }}
                   alignItems={"start"}
-                  overflow={"hidden"}
+                  overflow={{ base: "visible", md: "hidden" }}
                 >
                   {isUserLogin ? (
                     <HStack
@@ -1648,26 +1673,24 @@ const Index = ({
                     >
                       <IconButton
                         fontSize={"25px"}
+                        color={"#3646B3"}
+                        icon={<GoHistory />}
+                        onClick={(e) => setHistoryType(!historyType)}
+                      />
+                      <IconButton
+                        fontSize={"25px"}
+                        icon={<IoSearch />}
+                        color={"#000000"}
+                        opacity={".5"}
+                      />
+
+                      {/* <IconButton
+                        fontSize={"30px"}
                         icon={<IoAddCircleOutline />}
-                        bgColor={"#3646B3"}
-                        color={"white"}
+                        color={"#3646B3"}
                         borderRadius={"50%"}
                         onClick={(e) => setChatHistory([])}
-                      />
-                      <HStack>
-                        <IconButton
-                          fontSize={"25px"}
-                          icon={<IoSearch />}
-                          color={"#000000"}
-                          opacity={".5"}
-                        />
-                        <IconButton
-                          fontSize={"25px"}
-                          color={"#3646B3"}
-                          icon={<GoHistory />}
-                          onClick={(e) => setHistoryType(!historyType)}
-                        />
-                      </HStack>
+                      /> */}
                     </HStack>
                   ) : (
                     <HStack
@@ -1700,12 +1723,154 @@ const Index = ({
                     </HStack>
                   )}
 
+                  {size == "base" && showSearchResults && !historyType && (
+                    <Box
+                      ref={resultsRef}
+                      w={"calc( 100% - 20px )"}
+                      maxW={"400px"}
+                      mx={"10px"}
+                      borderRadius={isResultsOpen ? "20px 20px 0 0" : "15px"}
+                      // bgColor={"#FFFFFF"}
+                      backdrop-filter="blur(10.100000381469727px)"
+                      boxShadow={`0px 8.25px 14.9px 0px #0000001A`}
+                      // boxShadow={"sm"}
+                      position={"relative"}
+                      overflow={"visible"}
+                      mb={"10px"}
+                    >
+                      <HStack
+                        h={"40px"}
+                        px={"14px"}
+                        justifyContent={"space-between"}
+                        alignItems={"center"}
+                        cursor={"pointer"}
+                        onClick={() => setIsResultsOpen(!isResultsOpen)}
+                      >
+                        <HStack>
+                          <Icon
+                            fontSize={"20px"}
+                            color={"#3646B3"}
+                            width="6"
+                            height="5"
+                          >
+                            <svg
+                              viewBox="0 0 18 16"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                            >
+                              <path
+                                d="M0.858661 0C0.38282 0 0 0.387973 0 0.87022L0 2.61066C0 3.09291 0.38282 3.48088 0.858661 3.48088H2.57598C3.05183 3.48088 3.43464 3.09291 3.43464 2.61066V0.87022C3.43464 0.387973 3.05183 0 2.57598 0L0.858661 0ZM6.29685 0.580147C5.66359 0.580147 5.15197 1.09865 5.15197 1.74044C5.15197 2.38223 5.66359 2.90073 6.29685 2.90073H16.6008C17.234 2.90073 17.7457 2.38223 17.7457 1.74044C17.7457 1.09865 17.234 0.580147 16.6008 0.580147H6.29685ZM6.29685 6.38161C5.66359 6.38161 5.15197 6.90012 5.15197 7.54191C5.15197 8.18369 5.66359 8.7022 6.29685 8.7022H16.6008C17.234 8.7022 17.7457 8.18369 17.7457 7.54191C17.7457 6.90012 17.234 6.38161 16.6008 6.38161H6.29685ZM6.29685 12.1831C5.66359 12.1831 5.15197 12.7016 5.15197 13.3434C5.15197 13.9852 5.66359 14.5037 6.29685 14.5037H16.6008C17.234 14.5037 17.7457 13.9852 17.7457 13.3434C17.7457 12.7016 17.234 12.1831 16.6008 12.1831H6.29685ZM0 6.67169L0 8.41213C0 8.89437 0.38282 9.28235 0.858661 9.28235H2.57598C3.05183 9.28235 3.43464 8.89437 3.43464 8.41213V6.67169C3.43464 6.18944 3.05183 5.80147 2.57598 5.80147H0.858661C0.38282 5.80147 0 6.18944 0 6.67169ZM0.858661 11.6029C0.38282 11.6029 0 11.9909 0 12.4732L0 14.2136C0 14.6958 0.38282 15.0838 0.858661 15.0838H2.57598C3.05183 15.0838 3.43464 14.6958 3.43464 14.2136V12.4732C3.43464 11.9909 3.05183 11.6029 2.57598 11.6029H0.858661Z"
+                                fill="#3646B3"
+                              />
+                            </svg>
+                          </Icon>
+                          <Text
+                            fontSize={"14px"}
+                            fontWeight={"800"}
+                            fontFamily={"iransans"}
+                            color={"#3646B3"}
+                          >
+                            {t("search_results")}
+                          </Text>
+                        </HStack>
+                        <HStack>
+                          <Text
+                            fontSize={"13px"}
+                            fontWeight={"500"}
+                            fontFamily={"iransans"}
+                            color={"#00000080"}
+                          >
+                            {questions?.length} {t("faq")}
+                          </Text>
+                          {/* <Icon
+                            fontSize={"20px"}
+                            color={"#3646B3"}
+                            transition={"transform 0.25s ease"}
+                            transform={
+                              isResultsOpen ? "rotate(180deg)" : "rotate(0deg)"
+                            }
+                          >
+                            <IoIosArrowDown />
+                          </Icon> */}
+                        </HStack>
+                      </HStack>
+
+                      {isResultsOpen && (
+                        <Box
+                          position={"absolute"}
+                          top="100%"
+                          left={0}
+                          right={0}
+                          h="min(684px, calc(100vh - 190px))"
+                          overflowY={"auto"}
+                          overflowX={"hidden"}
+                          borderTop={"1px solid"}
+                          borderColor={"#EEEEEE"}
+                          borderRadius={"0 0 20px 20px"}
+                          bgColor={"#F7F7F7"}
+                          backdrop-filter="blur(10.100000381469727px)"
+                          boxShadow={`0px 8.25px 14.9px 0px #0000001A`}
+                          zIndex={100}
+                          px={"10px"}
+                          py={"10px"}
+                          sx={{
+                            "&::-webkit-scrollbar": {
+                              display: "none",
+                            },
+                            msOverflowStyle: "none",
+                            scrollbarWidth: "none",
+                          }}
+                        >
+                          <VStack gap={"15px"} w={"100%"}>
+                            {questions?.map((item, index) => (
+                              <QuestionCard
+                                key={index}
+                                data={item}
+                                bgColor={"#FFFFFFB2"}
+                                t={t}
+                                setFilters={setFilters}
+                                filters={filters}
+                              />
+                            ))}
+                            <Stack
+                              w={"100%"}
+                              justifyContent={"center"}
+                              alignItems={"center"}
+                              mt={"5px"}
+                            >
+                              {isValidating && (
+                                <Center>
+                                  <Spinner />
+                                </Center>
+                              )}
+                              {questions?.length > 0 && (
+                                <Button
+                                  height={"32px"}
+                                  width={"178px"}
+                                  bgColor={"#3646B3"}
+                                  color={"white"}
+                                  borderRadius={"15px"}
+                                  fontSize={"16px"}
+                                  onClick={() =>
+                                    setQuestionsSize(questionsSize + 1)
+                                  }
+                                >
+                                  {t("view_more")}
+                                </Button>
+                              )}
+                            </Stack>
+                          </VStack>
+                        </Box>
+                      )}
+                    </Box>
+                  )}
+
                   {historyType ? (
                     <VStack
                       alignItems={"start"}
                       justifyContent={"start"}
                       h={"calc( 100vh - 200px )"}
-                      padding={"20px"}
+                      padding={"5px 8px 5px 8px"}
                       overflowY={"auto"}
                     >
                       {dataHistory?.data?.chat_sessions?.map((item) => (
@@ -1735,6 +1900,7 @@ const Index = ({
                               setChatSelected(item?.id);
                               setChatSession(item?.id);
                             }}
+                            p={"15px"}
                           >
                             <HStack
                               spacing="8px"
@@ -1785,10 +1951,11 @@ const Index = ({
                     <VStack
                       as={GridItem}
                       colSpan={{
-                        base: showHistory ? 3 : 4,
+                        base: 1,
                         md: showHistory ? 4 : 5,
                       }}
                       justifyContent={"start"}
+                      minW={0}
                     >
                       <Box
                         w={"100%"}
@@ -1808,7 +1975,9 @@ const Index = ({
                           },
                         }}
                         height={{
-                          base: "calc(100vh - 320px)",
+                          base: isChatLanding
+                            ? "calc(100vh - 260px)"
+                            : "calc(100vh - 315px)",
                           md: "calc(100vh - 366px)",
                         }}
                       >
@@ -1827,7 +1996,7 @@ const Index = ({
                               />
                               <Text
                                 fontFamily={"morabba"}
-                                fontSize={size == "base" ? "12px" : "37.35px"}
+                                fontSize={size == "base" ? "25px" : "37.35px"}
                                 fontWeight={"800"}
                                 color={"#00000080"}
                               >
@@ -1897,6 +2066,8 @@ const Index = ({
                                       w={"100%"}
                                     >
                                       <Box
+                                        className="answer-markdown"
+                                        minW={0}
                                         px={{
                                           base: "10px",
                                           md: "0px",
@@ -1935,6 +2106,7 @@ const Index = ({
                                                   size="lg"
                                                   my={2}
                                                   {...props}
+                                                  lineHeight={{ base: "25px" }}
                                                 />
                                               ),
 
@@ -1944,6 +2116,7 @@ const Index = ({
                                                   size="md"
                                                   my={2}
                                                   {...props}
+                                                  lineHeight={{ base: "25px" }}
                                                 />
                                               ),
 
@@ -1953,6 +2126,7 @@ const Index = ({
                                                   size="sm"
                                                   my={2}
                                                   {...props}
+                                                  lineHeight={{ base: "25px" }}
                                                 />
                                               ),
 
@@ -1991,6 +2165,54 @@ const Index = ({
                                                 >
                                                   {children}
                                                 </Link>
+                                              ),
+                                              ul: (props) => (
+                                                <Box
+                                                  as="ul"
+                                                  listStyleType="disc"
+                                                  listStylePosition="inside"
+                                                  ps={{
+                                                    base: "16px",
+                                                    md: "24px",
+                                                  }}
+                                                  my="8px"
+                                                  sx={{
+                                                    "& li": {
+                                                      overflowWrap: "anywhere",
+                                                      wordBreak: "break-word",
+                                                    },
+                                                  }}
+                                                  {...props}
+                                                />
+                                              ),
+                                              ol: (props) => (
+                                                <Box
+                                                  as="ol"
+                                                  listStyleType="decimal"
+                                                  listStylePosition="inside"
+                                                  ps={{
+                                                    base: "16px",
+                                                    md: "24px",
+                                                  }}
+                                                  my="8px"
+                                                  {...props}
+                                                />
+                                              ),
+                                              li: (props) => (
+                                                <Box
+                                                  as="li"
+                                                  fontSize={{
+                                                    base: "14px",
+                                                    md: "18px",
+                                                  }}
+                                                  lineHeight="180%"
+                                                  my="4px"
+                                                  css={{
+                                                    overflowWrap: "anywhere",
+                                                    wordBreak: "break-word",
+                                                  }}
+                                                  {...props}
+                                                />
                                               ),
                                             }}
                                           >
@@ -2216,24 +2438,34 @@ const Index = ({
                       </Box>
                       {true && (
                         <VStack
-                          mb={{ base: "12px", md: "16px" }}
+                          mb={{ base: "0px", md: "16px" }}
                           gap={0}
                           alignItems={"center"}
                           position="relative"
-                          borderRadius={{ base: "20px", md: "30px" }}
+                          borderRadius={{ base: "25px", md: "30px" }}
                           p={{ base: "5px", md: "10px" }}
                           bgColor={"#FFFFFF"}
                           minHeight={{ base: "111px", md: "163px" }}
                           height="auto"
                           width={{ base: "98%", md: "100%" }}
-                          //                         boxShadow={`
+                          // boxShadow={{
+                          //   base: `
+                          // //   0px 11.58px 25.26px 0px #00000024,
+                          // //   0px 46.32px 46.32px 0px #0000002B,
+                          // // `,
+                          //   md: `
                           //   0px 11px 25px 0px #0000000D,
                           //   0px 45px 45px 0px #0000000A,
                           //   0px 101px 61px 0px #00000008,
                           //   0px 180px 72px 0px #00000003,
                           //   0px 281px 79px 0px #00000000
-                          // `}
-                          boxShadow={"md"}
+                          // `,
+                          // }}
+                          boxShadow={`
+                            0px 11.58px 25.26px 0px #00000024,
+                            0px 46.32px 46.32px 0px #0000002B,
+                          `}
+                          // boxShadow={"md"}
                           sx={{
                             backdropFilter: "blur(23.3px)",
                             WebkitBackdropFilter: "blur(23.3px)",
@@ -2257,7 +2489,7 @@ const Index = ({
                           <Textarea
                             resize={"none"}
                             id="search_box"
-                            borderRadius={{ base: "10px", md: "20px" }}
+                            borderRadius={{ base: "20px", md: "20px" }}
                             ref={inputRef}
                             fontSize={{ base: "14px", md: "20px" }}
                             fontWeight={"500"}
@@ -2286,6 +2518,7 @@ const Index = ({
                                 }
                               }
                             }}
+                            zIndex={99}
                           />
                           <HStack
                             w={"100%"}
@@ -2310,8 +2543,8 @@ const Index = ({
                                     transition={"all 0.3s ease"}
                                     borderRadius="15px"
                                     _hover={{ bg: "#3646B31A" }}
-                                    width="35px"
-                                    height="35px"
+                                    width={{ base: "30px", md: "35px" }}
+                                    height={{ base: "30px", md: "35px" }}
                                   >
                                     <svg
                                       viewBox="0 0 16 23"
@@ -2393,7 +2626,19 @@ const Index = ({
                                   <RecordingWave />
                                 </HStack>
                               )}
+                              <IconButton
+                                fontSize={"30px"}
+                                icon={<IoAddCircleOutline />}
+                                color={"#3646B3"}
+                                borderRadius={"50%"}
+                                isDisabled={
+                                  !isUserLogin && chatHistory?.length > 0
+                                }
+                                display={{ md: "none" }}
+                                onClick={(e) => setChatHistory([])}
+                              />
                             </Flex>
+
                             <HStack
                               height={"100%"}
                               alignItems={"center"}
