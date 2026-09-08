@@ -562,6 +562,7 @@ export default function Home({ children }) {
                   fontSize={"25px"}
                   color={"#000000"}
                   icon={<IoSearch />}
+                  onClick={() => setOpenSlide(!openSlide)}
                 />
               ))}
 

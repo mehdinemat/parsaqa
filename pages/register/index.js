@@ -231,7 +231,12 @@ const Index = () => {
               {t("create_an_account")}
             </Text>
 
-            <VStack bgColor={"#FFFFFF"} py={"8px"} borderRadius={"18px"}>
+            <VStack
+              bgColor={"#FFFFFF"}
+              py={"8px"}
+              borderRadius={"18px"}
+              w={"100%"}
+            >
               <PhoneInput
                 setFullNumber={setFullNumber}
                 fullNumber={fullNumber}

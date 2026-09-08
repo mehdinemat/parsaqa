@@ -35,6 +35,9 @@ import { IoLogOut, IoNewspaper } from "react-icons/io5";
 import { TbMessageReportFilled } from "react-icons/tb";
 import { FaUserCircle, FaUserCog, FaUsers } from "react-icons/fa";
 import { PiBooksFill } from "react-icons/pi";
+import { GoHistory } from "react-icons/go";
+
+import { useChat } from "@/context/ChatContext";
 
 const menuList = [
   { titleKey: "menu_home", en: "ai" },
@@ -58,6 +61,7 @@ const SideHeader = ({
   setIsOpen2,
   handleExit,
   scrollToSection,
+  isChatPage,
 }) => {
   const MotionMenuList = chakra(motion(MenuList));
 
@@ -73,6 +77,8 @@ const SideHeader = ({
   const { t } = useTranslation();
 
   const router = useRouter();
+  const { historyType, setHistoryType } = useChat();
+  const [isOpenMobile, setIsOpenMobile] = useState(false);
 
   const { locale, asPath } = router;
 
@@ -161,9 +167,259 @@ const SideHeader = ({
         px={slidesToShow === 1 ? "5px" : "35px"}
         boxShadow={"sm"}
       >
+        {/* Mobile Chat Header */}
+        {isChatPage && (
+          <HStack
+            position="fixed"
+            top={0}
+            left={0}
+            zIndex={999}
+            w="100%"
+            h="60px"
+            px="10px"
+            display={{ base: "flex", md: "none" }}
+            alignItems="center"
+            justifyContent="space-between"
+            bg="#FFFFFF00"
+            backdropFilter="blur(38.2px)"
+          >
+            {/* Center Logo */}
+            <HStack
+              position="absolute"
+              left="50%"
+              transform="translateX(-50%)"
+              alignItems="center"
+            >
+              <Link href={"/"}>
+                <Image
+                  src="/headerparsalogo2.png"
+                  width={
+                    finalSlidesToShow == 3
+                      ? "18px"
+                      : { base: "16px", md: "29px" }
+                  }
+                  height={
+                    finalSlidesToShow == 3
+                      ? "25px"
+                      : { base: "23px", md: "42px" }
+                  }
+                  ml={{ base: "0", md: "5px" }}
+                  onClick={(e) => router.push("/")}
+                  cursor={"pointer"}
+                />
+              </Link>
+              <Link href={"/"}>
+                <Image
+                  src="/headerlogo2.png"
+                  width={
+                    finalSlidesToShow == 3
+                      ? "70px"
+                      : { base: "56px", md: "100px" }
+                  }
+                  height={
+                    finalSlidesToShow == 3
+                      ? "30px"
+                      : { base: "23px", md: "41px" }
+                  }
+                  onClick={(e) => router.push("/")}
+                  cursor={"pointer"}
+                />
+              </Link>
+            </HStack>
+
+            {/* History */}
+            <IconButton
+              aria-label="History"
+              icon={<GoHistory />}
+              variant="ghost"
+              fontSize="25px"
+              color={isUserLogin ? "#3646B3" : "gray.400"}
+              isDisabled={!isUserLogin}
+              onClick={() => {
+                if (!isUserLogin) return;
+                setHistoryType(!historyType);
+              }}
+            />
+
+            {/* Menu */}
+            <Menu
+              isOpen={isOpenMobile}
+              onOpen={() => setIsOpenMobile(true)}
+              onClose={() => setIsOpenMobile(false)}
+              placement="bottom-end"
+            >
+              <MenuButton as={Button} display="inline-flex">
+                <AnimatePresence mode="wait" initial={false}>
+                  <MotionBox1
+                    key={isOpenMobile ? "close" : "menu"}
+                    initial={{ rotate: 0, opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    {isOpenMobile ? (
+                      <Box
+                        boxSize={{ base: "27px", md: "45px" }}
+                        display="flex"
+                        alignItems="center"
+                        justifyContent="center"
+                      >
+                        <TfiClose size={"20px"} color={"#3646B3"} />
+                      </Box>
+                    ) : (
+                      <svg
+                        width="31"
+                        height="31"
+                        viewBox="0 0 31 31"
+                        fill="none"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M22.877 15.0508H7.22429"
+                          stroke="#3646B3"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <path
+                          d="M16.8059 9.63257H7.27366M22.8262 20.469H13.2941"
+                          stroke="#3646B3"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                    )}
+                  </MotionBox1>
+                </AnimatePresence>
+              </MenuButton>
+
+              <AnimatePresence>
+                {isOpenMobile && (
+                  <MotionMenuList
+                    // 👇 animation
+                    initial={{ opacity: 0, height: "0px" }}
+                    animate={{ opacity: 1, height: "fit-content" }}
+                    exit={{ opacity: 0, height: "0px" }}
+                    transition={{ all: 1.6, ease: "easeInOut" }}
+                    // 👇 your original Chakra UI props
+                    bgColor={"#ebedf9"}
+                    padding={"12px"}
+                    w={"237px"}
+                    h={"289px"}
+                    backdropFilter="blur(27.6px)"
+                    boxShadow={`
+                          0px 14px 30px 0px #0000001A,
+                          0px 54px 54px 0px #00000017,
+                          0px 122px 73px 0px #0000000D,
+                          0px 216px 86px 0px #00000003,
+                          0px 338px 95px 0px #00000000
+                          
+                        `}
+                    ml={"20px"}
+                    borderRadius={"0px 30px 30px 30px"}
+                  >
+                    <MenuItem
+                      _hover={{ bgColor: "#3647b318" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      onClick={() =>
+                        handleProfileLink(
+                          isUserLogin ? "/dashboard/profile" : "/login",
+                        )
+                      }
+                      gap={"10px"}
+                    >
+                      <FaUserCircle size="22px" color="#3348ae" />
+                      {isUserLogin ? t("menu_profile-2") : t("log_sub")}
+                    </MenuItem>
+                    {/* {isUserLogin && (
+                      <MenuItem
+                        _hover={{ bgColor: "#3647b318" }}
+                        borderRadius="15px"
+                        bgColor="#3646B30D"
+                        my="5px"
+                        h="35px"
+                        onClick={() =>
+                          handleProfileLink("/admin_dashboard/dashboard")
+                        }
+                        gap={"10px"}
+                      >
+                        <FaUserCog size="22px" color="#3348ae" />
+                        {t("menu_admin_panel")}
+                      </MenuItem>
+                    )} */}
+                    <MenuItem
+                      _hover={{ bgColor: "#3647b318" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      gap={"10px"}
+                    >
+                      <PiBooksFill size="22px" color="#3348ae" />
+
+                      {t("sources_and_references")}
+                    </MenuItem>
+                    <MenuItem
+                      _hover={{ bgColor: "#3647b318" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      gap={"10px"}
+                    >
+                      <IoNewspaper size="22px" color="#3348ae" />
+                      {t("news")}
+                    </MenuItem>
+
+                    <MenuItem
+                      _hover={{ bgColor: "#3647b318" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      gap={"10px"}
+                    >
+                      <TbMessageReportFilled size="22px" color="#3348ae" />
+                      {t("support_and_communication")}
+                    </MenuItem>
+                    <MenuItem
+                      _hover={{ bgColor: "#3647b318" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      gap={"10px"}
+                    >
+                      <FaUsers size="22px" color="#3348ae" />
+                      {t("user_access")}
+                    </MenuItem>
+                    {isUserLogin && (
+                      <MenuItem
+                        _hover={{ bgColor: "#3647b318" }}
+                        borderRadius="15px"
+                        bgColor="#3646B30D"
+                        my="5px"
+                        h="35px"
+                        onClick={() => handleExit()}
+                        gap={"10px"}
+                      >
+                        <IoLogOut size="22px" color="#3348ae" />
+                        {t("menu_logout")}
+                      </MenuItem>
+                    )}
+                  </MotionMenuList>
+                )}
+              </AnimatePresence>
+            </Menu>
+          </HStack>
+        )}
         <HStack
           // maxW="container.xl"
-          display={{ base: "flex", md: "flex" }}
+          display={{ base: isChatPage ? "none" : "flex", md: "flex" }}
           justifyContent={"space-between"}
           px={{ base: "10px", md: "0px" }}
           backdropFilter="blur(7px)"

@@ -55,7 +55,7 @@
 
   "ask_for_free_title": "همین حالا می‌تونید بصورت رایــگان بپرسید!",
 
-  "Chat_with_Parsa": "گفتکو با پارسا",
+  "Chat_with_Parsa": "گفتگو با پارسا",
 
   "about": "سلام",
   "header_products": "محصولات",
@@ -79,6 +79,7 @@
   "about_us": "درباره‌ ما",
   "users": "کاربران",
   "support_and_communication": "پشتیبانی و راه ارتباطی",
+  "user_access": "دسترسی ادمین",
   "tags": "برچسب‌ها",
   "questions": "سوالات",
   "home": "خانه ",
@@ -247,6 +248,8 @@
   "no_suggestions_available": "در حال حاضر پیشنهادی موجود نیست",
 
   "menu_profile": "پروفایل",
+
+  "menu_profile-2": "پروفایل (ورود/ثبت نام)",
   "menu_admin_panel": "پنل مدیریت",
   "menu_logout": "خروج از حساب کاربری",
   "search_results": "نتایج جستجو",

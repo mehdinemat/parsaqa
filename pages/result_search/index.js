@@ -76,6 +76,7 @@ import useSWRInfinite from "swr/infinite";
 import { GoHistory } from "react-icons/go";
 import { HiOutlineLogin } from "react-icons/hi";
 import { stubTrue } from "lodash";
+import { useChat } from "@/context/ChatContext";
 
 export const fetcherWithTiming = async (url) => {
   const startTime = performance.now();
@@ -378,10 +379,12 @@ const Index = ({
   const streamRef = useRef(null);
   const recorderRef = useRef(null);
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
-  const [historyType, setHistoryType] = useState(false);
+  // const [historyType, setHistoryType] = useState(false);
 
   const [isResultsOpen, setIsResultsOpen] = useState(false);
   const resultsRef = useRef(null);
+
+  const { historyType, setHistoryType } = useChat();
 
   useEffect(() => {
     if (!isResultsOpen) return;
@@ -1671,18 +1674,18 @@ const Index = ({
                       mx={"10px"}
                       pb={"10px"}
                     >
-                      <IconButton
+                      {/* <IconButton
                         fontSize={"25px"}
                         color={"#3646B3"}
                         icon={<GoHistory />}
                         onClick={(e) => setHistoryType(!historyType)}
-                      />
-                      <IconButton
+                      /> */}
+                      {/* <IconButton
                         fontSize={"25px"}
                         icon={<IoSearch />}
                         color={"#000000"}
                         opacity={".5"}
-                      />
+                      /> */}
 
                       {/* <IconButton
                         fontSize={"30px"}
@@ -1701,15 +1704,15 @@ const Index = ({
                       mx={"10px"}
                       pb={"10px"}
                     >
-                      <IconButton
+                      {/* <IconButton
                         fontSize={"25px"}
                         icon={<IoAddCircleOutline />}
                         bgColor={"#3646B3"}
                         color={"white"}
                         borderRadius={"50%"}
                         onClick={(e) => setChatHistory([])}
-                      />
-                      <IconButton
+                      /> */}
+                      {/* <IconButton
                         fontSize={"25px"}
                         icon={<HiOutlineLogin />}
                         color={"#3646B3"}
@@ -1719,7 +1722,7 @@ const Index = ({
                         onClick={(e) =>
                           router.push(buildLoginUrl(router.asPath))
                         }
-                      />
+                      /> */}
                     </HStack>
                   )}
 
@@ -1977,7 +1980,7 @@ const Index = ({
                         height={{
                           base: isChatLanding
                             ? "calc(100vh - 260px)"
-                            : "calc(100vh - 315px)",
+                            : "calc(100vh - 280px)",
                           md: "calc(100vh - 366px)",
                         }}
                       >

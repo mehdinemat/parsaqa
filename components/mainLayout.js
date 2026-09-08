@@ -49,6 +49,7 @@ import { useCustomToast } from "@/components/toast";
 import { sanitizeRedirectPath } from "@/components/lib/redirect";
 import Footer from "./home/footer";
 import SideHeader from "./home/sideHeader";
+import { ChatProvider } from "@/context/ChatContext";
 
 const menuList = [
   // {
@@ -142,6 +143,10 @@ const MainLayout = ({
   const { dataMe } = useUser();
 
   const inputRef = useRef(null);
+
+  const isChatPage = router.pathname === "/chat";
+
+  // const [historyType, setHistoryType] = useState(false);
 
   const {
     register: registerSearch,
@@ -272,70 +277,75 @@ const MainLayout = ({
   }, [query?.id]);
 
   return (
-    <VStack
-      minHeight="100vh"
-      w={"100%"}
-      alignItems={"start"}
-      gap={0}
-      position={"relative"}
-    >
-      {/* header */}
-      <SideHeader
-        showMenu={showMenu}
-        menuDefault={menuDefault}
-        showInput={showInput}
-        setShowInput={setShowInput}
-        inputRef={inputRef}
-        registerSearch={registerSearch}
-        handleClickSearch={handleClickSearch}
-        isUserLogin={isUserLogin}
-        dataMe={dataMe}
-        isOpen2={isOpen2}
-        setIsOpen2={setIsOpen2}
-        handleExit={handleExit}
-        scrollToSection={scrollToSection}
-      />
-      {/* header */}
-      <HStack
-        height={"calc( 100vh )"}
+    <ChatProvider>
+      <VStack
+        minHeight="100vh"
         w={"100%"}
-        gap={0}
         alignItems={"start"}
-        overflowY={"auto"}
-        ref={scrollContainerRef}
-        // scrollSnapType="y mandatory"
-        // scrollBehavior="smooth"
+        gap={0}
+        position={"relative"}
       >
-        {/* Main content area */}
-        <VStack
+        {/* header */}
+        <SideHeader
+          showMenu={showMenu}
+          menuDefault={menuDefault}
+          showInput={showInput}
+          setShowInput={setShowInput}
+          inputRef={inputRef}
+          registerSearch={registerSearch}
+          handleClickSearch={handleClickSearch}
+          isUserLogin={isUserLogin}
+          dataMe={dataMe}
+          isOpen2={isOpen2}
+          setIsOpen2={setIsOpen2}
+          handleExit={handleExit}
+          scrollToSection={scrollToSection}
+          isChatPage={isChatPage}
+          // historyType={historyType}
+          // setHistoryType={setHistoryType}
+        />
+        {/* header */}
+        <HStack
           height={"calc( 100vh )"}
           w={"100%"}
           gap={0}
-          scrollSnapStop="always"
-          display="flex"
-          flexDirection="column"
-          align="stretch" // 👈 allows children to fill width
-          justify="stretch"
+          alignItems={"start"}
+          overflowY={"auto"}
+          ref={scrollContainerRef}
+          // scrollSnapType="y mandatory"
+          // scrollBehavior="smooth"
         >
-          {children}
-          {footer && <Footer handleFooterLink={handleFooterLink} />}
+          {/* Main content area */}
+          <VStack
+            height={"calc( 100vh )"}
+            w={"100%"}
+            gap={0}
+            scrollSnapStop="always"
+            display="flex"
+            flexDirection="column"
+            align="stretch" // 👈 allows children to fill width
+            justify="stretch"
+          >
+            {children}
+            {footer && <Footer handleFooterLink={handleFooterLink} />}
 
-          {footer && (
-            <Box
-              as="footer"
-              bg="gray.200"
-              color={"white"}
-              p={4}
-              textAlign="center"
-              w={"100%"}
-              bgColor={"#3646B3"}
-            >
-              {t("footer_copyright")}
-            </Box>
-          )}
-        </VStack>
-      </HStack>
-    </VStack>
+            {footer && (
+              <Box
+                as="footer"
+                bg="gray.200"
+                color={"white"}
+                p={4}
+                textAlign="center"
+                w={"100%"}
+                bgColor={"#3646B3"}
+              >
+                {t("footer_copyright")}
+              </Box>
+            )}
+          </VStack>
+        </HStack>
+      </VStack>
+    </ChatProvider>
   );
 };
 

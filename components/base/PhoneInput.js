@@ -1,33 +1,50 @@
 // components/PhoneInput.tsx
-import { HStack, Input, Select } from "@chakra-ui/react";
+import { Box, Flex, HStack, Input, Text, Select } from "@chakra-ui/react";
 import { t } from "i18next";
+import { locale } from "moment";
 import { useState } from "react";
 
-const countries = [
-  {
-    code: "US",
-    dialCode: "+1",
-    label: "United States",
-    // icon: "/public/iran-flag.png",
-  },
-  { code: "GB", dialCode: "+44", label: "United Kingdom" },
-  { code: "FR", dialCode: "+33", label: "France" },
-  { code: "IR", dialCode: "+98", label: "Iran" },
-];
+// const countries = [
+//   {
+//     code: "US",
+//     dialCode: "+1",
+//     label: "United States",
+//     // icon: "/public/iran-flag.png",
+//   },
+//   { code: "GB", dialCode: "+44", label: "United Kingdom" },
+//   { code: "FR", dialCode: "+33", label: "France" },
+//   {
+//     code: "IR",
+//     dialCode: "+98",
+//      label: "Iran"
+//   },
+// ];
+
+const DIAL_CODE = "+98";
 
 export default function PhoneInput({ fullNumber, setFullNumber }) {
-  const [country, setCountry] = useState(countries[3]);
+  // const [country, setCountry] = useState(countries[0]);
   const [number, setNumber] = useState("");
 
-  const handleCountryChange = (e) => {
-    const selected = countries.find((c) => c.code === e.target.value);
-    if (selected) setCountry(selected);
-  };
+  // const handleCountryChange = (e) => {
+  //   const selected = countries.find((c) => c.code === e.target.value);
+  //   if (selected) {
+  //     setCountry(selected);
+  //     setFullNumber(selected.dialCode + number);
+  //   }
+  // };
+
+  // const handleNumberChange = (e) => {
+  //   const rawNumber = e.target.value;
+  //   setNumber(rawNumber);
+  //   const dialCode = country?.dialCode || "+98";
+  //   setFullNumber(dialCode + rawNumber);
+  // };
 
   const handleNumberChange = (e) => {
     const rawNumber = e.target.value;
     setNumber(rawNumber);
-    setFullNumber(country.dialCode + rawNumber);
+    setFullNumber(DIAL_CODE + rawNumber);
   };
 
   return (
@@ -52,12 +69,12 @@ export default function PhoneInput({ fullNumber, setFullNumber }) {
       />
       {/* <InputRightElement width="8rem" pl={2} top={"5px"}> */}
       {/* </InputRightElement> */}
-      <Select
+      {/* <Box
         border={"1px"}
         borderColor={"#B7B7B7"}
         borderRadius={"10px"}
-        w={"150px"}
-        value={country.code}
+        w={"30%"}
+        value={country?.code}
         onChange={handleCountryChange}
         fontSize="sm"
         bg="#F7F7F7"
@@ -65,13 +82,44 @@ export default function PhoneInput({ fullNumber, setFullNumber }) {
         pl={0}
         // _hover={{ border: "none" }}
         // _focusVisible={{ border: "none" }}
+        onMouseDown={(e) => e.preventDefault()}
+        sx={{
+          "& + div": {
+            display: "none",
+          },
+        }}
+        display={"flex"}
+        justifyContent={"center"}
+        alignItems={"center"}
       >
         {countries.map((c) => (
           <option key={c.code} value={c.code}>
             {c.label} ({c.dialCode})
           </option>
         ))}
-      </Select>
+      </Box> */}
+      {/* نمایش dial code به صورت وسط‌چین */}
+      <Flex
+        border={"1px"}
+        borderColor={"#B7B7B7"}
+        borderRadius={"10px"}
+        w={"20%"}
+        bg="#F7F7F7"
+        h={"40px"}
+        alignItems="center"
+        justifyContent="center"
+      >
+        <Text
+          fontSize="sm"
+          fontWeight="500"
+          color="#333"
+          textAlign="center"
+          lineHeight="40px"
+          dir={locale === "en" ? "rtl" : "ltr"}
+        >
+          {DIAL_CODE}
+        </Text>
+      </Flex>
     </HStack>
   );
 }
