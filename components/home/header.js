@@ -237,6 +237,7 @@ const Header = ({
   const [showInput, setShowInput] = useState(false);
   const [loadingRecording, setLoadingRecording] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAiLoading, setIsAiLoading] = useState(false);
 
   const audioContextRef = useRef(null);
   const streamRef = useRef(null);
@@ -370,6 +371,12 @@ const Header = ({
   }, []);
 
   const handleAiResponse = () => {
+    handleClickAiSearch();
+  };
+
+  const handleAiSearchClick = () => {
+    if (isAiLoading) return;
+    setIsAiLoading(true);
     handleClickAiSearch();
   };
 
@@ -872,7 +879,7 @@ const Header = ({
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
-                  handleClickAiSearch();
+                  handleAiSearchClick();
                 }
               }}
             />
@@ -1006,6 +1013,9 @@ const Header = ({
                     fontWeight={"700"}
                     color={"white"}
                     borderRadius="10px"
+                    isLoading={isAiLoading}
+                    loadingText={t("processing")}
+                    disabled={isAiLoading}
                     leftIcon={
                       currentSize != "base" ? (
                         <svg
@@ -1036,7 +1046,9 @@ const Header = ({
                       )
                     }
                     rightIcon={
-                      currentSize != "base" ? (
+                      isAiLoading
+                        ? undefined
+                        : currentSize != "base" ? (
                         <svg
                           width="18"
                           height="18"
@@ -1074,7 +1086,7 @@ const Header = ({
                         </svg>
                       )
                     }
-                    onClick={(e) => handleClickAiSearch()}
+                    onClick={(e) => handleAiSearchClick()}
                   >
                     {t("ai_response")}
                   </Button>

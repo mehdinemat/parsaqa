@@ -1,6 +1,6 @@
 import PhoneInput from "@/components/base/PhoneInput";
 import { baseUrl, baseUrlUser } from "@/components/lib/api";
-import { useCustomToast } from "@/components/toast";
+import { ToastContent } from "@/components/toast";
 import {
   Box,
   Button,
@@ -17,6 +17,7 @@ import {
 } from "@chakra-ui/react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import axios from "axios";
+import { AnimatePresence } from "framer-motion";
 import dynamic from "next/dynamic";
 import Head from "next/head";
 import { useRouter } from "next/router";
@@ -38,24 +39,25 @@ const postRequest = (url, { arg }) => {
 const Index = () => {
   const [phone, setPhone] = useState("");
   const [fullNumber, setFullNumber] = useState("");
-  const [phoneError, setPhoneError] = useState(false);
+  const [phoneValid, setPhoneValid] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const { t } = useTranslation();
 
+  const [toastData, setToastData] = useState(null);
+
   const router = useRouter();
-  const showToast = useCustomToast();
 
   const validationSchema = Yup.object({
     email: Yup.string().email("ایمیل اشتباه است"),
     password: Yup.string()
-      .required("رمز عبور را وارد کنید")
-      .min(6, "رمز عبور حداقل باید 6 کاراکتر باشد"),
+      .required(t("password_required"))
+      .min(6, t("password_min")),
 
     re_password: Yup.string()
-      .oneOf([Yup.ref("password"), null], "تکرار رمز عبور اشتباه است")
-      .required("لطفا تکرار رمز عبور را وارد کنید"),
+      .oneOf([Yup.ref("password"), null], t("password_mismatch"))
+      .required(t("re_password_required")),
   });
 
   const {
@@ -67,6 +69,7 @@ const Index = () => {
     formState: { errors },
   } = useForm({
     resolver: yupResolver(validationSchema),
+    mode: "onChange",
   });
 
   const { trigger: triggerSend, isLoading: isLoadingSend } = useSWRMutation(
@@ -86,19 +89,13 @@ const Index = () => {
             `/two_step_login/verify_code?username=${encodeURIComponent(fullNumber)}`,
           );
         } else {
-          showToast({ status: "error", message: data?.data?.message });
+          setToastData({ status: "error", message: t("phone_already_registered") });
         }
       },
     },
   );
   const handleRegisterUser = (e) => {
-    const clean = fullNumber.replace(/\D/g, ""); // remove non-digits
-
-    if (clean[2] === "0") {
-      setPhoneError(true);
-      return;
-    }
-
+    if (!phoneValid) return;
     trigger({ ...e, phone_number: fullNumber });
   };
 
@@ -142,6 +139,24 @@ const Index = () => {
       </Head>
 
       <HStack height={"100%"}>
+        <AnimatePresence>
+          {toastData && (
+            <Box
+              position="absolute"
+              top="20px"
+              left={{ base: "50%", md: "75%" }}
+              transform="translateX(-50%)"
+              zIndex="30"
+            >
+              <ToastContent
+                status={toastData.status}
+                message={toastData.message}
+                onClose={() => setToastData(null)}
+                duration={toastData.status === "error" ? 6000 : 4000}
+              />
+            </Box>
+          )}
+        </AnimatePresence>
         <Box
           w={{ base: "100%", md: "50%" }}
           alignItems={"center"}
@@ -240,19 +255,8 @@ const Index = () => {
               <PhoneInput
                 setFullNumber={setFullNumber}
                 fullNumber={fullNumber}
+                onValidityChange={setPhoneValid}
               />
-              {phoneError && (
-                <p
-                  style={{
-                    fontSize: "10px",
-                    color: "#e4002b",
-                    width: "100%",
-                    textAlign: "start",
-                  }}
-                >
-                  فرمت شماره تلفن با صفر اشتباه است (فرمت نمونه 9111111111)
-                </p>
-              )}
               {/* <Input
               height={"46px"}
               placeholder={t("first_name")}
@@ -316,7 +320,9 @@ const Index = () => {
               <InputGroup mt={"7px"}>
                 <Input
                   border={"1px"}
-                  borderColor={"#B7B7B7"}
+                  borderColor={errors.password ? "#e4002b" : "#B7B7B7"}
+                  focusBorderColor={errors.password ? "#e4002b" : undefined}
+                  aria-invalid={!!errors.password}
                   bg={"#F7F7F7"}
                   borderRadius={"10px"}
                   h={"40px"}
@@ -353,7 +359,9 @@ const Index = () => {
               <InputGroup>
                 <Input
                   border={"1px"}
-                  borderColor={"#B7B7B7"}
+                  borderColor={errors.re_password ? "#e4002b" : "#B7B7B7"}
+                  focusBorderColor={errors.re_password ? "#e4002b" : undefined}
+                  aria-invalid={!!errors.re_password}
                   bg={"#F7F7F7"}
                   borderRadius={"10px"}
                   h={"40px"}

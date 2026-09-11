@@ -1,5 +1,5 @@
 import { baseUrl, baseUrlUser } from "@/components/lib/api";
-import { useCustomToast } from "@/components/toast";
+import { ToastContent } from "@/components/toast";
 import {
   Box,
   Button,
@@ -15,7 +15,9 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import axios from "axios";
+import { AnimatePresence } from "framer-motion";
 import dynamic from "next/dynamic";
+import Head from "next/head";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -34,7 +36,7 @@ const patchRequest = (url, { arg }) => {
 const Index = () => {
   const { t } = useTranslation();
 
-  const showToast = useCustomToast();
+  const [toastData, setToastData] = useState(null);
 
   const router = useRouter();
   const { register, setValue, getValues, handleSubmit } = useForm();
@@ -45,10 +47,13 @@ const Index = () => {
     patchRequest,
     {
       onSuccess: (data) => {
-        if (data?.status) {
+        if (data?.data?.success) {
           router.push(`/`);
         } else {
-          showToast({ status: "error", message: data?.data?.message });
+          setToastData({
+            status: "error",
+            message: t("reset_password_failed"),
+          });
         }
       },
     },
@@ -97,7 +102,31 @@ const Index = () => {
       width="100%"
       bgColor="#FFFFFF"
     >
+      <Head>
+        <title>
+          {t("parsa")} | {t("reset_password")}
+        </title>
+        <link rel="icon" href="/headerparsalogo2.png" />
+      </Head>
       <HStack height={"100%"}>
+        <AnimatePresence>
+          {toastData && (
+            <Box
+              position="absolute"
+              top="20px"
+              left={{ base: "50%", md: "75%" }}
+              transform="translateX(-50%)"
+              zIndex="30"
+            >
+              <ToastContent
+                status={toastData.status}
+                message={toastData.message}
+                onClose={() => setToastData(null)}
+                duration={toastData.status === "error" ? 6000 : 4000}
+              />
+            </Box>
+          )}
+        </AnimatePresence>
         <Box
           w={{ base: "100%", md: "50%" }}
           alignItems={"center"}
@@ -126,7 +155,7 @@ const Index = () => {
                 width="24"
                 height="25"
                 cursor="pointer"
-                onClick={() => router.push("/")}
+                onClick={() => router.push("/forget_password")}
               >
                 <svg
                   viewBox="0 0 24 25"

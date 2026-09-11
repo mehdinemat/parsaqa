@@ -11,7 +11,14 @@ import {
   Icon,
   IconButton,
   Image,
+  Input,
+  InputGroup,
+  InputLeftElement,
   Link,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalOverlay,
   Spinner,
   Stack,
   Tab,
@@ -26,6 +33,10 @@ import {
   useDisclosure,
   useToast,
   VStack,
+  Menu,
+  MenuButton,
+  MenuItem,
+  MenuList,
 } from "@chakra-ui/react";
 import "slick-carousel/slick/slick-theme.css";
 import "slick-carousel/slick/slick.css";
@@ -66,6 +77,10 @@ import {
   IoMic,
   IoOptionsOutline,
   IoSearch,
+  IoPin,
+  IoCreateOutline,
+  IoTrashOutline,
+  IoOpenOutline,
 } from "react-icons/io5";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
@@ -77,6 +92,47 @@ import { GoHistory } from "react-icons/go";
 import { HiOutlineLogin } from "react-icons/hi";
 import { stubTrue } from "lodash";
 import { useChat } from "@/context/ChatContext";
+import { TiPin } from "react-icons/ti";
+import { RiPushpinFill, RiUnpinFill } from "react-icons/ri";
+
+const ArrowRight = () => (
+  <svg
+    width="17"
+    height="17"
+    viewBox="0 0 17 17"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M14.7901 9.27723C14.9082 9.27715 15.0253 9.2538 15.1344 9.20849C15.2436 9.16319 15.3428 9.09683 15.4263 9.0132C15.5098 8.92958 15.576 8.83032 15.6212 8.72109C15.6663 8.61187 15.6895 8.49482 15.6895 8.37663C15.6894 8.25844 15.666 8.14143 15.6207 8.03226C15.5754 7.9231 15.5091 7.82393 15.4254 7.74041C15.3418 7.6569 15.2425 7.59067 15.1333 7.54551C15.0241 7.50035 14.907 7.47715 14.7889 7.47723L14.7901 9.27723ZM13.4335 8.37783V9.27783H13.4341L13.4335 8.37783ZM7.41125 7.47783C7.17256 7.47783 6.94364 7.57265 6.77486 7.74144C6.60607 7.91022 6.51125 8.13914 6.51125 8.37783C6.51125 8.61653 6.60607 8.84545 6.77486 9.01423C6.94364 9.18301 7.17256 9.27783 7.41125 9.27783V7.47783ZM7.40015 9.27783C7.63885 9.27783 7.86777 9.18301 8.03655 9.01423C8.20533 8.84545 8.30015 8.61653 8.30015 8.37783C8.30015 8.13914 8.20533 7.91022 8.03655 7.74144C7.86777 7.57265 7.63885 7.47783 7.40015 7.47783V9.27783ZM0.900052 7.47783C0.661358 7.47783 0.432438 7.57265 0.263656 7.74144C0.0948725 7.91022 5.24521e-05 8.13914 5.24521e-05 8.37783C5.24521e-05 8.61653 0.0948725 8.84545 0.263656 9.01423C0.432438 9.18301 0.661358 9.27783 0.900052 9.27783V7.47783ZM14.7889 7.47723H14.7664L14.7673 9.27723H14.7901L14.7889 7.47723ZM14.7664 7.47723H14.4994L14.5009 9.27723H14.7673L14.7664 7.47723ZM14.4994 7.47723H14.233L14.2342 9.27723H14.5009L14.4994 7.47723ZM14.233 7.47723L13.966 7.47753L13.9675 9.27753L14.2342 9.27723L14.233 7.47723ZM13.966 7.47753L13.6996 7.47783L13.7008 9.27783L13.9675 9.27753L13.966 7.47753ZM13.6996 7.47783H13.4329L13.4341 9.27783H13.7008L13.6996 7.47783ZM13.4335 7.47783H7.41125V9.27783H13.4335V7.47783ZM7.40015 7.47783L0.900052 7.47783V9.27783L7.40015 9.27783V7.47783Z"
+      fill="#3646B3"
+    />
+    <path
+      d="M8.36748 15.8335L14.7203 9.4804C14.8665 9.33414 14.9826 9.16051 15.0617 8.96941C15.1409 8.77831 15.1816 8.57349 15.1816 8.36665C15.1816 8.1598 15.1409 7.95498 15.0617 7.76388C14.9826 7.57278 14.8665 7.39915 14.7203 7.2529L8.36718 0.900096"
+      stroke="#3646B3"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+);
+
+const SearchIcon = () => (
+  <svg
+    width="17"
+    height="17"
+    viewBox="0 0 17 17"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M0.84587 16.0765L3.80732 13.115M4.23038 6.76909C4.23038 7.54689 4.38358 8.31708 4.68123 9.03568C4.97889 9.75428 5.41517 10.4072 5.96516 10.9572C6.51515 11.5072 7.16808 11.9435 7.88668 12.2411C8.60528 12.5388 9.37547 12.692 10.1533 12.692C10.9311 12.692 11.7013 12.5388 12.4199 12.2411C13.1385 11.9435 13.7914 11.5072 14.3414 10.9572C14.8914 10.4072 15.3277 9.75428 15.6253 9.03568C15.923 8.31708 16.0762 7.54689 16.0762 6.76909C16.0762 5.19824 15.4522 3.69173 14.3414 2.58097C13.2306 1.47021 11.7241 0.846191 10.1533 0.846191C8.58243 0.846191 7.07592 1.47021 5.96516 2.58097C4.8544 3.69173 4.23038 5.19824 4.23038 6.76909Z"
+      stroke="black"
+      stroke-width="1.69226"
+      stroke-linecap="round"
+    />
+  </svg>
+);
 
 export const fetcherWithTiming = async (url) => {
   const startTime = performance.now();
@@ -339,6 +395,8 @@ const Index = ({
   isValidating,
   questionsSize,
   setQuestionsSize,
+  historySearch,
+  setHistorySearch,
 }) => {
   const { t } = useTranslation();
 
@@ -384,7 +442,177 @@ const Index = ({
   const [isResultsOpen, setIsResultsOpen] = useState(false);
   const resultsRef = useRef(null);
 
-  const { historyType, setHistoryType } = useChat();
+  const {
+    historyType,
+    setHistoryType,
+    pinnedIds,
+    deletedIds,
+    togglePin,
+    deleteChat,
+    renameChat,
+    getChatTitle,
+    renamingId,
+    setRenamingId,
+    menuChatId,
+    menuPos,
+    openChatMenu,
+    closeChatMenu,
+  } = useChat();
+
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
+  const menuRef = useRef(null);
+  const longPressTimerRef = useRef(null);
+  const longPressTriggeredRef = useRef(false);
+  const suppressOutsideCloseRef = useRef(0);
+
+  const MENU_WIDTH = 176;
+  const LONG_PRESS_DELAY = 500;
+
+  // ثبت تغییر نام
+  const commitRename = (item, value) => {
+    const clean = (value || "").trim();
+    renameChat(item?.id, clean || getChatTitle(item) || "بدون نام");
+    setRenamingId(null);
+  };
+
+  // بستن منو با کلیک/لمس خارج از آن (بدون بلوکه کردن آیتم‌های دیگر)
+  useEffect(() => {
+    if (!menuChatId) return;
+    const handleDown = (e) => {
+      if (Date.now() < suppressOutsideCloseRef.current) {
+        return;
+      }
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        closeChatMenu();
+      }
+    };
+    document.addEventListener("mousedown", handleDown);
+    document.addEventListener("touchstart", handleDown);
+    return () => {
+      document.removeEventListener("mousedown", handleDown);
+      document.removeEventListener("touchstart", handleDown);
+    };
+  }, [menuChatId]);
+
+  // موبایل: لمس طولانی عنوان چت → باز شدن منو زیر همان چت
+  const handleChatTouchStart = (e, item) => {
+    const target = e.currentTarget;
+    longPressTriggeredRef.current = false;
+    longPressTimerRef.current = setTimeout(() => {
+      longPressTriggeredRef.current = true;
+      const rect = target.getBoundingClientRect();
+      const left = Math.max(
+        8,
+        Math.min(rect.left, window.innerWidth - MENU_WIDTH - 8),
+      );
+      const top = Math.max(
+        8,
+        Math.min(rect.bottom + 6, window.innerHeight - 200),
+      );
+      openChatMenu(item?.id, {
+        top,
+        left,
+        mobile: true,
+      });
+      setChatSelected(item?.id);
+      setChatSession(item?.id);
+    }, LONG_PRESS_DELAY);
+  };
+
+  const handleChatTouchMove = () => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  const handleChatTouchEnd = (item) => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    if (longPressTriggeredRef.current) {
+      // جلوگیری از بسته شدن منو توسط رویداد mousedown مصنوعی بعد از long press
+      suppressOutsideCloseRef.current = Date.now() + 600;
+    } else {
+      setChatSelected(item?.id);
+      setChatSession(item?.id);
+    }
+  };
+
+  const renderChatItem = (item) => {
+    const isRenaming = renamingId === item?.id;
+    const isPinned = pinnedIds.includes(item?.id);
+    return (
+      <Box
+        key={item?.id}
+        as={Stack}
+        w={{ base: "100%", md: "140px" }}
+        minH="60px"
+        position="relative"
+        _hover={{ bgColor: "#FFFFFF" }}
+        bgColor={chatSelected == item?.id ? "#FFFFFF" : "none"}
+        borderRadius="30px"
+        boxShadow={
+          chatSelected == item?.id
+            ? "0px 23.87px 21.93px 0px #0000001A"
+            : "none"
+        }
+        alignItems="start"
+        justifyContent="center"
+        cursor="pointer"
+        overflow="hidden"
+        transition="all 0.3s ease"
+        onClick={(e) => {
+          setChatSelected(item?.id);
+          setChatSession(item?.id);
+        }}
+        onTouchStart={
+          isRenaming ? undefined : (e) => handleChatTouchStart(e, item)
+        }
+        onTouchMove={isRenaming ? undefined : handleChatTouchMove}
+        onTouchEnd={isRenaming ? undefined : () => handleChatTouchEnd(item)}
+        onContextMenu={(e) => e.preventDefault()}
+        p={"15px"}
+      >
+        {isRenaming ? (
+          <Input
+            autoFocus
+            defaultValue={getChatTitle(item) || ""}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                commitRename(item, e.currentTarget.value);
+              }
+            }}
+            onBlur={(e) => {
+              if (renamingId === item?.id) {
+                commitRename(item, e.currentTarget.value);
+              }
+            }}
+            onClick={(e) => e.stopPropagation()}
+            size="sm"
+            borderRadius="10px"
+            bgColor="white"
+          />
+        ) : (
+          <HStack spacing="8px" justify="center" align="center">
+            <Text
+              textAlign={locale === "en" ? "ltr" : "rtl"}
+              color="#000000"
+              fontSize="18px"
+            >
+              {getChatTitle(item)
+                ? `${getChatTitle(item)?.slice(0, showHistory ? 10 : 1060)}`
+                : "بدون نام"}
+            </Text>
+            {isPinned && <RiPushpinFill size="25px" color="#00000080" />}
+          </HStack>
+        )}
+      </Box>
+    );
+  };
 
   useEffect(() => {
     if (!isResultsOpen) return;
@@ -406,8 +634,15 @@ const Index = ({
   );
 
   const { data: dataHistory, isLoading: isLoadingHistory } = useSWR(
-    isUserLogin && `user/chat/session`,
+    isUserLogin && `user/chat/session?title__icontains=${historySearch || ""}`,
   );
+
+  // جدا کردن لیست‌ها: حذف‌شده‌ها نیایند / پین‌شده‌ها بالا
+  const allSessions = (dataHistory?.data?.chat_sessions || []).filter(
+    (s) => !deletedIds.includes(s?.id),
+  );
+  const pinnedSessions = allSessions.filter((s) => pinnedIds.includes(s?.id));
+  const normalSessions = allSessions.filter((s) => !pinnedIds.includes(s?.id));
 
   const { data: dataSessionChat, isLoading: isLoadingSessionChat } = useSWR(
     isUserLogin && chatSelected && `user/chat/${chatSelected}`,
@@ -1873,82 +2108,96 @@ const Index = ({
                       alignItems={"start"}
                       justifyContent={"start"}
                       h={"calc( 100vh - 200px )"}
-                      padding={"5px 8px 5px 8px"}
+                      padding={"0px 8px 5px 8px"}
                       overflowY={"auto"}
                     >
-                      {dataHistory?.data?.chat_sessions?.map((item) => (
-                        <Tooltip label={item?.title}>
-                          <Box
-                            as={Stack}
-                            w={{ base: "100%", md: "140px" }}
-                            minH="60px"
-                            position="relative" // important for child positioning
-                            _hover={{ bgColor: "#FFFFFF" }}
-                            bgColor={
-                              chatSelected == item?.id ? "#FFFFFF" : "none"
-                            }
-                            borderRadius="30px"
-                            boxShadow={
-                              chatSelected == item?.id
-                                ? "0px 23.87px 21.93px 0px #0000001A"
-                                : "none"
-                            }
-                            alignItems="start"
-                            justifyContent="center"
-                            cursor="pointer"
-                            overflow="hidden" // prevents icon overflow animation
-                            transition="all 0.3s ease"
-                            role="group" // ✅ enables hover state for child elements
-                            onClick={(e) => {
-                              setChatSelected(item?.id);
-                              setChatSession(item?.id);
-                            }}
-                            p={"15px"}
-                          >
-                            <HStack
-                              spacing="8px"
-                              justify="center"
-                              align="center"
-                              transition="all 0.3s ease"
-                              _groupHover={{
-                                transform: "translateX(-8px)",
-                              }} // 👈 text moves left on hover
-                            >
-                              <Text
-                                textAlign="center"
-                                color="#000000"
-                                fontSize="18px"
-                                transition="all 0.3s ease"
-                              >
-                                {item?.title
-                                  ? `${item?.title?.slice(
-                                      0,
-                                      showHistory ? 10 : 1060,
-                                    )}`
-                                  : "بدون نام"}
-                              </Text>
-                            </HStack>
+                      {/* ====== هدر جدید برای موبایل ====== */}
+                      <HStack
+                        w={"100%"}
+                        justifyContent={"space-between"}
+                        alignItems={"center"}
+                        px={"5px"}
+                        pb={"5px"}
+                        display={{ base: "flex", md: "none" }}
+                      >
+                        {/* سمت چپ: آیکن خروج (بستن تاریخچه) */}
+                        <IconButton
+                          aria-label="Close History"
+                          icon={<ArrowRight />}
+                          fontSize={"24px"}
+                          color={"#3646B3"}
+                          variant="ghost"
+                          borderRadius={"50%"}
+                          onClick={() => setHistoryType(false)}
+                        />
 
-                            {/* 👇 Hidden Icon that appears on hover */}
-                            <Box
-                              position="absolute"
-                              right="10px"
-                              opacity="0"
-                              transform="translateX(10px)"
-                              transition="all 0.3s ease"
-                              _groupHover={{
-                                opacity: 1,
-                                transform: "translateX(0)",
-                              }}
-                            >
-                              <IoEllipsisHorizontalSharp
-                                color="#3646B3"
-                                size="20px"
-                              />
-                            </Box>
-                          </Box>
-                        </Tooltip>
-                      ))}
+                        {/* وسط: Input جستجو */}
+                        <InputGroup>
+                          <InputLeftElement>
+                            <IconButton
+                              // opacity={".5"}
+                              fontSize={"25px"}
+                              color={"#000000"}
+                              icon={<SearchIcon />}
+                              mt={"5px"}
+                            />
+                          </InputLeftElement>
+                          <Input
+                            bgColor={"#5f63681f"}
+                            placeholder="جستجو در تاریخچه گفتگو"
+                            _placeholder={{
+                              color: "#000000",
+                              fontSize: "14px",
+                            }}
+                            borderRadius={"20px"}
+                            minH={"40px"}
+                            onChange={(e) => setHistorySearch(e.target.value)}
+                          />
+                        </InputGroup>
+
+                        {/* سمت راست: آیکن چت جدید */}
+                        <IconButton
+                          aria-label="New Chat"
+                          icon={<IoAddCircleOutline />}
+                          fontSize={"28px"}
+                          color={"#3646B3"}
+                          variant="ghost"
+                          borderRadius={"50%"}
+                          onClick={(e) => {
+                            setFilters({ search: undefined });
+                            setChatHistory([]);
+                            setChatSelected("");
+                            setChatSession("");
+                            setHistoryType(false);
+                          }}
+                        />
+                      </HStack>
+                      {pinnedSessions.length > 0 && (
+                        <Text
+                          w="100%"
+                          px="10px"
+                          fontSize="12px"
+                          fontWeight="700"
+                          color="#3646B3"
+                          fontFamily="iransans"
+                        >
+                          سنجاق شده
+                        </Text>
+                      )}
+                      {pinnedSessions.map(renderChatItem)}
+                      {normalSessions.length > 0 && (
+                        <Text
+                          w="100%"
+                          px="10px"
+                          fontSize="12px"
+                          fontWeight="700"
+                          color="#3646B3"
+                          fontFamily="iransans"
+                        >
+                          تازه ها
+                        </Text>
+                      )}
+                      {normalSessions.map(renderChatItem)}
                     </VStack>
                   ) : (
                     <VStack
@@ -1979,7 +2228,7 @@ const Index = ({
                         }}
                         height={{
                           base: isChatLanding
-                            ? "calc(100vh - 260px)"
+                            ? "calc(100vh - 230px)"
                             : "calc(100vh - 280px)",
                           md: "calc(100vh - 366px)",
                         }}
@@ -2109,7 +2358,15 @@ const Index = ({
                                                   size="lg"
                                                   my={2}
                                                   {...props}
-                                                  lineHeight={{ base: "25px" }}
+                                                  lineHeight={{ base: "180%" }}
+                                                  fontSize={{
+                                                    base: "24px",
+                                                    md: "27px",
+                                                  }}
+                                                  mt={{
+                                                    base: "20px",
+                                                    md: "25px",
+                                                  }}
                                                 />
                                               ),
 
@@ -2119,7 +2376,15 @@ const Index = ({
                                                   size="md"
                                                   my={2}
                                                   {...props}
-                                                  lineHeight={{ base: "25px" }}
+                                                  lineHeight={{ base: "180%" }}
+                                                  fontSize={{
+                                                    base: "18px",
+                                                    md: "22px",
+                                                  }}
+                                                  mt={{
+                                                    base: "20px",
+                                                    md: "25px",
+                                                  }}
                                                 />
                                               ),
 
@@ -2129,7 +2394,15 @@ const Index = ({
                                                   size="sm"
                                                   my={2}
                                                   {...props}
-                                                  lineHeight={{ base: "25px" }}
+                                                  lineHeight={{ base: "180%" }}
+                                                  fontSize={{
+                                                    base: "16px",
+                                                    md: "18px",
+                                                  }}
+                                                  mt={{
+                                                    base: "20px",
+                                                    md: "25px",
+                                                  }}
                                                 />
                                               ),
 
@@ -2137,7 +2410,10 @@ const Index = ({
                                                 <Text
                                                   as="strong"
                                                   fontSize="17px"
-                                                  fontWeight="700"
+                                                  fontWeight={{
+                                                    base: "600",
+                                                    md: "700",
+                                                  }}
                                                   {...props}
                                                 />
                                               ),
@@ -2150,24 +2426,68 @@ const Index = ({
                                                       : "18px"
                                                   }
                                                   fontWeight="400"
-                                                  lineHeight={"180%"}
+                                                  lineHeight={"200%"}
                                                   my={1}
                                                   {...props}
                                                 />
                                               ),
 
                                               a: ({ href, children }) => (
-                                                <Link
-                                                  href={href}
-                                                  color="blue.500"
-                                                  isExternal
-                                                  _hover={{
-                                                    textDecoration: "underline",
-                                                    color: "blue.600",
-                                                  }}
+                                                <Tooltip
+                                                  label={href}
+                                                  bgColor="#333333"
+                                                  color="white"
+                                                  fontSize="11px"
+                                                  borderRadius="8px"
+                                                  px="8px"
+                                                  py="4px"
+                                                  hasArrow
+                                                  placement="top"
+                                                  openDelay={200}
                                                 >
-                                                  {children}
-                                                </Link>
+                                                  <Link
+                                                    href={href}
+                                                    isExternal
+                                                    display="inline-flex"
+                                                    alignItems="center"
+                                                    gap="4px"
+                                                    verticalAlign="middle"
+                                                    mx="3px"
+                                                    px="10px"
+                                                    py="14px"
+                                                    bgColor="#3646B314"
+                                                    color="#3646B3"
+                                                    fontWeight="600"
+                                                    fontSize={
+                                                      size == "base"
+                                                        ? "20px"
+                                                        : "25px"
+                                                    }
+                                                    h={{
+                                                      base: "25px",
+                                                      md: "25px",
+                                                    }}
+                                                    lineHeight="1"
+                                                    borderRadius="20px"
+                                                    textDecoration="none"
+                                                    transition="all 0.2s ease"
+                                                    _hover={{
+                                                      bgColor: "#3646B3",
+                                                      color: "white",
+                                                      textDecoration: "none",
+                                                    }}
+                                                  >
+                                                    <Box
+                                                      as="span"
+                                                      mt={{
+                                                        base: "8px",
+                                                        md: "12px",
+                                                      }}
+                                                    >
+                                                      {children}
+                                                    </Box>
+                                                  </Link>
+                                                </Tooltip>
                                               ),
                                               ul: (props) => (
                                                 <Box
@@ -2208,7 +2528,7 @@ const Index = ({
                                                     base: "14px",
                                                     md: "18px",
                                                   }}
-                                                  lineHeight="180%"
+                                                  lineHeight="200%"
                                                   my="4px"
                                                   css={{
                                                     overflowWrap: "anywhere",
@@ -2798,6 +3118,170 @@ const Index = ({
           </Box>
         </Grid>
       </Box>
+
+      {menuChatId && menuPos?.mobile && (
+        <Box
+          ref={menuRef}
+          position="fixed"
+          top={`${menuPos?.top || 8}px`}
+          left={`${menuPos?.left || 8}px`}
+          zIndex={9999}
+          width={`${MENU_WIDTH}px`}
+          bg="white"
+          borderRadius="15px"
+          boxShadow="0px 10px 30px rgba(0,0,0,0.15)"
+          p="8px"
+        >
+          <VStack spacing="4px" align="stretch">
+            <HStack
+              px="12px"
+              py="10px"
+              borderRadius="10px"
+              cursor="pointer"
+              _hover={{ bg: "#F0F0F0" }}
+              spacing="10px"
+              onClick={() => {
+                togglePin(menuChatId);
+                closeChatMenu();
+              }}
+            >
+              {pinnedIds.includes(menuChatId) ? (
+                <RiUnpinFill size="25px" color="#00000080" />
+              ) : (
+                <RiPushpinFill size="25px" color="#00000080" />
+              )}
+              <Text fontSize="14px" color="#333" fontFamily="iransans">
+                {pinnedIds.includes(menuChatId) ? "حذف سنجاق" : t("pin_chat")}
+              </Text>
+            </HStack>
+
+            <HStack
+              px="12px"
+              py="10px"
+              borderRadius="10px"
+              cursor="pointer"
+              _hover={{ bg: "#F0F0F0" }}
+              spacing="10px"
+              onClick={() => {
+                setRenamingId(menuChatId);
+                closeChatMenu();
+              }}
+            >
+              <svg
+                width="25"
+                height="25"
+                viewBox="0 0 25 25"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M11.932 18.3405L18.9427 11.3298C17.9885 10.9328 16.8584 10.2804 15.7896 9.21162C14.7207 8.14265 14.0682 7.01235 13.6711 6.05811L6.66036 13.0689C6.11329 13.616 5.83971 13.8896 5.60446 14.1911C5.32694 14.547 5.08902 14.9319 4.89489 15.3393C4.73032 15.6846 4.60799 16.0516 4.36332 16.7856L3.0731 20.6563C2.95269 21.0175 3.0467 21.4157 3.31594 21.685C3.58517 21.9542 3.98341 22.0482 4.34462 21.9278L8.21529 20.6375C8.94929 20.3929 9.31631 20.2706 9.66162 20.106C10.069 19.9119 10.4539 19.674 10.8098 19.3964C11.1113 19.1612 11.385 18.8876 11.932 18.3405Z"
+                  fill="black"
+                  fill-opacity="0.5"
+                />
+                <path
+                  d="M20.8878 9.38442C22.3436 7.9287 22.3436 5.56851 20.8878 4.11279C19.4321 2.65706 17.0719 2.65706 15.6162 4.11279L14.7754 4.95363C14.787 4.9884 14.7988 5.02364 14.8112 5.05935C15.1194 5.94769 15.7009 7.11222 16.7948 8.20612C17.8887 9.30003 19.0532 9.88154 19.9416 10.1897C19.9772 10.2021 20.0123 10.214 20.0469 10.2254L20.8878 9.38442Z"
+                  fill="black"
+                  fill-opacity="0.5"
+                />
+              </svg>
+
+              <Text fontSize="14px" color="#333" fontFamily="iransans">
+                {t("rename_chat")}
+              </Text>
+            </HStack>
+
+            <HStack
+              px="12px"
+              py="10px"
+              borderRadius="10px"
+              cursor="pointer"
+              _hover={{ bg: "#F0F0F0" }}
+              spacing="10px"
+              onClick={() => {
+                setDeleteId(menuChatId);
+                closeChatMenu();
+                setConfirmOpen(true);
+              }}
+            >
+              <svg
+                width="25"
+                height="25"
+                viewBox="0 0 25 25"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M20.8341 6.25016C21.0996 6.25046 21.355 6.35212 21.5481 6.53438C21.7411 6.71664 21.8573 6.96574 21.8729 7.23078C21.8884 7.49583 21.8022 7.75681 21.6318 7.96041C21.4614 8.164 21.2196 8.29485 20.956 8.3262L20.8341 8.3335H20.7498L19.7925 19.7918C19.7925 20.5889 19.488 21.3559 18.9411 21.9359C18.3943 22.5158 17.6465 22.8649 16.8508 22.9116L16.6675 22.9168H8.33413C6.66955 22.9168 5.30913 21.6158 5.21747 20.0522L5.21226 19.8783L4.2508 8.3335H4.16747C3.90197 8.3332 3.6466 8.23154 3.45354 8.04928C3.26048 7.86702 3.1443 7.61792 3.12874 7.35288C3.11319 7.08783 3.19942 6.82685 3.36983 6.62325C3.54023 6.41966 3.78195 6.28881 4.04559 6.25745L4.16747 6.25016H20.8341ZM10.4175 10.4168C10.1412 10.4168 9.87625 10.5266 9.6809 10.7219C9.48555 10.9173 9.3758 11.1822 9.3758 11.4585V17.7085C9.3758 17.9848 9.48555 18.2497 9.6809 18.4451C9.87625 18.6404 10.1412 18.7502 10.4175 18.7502C10.6937 18.7502 10.9587 18.6404 11.154 18.4451C11.3494 18.2497 11.4591 17.9848 11.4591 17.7085V11.4585C11.4591 11.1822 11.3494 10.9173 11.154 10.7219C10.9587 10.5266 10.6937 10.4168 10.4175 10.4168ZM14.5841 10.4168C14.3079 10.4168 14.0429 10.5266 13.8476 10.7219C13.6522 10.9173 13.5425 11.1822 13.5425 11.4585V17.7085C13.5425 17.9848 13.6522 18.2497 13.8476 18.4451C14.0429 18.6404 14.3079 18.7502 14.5841 18.7502C14.8604 18.7502 15.1254 18.6404 15.3207 18.4451C15.5161 18.2497 15.6258 17.9848 15.6258 17.7085V11.4585C15.6258 11.1822 15.5161 10.9173 15.3207 10.7219C15.1254 10.5266 14.8604 10.4168 14.5841 10.4168ZM14.5841 2.0835C15.1367 2.0835 15.6666 2.30299 16.0573 2.69369C16.448 3.08439 16.6675 3.6143 16.6675 4.16683C16.6672 4.43233 16.5655 4.6877 16.3832 4.88076C16.201 5.07381 15.9519 5.18999 15.6868 5.20555C15.4218 5.22111 15.1608 5.13488 14.9572 4.96447C14.7536 4.79406 14.6228 4.55235 14.5914 4.2887L14.5841 4.16683H10.4175L10.4102 4.2887C10.3788 4.55235 10.248 4.79406 10.0444 4.96447C9.84078 5.13488 9.5798 5.22111 9.31475 5.20555C9.04971 5.18999 8.80061 5.07381 8.61835 4.88076C8.43609 4.6877 8.33443 4.43233 8.33413 4.16683C8.33397 3.64123 8.53247 3.13499 8.88986 2.74959C9.24724 2.36419 9.7371 2.12812 10.2612 2.0887L10.4175 2.0835H14.5841Z"
+                  fill="#AF0101"
+                />
+              </svg>
+              <Text fontSize="14px" color="#E53E3E" fontFamily="iransans">
+                {t("delete_chat")}
+              </Text>
+            </HStack>
+          </VStack>
+        </Box>
+      )}
+
+      <Modal
+        isOpen={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        isCentered
+      >
+        <ModalOverlay />
+        <ModalContent
+          bg="white"
+          borderRadius="20px"
+          p="24px"
+          w="85%"
+          maxW="340px"
+          mx="auto"
+        >
+          <ModalBody p="0">
+            <VStack spacing="20px">
+              <Text
+                fontSize="16px"
+                fontWeight="700"
+                color="#333"
+                fontFamily="iransans"
+                textAlign="center"
+              >
+                آیا از حذف این گفتگو مطمئن هستید؟
+              </Text>
+              <HStack w="100%" spacing="12px">
+                <Button
+                  flex="1"
+                  bgColor="#EEEEEE"
+                  color="#333"
+                  borderRadius="12px"
+                  h="40px"
+                  onClick={() => {
+                    setConfirmOpen(false);
+                    setDeleteId(null);
+                  }}
+                >
+                  انصراف
+                </Button>
+                <Button
+                  flex="1"
+                  bgColor="#E53E3E"
+                  color="white"
+                  borderRadius="12px"
+                  h="40px"
+                  onClick={() => {
+                    deleteChat(deleteId);
+                    setConfirmOpen(false);
+                    setDeleteId(null);
+                  }}
+                >
+                  تأیید
+                </Button>
+              </HStack>
+            </VStack>
+          </ModalBody>
+        </ModalContent>
+      </Modal>
     </Stack>
   );
 };

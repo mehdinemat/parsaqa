@@ -173,6 +173,17 @@
   "username": "اسم المستخدم",
   "confirm_password": "تأكيد كلمة المرور",
   "invalid_credentials": "اسم المستخدم أو كلمة المرور غير صحيحة",
+  "invalid_code": "الرمز المدخل غير صحيح",
+  "phone_already_registered": "هذا الرقم مسجل بالفعل",
+  "phone_not_found": "رقم الهاتف غير موجود",
+  "phone_error_leading_zero": "يجب ألا يبدأ رقم الهاتف بصفر (مثال: 9123456789)",
+  "phone_error_start_nine": "يجب أن يبدأ رقم الهاتف بالرقم 9",
+  "phone_error_length": "يجب أن يتكون رقم الهاتف من 10 أرقام",
+  "password_required": "يرجى إدخال كلمة المرور",
+  "password_min": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل",
+  "re_password_required": "يرجى تأكيد كلمة المرور",
+  "password_mismatch": "كلمتا المرور غير متطابقتين",
+  "reset_password_failed": "فشل تغيير كلمة المرور",
   "login_success": "تم تسجيل الدخول بنجاح",
   "logout_success": "تم تسجيل الخروج بنجاح",
   "email": "البريد الإلكتروني",
@@ -210,6 +221,7 @@
   "main_page": "الصفحة الرئيسية",
   "register_page": "التسجيل",
   "login_page": "تسجيل الدخول",
+  "forget_Password_page": "نسيت كلمة المرور",
   "chat_page": "صفحة الدردشة",
   "users_list": "قائمة المستخدمين",
   "reserves": "المحفوظات",
@@ -232,6 +244,7 @@
   "select": "خيار",
   "continue_the_conversation": "مواصلة المحادثة",
   "ai_response": "استجابة الذكاء الاصطناعي",
+  "processing": "جارٍ المعالجة...",
 
   "suggested_q1": "إذا شكّ المصلّي في أنّه في الركعة الثالثة أم الرابعة، فما هو الحكم؟",
   "suggested_q2": "هل يجب الصيام على المسافر أم يجب عليه الإفطار؟",
@@ -252,5 +265,9 @@
   "faq": "الأسئلة والأجوبة",
   "log_in_account": "تسجيل الدخول إلى الحساب",
   "parsa_chatbot": "روبوت الدردشة بارسا",
-  "new_chat": "محادثة جديدة"
+  "new_chat": "محادثة جديدة",
+
+  "pin_chat": "تثبيت المحادثة",
+  "rename_chat": "إعادة تسمية",
+  "delete_chat": "يمسح"
 }

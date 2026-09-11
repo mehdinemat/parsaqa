@@ -175,6 +175,17 @@
   "username": "Username",
   "confirm_password": "Confirm Password",
   "invalid_credentials": "Username or password is incorrect",
+  "invalid_code": "The entered code is incorrect",
+  "phone_already_registered": "This number is already registered",
+  "phone_not_found": "Mobile number not found",
+  "phone_error_leading_zero": "Phone number must not start with 0 (example: 9123456789)",
+  "phone_error_start_nine": "Phone number must start with 9",
+  "phone_error_length": "Phone number must be 10 digits",
+  "password_required": "Please enter your password",
+  "password_min": "Password must be at least 6 characters",
+  "re_password_required": "Please confirm your password",
+  "password_mismatch": "Passwords do not match",
+  "reset_password_failed": "Password change failed",
   "login_success": "Logged in successfully",
   "logout_success": "Logged out successfully",
   "email": "Email",
@@ -211,6 +222,7 @@
   "main_page": "Main Page",
   "register_page": "Register",
   "login_page": "Login",
+  "forget_Password_page": "Forgot Password",
   "chat_page": "Chat Page",
   "users_list": "Users List",
   "reserves": "Saved Items",
@@ -232,6 +244,7 @@
   "select": "select",
   "continue_the_conversation": "Continue the conversation",
   "ai_response": "AI Response",
+  "processing": "Processing...",
 
   "suggested_q1": "If someone doubts during prayer whether they are in the third or fourth rak'ah, what is the ruling?",
   "suggested_q2": "Is fasting obligatory for a traveler, or should they break their fast?",
@@ -251,5 +264,9 @@
   "faq": "Frequently Asked Questions",
   "log_in_account": "Log in to Account",
   "parsa_chatbot": "Parsa Chatbot",
-  "new_chat": "New Chat"
+  "new_chat": "New Chat",
+
+  "pin_chat": "Pin",
+  "rename_chat": "Rename",
+  "delete_chat": "Delete"
 }

@@ -1,5 +1,5 @@
 import { baseUrl, baseUrlUser } from "@/components/lib/api";
-import { useCustomToast } from "@/components/toast";
+import { ToastContent } from "@/components/toast";
 import {
   Box,
   Button,
@@ -13,6 +13,7 @@ import {
 } from "@chakra-ui/react";
 import { yupResolver } from "@hookform/resolvers/yup";
 import axios from "axios";
+import { AnimatePresence } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
 import { useForm } from "react-hook-form";
@@ -21,6 +22,7 @@ import useSWRMutation from "swr/mutation";
 import * as Yup from "yup";
 import { useEffect, useState } from "react";
 import PhoneInput from "@/components/base/PhoneInput";
+import Head from "next/head";
 
 const Lottie = dynamic(() => import("lottie-react"), {
   ssr: false,
@@ -33,11 +35,13 @@ const postRequest = (url, { arg }) => {
 const Index = () => {
   const [phone, setPhone] = useState("");
   const [fullNumber, setFullNumber] = useState("");
+  const [phoneValid, setPhoneValid] = useState(false);
 
   const { t } = useTranslation();
 
+  const [toastData, setToastData] = useState(null);
+
   const router = useRouter();
-  const showToast = useCustomToast();
 
   const validationSchema = Yup.object({
     username: Yup.string()
@@ -68,20 +72,25 @@ const Index = () => {
     postRequest,
     {
       onSuccess: (data) => {
-        if (data?.status) {
-          showToast({ status: "success", message: "کد تایید ارسال شد" });
+        const message = data?.data?.message?.toLowerCase() || "";
+        const isCodeSent =
+          data?.data?.success || message.includes("code sended");
+
+        if (isCodeSent) {
+          setToastData({ status: "success", message: "کد تایید ارسال شد" });
           router.push(
             `/two_step_login/verify_code?phone=${encodeURIComponent(
               fullNumber,
             )}`,
           );
         } else {
-          showToast({ status: "error", message: data?.data?.message });
+          setToastData({ status: "error", message: t("phone_not_found") });
         }
       },
     },
   );
   const handleRegisterUser = (e) => {
+    if (!phoneValid) return;
     trigger({ phone_number: fullNumber });
   };
 
@@ -117,7 +126,31 @@ const Index = () => {
       width="100%"
       bgColor="#FFFFFF"
     >
+      <Head>
+        <title>
+          {t("parsa")} | {t("forget_Password_page")}
+        </title>
+        <link rel="icon" href="/headerparsalogo2.png" />
+      </Head>
       <HStack height={"100%"}>
+        <AnimatePresence>
+          {toastData && (
+            <Box
+              position="absolute"
+              top="20px"
+              left={{ base: "50%", md: "75%" }}
+              transform="translateX(-50%)"
+              zIndex="30"
+            >
+              <ToastContent
+                status={toastData.status}
+                message={toastData.message}
+                onClose={() => setToastData(null)}
+                duration={toastData.status === "error" ? 6000 : 4000}
+              />
+            </Box>
+          )}
+        </AnimatePresence>
         <Box
           w={{ base: "100%", md: "50%" }}
           alignItems={"center"}
@@ -145,7 +178,7 @@ const Index = () => {
                 width="24"
                 height="25"
                 cursor="pointer"
-                onClick={() => router.push("/")}
+                onClick={() => router.push("/login")}
               >
                 <svg
                   viewBox="0 0 24 25"
@@ -202,7 +235,11 @@ const Index = () => {
             >
               {t("forgot_password")}
             </Text>
-            <PhoneInput setFullNumber={setFullNumber} fullNumber={fullNumber} />
+            <PhoneInput
+              setFullNumber={setFullNumber}
+              fullNumber={fullNumber}
+              onValidityChange={setPhoneValid}
+            />
             <Button
               leftIcon={<GoArrowLeftIcon />}
               w={"100%"}

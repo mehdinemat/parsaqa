@@ -49,7 +49,7 @@ const Index = () => {
   const router = useRouter();
   const redirectPath = sanitizeRedirectPath(router.query.redirect);
   const [fullNumber, setFullNumber] = useState("");
-  const [phoneError, setPhoneError] = useState(false);
+  const [phoneValid, setPhoneValid] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const { register, setValue, getValues, handleSubmit } = useForm();
@@ -85,12 +85,7 @@ const Index = () => {
   );
 
   const handleLogin = (e) => {
-    const clean = fullNumber.replace(/\D/g, ""); // remove non-digits
-
-    if (clean[2] === "0") {
-      setPhoneError(true);
-      return;
-    }
+    if (!phoneValid) return;
     trigger({ ...e, phone_number: fullNumber });
   };
 
@@ -256,19 +251,11 @@ const Index = () => {
             >
               {t("log_in_to_your_account")}
             </Text>
-            <PhoneInput setFullNumber={setFullNumber} fullNumber={fullNumber} />
-            {phoneError && (
-              <p
-                style={{
-                  fontSize: "10px",
-                  color: "#e4002b",
-                  width: "100%",
-                  textAlign: "start",
-                }}
-              >
-                فرمت شماره تلفن با صفر اشتباه است (فرمت نمونه 9111111111)
-              </p>
-            )}
+            <PhoneInput
+              setFullNumber={setFullNumber}
+              fullNumber={fullNumber}
+              onValidityChange={setPhoneValid}
+            />
             {/* <Input
               border={'1px'}
               borderColor={'#B7B7B7'}

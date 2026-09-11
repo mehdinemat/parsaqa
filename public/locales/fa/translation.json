@@ -94,6 +94,7 @@
   "smart_summary_answer": "پاسخ اجمالی هوشمند",
   "artificial_intelligence_translation": "ترجمه هوش‌مصنوعی",
   "ai_response": "پاسخ هوش‌مصنوعی",
+  "processing": "درحال پردازش...",
   "original_translation": "ترجمه اصلی",
   "text_translation": "ترجمه متن",
   "views": "دیدگاه ها",
@@ -178,6 +179,17 @@
   "username": "نام کاربری",
   "confirm_password": "تکرار رمز عبور",
   "invalid_credentials": "نام کاربری یا رمز عبور نادرست است",
+  "invalid_code": "کد وارد شده اشتباه است",
+  "phone_already_registered": "این شماره قبلاً ثبت شده است",
+  "phone_not_found": "شماره موبایل یافت نشد!",
+  "phone_error_leading_zero": "شماره تماس نباید با صفر شروع شود (مثال: 9123456789)",
+  "phone_error_start_nine": "شماره تماس باید با ۹ شروع شود",
+  "phone_error_length": "شماره تماس باید ۱۰ رقم باشد",
+  "password_required": "رمز عبور را وارد کنید",
+  "password_min": "رمز عبور حداقل باید ۶ کاراکتر باشد",
+  "re_password_required": "لطفا تکرار رمز عبور را وارد کنید",
+  "password_mismatch": "تکرار رمز عبور اشتباه است",
+  "reset_password_failed": "تغییر رمز ناموفق بود",
   "login_success": "ورود با موفقیت انجام شد",
   "logout_success": "خروج با موفقیت انجام شد",
   "email": "ایمیل",
@@ -215,6 +227,8 @@
   "main_page": "صفحه اصلی",
   "register_page": "ثبت نام",
   "login_page": "ورود",
+  "forget_Password_page": "فراموشی رمز عبور",
+
   "chat_page": "صفحه چت",
   "users_list": "لیست کاربران",
   "reserves": "ذخیره‌ها",
@@ -256,5 +270,9 @@
   "footer_copyright": "تمامی حقوق این وبسایت متعلق به موسسه هوش مصنوعی و تمدن اسلامی (همتا) است.",
   "faq": "پرسش و پاسخ",
   "parsa_chatbot": "چت‌بات پارسا",
-  "new_chat": "گفتگوی جدید"
+  "new_chat": "گفتگوی جدید",
+
+  "pin_chat": "سنجاق",
+  "rename_chat": "تغییر نام",
+  "delete_chat": "حذف کردن"
 }
