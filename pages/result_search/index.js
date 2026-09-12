@@ -1688,7 +1688,7 @@ const Index = ({
     sendAudio,
     {
       onSuccess: (data) => {
-        setValue("search", data?.data?.text);
+        setValue("search", data?.data);
       },
     },
   );
@@ -2453,15 +2453,15 @@ const Index = ({
                                                     gap="4px"
                                                     verticalAlign="middle"
                                                     mx="3px"
-                                                    px="10px"
-                                                    py="14px"
+                                                    px="8px"
+                                                    py="10px"
                                                     bgColor="#3646B314"
                                                     color="#3646B3"
                                                     fontWeight="600"
                                                     fontSize={
                                                       size == "base"
-                                                        ? "20px"
-                                                        : "25px"
+                                                        ? "18px"
+                                                        : "22px"
                                                     }
                                                     h={{
                                                       base: "25px",
@@ -2480,8 +2480,8 @@ const Index = ({
                                                     <Box
                                                       as="span"
                                                       mt={{
-                                                        base: "8px",
-                                                        md: "12px",
+                                                        base: "9px",
+                                                        md: "10px",
                                                       }}
                                                     >
                                                       {children}
@@ -3119,7 +3119,7 @@ const Index = ({
         </Grid>
       </Box>
 
-      {menuChatId && menuPos?.mobile && (
+      {/* {menuChatId && menuPos?.mobile && (
         <Box
           ref={menuRef}
           position="fixed"
@@ -3222,7 +3222,7 @@ const Index = ({
             </HStack>
           </VStack>
         </Box>
-      )}
+      )} */}
 
       <Modal
         isOpen={confirmOpen}

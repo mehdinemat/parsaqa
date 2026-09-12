@@ -248,7 +248,7 @@ const Header = ({
     sendAudio,
     {
       onSuccess: (data) => {
-        handleVoiceSearch(data?.data?.text);
+        handleVoiceSearch(data?.data);
       },
     },
   );
@@ -329,7 +329,6 @@ const Header = ({
       // Upload ✅
       const response = await uploadAudio(monoWavBlob);
       console.log("Upload response:", response?.data);
-      
     } catch (err) {
       console.error("Upload failed:", err);
     } finally {
@@ -856,7 +855,7 @@ const Header = ({
           >
             <Textarea
               resize={"none"}
-              borderRadius={{ base: "5px", md: "10px" }}
+              borderRadius={{ base: "15px", md: "10px" }}
               ref={inputRef}
               fontSize={{ base: "14px", md: "20px" }}
               fontWeight={"500"}
@@ -1046,9 +1045,7 @@ const Header = ({
                       )
                     }
                     rightIcon={
-                      isAiLoading
-                        ? undefined
-                        : currentSize != "base" ? (
+                      isAiLoading ? undefined : currentSize != "base" ? (
                         <svg
                           width="18"
                           height="18"

@@ -222,7 +222,7 @@ const ChatSidebarList = ({
                 }
               }}
             >
-              <IoEllipsisHorizontalSharp color="#3646B3" size="18px" />
+              {/* <IoEllipsisHorizontalSharp color="#3646B3" size="18px" /> */}
             </Box>
           </HStack>
         )}
@@ -259,7 +259,7 @@ const ChatSidebarList = ({
       )}
       {normalSessions.map(renderItem)}
 
-      {menuChatId && !menuPos?.mobile && (
+      {/* {menuChatId && !menuPos?.mobile && (
         <Box
           ref={menuRef}
           position="fixed"
@@ -362,7 +362,7 @@ const ChatSidebarList = ({
             </HStack>
           </VStack>
         </Box>
-      )}
+      )} */}
 
       <Modal
         isOpen={confirmOpen}

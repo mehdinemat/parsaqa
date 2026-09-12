@@ -124,6 +124,10 @@ const SideHeader = ({
     };
   }, []); // آرایه خالی یعنی فقط یک بار هنگام لود صفحه اجرا شود
 
+  const handleProfileLink = (link) => {
+    router.push(link);
+  };
+
   const humbergerMenu = () => (
     <svg
       width="174"
