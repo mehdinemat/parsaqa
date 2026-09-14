@@ -657,7 +657,7 @@ export default function Home({ children }) {
                 )
               }
               onClick={() => {
-                router.push("/chat");
+                router.push("/chat?type=ai");
               }}
             >
               {t("Chat_with_Parsa")}
