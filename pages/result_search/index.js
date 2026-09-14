@@ -1640,8 +1640,8 @@ const Index = ({
     const userInitiated = userInitiatedSendRef.current;
     userInitiatedSendRef.current = false;
 
-    if (filters?.type !== "ai") return;
     if (!(filters?.search || "").trim()) return;
+    if (!userInitiated && filters?.type !== "ai") return;
     if (
       !userInitiated &&
       !!localStorage.getItem("token") &&
