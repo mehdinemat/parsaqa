@@ -592,7 +592,7 @@ const Index = () => {
                             fontSize={{ base: "14px", md: "16px" }}
                             fontWeight={"700"}
                           >
-                            {dataQuestion?.data?.result?.[0]?.content}
+                            {dataQuestion?.data?.result?.[0]?.other_contents?.find((it)=>it?.lang__name == locale )?.text}
                           </Text>
                         </VStack>
                         <Text
