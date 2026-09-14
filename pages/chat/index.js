@@ -445,17 +445,40 @@ export default function Home({ children }) {
 
   const [historySearch, setHistorySearch] = useState("");
 
-  const [filters, setFilters] = useQueryParams({
+  const [queryParams, setQueryParams] = useQueryParams({
     category_id: withDefault(StringParam, "28"),
-    search: withDefault(StringParam, ""),
-    search_type: withDefault(StringParam, ""),
     type: withDefault(StringParam, ""),
     order_by: withDefault(StringParam, ""),
     model: withDefault(StringParam, "e5"),
     source: withDefault(ArrayParam, []),
-    category_id: withDefault(StringParam, "28"),
     tag: withDefault(StringParam, ""),
   });
+
+  // 🔒 `search` and `search_type` are deliberately kept in React state (NOT in
+  // the URL query string) so user prompts / questions never appear in the
+  // address bar (like ChatGPT / other LLM chat UIs).
+  const [searchState, setSearchState] = useState("");
+  const [searchTypeState, setSearchTypeState] = useState("");
+
+  // Combined object with the same shape as the old `useQueryParams` filters.
+  const filters = {
+    ...queryParams,
+    search: searchState,
+    search_type: searchTypeState,
+  };
+
+  // `setFilters` keeps the same call signature `{ search, search_type, ... }`.
+  // `search` / `search_type` go to React state, everything else to the URL.
+  const setFilters = (updates = {}) => {
+    const { search, search_type, ...rest } = updates || {};
+    if (Object.prototype.hasOwnProperty.call(updates, "search")) {
+      setSearchState(search ?? "");
+    }
+    if (Object.prototype.hasOwnProperty.call(updates, "search_type")) {
+      setSearchTypeState(search_type ?? "");
+    }
+    setQueryParams(rest);
+  };
 
   const setChatSession = (id) => {
     setChatSessionState(id || "");
@@ -595,6 +618,31 @@ export default function Home({ children }) {
     if (chatId) {
       setChatSelected(chatId);
       setChatSessionState(chatId);
+    }
+  }, []);
+
+  // If someone opens a shared/bookmarked URL that still contains `?search=` or
+  // `?search_type=` (old behaviour), read them once into React state and then
+  // remove them from the URL so the prompt never stays visible.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const s = params.get("search");
+    const st = params.get("search_type");
+    let changed = false;
+    if (s !== null) {
+      setSearchState(s);
+      changed = true;
+    }
+    if (st !== null) {
+      setSearchTypeState(st);
+      changed = true;
+    }
+    if (changed) {
+      params.delete("search");
+      params.delete("search_type");
+      const qs = params.toString();
+      const newUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}`;
+      window.history.replaceState({}, "", newUrl);
     }
   }, []);
 
@@ -838,7 +886,7 @@ export default function Home({ children }) {
                 borderRadius={"20px"}
                 minH={"40px"}
                 onClick={(e) => {
-                  setFilters({ search: undefined });
+                  setFilters({ search: undefined, search_type: undefined, type: undefined });
                   setChatHistory([]);
                   setChatSelected("");
                   setChatSession("");
@@ -859,7 +907,7 @@ export default function Home({ children }) {
                 minW={"40px"}
                 minH={"40px"}
                 onClick={(e) => {
-                  setFilters({ search: undefined });
+                  setFilters({ search: undefined, search_type: undefined, type: undefined });
                   setChatHistory([]);
                   setChatSelected("");
                   setChatSession("");

@@ -658,7 +658,10 @@ const Index = ({
       setChatHistory(dataSessionChat.data.chats.slice().reverse());
     }
   }, [dataSessionChat]);
-  const { trigger: triggerSession } = useSWRMutation(
+  const {
+    trigger: triggerSession,
+    isMutating: isSessionCreating,
+  } = useSWRMutation(
     `user/chat/session`,
     postRequest,
     {
@@ -2164,7 +2167,11 @@ const Index = ({
                           variant="ghost"
                           borderRadius={"50%"}
                           onClick={(e) => {
-                            setFilters({ search: undefined });
+                            setFilters({
+                              search: undefined,
+                              search_type: undefined,
+                              type: undefined,
+                            });
                             setChatHistory([]);
                             setChatSelected("");
                             setChatSession("");
@@ -2234,32 +2241,61 @@ const Index = ({
                         }}
                       >
                         <Box dir="rtl">
-                          {chatHistory?.length == 0 && (
-                            <Center
-                              h={{
-                                base: "calc(100vh - 320px)",
-                                md: "calc(100vh - 366px)",
-                              }}
-                              as={VStack}
-                            >
-                              <Image
-                                src="/noquestion-2.png"
-                                w={size == "base" ? "150px" : "250px"}
-                              />
-                              <Text
-                                fontFamily={"morabba"}
-                                fontSize={size == "base" ? "25px" : "37.35px"}
-                                fontWeight={"800"}
-                                color={"#00000080"}
+                          {chatHistory?.length == 0 &&
+                            !isSessionCreating &&
+                            !isStreaming && (
+                              <Center
+                                h={{
+                                  base: "calc(100vh - 320px)",
+                                  md: "calc(100vh - 366px)",
+                                }}
+                                as={VStack}
                               >
-                                از{" "}
-                                <Box as="span" color={"#3646B3"}>
-                                  پارسا
-                                </Box>{" "}
-                                بپرس!
-                              </Text>
-                            </Center>
-                          )}
+                                <Image
+                                  src="/noquestion-2.png"
+                                  w={size == "base" ? "150px" : "250px"}
+                                />
+                                <Text
+                                  fontFamily={"morabba"}
+                                  fontSize={size == "base" ? "25px" : "37.35px"}
+                                  fontWeight={"800"}
+                                  color={"#00000080"}
+                                >
+                                  از{" "}
+                                  <Box as="span" color={"#3646B3"}>
+                                    پارسا
+                                  </Box>{" "}
+                                  بپرس!
+                                </Text>
+                              </Center>
+                            )}
+
+                          {/* ================================= */}
+                          {/* LOADING while waiting for the FIRST response */}
+                          {/* (request sent but first SSE chunk not yet received) */}
+                          {/* ================================= */}
+                          {(isStreaming || isSessionCreating) &&
+                            chatHistory?.length === 0 && (
+                              <Center
+                                h={{
+                                  base: "calc(100vh - 320px)",
+                                  md: "calc(100vh - 366px)",
+                                }}
+                                as={VStack}
+                              >
+                                <Box
+                                  py="12px"
+                                  px="15px"
+                                  border=".3px"
+                                  borderRadius="30px"
+                                  borderBottomRightRadius="20px"
+                                >
+                                  <LoadingDots
+                                    conditionStream={conditionStream}
+                                  />
+                                </Box>
+                              </Center>
+                            )}
                           {isLoadingSessionChat ? (
                             // Your loading component
                             <></>

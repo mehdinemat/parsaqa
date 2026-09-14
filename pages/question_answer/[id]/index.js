@@ -343,7 +343,7 @@ const Index = () => {
 
   const { data: dataQuestionSimilar, isLoading: isLoadingSimilar } = useSWR(
     dataQuestion?.data &&
-      `user/question/similar-questions?id=${dataQuestion?.data?.result?.[0]?.elastic_id}`,
+      `user/question/similar-questions?id=${dataQuestion?.data?.result?.[0]?.id}`,
   );
 
   const is_like = dataAnswerLike?.data?.result?.find(
