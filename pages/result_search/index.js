@@ -84,6 +84,7 @@ import {
 } from "react-icons/io5";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
+import remarkGfm from "remark-gfm";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import DontLogin from "@/components/dontLogin";
@@ -148,7 +149,7 @@ export const fetcherWithTiming = async (url) => {
 };
 
 const postRequest = (url, { arg }) => {
-  return axios.post(baseUrl + url, arg);
+  return axios.post(baseUrl + url, arg, { skipSuccessToast: true });
 };
 
 const postRequest1 = (url, { arg: { id, ...data } }) => {
@@ -658,13 +659,8 @@ const Index = ({
       setChatHistory(dataSessionChat.data.chats.slice().reverse());
     }
   }, [dataSessionChat]);
-  const {
-    trigger: triggerSession,
-    isMutating: isSessionCreating,
-  } = useSWRMutation(
-    `user/chat/session`,
-    postRequest,
-    {
+  const { trigger: triggerSession, isMutating: isSessionCreating } =
+    useSWRMutation(`user/chat/session`, postRequest, {
       onSuccess: async (data) => {
         const sessionId = data?.data?.data?.id;
 
@@ -692,7 +688,7 @@ const Index = ({
         const newUserMsg = {
           id: userId,
           role: 2,
-          content: filters?.search,
+          content: pendingContentRef.current || filters?.search,
           level: (chatHistory?.length ?? 0) + 1,
         };
 
@@ -746,7 +742,7 @@ const Index = ({
               },
               signal: controller.signal,
               body: JSON.stringify({
-                content: filters?.search,
+                content: pendingContentRef.current || filters?.search,
                 ...(metaData
                   ? {
                       metadata: metaData,
@@ -1011,11 +1007,10 @@ const Index = ({
           );
         }
       },
-    },
-  );
+    });
 
-  const handleSubmit = async (type = "") => {
-    const content = (filters?.search || "").trim();
+  const handleSubmit = async (type = "", contentValue = "") => {
+    const content = (contentValue || filters?.search || "").trim();
     if (!content) return;
 
     setInput("");
@@ -1032,7 +1027,7 @@ const Index = ({
     const newUserMsg = {
       id: userId,
       role: 2,
-      content: filters?.search,
+      content: contentValue || filters?.search,
       level: (chatHistory?.length ?? 0) + 1,
     };
 
@@ -1095,7 +1090,7 @@ const Index = ({
           },
           signal: controller.signal,
           body: JSON.stringify({
-            content: filters?.search,
+            content: contentValue || filters?.search,
             ...(metaData
               ? {
                   metadata: metaData,
@@ -1339,9 +1334,9 @@ const Index = ({
     }
   };
 
-  const publicChat = async () => {
+  const publicChat = async (contentValue = "") => {
     console.log("this is public chat");
-    const content = (filters?.search || "").trim();
+    const content = (contentValue || filters?.search || "").trim();
     if (!content) return;
 
     let botMessage = "";
@@ -1362,7 +1357,7 @@ const Index = ({
     const newUserMsg = {
       id: userId,
       role: 2,
-      content: filters?.search,
+      content: contentValue || filters?.search,
       level: (chatHistory?.length ?? 0) + 1,
     };
 
@@ -1411,7 +1406,7 @@ const Index = ({
           body: JSON.stringify({
             messages: [
               {
-                content: filters?.search,
+                content: contentValue || filters?.search,
                 role: "user",
               },
             ],
@@ -1629,6 +1624,7 @@ const Index = ({
   };
 
   const userInitiatedSendRef = useRef(false);
+  const pendingContentRef = useRef("");
   const initialChatRef = useRef("");
 
   useEffect(() => {
@@ -1641,13 +1637,11 @@ const Index = ({
     userInitiatedSendRef.current = false;
 
     if (!(filters?.search || "").trim()) return;
-    if (!userInitiated && filters?.type !== "ai") return;
-    if (
-      !userInitiated &&
-      !!localStorage.getItem("token") &&
-      initialChatRef.current
-    )
-      return;
+    // کاربر پیام را مستقیم در handleAiResponse ارسال کرده است؛
+    // این effect فقط برای ارسال‌های برنامه‌ای (لینک‌های اشتراکی) است.
+    if (userInitiated) return;
+    if (filters?.type !== "ai") return;
+    if (!!localStorage.getItem("token") && initialChatRef.current) return;
 
     setAiMessage("");
     if (!!localStorage.getItem("token")) {
@@ -1671,8 +1665,19 @@ const Index = ({
     if (!value) return;
     userInitiatedSendRef.current = true;
     forceScrollRef.current = true;
+    pendingContentRef.current = value;
     handleClickAiSearch(1, value);
     reset();
+
+    if (!!localStorage.getItem("token")) {
+      if (chatType == 1 && !chatSession) {
+        triggerSession();
+      } else {
+        handleSubmit("", value);
+      }
+    } else {
+      publicChat(value);
+    }
   };
 
   const handleStopResponse = () => {
@@ -2386,7 +2391,10 @@ const Index = ({
                                         {/* ================================= */}
                                         {chat?.content && (
                                           <ReactMarkdown
-                                            remarkPlugins={[remarkBreaks]}
+                                            remarkPlugins={[
+                                              remarkGfm,
+                                              remarkBreaks,
+                                            ]}
                                             components={{
                                               h1: (props) => (
                                                 <Heading
@@ -2572,6 +2580,69 @@ const Index = ({
                                                   }}
                                                   {...props}
                                                 />
+                                              ),
+                                              table: (props) => (
+                                                <div
+                                                  style={{
+                                                    margin: "16px 0",
+                                                    width: "fit-content",
+                                                    maxWidth: "100%",
+                                                    overflowX: "auto",
+                                                    border: "1px solid #E4E6F5",
+                                                    borderRadius: "14px",
+                                                    background: "#fff",
+                                                  }}
+                                                >
+                                                  <table
+                                                    style={{
+                                                      borderCollapse:
+                                                        "collapse",
+                                                      textAlign: "right",
+                                                      fontSize:
+                                                        size == "base"
+                                                          ? 12
+                                                          : 14,
+                                                      lineHeight:
+                                                        size == "base"
+                                                          ? 1.8
+                                                          : 2,
+                                                      width: "100%",
+                                                    }}
+                                                  >
+                                                    {props.children}
+                                                  </table>
+                                                </div>
+                                              ),
+                                              th: (props) => (
+                                                <th
+                                                  style={{
+                                                    padding: "10px 14px",
+                                                    fontWeight: 700,
+                                                    color: "#3646B3",
+                                                    background: "#F4F6FF",
+                                                    textAlign: "right",
+                                                    borderBottom:
+                                                      "1px solid #E4E6F5",
+                                                    whiteSpace: "nowrap",
+                                                    ...(props?.style || {}),
+                                                  }}
+                                                >
+                                                  {props.children}
+                                                </th>
+                                              ),
+                                              td: (props) => (
+                                                <td
+                                                  style={{
+                                                    padding: "10px 14px",
+                                                    textAlign: "right",
+                                                    borderBottom:
+                                                      "1px solid #EEF0F7",
+                                                    verticalAlign: "top",
+                                                    ...(props?.style || {}),
+                                                  }}
+                                                >
+                                                  {props.children}
+                                                </td>
                                               ),
                                             }}
                                           >
