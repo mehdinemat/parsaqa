@@ -43,6 +43,7 @@
     "recharts": "^3.8.1",
     "recorder-js": "^1.0.7",
     "remark-breaks": "^4.0.0",
+    "remark-gfm": "4.0.0",
     "slick-carousel": "^1.8.1",
     "swr": "^2.3.3",
     "use-query-params": "^2.2.1",

@@ -33,7 +33,8 @@ export const useAxiosInterceptors = (showToast) => {
         if (
           response?.config?.method != "get" &&
           response?.status == 200 &&
-          response?.data?.status
+          response?.data?.status &&
+          !response?.config?.skipSuccessToast
         ) {
           showToast({
             title: response?.config?.url?.includes("/like")
