@@ -3,7 +3,7 @@ services:
     build:
       context: .
     container_name: parsaqa_front
-    image: parsaqa-frontend
+    image: parsaqa-frontend:0.1.0
     restart: unless-stopped
     ports:
       - "3001:3000"
