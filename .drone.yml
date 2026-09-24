@@ -1,80 +1,86 @@
 kind: pipeline
-type: docker
-name: CI
+type: kubernetes
+name: parsaqa-frontend
+
+metadata:
+  namespace: devops
 
 trigger:
-  event:
-    - push
-    - custom
   branch:
     - main
-    - develop
-
-clone:
-  disable: true
+  event:
+    - push
 
 steps:
-  - name: clone
-    image: docker.arvancloud.ir/alpine/git
-    environment:
-      GITEA_DEPLOY_TOKEN:
-        from_secret: deploy-token
-    commands:
-      - echo "172.30.0.112 git.t.etratnet.ir" >> /etc/hosts
-      - git config --global credential.helper store
-      - echo $GITEA_DEPLOY_TOKEN
-      - GIT_SSL_NO_VERIFY=true git clone https://drone-deploy:$GITEA_DEPLOY_TOKEN@git.t.etratnet.ir/${DRONE_REPO_OWNER}/${DRONE_REPO_NAME}.git
 
-  - name: build-image
-    image: docker.arvancloud.ir/docker
-    volumes:
-      - name: dockersock
-        path: /var/run/docker.sock
+  - name: build
+    image: registry.hamtaa.org/library/buildkit:latest
+
+    environment:
+      GIT_TOKEN:
+        from_secret: deploy-token
+      REGISTRY_USERNAME:
+        from_secret: registry-username
+      REGISTRY_PASSWORD:
+        from_secret: registry-password
+
     commands:
-      - cd ${DRONE_REPO_NAME}/
       - |
-        if [ "$DRONE_BRANCH" = "develop" ]; then
-          echo "$DEV_ENV_FILE" > .env
-          CNAME="${DRONE_REPO_NAME}-dev"
-          PORT=3333
-        else
-          echo "$ENV_FILE" > .env
-          CNAME="${DRONE_REPO_NAME}"
-          PORT=3000
-        fi
-      - docker build -t $CNAME:latest .
+        set -e
+
+        IMAGE_NAME="registry.hamtaa.org/library/$${DRONE_REPO_NAME}:$${DRONE_COMMIT_SHA}"
+        LATEST_IMAGE="registry.hamtaa.org/library/$${DRONE_REPO_NAME}:latest"
+
+        echo "========================================"
+        echo "Repository : $${DRONE_REPO_NAME}"
+        echo "Commit SHA : $${DRONE_COMMIT_SHA}"
+        echo "Image      : $${IMAGE_NAME}"
+        echo "Latest     : $${LATEST_IMAGE}"
+        echo "========================================"
+
+        mkdir -p "$HOME/.docker"
+
+        cat > "$HOME/.docker/config.json" <<EOF
+        {
+          "auths": {
+            "registry.hamtaa.org": {
+              "username": "$REGISTRY_USERNAME",
+              "password": "$REGISTRY_PASSWORD"
+            }
+          }
+        }
+        EOF
+
+        printf '%s' "$${GIT_TOKEN}" > "$DRONE_WORKSPACE/.git_token"
+
+        buildctl \
+          --addr tcp://buildkit.devops.svc.cluster.local:1234 \
+          build \
+          --frontend=dockerfile.v0 \
+          --local=context=. \
+          --local=dockerfile=. \
+          --secret id=git_token,src="$DRONE_WORKSPACE/.git_token" \
+          --output type=image,\"name=$${IMAGE_NAME},$${LATEST_IMAGE}\",push=true
+
+        rm -f "$DRONE_WORKSPACE/.git_token"
+        rm -f "$HOME/.docker/config.json"
 
   - name: deploy
-    image: docker.arvancloud.ir/docker
-    volumes:
-      - name: dockersock
-        path: /var/run/docker.sock
-    environment:
-      ENV_FILE:
-        from_secret: deploy-env
-      DEV_ENV_FILE:
-        from_secret: deploy-env-dev
+    image: registry.hamtaa.org/library/bitnami/kubectl:latest
     commands:
-      - cd ${DRONE_REPO_NAME}/
-
       - |
-        if [ "$DRONE_BRANCH" = "develop" ]; then
-          echo "$DEV_ENV_FILE" > .env
-          CNAME="${DRONE_REPO_NAME}-dev"
-          PORT=3333
-        else
-          echo "$ENV_FILE" > .env
-          CNAME="${DRONE_REPO_NAME}"
-          PORT=3000
-        fi
+        set -e
 
-      - docker stop $CNAME || true
-      - docker rm $CNAME || true
-      - docker run -d --name $CNAME --env-file .env --restart unless-stopped -p $PORT:3000 $CNAME:latest
-      - docker image prune -f
-      - rm .env
+        REPO_NAME="$${DRONE_REPO_NAME}"
+        IMAGE_NAME="registry.hamtaa.org/library/$${REPO_NAME}:$${DRONE_COMMIT_SHA}"
 
-volumes:
-  - name: dockersock
-    host:
-      path: /var/run/docker.sock
+        echo "Repo: $${REPO_NAME}"
+        echo "Image: $${IMAGE_NAME}"
+
+        kubectl -n product set image \
+          deployment/$${REPO_NAME} \
+          $${REPO_NAME}=$${IMAGE_NAME}
+
+        kubectl -n product rollout status \
+          deployment/$${REPO_NAME} \
+          --timeout=300s
