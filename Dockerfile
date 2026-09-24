@@ -1,4 +1,4 @@
-FROM docker.arvancloud.ir/node:20-alpine
+FROM registry.hamtaa.org/library/node:20-alpine
 
 WORKDIR /app
 
@@ -13,4 +13,3 @@ RUN yarn build
 EXPOSE 3000
 
 CMD ["yarn", "start"]
-
