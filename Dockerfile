@@ -1,4 +1,4 @@
-FROM registry.hamtaa.org/library/node:20-alpine AS builder
+FROM registry.hamtaa.org/library/node:20-alpine AS deps
 
 WORKDIR /app
 
@@ -6,6 +6,13 @@ COPY package.json yarn.lock ./
 
 RUN yarn install --frozen-lockfile
 
+
+
+FROM registry.hamtaa.org/library/node:20-alpine AS builder
+
+WORKDIR /app
+
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 RUN yarn build
@@ -17,14 +24,12 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
-COPY package.json yarn.lock ./
-
-RUN yarn install --frozen-lockfile --production
-
-COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
 
 EXPOSE 3000
 
 USER node
 
-CMD ["node", "dist/index.js"]
+CMD ["node", "server.js"]
