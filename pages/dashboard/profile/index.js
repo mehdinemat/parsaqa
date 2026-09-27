@@ -26,6 +26,7 @@ import RightSidebar from "../rightSidebar";
 import { FaBookmark } from "react-icons/fa";
 import { IoIosArrowBack } from "react-icons/io";
 import MessageCard from "@/components/dashboard/messageCard";
+import Head from "next/head";
 
 const Index = () => {
   const { t } = useTranslation();
@@ -37,27 +38,27 @@ const Index = () => {
 
   const { dataMe, isLoadingMe } = useUser();
   const { data: dataQuestions, isLoading: isLoadingQuestions } = useSWR(
-    `user/question?lang=${locale}`
+    `user/question?lang=${locale}`,
   );
   const { data: dataRank, isLoading: isLoadingRank } = useSWR(
-    `user/client/my/rank?rate_type=1`
+    `user/client/my/rank?rate_type=1`,
   );
   const { data: dataRank2, isLoading: isLoadingRank2 } = useSWR(
-    `user/client/my/rank?rate_type=2`
+    `user/client/my/rank?rate_type=2`,
   );
   const { data: dataRank3, isLoading: isLoadingRank3 } = useSWR(
-    `user/client/my/rank?rate_type=3`
+    `user/client/my/rank?rate_type=3`,
   );
   const { data: dataSaved, isLoading: isLoadingSaved } = useSWR(
-    `user/action/me?type=save_message`
+    `user/action/me?type=save_message`,
   );
   const { data: dataFollowers, isLoading: isLoadingFollowers } = useSWR(
     dataMe?.data?.[0]?.id &&
-      `user/client/follows/${dataMe?.data?.[0]?.id}?query_type=following`
+      `user/client/follows/${dataMe?.data?.[0]?.id}?query_type=following`,
   );
 
   const { data: dataBookmars, isLoading: isLoadingBookmarks } = useSWR(
-    `user/client/my-actions?table_type=question&action_type=save_message`
+    `user/client/my-actions?table_type=question&action_type=save_message`,
   );
 
   const { data: dataHistory, isLoading: isLoadingHistory } =
@@ -75,6 +76,12 @@ const Index = () => {
       isUserLogin={isUserLogin}
       setIsUserLogin={setIsUserLogin}
     >
+      <Head>
+        <title>
+          {t("parsa")} | {t("user_profile_page")}
+        </title>
+        <link rel="icon" href="/headerparsalogo2.png" />
+      </Head>
       {isMobile ? (
         <MobileUserPage dataSaved={dataSaved} />
       ) : (

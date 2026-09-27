@@ -6,7 +6,6 @@ import {
   chakra,
   Container,
   Divider,
-  Flex,
   HStack,
   Icon,
   IconButton,
@@ -17,7 +16,6 @@ import {
   MenuItem,
   MenuList,
   Portal,
-  Spinner,
   Stack,
   Text,
   Textarea,
@@ -33,15 +31,8 @@ import { useRouter } from "next/router";
 import React, { useEffect, useRef, useState } from "react";
 import CountUp from "react-countup";
 import { IoIosArrowDown } from "react-icons/io";
-import {
-  IoArrowBack,
-  IoLogOut,
-  IoMic,
-  IoNewspaper,
-  IoSearch,
-} from "react-icons/io5";
+import { IoArrowBack, IoLogOut, IoNewspaper, IoSearch } from "react-icons/io5";
 import { TfiClose } from "react-icons/tfi";
-import Recorder from "recorder-js";
 import useSWRMutation from "swr/mutation";
 import { baseUrl } from "../lib/api";
 import { encodeMonoWav } from "../lib/wav";
@@ -51,7 +42,7 @@ import NextLink from "next/link";
 import SliderProduct from "../product/slider";
 import HeaderSlider from "./headerSlider";
 import SuggestedQuestions from "./suggestedQuestion";
-import RecordingWave from "./recordingWave";
+import VoiceRecorder from "./VoiceRecorder";
 
 import MobileHeader from "./mobileHeader";
 import { buildLoginUrl, sanitizeRedirectPath } from "@/components/lib/redirect";
@@ -145,6 +136,58 @@ const sendAudio = async (url, { arg }) => {
   return res.json();
 };
 
+// استخراج متن از ساختارهای مختلفِ پاسخ ASR
+const extractTranscript = (response) => {
+  if (!response) return "";
+
+  if (typeof response === "string") return response.trim();
+
+  if (typeof response.data === "string") return response.data.trim();
+
+  if (response.data && typeof response.data === "object") {
+    const d = response.data;
+
+    if (typeof d.text === "string") return d.text.trim();
+    if (typeof d.transcript === "string") return d.transcript.trim();
+    if (typeof d.result === "string") return d.result.trim();
+  }
+
+  if (typeof response.text === "string") return response.text.trim();
+  if (typeof response.transcript === "string")
+    return response.transcript.trim();
+  if (typeof response.result === "string") return response.result.trim();
+
+  return "";
+};
+
+const convertBlobToMonoWav = async (blob) => {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+  const audioContext = new AudioContext();
+
+  try {
+    const arrayBuffer = await blob.arrayBuffer();
+
+    const decodedBuffer = await audioContext.decodeAudioData(arrayBuffer);
+
+    const monoBuffer = audioContext.createBuffer(
+      1,
+      decodedBuffer.length,
+      decodedBuffer.sampleRate,
+    );
+
+    monoBuffer.copyToChannel(decodedBuffer.getChannelData(0), 0);
+
+    return encodeMonoWav(monoBuffer);
+  } finally {
+    try {
+      if (audioContext.state !== "closed") {
+        await audioContext.close();
+      }
+    } catch {}
+  }
+};
+
 const postRequest = (url, { arg }) => {
   return axios.post(baseUrl + url, arg);
 };
@@ -223,117 +266,39 @@ const Header = ({
   }, []);
 
   const inputRef = useRef(null);
-  const mediaRecorderRef = useRef(null);
 
   const breakpoint = useBreakpoint();
 
   const [isRecording, setIsRecording] = useState(false);
-  const [mediaRecorder, setMediaRecorder] = useState(null);
-  const [audioChunks, setAudioChunks] = useState([]);
-  const [recordedBlob, setRecordedBlob] = useState(null);
-  const [voiceText, setVoiceText] = useState("");
-  const [searchActive, setSearchActive] = useState(false);
-  const [recordingActive, setRecordingActive] = useState(false);
-  const [showInput, setShowInput] = useState(false);
-  const [loadingRecording, setLoadingRecording] = useState(false);
+  const [isAudioProcessing, setIsAudioProcessing] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAiLoading, setIsAiLoading] = useState(false);
 
-  const audioContextRef = useRef(null);
-  const streamRef = useRef(null);
-  const recorderRef = useRef(null);
+  const voiceRecorderRef = useRef(null);
 
-  const { trigger: uploadAudio, isMutating } = useSWRMutation(
-    "user/asr",
-    sendAudio,
-    {
-      onSuccess: (data) => {
-        handleVoiceSearch(data?.data);
-      },
-    },
-  );
+  const { trigger: uploadAudio } = useSWRMutation("user/asr", sendAudio);
 
-  // const handleMicClick = async () => {
-  //   try {
-  //     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  //     mediaRecorderRef.current = new MediaRecorder(stream);
-  //     mediaRecorderRef.current.start();
-  //     setIsRecording(true);
+  const handleVoiceRecorded = async (blob) => {
+    if (!blob) return;
 
-  //     mediaRecorderRef.current.ondataavailable = (e) => {
-  //       const audioBlob = new Blob([e.data], { type: "audio/wav" });
-  //       const audioUrl = URL.createObjectURL(audioBlob);
-  //     };
-  //   } catch (error) {
-  //     console.error("Microphone access denied:", error);
-  //   }
-  // };
-
-  const handleCancelRecording = () => {
-    if (mediaRecorderRef.current) {
-      mediaRecorderRef.current.stop();
-    }
-    setIsRecording(false);
-  };
-
-  const handleMicClick = async () => {
-    setRecordingActive(true);
-
-    if (isRecording) return;
-
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const audioContext = new (
-      window.AudioContext || window.webkitAudioContext
-    )();
-    const recorder = new Recorder(audioContext);
-
-    await recorder.init(stream);
-    recorder.start();
-
-    audioContextRef.current = audioContext;
-    streamRef.current = stream;
-    recorderRef.current = recorder;
-
-    setIsRecording(true);
-  };
-
-  const handleStopRecording = async () => {
-    if (!recorderRef.current || !isRecording) return;
-
-    setLoadingRecording(true);
-
-    const { blob } = await recorderRef.current.stop();
-
-    // Stop mic
-    streamRef.current.getTracks().forEach((track) => track.stop());
-    setIsRecording(false);
+    setIsAudioProcessing(true);
 
     try {
-      const audioContext = audioContextRef.current;
-      const arrayBuffer = await blob.arrayBuffer();
+      const monoWavBlob = await convertBlobToMonoWav(blob);
 
-      // Decode WAV (stereo → AudioBuffer)
-      const decodedBuffer = await audioContext.decodeAudioData(arrayBuffer);
-
-      // Force mono
-      const monoBuffer = audioContext.createBuffer(
-        1,
-        decodedBuffer.length,
-        decodedBuffer.sampleRate,
-      );
-      monoBuffer.copyToChannel(decodedBuffer.getChannelData(0), 0);
-
-      // Encode REAL mono WAV
-      const monoWavBlob = encodeMonoWav(monoBuffer);
-
-      // Upload ✅
       const response = await uploadAudio(monoWavBlob);
-      console.log("Upload response:", response?.data);
-    } catch (err) {
-      console.error("Upload failed:", err);
+
+      const transcript = extractTranscript(response);
+
+      if (!transcript) {
+        throw new Error("ASR returned an empty transcript.");
+      }
+
+      handleVoiceSearch(transcript);
+    } catch (error) {
+      console.error("Voice processing failed:", error);
     } finally {
-      setLoadingRecording(false);
-      setRecordedBlob(null);
+      setIsAudioProcessing(false);
     }
   };
 
@@ -373,8 +338,13 @@ const Header = ({
     handleClickAiSearch();
   };
 
+  const currentSearchValue = watchSearch("search");
+  const timmedSearch = (currentSearchValue || "").trim();
+
   const handleAiSearchClick = () => {
     if (isAiLoading) return;
+    if (!timmedSearch) return;
+
     setIsAiLoading(true);
     handleClickAiSearch();
   };
@@ -816,13 +786,23 @@ const Header = ({
             mt={{ base: "25px" }}
             gap={0}
             alignItems={"center"}
+            justifyContent={"center"}
             position="relative"
-            borderRadius={{ base: "20px", md: "20px" }}
-            p={{ base: "5px", md: "10px" }}
+            borderRadius={{ base: "20px", md: "30px" }}
+            px={{ base: "5px", md: "10px" }}
+            py={
+              isRecording || isAudioProcessing
+                ? "3px"
+                : { base: "5px", md: "10px" }
+            }
             bgColor={"#FFFFFF"}
-            minHeight={{ base: "111px", md: "163px" }}
-            height="auto"
+            height={
+              isRecording || isAudioProcessing
+                ? { base: "63px", md: "63px" }
+                : { base: "111px", md: "163px" }
+            }
             w={{ base: "100%", md: "874px" }}
+            transition="height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s cubic-bezier(0.4, 0, 0.2, 1)"
             boxShadow={`
         0px 18px 40px 0px #00000040,
         0px 73px 73px 0px #00000036,
@@ -853,133 +833,72 @@ const Header = ({
               },
             }}
           >
-            <Textarea
-              resize={"none"}
-              borderRadius={{ base: "15px", md: "10px" }}
-              ref={inputRef}
-              fontSize={{ base: "14px", md: "20px" }}
-              fontWeight={"500"}
-              width="100%"
-              bgColor="#FFFFFF"
-              backdropFilter="blur(9px)"
-              minHeight={{ base: "57px", md: "89px" }}
-              textIndent="5px"
-              placeholder={
-                isRecording ? t("listening") : t("home_parsa_placeholder_input")
-              }
-              _placeholder={{
-                color: "#000000",
-                opacity: 0.3,
-              }}
-              dir={locale === "en" ? "ltr" : "rtl"}
-              color="black"
-              border="none"
-              {...register("search")}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  handleAiSearchClick();
-                }
-              }}
-            />
+            {!isRecording && !isAudioProcessing && (
+              <Textarea
+                resize={"none"}
+                borderRadius={{ base: "20px", md: "25px" }}
+                ref={inputRef}
+                fontSize={{ base: "14px", md: "20px" }}
+                fontWeight={"500"}
+                width="100%"
+                bgColor="#FFFFFF"
+                backdropFilter="blur(9px)"
+                minHeight={{ base: "57px", md: "89px" }}
+                textIndent="5px"
+                placeholder={t("home_parsa_placeholder_input")}
+                _placeholder={{
+                  color: "#000000",
+                  opacity: 0.3,
+                }}
+                dir={locale === "en" ? "ltr" : "rtl"}
+                color="black"
+                border="none"
+                {...register("search")}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleAiSearchClick();
+                  }
+                }}
+              />
+            )}
             <HStack
               w={"100%"}
               justifyContent={"space-between"}
               alignItems={"center"}
               flexWrap={{ base: "wrap", md: "nowrap" }}
               rowGap={{ base: "6px", md: 0 }}
-              mt={{ base: "3px", md: "8px" }}
+              mt={
+                isRecording || isAudioProcessing
+                  ? "0px"
+                  : { base: "3px", md: "8px" }
+              }
               mb={{ base: "0", md: "-3px" }}
             >
-              <Flex align="center" gap="2">
-                <>
-                  {!isRecording ? (
-                    isMutating ? (
-                      <Spinner color="black" />
-                    ) : (
-                      <Icon
-                        as={IoMic}
-                        fontSize={{ base: "35px", md: "45px" }}
-                        color="#3646B3"
-                        cursor="pointer"
-                        mt={{ base: "5px" }}
-                        onClick={handleMicClick}
-                        p={"5px"}
-                        transition={"all 0.3s ease"}
-                        borderRadius="15px"
-                        _hover={{ bg: "#3646B31A" }}
-                      />
-                    )
-                  ) : (
-                    <HStack gap={0}>
-                      <svg
-                        cursor={"pointer"}
-                        width="38"
-                        height="38"
-                        viewBox="0 0 38 38"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        onClick={async () => {
-                          handleStopRecording();
-                          // setTimeout(handleUpload, 500);
-                        }}
-                      >
-                        <g filter="url(#filter0_d_832_10734)">
-                          <rect
-                            x="11.5"
-                            y="11.5"
-                            width="15"
-                            height="15"
-                            rx="2"
-                            fill="#FF0000"
-                          />
-                        </g>
-                        <defs>
-                          <filter
-                            id="filter0_d_832_10734"
-                            x="0.7"
-                            y="0.7"
-                            width="36.6"
-                            height="36.6"
-                            filterUnits="userSpaceOnUse"
-                            color-interpolation-filters="sRGB"
-                          >
-                            <feFlood
-                              flood-opacity="0"
-                              result="BackgroundImageFix"
-                            />
-                            <feColorMatrix
-                              in="SourceAlpha"
-                              type="matrix"
-                              values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"
-                              result="hardAlpha"
-                            />
-                            <feOffset />
-                            <feGaussianBlur stdDeviation="5.4" />
-                            <feComposite in2="hardAlpha" operator="out" />
-                            <feColorMatrix
-                              type="matrix"
-                              values="0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0"
-                            />
-                            <feBlend
-                              mode="normal"
-                              in2="BackgroundImageFix"
-                              result="effect1_dropShadow_832_10734"
-                            />
-                            <feBlend
-                              mode="normal"
-                              in="SourceGraphic"
-                              in2="effect1_dropShadow_832_10734"
-                              result="shape"
-                            />
-                          </filter>
-                        </defs>
-                      </svg>
-                      <RecordingWave />
-                    </HStack>
-                  )}
-                </>
-              </Flex>
+              <Box
+                flex={isRecording || isAudioProcessing ? "1" : "0 0 auto"}
+                minW={0}
+                display="flex"
+                alignItems="center"
+              >
+                <VoiceRecorder
+                  ref={voiceRecorderRef}
+                  isProcessing={isAudioProcessing}
+                  disabled={isAiLoading}
+                  onRecorded={handleVoiceRecorded}
+                  onRecordingChange={setIsRecording}
+                  onProcessingStart={() => setIsAudioProcessing(true)}
+                  onCancel={() => {
+                    setIsRecording(false);
+                    setIsAudioProcessing(false);
+                  }}
+                  onError={(error) => {
+                    console.error("Voice recorder error:", error);
+                    setIsRecording(false);
+                    setIsAudioProcessing(false);
+                  }}
+                />
+              </Box>
 
               <HStack
                 height={"100%"}
@@ -1007,14 +926,15 @@ const Header = ({
                     bgColor={"#081438"}
                     h={{ base: "32px", md: "40px" }}
                     w={"fit-content"}
-                    px={{ base: "12px", md: "18px" }}
+                    // px={{ base: "12px", md: "18px" }}
+                    p={"10px 13px 10px 15px"}
                     fontSize={{ base: "12px", md: "14px" }}
                     fontWeight={"700"}
                     color={"white"}
-                    borderRadius="10px"
+                    borderRadius="15px"
                     isLoading={isAiLoading}
                     loadingText={t("processing")}
-                    disabled={isAiLoading}
+                    disabled={isAiLoading || !timmedSearch}
                     leftIcon={
                       currentSize != "base" ? (
                         <svg
@@ -1091,7 +1011,11 @@ const Header = ({
               </HStack>
             </HStack>
           </VStack>
-          <SuggestedQuestions t={t} setValue={setValue} />
+          <SuggestedQuestions
+            t={t}
+            setValue={setValue}
+            disabled={isRecording || isAudioProcessing}
+          />
         </VStack>
       </VStack>
     </Box>

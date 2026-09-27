@@ -42,7 +42,7 @@ import "slick-carousel/slick/slick-theme.css";
 import "slick-carousel/slick/slick.css";
 
 import QuestionMCard from "@/components/home/mobile/questionMCard";
-import RecordingWave from "@/components/home/recordingWave";
+// import RecordingWave from "@/components/home/recordingWave";
 import { baseUrl } from "@/components/lib/api";
 import { encodeMonoWav } from "@/components/lib/wav";
 import { buildLoginUrl } from "@/components/lib/redirect";
@@ -52,7 +52,7 @@ import QuestionCard from "@/components/questionLineCard";
 import { ToastContent } from "@/components/toast";
 import TextSlider from "@/components/textSlider";
 import axios from "axios";
-import Recorder from "recorder-js";
+// import Recorder from "recorder-js";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
@@ -81,6 +81,8 @@ import {
   IoCreateOutline,
   IoTrashOutline,
   IoOpenOutline,
+  IoCopyOutline,
+  IoCheckmark,
 } from "react-icons/io5";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
@@ -95,6 +97,9 @@ import { stubTrue } from "lodash";
 import { useChat } from "@/context/ChatContext";
 import { TiPin } from "react-icons/ti";
 import { RiPushpinFill, RiUnpinFill } from "react-icons/ri";
+import { AnimatePresence, motion } from "framer-motion";
+import { LuArrowDown } from "react-icons/lu";
+import VoiceRecorder from "@/components/home/VoiceRecorder";
 
 const ArrowRight = () => (
   <svg
@@ -160,13 +165,79 @@ const sendAudio = async (url, { arg }) => {
   const formData = new FormData();
   formData.append("file", arg, "voice.wav");
 
-  const res = await fetch(baseUrl + url, {
-    method: "POST",
-    body: formData,
-  });
+  const doFetch = () =>
+    fetch(baseUrl + url, {
+      method: "POST",
+      body: formData,
+    });
+
+  let res;
+
+  try {
+    res = await doFetch();
+  } catch (error) {
+    // یک بار تلاش مجدد برای خطاهای شبکه‌ایِ گذرا (مثلاً تداخل سرویس‌ورکر)
+    res = await doFetch();
+  }
 
   if (!res.ok) throw new Error("Failed to upload audio");
   return res.json();
+};
+
+// new recorder
+const convertBlobToMonoWav = async (blob) => {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+
+  const audioContext = new AudioContext();
+
+  try {
+    const arrayBuffer = await blob.arrayBuffer();
+
+    const decodedBuffer = await audioContext.decodeAudioData(arrayBuffer);
+
+    const monoBuffer = audioContext.createBuffer(
+      1,
+      decodedBuffer.length,
+      decodedBuffer.sampleRate,
+    );
+
+    monoBuffer.copyToChannel(decodedBuffer.getChannelData(0), 0);
+
+    return encodeMonoWav(monoBuffer);
+  } finally {
+    try {
+      if (audioContext.state !== "closed") {
+        await audioContext.close();
+      }
+    } catch {}
+  }
+};
+
+const TEXTAREA_MIN_HEIGHT = 63;
+const TEXTAREA_MAX_HEIGHT = 196;
+
+// استخراج متن از ساختارهای مختلفِ پاسخ ASR
+const extractTranscript = (response) => {
+  if (!response) return "";
+
+  if (typeof response === "string") return response.trim();
+
+  if (typeof response.data === "string") return response.data.trim();
+
+  if (response.data && typeof response.data === "object") {
+    const d = response.data;
+
+    if (typeof d.text === "string") return d.text.trim();
+    if (typeof d.transcript === "string") return d.transcript.trim();
+    if (typeof d.result === "string") return d.result.trim();
+  }
+
+  if (typeof response.text === "string") return response.text.trim();
+  if (typeof response.transcript === "string")
+    return response.transcript.trim();
+  if (typeof response.result === "string") return response.result.trim();
+
+  return "";
 };
 
 const ThinkingStepper = ({
@@ -426,19 +497,35 @@ const Index = ({
   const [showHistory, setShowHistory] = useState(false);
   const [metaData, setMetaData] = useState("");
 
+  // کپی و ویرایش کردن پیام کاربر
+  const [hoveredMessageId, setHoveredMessageId] = useState(null);
+
+  const hideMessageActionsTimerRef = useRef(null);
+
+  const [editingMessageId, setEditingMessageId] = useState(null);
+  const [editingMessageText, setEditingMessageText] = useState("");
+  const [copiedMessageId, setCopiedMessageId] = useState(null);
+
+  // برای فرایند فکر کردن
   const [openThinking, setOpenThinking] = useState({});
 
   const messagesEndRef = useRef(null);
   const chatContainerRef = useRef(null);
   const abortControllerRef = useRef(null);
 
-  const inputRef = useRef(null);
   const [isRecording, setIsRecording] = useState(false);
-  const audioContextRef = useRef(null);
-  const streamRef = useRef(null);
-  const recorderRef = useRef(null);
+  // new recorder
+  const [isAudioProcessing, setIsAudioProcessing] = useState(false);
+
+  const inputRef = useRef(null);
+  // const audioContextRef = useRef(null);
+  // const streamRef = useRef(null);
+  // const recorderRef = useRef(null);
+
+  // new recorder
+  const voiceRecorderRef = useRef(null);
+
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
-  // const [historyType, setHistoryType] = useState(false);
 
   const [isResultsOpen, setIsResultsOpen] = useState(false);
   const resultsRef = useRef(null);
@@ -469,6 +556,74 @@ const Index = ({
 
   const MENU_WIDTH = 176;
   const LONG_PRESS_DELAY = 500;
+
+  // کپی و ویرایش کردن پیام کاربر
+  const handleCopyUserMessage = async (messageId, text) => {
+    try {
+      await navigator.clipboard.writeText(text || "");
+
+      setCopiedMessageId(messageId);
+
+      setTimeout(() => {
+        setCopiedMessageId((current) =>
+          current === messageId ? null : current,
+        );
+      }, 2000);
+    } catch (error) {
+      console.error("Failed to copy user message:", error);
+    }
+  };
+
+  const startEditMessage = (message) => {
+    setEditingMessageId(message.id);
+    setEditingMessageText(message.content || "");
+  };
+
+  const cancelEditMessage = () => {
+    setEditingMessageId(null);
+    setEditingMessageText("");
+  };
+
+  const saveEditedMessage = (messageId) => {
+    const cleanText = editingMessageText.trim();
+
+    if (!cleanText) return;
+
+    setChatHistory((prev) =>
+      prev.map((msg) =>
+        msg.id === messageId
+          ? {
+              ...msg,
+              content: cleanText,
+            }
+          : msg,
+      ),
+    );
+
+    setEditingMessageId(null);
+    setEditingMessageText("");
+  };
+
+  const showMessageActions = (messageId) => {
+    if (hideMessageActionsTimerRef.current) {
+      clearTimeout(hideMessageActionsTimerRef.current);
+      hideMessageActionsTimerRef.current = null;
+    }
+
+    setHoveredMessageId(messageId);
+  };
+
+  const hideMessageActions = (messageId) => {
+    if (hideMessageActionsTimerRef.current) {
+      clearTimeout(hideMessageActionsTimerRef.current);
+    }
+
+    hideMessageActionsTimerRef.current = setTimeout(() => {
+      setHoveredMessageId((current) =>
+        current === messageId ? null : current,
+      );
+    }, 1500);
+  };
 
   // ثبت تغییر نام
   const commitRename = (item, value) => {
@@ -628,6 +783,62 @@ const Index = ({
   }, [isResultsOpen]);
 
   const { register, setValue, watch, reset } = useForm();
+
+  const searchValue = watch("search");
+
+  // useEffect(() => {
+  //   const el = document.getElementById("search_box");
+  //   if (!el) return;
+
+  //   el.style.minHeight = "0px";
+  //   el.style.height = "auto";
+  //   el.style.paddingTop = "0px";
+  //   el.style.paddingBottom = "0px";
+
+  //   const natural = el.scrollHeight;
+  //   const PAD = 12;
+
+  //   if (natural <= TEXTAREA_MIN_HEIGHT) {
+  //     const pad = (TEXTAREA_MIN_HEIGHT - natural) / 2;
+  //     el.style.paddingTop = `${pad}px`;
+  //     el.style.paddingBottom = `${pad}px`;
+  //     el.style.height = `${TEXTAREA_MIN_HEIGHT}px`;
+  //   } else {
+  //     el.style.paddingTop = `${PAD}px`;
+  //     el.style.paddingBottom = `${PAD}px`;
+  //     el.style.height = `${Math.min(natural + PAD * 2, TEXTAREA_MAX_HEIGHT)}px`;
+  //   }
+
+  //   el.style.minHeight = `${TEXTAREA_MIN_HEIGHT}px`;
+  // }, [searchValue]);
+
+  // new recorder
+  useEffect(() => {
+    const el = document.getElementById("search_box");
+    if (!el) return;
+
+    el.style.minHeight = "0px";
+    el.style.height = "auto";
+    el.style.paddingTop = "0px";
+    el.style.paddingBottom = "0px";
+
+    const natural = el.scrollHeight;
+    const PAD = 12;
+
+    if (natural <= TEXTAREA_MIN_HEIGHT) {
+      const pad = (TEXTAREA_MIN_HEIGHT - natural) / 2;
+
+      el.style.paddingTop = `${pad}px`;
+      el.style.paddingBottom = `${pad}px`;
+      el.style.height = `${TEXTAREA_MIN_HEIGHT}px`;
+    } else {
+      el.style.paddingTop = `${PAD}px`;
+      el.style.paddingBottom = `${PAD}px`;
+      el.style.height = `${Math.min(natural + PAD * 2, TEXTAREA_MAX_HEIGHT)}px`;
+    }
+
+    el.style.minHeight = `${TEXTAREA_MIN_HEIGHT}px`;
+  }, [searchValue, isRecording, isAudioProcessing]);
 
   const { trigger: triggerLike, isLoading: isLoadingLike } = useSWRMutation(
     isUserLogin && `user/chat/`,
@@ -843,7 +1054,7 @@ const Index = ({
                     .map((item) => item.trim())
                     .filter(Boolean);
 
-                  setConditionStream("thinking");
+                  // setConditionStream("thinking");
 
                   setChatHistory((prev) =>
                     prev.map((msg) =>
@@ -1187,7 +1398,7 @@ const Index = ({
                 .map((item) => item.trim())
                 .filter(Boolean);
 
-              setConditionStream("thinking");
+              // setConditionStream("thinking");
 
               setChatHistory((prev) =>
                 prev.map((msg) =>
@@ -1262,7 +1473,7 @@ const Index = ({
             // ======================================
 
             if (!parsed?.chunk && parsed?.state) {
-              setConditionStream(parsed.state);
+              // setConditionStream(parsed.state);
             }
 
             // ======================================
@@ -1659,9 +1870,31 @@ const Index = ({
     handleSubmit("deep");
   };
 
-  const handleAiResponse = () => {
+  // const handleAiResponse = () => {
+  //   if (isStreaming) return;
+  //   const value = (watch("search") || "").trim();
+  //   if (!value) return;
+  //   userInitiatedSendRef.current = true;
+  //   forceScrollRef.current = true;
+  //   pendingContentRef.current = value;
+  //   handleClickAiSearch(1, value);
+  //   reset();
+
+  //   if (!!localStorage.getItem("token")) {
+  //     if (chatType == 1 && !chatSession) {
+  //       triggerSession();
+  //     } else {
+  //       handleSubmit("", value);
+  //     }
+  //   } else {
+  //     publicChat(value);
+  //   }
+  // };
+
+  // new recorder
+  const handleAiResponse = (contentOverride = "") => {
     if (isStreaming) return;
-    const value = (watch("search") || "").trim();
+    const value = (contentOverride || watch("search") || "").trim();
     if (!value) return;
     userInitiatedSendRef.current = true;
     forceScrollRef.current = true;
@@ -1680,6 +1913,24 @@ const Index = ({
     }
   };
 
+  // new recorder
+  const handleComposerSend = () => {
+    /*
+     * در حالت Recording:
+     * همان Send فعلی → stop + ASR + send
+     */
+    if (isRecording) {
+      voiceRecorderRef.current?.send();
+      return;
+    }
+
+    /*
+     * حالت عادی:
+     * همان رفتار قبلی
+     */
+    handleAiResponse();
+  };
+  // new recorder
   const handleStopResponse = () => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -1690,67 +1941,126 @@ const Index = ({
     setBotStream("");
     setChatDone(true);
   };
+  // new recorder
+  const handleVoiceRecorded = async (blob, action) => {
+    if (!blob) return;
 
-  const { trigger: uploadAudio, isMutating: isAudioUploading } = useSWRMutation(
-    "user/asr",
-    sendAudio,
-    {
-      onSuccess: (data) => {
-        setValue("search", data?.data);
-      },
-    },
-  );
-
-  const handleMicClick = async () => {
-    if (isRecording) return;
+    setIsAudioProcessing(true);
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const audioContext = new (
-        window.AudioContext || window.webkitAudioContext
-      )();
-      const recorder = new Recorder(audioContext);
+      const monoWavBlob = await convertBlobToMonoWav(blob);
 
-      await recorder.init(stream);
-      recorder.start();
+      if (process.env.NODE_ENV === "development") {
+        console.log("VOICE BLOB", { type: blob.type, size: blob.size });
+        console.log("MONO WAV", {
+          type: monoWavBlob.type,
+          size: monoWavBlob.size,
+        });
+      }
 
-      audioContextRef.current = audioContext;
-      streamRef.current = stream;
-      recorderRef.current = recorder;
+      const response = await uploadAudio(monoWavBlob);
 
-      setIsRecording(true);
+      if (process.env.NODE_ENV === "development") {
+        console.log("ASR FULL RESPONSE", response);
+      }
+
+      const transcript = extractTranscript(response);
+
+      if (process.env.NODE_ENV === "development") {
+        console.log("ASR TRANSCRIPT", transcript);
+      }
+
+      if (!transcript) {
+        throw new Error("ASR returned an empty transcript.");
+      }
+
+      setValue("search", transcript, {
+        shouldDirty: true,
+        shouldTouch: true,
+      });
+
+      if (action === "send") {
+        handleAiResponse(transcript);
+      }
     } catch (error) {
-      console.error("Microphone access denied:", error);
+      console.error("Voice processing failed:", error);
+
+      toast({
+        title: "تبدیل صدا به متن انجام نشد.",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+    } finally {
+      setIsAudioProcessing(false);
     }
   };
 
-  const handleStopRecording = async () => {
-    if (!recorderRef.current || !isRecording) return;
+  // const { trigger: uploadAudio, isMutating: isAudioUploading } = useSWRMutation(
+  //   "user/asr",
+  //   sendAudio,
+  //   {
+  //     onSuccess: (data) => {
+  //       setValue("search", data?.data);
+  //     },
+  //   },
+  // );
 
-    try {
-      const { blob } = await recorderRef.current.stop();
+  // new recorder
+  const { trigger: uploadAudio } = useSWRMutation("user/asr", sendAudio);
 
-      streamRef.current.getTracks().forEach((track) => track.stop());
-      setIsRecording(false);
+  // new voice-to-text with wavesurfer
 
-      const audioContext = audioContextRef.current;
-      const arrayBuffer = await blob.arrayBuffer();
-      const decodedBuffer = await audioContext.decodeAudioData(arrayBuffer);
+  // const handleMicClick = async () => {
+  //   if (isRecording) return;
 
-      const monoBuffer = audioContext.createBuffer(
-        1,
-        decodedBuffer.length,
-        decodedBuffer.sampleRate,
-      );
-      monoBuffer.copyToChannel(decodedBuffer.getChannelData(0), 0);
+  //   try {
+  //     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  //     const audioContext = new (
+  //       window.AudioContext || window.webkitAudioContext
+  //     )();
+  //     const recorder = new Recorder(audioContext);
 
-      const monoWavBlob = encodeMonoWav(monoBuffer);
+  //     await recorder.init(stream);
+  //     recorder.start();
 
-      await uploadAudio(monoWavBlob);
-    } catch (err) {
-      console.error("Upload failed:", err);
-    }
-  };
+  //     audioContextRef.current = audioContext;
+  //     streamRef.current = stream;
+  //     recorderRef.current = recorder;
+
+  //     setIsRecording(true);
+  //   } catch (error) {
+  //     console.error("Microphone access denied:", error);
+  //   }
+  // };
+
+  // const handleStopRecording = async () => {
+  //   if (!recorderRef.current || !isRecording) return;
+
+  //   try {
+  //     const { blob } = await recorderRef.current.stop();
+
+  //     streamRef.current.getTracks().forEach((track) => track.stop());
+  //     setIsRecording(false);
+
+  //     const audioContext = audioContextRef.current;
+  //     const arrayBuffer = await blob.arrayBuffer();
+  //     const decodedBuffer = await audioContext.decodeAudioData(arrayBuffer);
+
+  //     const monoBuffer = audioContext.createBuffer(
+  //       1,
+  //       decodedBuffer.length,
+  //       decodedBuffer.sampleRate,
+  //     );
+  //     monoBuffer.copyToChannel(decodedBuffer.getChannelData(0), 0);
+
+  //     const monoWavBlob = encodeMonoWav(monoBuffer);
+
+  //     await uploadAudio(monoWavBlob);
+  //   } catch (err) {
+  //     console.error("Upload failed:", err);
+  //   }
+  // };
 
   useEffect(() => {
     if (chatType == 1) {
@@ -1762,36 +2072,61 @@ const Index = ({
 
   const forceScrollRef = useRef(false);
   const isUserScrolledUpRef = useRef(false);
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
 
   const handleChatScroll = () => {
     const container = chatContainerRef.current;
     if (!container) return;
+
     const distanceFromBottom =
       container.scrollHeight - container.scrollTop - container.clientHeight;
-    isUserScrolledUpRef.current = distanceFromBottom > 80;
+
+    const isScrolledUp = distanceFromBottom > 80;
+
+    isUserScrolledUpRef.current = isScrolledUp;
+    setShowScrollToBottom(isScrolledUp);
+  };
+  // دکمه اسکرول روبه بالا
+  const scrollToBottom = () => {
+    const container = chatContainerRef.current;
+
+    if (!container) return;
+
+    isUserScrolledUpRef.current = false;
+    setShowScrollToBottom(false);
+
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior: "smooth",
+    });
   };
 
   useEffect(() => {
     const container = chatContainerRef.current;
+
     if (!container) return;
 
     if (forceScrollRef.current) {
       forceScrollRef.current = false;
       isUserScrolledUpRef.current = false;
+      setShowScrollToBottom(false);
+
       container.scrollTo({
         top: container.scrollHeight,
         behavior: "smooth",
       });
+
       return;
     }
 
-    // User manually scrolled up: let them read, don't pull back down.
     if (isUserScrolledUpRef.current) return;
 
     container.scrollTo({
       top: container.scrollHeight,
       behavior: "auto",
     });
+
+    setShowScrollToBottom(false);
   }, [chatHistory, isStreaming]);
 
   const handleLikeChat = (like, id) => {
@@ -1836,6 +2171,23 @@ const Index = ({
       }
     }, 500);
   };
+
+  const LoginButtonIcon = () => (
+    <svg
+      width="100%"
+      height="100%"
+      viewBox="0 0 24 22"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M8.65342 14.4399C13.3456 14.4399 17.3068 15.212 17.3068 18.1938C17.3068 21.1757 13.3202 21.922 8.65342 21.922C3.96119 21.922 0 21.1487 0 18.1681C0 15.1862 3.98545 14.4399 8.65342 14.4399ZM19.6132 5.76894C20.1858 5.76894 20.6504 6.24136 20.6504 6.82076V8.1779H22.0386C22.6099 8.1779 23.0758 8.65031 23.0758 9.22971C23.0758 9.80911 22.6099 10.2815 22.0386 10.2815H20.6504V11.6399C20.6504 12.2193 20.1858 12.6917 19.6132 12.6917C19.0419 12.6917 18.576 12.2193 18.576 11.6399V10.2815H17.1903C16.6177 10.2815 16.153 9.80911 16.153 9.22971C16.153 8.65031 16.6177 8.1779 17.1903 8.1779H18.576V6.82076C18.576 6.24136 19.0419 5.76894 19.6132 5.76894ZM8.65342 0C11.8316 0 14.3792 2.5806 14.3792 5.79991C14.3792 9.01923 11.8316 11.5998 8.65342 11.5998C5.47522 11.5998 2.92759 9.01923 2.92759 5.79991C2.92759 2.5806 5.47522 0 8.65342 0Z"
+        fill="#3646B3"
+      />
+    </svg>
+  );
+
+  const MotionBox = motion(Box);
 
   return (
     <Stack w={"100%"} scrollSnapAlign="start">
@@ -2214,20 +2566,30 @@ const Index = ({
                   ) : (
                     <VStack
                       as={GridItem}
+                      position="relative"
                       colSpan={{
                         base: 1,
                         md: showHistory ? 4 : 5,
                       }}
                       justifyContent={"start"}
                       minW={0}
+                      height={{
+                        base: isChatLanding
+                          ? "calc(100vh - 119px)"
+                          : "calc(100vh - 169px)",
+                        md: "calc(100vh - 187px)",
+                      }}
                     >
                       <Box
+                        position="relative"
                         w={"100%"}
                         ref={chatContainerRef}
                         id="chat-container"
                         overflowY="auto"
                         overflowX="hidden"
                         onScroll={handleChatScroll}
+                        flex="1"
+                        minH="0"
                         sx={{
                           direction: "ltr",
                           "&::-webkit-scrollbar": {
@@ -2238,41 +2600,64 @@ const Index = ({
                             borderRadius: "10px",
                           },
                         }}
-                        height={{
-                          base: isChatLanding
-                            ? "calc(100vh - 230px)"
-                            : "calc(100vh - 280px)",
-                          md: "calc(100vh - 366px)",
-                        }}
                       >
-                        <Box dir="rtl">
-                          {chatHistory?.length == 0 &&
+                        <Box dir="rtl" minH="100%">
+                          {chatHistory?.length === 0 &&
                             !isSessionCreating &&
                             !isStreaming && (
-                              <Center
-                                h={{
-                                  base: "calc(100vh - 320px)",
-                                  md: "calc(100vh - 366px)",
-                                }}
-                                as={VStack}
+                              <VStack
+                                position="absolute"
+                                inset={0}
+                                justifyContent="center"
+                                alignItems="center"
+                                pointerEvents="none"
+                                spacing="5px"
+                                zIndex={1}
                               >
                                 <Image
                                   src="/noquestion-2.png"
-                                  w={size == "base" ? "150px" : "250px"}
+                                  w={{
+                                    base: "150px",
+                                    md: "220px",
+                                  }}
                                 />
+
                                 <Text
-                                  fontFamily={"morabba"}
-                                  fontSize={size == "base" ? "25px" : "37.35px"}
-                                  fontWeight={"800"}
-                                  color={"#00000080"}
+                                  fontFamily="morabba"
+                                  fontSize={{
+                                    base: "25px",
+                                    md: "37.35px",
+                                  }}
+                                  fontWeight="800"
+                                  color="#00000080"
+                                  textAlign="center"
                                 >
                                   از{" "}
-                                  <Box as="span" color={"#3646B3"}>
+                                  <Box as="span" color="#3646B3">
                                     پارسا
                                   </Box>{" "}
-                                  بپرس!
+                                  بپرس
+                                  <Box
+                                    as="svg"
+                                    display="inline-block"
+                                    verticalAlign="top"
+                                    position="relative"
+                                    top={{ base: "5px", md: "8px" }}
+                                    left={{ base: "6px", md: "10px" }}
+                                    ms="4px"
+                                    w={{ base: "16px", md: "22px" }}
+                                    h={{ base: "16px", md: "22px" }}
+                                    viewBox="0 0 29 29"
+                                    fill="none"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                  >
+                                    <path
+                                      d="M14.5 0L15.8221 5.56781C16.7186 9.33945 19.6606 12.2814 23.4322 13.178L29 14.5L23.4322 15.8221C19.6606 16.7186 16.7186 19.6606 15.8221 23.4322L14.5 29L13.178 23.4322C12.2814 19.6606 9.33945 16.7186 5.56781 15.8221L0 14.5L5.56781 13.178C9.33945 12.2814 12.2814 9.33945 13.178 5.56781L14.5 0Z"
+                                      fill="#29CCCC"
+                                    />
+                                  </Box>
                                 </Text>
-                              </Center>
+                              </VStack>
                             )}
 
                           {/* ================================= */}
@@ -2281,13 +2666,7 @@ const Index = ({
                           {/* ================================= */}
                           {(isStreaming || isSessionCreating) &&
                             chatHistory?.length === 0 && (
-                              <Center
-                                h={{
-                                  base: "calc(100vh - 320px)",
-                                  md: "calc(100vh - 366px)",
-                                }}
-                                as={VStack}
-                              >
+                              <Center h="100%" as={VStack}>
                                 <Box
                                   py="12px"
                                   px="15px"
@@ -2296,7 +2675,7 @@ const Index = ({
                                   borderBottomRightRadius="20px"
                                 >
                                   <LoadingDots
-                                    conditionStream={conditionStream}
+                                  // conditionStream={conditionStream}
                                   />
                                 </Box>
                               </Center>
@@ -2318,37 +2697,259 @@ const Index = ({
                                   alignSelf={
                                     chat.role === 2 ? "flex-start" : "flex-end"
                                   }
-                                  border={".3px"}
-                                  bgColor={
-                                    chat.role === 2 ? "#DFE3FF" : "transparent"
-                                  }
-                                  mx={size == "base" ? "5px" : "15px"}
-                                  py={"12px"}
-                                  borderRadius={"30px"}
-                                  borderBottomRightRadius={
-                                    chat.role === 2 ? "0px" : "20px"
-                                  }
-                                  w={"auto"}
-                                  maxW={
-                                    chat.role === 2 ? "fit-content" : "100%"
-                                  }
-                                  mb={"0px"}
-                                  justifyContent={"start"}
+                                  // border={".3px"}
+                                  // bgColor={
+                                  //   chat.role === 2 ? "#DFE3FF" : "transparent"
+                                  // }
+                                  // mx={size == "base" ? "5px" : "15px"}
+                                  // py={"12px"}
+                                  // borderRadius={"30px"}
+                                  // borderBottomRightRadius={
+                                  //   chat.role === 2 ? "0px" : "20px"
+                                  // }
+                                  // w={"auto"}
+                                  // maxW={
+                                  //   chat.role === 2 ? "fit-content" : "100%"
+                                  // }
+                                  // justifyContent={"start"}
                                   textAlign={"justify"}
+                                  w="100%"
+                                  position="relative"
+                                  px={{ base: "5px", md: "15px" }}
+                                  mb={chat.role === 2 ? "15px" : "0px"}
+                                  onMouseEnter={() => {
+                                    if (chat.role === 2) {
+                                      showMessageActions(chat.id);
+                                    }
+                                  }}
+                                  onMouseLeave={() => {
+                                    if (chat.role === 2) {
+                                      hideMessageActions(chat.id);
+                                    }
+                                  }}
                                 >
                                   {/* ================================= */}
                                   {/* USER MESSAGE */}
                                   {/* ================================= */}
                                   {chat.role === 2 ? (
-                                    <Text
-                                      fontSize={"13px"}
-                                      fontWeight={"400"}
-                                      whiteSpace="pre-wrap"
-                                      color="#000000"
-                                      paddingX={"10px"}
-                                    >
-                                      {chat.content}
-                                    </Text>
+                                    editingMessageId === chat.id ? (
+                                      <VStack
+                                        align="stretch"
+                                        spacing="10px"
+                                        w="100%"
+                                        maxW={{
+                                          base: "calc(100vw - 30px)",
+                                          md: "600px",
+                                        }}
+                                      >
+                                        <Textarea
+                                          value={editingMessageText}
+                                          onChange={(e) =>
+                                            setEditingMessageText(
+                                              e.target.value,
+                                            )
+                                          }
+                                          autoFocus
+                                          resize="none"
+                                          minH="70px"
+                                          fontSize={{
+                                            base: "15px",
+                                            md: "17px",
+                                          }}
+                                          lineHeight="1.8"
+                                          color="#000000"
+                                          bg="#FFFFFF"
+                                          border="1px solid #3646B3"
+                                          borderRadius="20px"
+                                          px="14px"
+                                          py="10px"
+                                          _focus={{
+                                            boxShadow: "0 0 0 1px #3646B3",
+                                            borderColor: "#3646B3",
+                                          }}
+                                          dir={locale === "en" ? "ltr" : "rtl"}
+                                          textAlign={
+                                            locale === "en" ? "left" : "right"
+                                          }
+                                        />
+
+                                        <HStack spacing="8px">
+                                          <Button
+                                            h="32px"
+                                            px="15px"
+                                            borderRadius="16px"
+                                            bg="#EEEEEE"
+                                            color="#333333"
+                                            fontSize="12px"
+                                            onClick={cancelEditMessage}
+                                            _hover={{
+                                              bg: "#E2E2E2",
+                                            }}
+                                          >
+                                            لغو
+                                          </Button>
+
+                                          <Button
+                                            h="32px"
+                                            px="17px"
+                                            borderRadius="16px"
+                                            bg="#3646B3"
+                                            color="white"
+                                            fontSize="12px"
+                                            onClick={() =>
+                                              saveEditedMessage(chat.id)
+                                            }
+                                            isDisabled={
+                                              !editingMessageText.trim()
+                                            }
+                                            _hover={{
+                                              bg: "#2D3A99",
+                                            }}
+                                          >
+                                            ارسال
+                                          </Button>
+                                        </HStack>
+                                      </VStack>
+                                    ) : (
+                                      <Box
+                                        position="relative"
+                                        display="inline-flex"
+                                        flexDirection="column"
+                                        alignItems="flex-start"
+                                        maxW="fit-content"
+                                      >
+                                        {/* BUBBLE */}
+                                        <Box
+                                          bgColor="#DFE3FF"
+                                          py="12px"
+                                          px="10px"
+                                          borderRadius="30px"
+                                          borderBottomRightRadius="0px"
+                                          maxW={{
+                                            base: "calc(100vw - 30px)",
+                                            md: "fit-content",
+                                          }}
+                                        >
+                                          <Text
+                                            fontSize={{
+                                              base: "15px",
+                                              md: "17px",
+                                            }}
+                                            fontWeight="400"
+                                            lineHeight="1.8"
+                                            whiteSpace="pre-wrap"
+                                            color="#000000"
+                                            px="5px"
+                                            textAlign={"justify"}
+                                          >
+                                            {chat.content}
+                                          </Text>
+                                        </Box>
+
+                                        {/* ACTIONS */}
+                                        <HStack
+                                          spacing="2px"
+                                          mt="5px"
+                                          minH="30px"
+                                          opacity={
+                                            hoveredMessageId === chat.id ? 1 : 0
+                                          }
+                                          visibility={
+                                            hoveredMessageId === chat.id
+                                              ? "visible"
+                                              : "hidden"
+                                          }
+                                          transform={
+                                            hoveredMessageId === chat.id
+                                              ? "translateY(0)"
+                                              : "translateY(-4px)"
+                                          }
+                                          transition="opacity 0.25s ease, transform 0.25s ease"
+                                          pointerEvents={
+                                            hoveredMessageId === chat.id
+                                              ? "auto"
+                                              : "none"
+                                          }
+                                          onMouseEnter={() =>
+                                            showMessageActions(chat.id)
+                                          }
+                                          onMouseLeave={() =>
+                                            hideMessageActions(chat.id)
+                                          }
+                                        >
+                                          {/* COPY */}
+                                          <Tooltip
+                                            label={
+                                              copiedMessageId === chat.id
+                                                ? "کپی شد"
+                                                : "کپی پیام"
+                                            }
+                                            placement="bottom"
+                                            hasArrow
+                                            openDelay={250}
+                                            borderRadius={"10px"}
+                                            p={"5px 10px"}
+                                          >
+                                            <IconButton
+                                              aria-label="کپی پیام"
+                                              variant="ghost"
+                                              size="sm"
+                                              minW="30px"
+                                              w="30px"
+                                              h="30px"
+                                              borderRadius="50%"
+                                              color="#777777"
+                                              icon={
+                                                copiedMessageId === chat.id ? (
+                                                  <IoCheckmark size="16px" />
+                                                ) : (
+                                                  <IoCopyOutline size="16px" />
+                                                )
+                                              }
+                                              onClick={() =>
+                                                handleCopyUserMessage(
+                                                  chat.id,
+                                                  chat.content,
+                                                )
+                                              }
+                                              _hover={{
+                                                bg: "#3646B314",
+                                                color: "#3646B3",
+                                              }}
+                                            />
+                                          </Tooltip>
+
+                                          {/* EDIT */}
+                                          {/* <Tooltip
+                                            label="ویرایش"
+                                            placement="top"
+                                            hasArrow
+                                            openDelay={250}
+                                          >
+                                            <IconButton
+                                              aria-label="ویرایش پیام"
+                                              variant="ghost"
+                                              size="sm"
+                                              minW="30px"
+                                              w="30px"
+                                              h="30px"
+                                              borderRadius="50%"
+                                              color="#777777"
+                                              icon={
+                                                <IoCreateOutline size="16px" />
+                                              }
+                                              onClick={() =>
+                                                startEditMessage(chat)
+                                              }
+                                              _hover={{
+                                                bg: "#3646B314",
+                                                color: "#3646B3",
+                                              }}
+                                            />
+                                          </Tooltip> */}
+                                        </HStack>
+                                      </Box>
+                                    )
                                   ) : (
                                     /* ================================= */
                                     /* BOT MESSAGE */
@@ -2453,10 +3054,23 @@ const Index = ({
                                               strong: (props) => (
                                                 <Text
                                                   as="strong"
-                                                  fontSize="17px"
+                                                  display="inline"
+                                                  fontSize={{
+                                                    base: "14px",
+                                                    md: "17px",
+                                                  }}
                                                   fontWeight={{
                                                     base: "600",
                                                     md: "700",
+                                                  }}
+                                                  wordBreak={{
+                                                    base: "normal",
+                                                    md: "break-word",
+                                                  }}
+                                                  overflowWrap="anywhere"
+                                                  whiteSpace={{
+                                                    base: "nowrap",
+                                                    md: "wrap",
                                                   }}
                                                   {...props}
                                                 />
@@ -2498,7 +3112,7 @@ const Index = ({
                                                     verticalAlign="middle"
                                                     mx="3px"
                                                     px="8px"
-                                                    py="10px"
+                                                    // py="10px"
                                                     bgColor="#3646B314"
                                                     color="#3646B3"
                                                     fontWeight="600"
@@ -2508,6 +3122,10 @@ const Index = ({
                                                         : "22px"
                                                     }
                                                     h={{
+                                                      base: "25px",
+                                                      md: "25px",
+                                                    }}
+                                                    minW={{
                                                       base: "25px",
                                                       md: "25px",
                                                     }}
@@ -2527,6 +3145,7 @@ const Index = ({
                                                         base: "9px",
                                                         md: "10px",
                                                       }}
+                                                      whiteSpace={"nowrap"}
                                                     >
                                                       {children}
                                                     </Box>
@@ -2582,68 +3201,111 @@ const Index = ({
                                                 />
                                               ),
                                               table: (props) => (
-                                                <div
-                                                  style={{
-                                                    margin: "16px 0",
-                                                    width: "fit-content",
-                                                    maxWidth: "100%",
-                                                    overflowX: "auto",
-                                                    border: "1px solid #E4E6F5",
-                                                    borderRadius: "14px",
-                                                    background: "#fff",
-                                                  }}
-                                                >
-                                                  <table
-                                                    style={{
+                                                <Box
+                                                  as="div"
+                                                  margin="16px 0"
+                                                  width="fit-content"
+                                                  maxW="100%"
+                                                  overflowX="auto"
+                                                  borderRadius="25px"
+                                                  border="1px solid #D4D9F5"
+                                                  // bg="#FFFFFF"
+                                                  sx={{
+                                                    "& table": {
                                                       borderCollapse:
                                                         "collapse",
                                                       textAlign: "right",
                                                       fontSize:
                                                         size == "base"
-                                                          ? 12
-                                                          : 14,
+                                                          ? "12px"
+                                                          : "14px",
                                                       lineHeight:
                                                         size == "base"
                                                           ? 1.8
                                                           : 2,
                                                       width: "100%",
-                                                    }}
-                                                  >
+                                                      // استایل اسکرولولبار نازک برای WebKit (Chrome, Safari, Edge)
+                                                      "&::-webkit-scrollbar": {
+                                                        height: "3px", // ← ارتفاع اسکرولولبار افقی (بسیار نازک)
+                                                        width: "3px", // ← عرض اسکرولولبار عمودی
+                                                      },
+                                                      "&::-webkit-scrollbar-track":
+                                                        {
+                                                          background:
+                                                            "transparent",
+                                                        },
+                                                      "&::-webkit-scrollbar-thumb":
+                                                        {
+                                                          background: "#C7CBE8", // ← رنگ اسکرولولبار (آبی ملایم)
+                                                          borderRadius: "10px",
+                                                        },
+                                                      "&::-webkit-scrollbar-thumb:hover":
+                                                        {
+                                                          background: "#3646B3", // ← رنگ هنگام هاور
+                                                        },
+                                                      // برای Firefox
+                                                      scrollbarWidth: "thin",
+                                                      scrollbarColor:
+                                                        "#C7CBE8 transparent",
+                                                    },
+                                                    "& th": {
+                                                      padding: "10px 14px",
+                                                      fontWeight: 700,
+                                                      color: "#3646B3",
+                                                      background: "#E9ECFF",
+                                                      borderBottom:
+                                                        "1px solid #D4D9F5",
+                                                      borderLeft:
+                                                        "1px solid #D4D9F5",
+                                                      whiteSpace: "nowrap",
+                                                    },
+                                                    "& td": {
+                                                      padding: "10px 14px",
+                                                      textAlign: "right",
+                                                      borderBottom:
+                                                        "1px solid #D4D9F5",
+                                                      borderLeft:
+                                                        "1px solid #D4D9F5",
+                                                      verticalAlign: "top",
+                                                      color: "#333333",
+                                                    },
+                                                    // ✅ حل مشکل: حذف borderLeft از آخرین ستون
+                                                    "& th:last-child, & td:last-child":
+                                                      {
+                                                        borderLeft: "none",
+                                                      },
+                                                    // استایل اسکرولولبار نازک برای WebKit (Chrome, Safari, Edge)
+                                                    "&::-webkit-scrollbar": {
+                                                      height: "3px", // ← ارتفاع اسکرولولبار افقی (بسیار نازک)
+                                                      width: "3px", // ← عرض اسکرولولبار عمودی
+                                                    },
+                                                    "&::-webkit-scrollbar-track":
+                                                      {
+                                                        background:
+                                                          "transparent",
+                                                      },
+                                                    "&::-webkit-scrollbar-thumb":
+                                                      {
+                                                        background: "#C7CBE8", // ← رنگ اسکرولولبار (آبی ملایم)
+                                                        borderRadius: "10px",
+                                                      },
+                                                    "&::-webkit-scrollbar-thumb:hover":
+                                                      {
+                                                        background: "#3646B3", // ← رنگ هنگام هاور
+                                                      },
+                                                    // برای Firefox
+                                                    scrollbarWidth: "thin",
+                                                    scrollbarColor:
+                                                      "#C7CBE8 transparent",
+                                                  }}
+                                                >
+                                                  <table>
                                                     {props.children}
                                                   </table>
-                                                </div>
+                                                </Box>
                                               ),
-                                              th: (props) => (
-                                                <th
-                                                  style={{
-                                                    padding: "10px 14px",
-                                                    fontWeight: 700,
-                                                    color: "#3646B3",
-                                                    background: "#F4F6FF",
-                                                    textAlign: "right",
-                                                    borderBottom:
-                                                      "1px solid #E4E6F5",
-                                                    whiteSpace: "nowrap",
-                                                    ...(props?.style || {}),
-                                                  }}
-                                                >
-                                                  {props.children}
-                                                </th>
-                                              ),
-                                              td: (props) => (
-                                                <td
-                                                  style={{
-                                                    padding: "10px 14px",
-                                                    textAlign: "right",
-                                                    borderBottom:
-                                                      "1px solid #EEF0F7",
-                                                    verticalAlign: "top",
-                                                    ...(props?.style || {}),
-                                                  }}
-                                                >
-                                                  {props.children}
-                                                </td>
-                                              ),
+                                              th: (props) => <th {...props} />,
+                                              td: (props) => <td {...props} />,
                                             }}
                                           >
                                             {chat.content}
@@ -2659,7 +3321,7 @@ const Index = ({
                                             <LoadingDots
                                               size="sm"
                                               color="blue.500"
-                                              conditionStream={conditionStream}
+                                              // conditionStream={conditionStream}
                                             />
                                           )}
 
@@ -2868,15 +3530,14 @@ const Index = ({
                       </Box>
                       {true && (
                         <VStack
-                          mb={{ base: "0px", md: "16px" }}
+                          mb={{ base: "0px", md: "3px" }}
                           gap={0}
                           alignItems={"center"}
+                          justifyContent={"center"}
                           position="relative"
                           borderRadius={{ base: "25px", md: "30px" }}
-                          p={{ base: "5px", md: "10px" }}
+                          px={{ base: "5px", md: "10px" }}
                           bgColor={"#FFFFFF"}
-                          minHeight={{ base: "111px", md: "163px" }}
-                          height="auto"
                           width={{ base: "98%", md: "100%" }}
                           // boxShadow={{
                           //   base: `
@@ -2895,11 +3556,11 @@ const Index = ({
                             0px 11.58px 25.26px 0px #00000024,
                             0px 46.32px 46.32px 0px #0000002B,
                           `}
-                          // boxShadow={"md"}
+                          // boxShadow={"sm"}
                           sx={{
                             backdropFilter: "blur(23.3px)",
                             WebkitBackdropFilter: "blur(23.3px)",
-                            overflow: "hidden",
+                            overflow: "visible",
                             _before: {
                               content: '""',
                               position: "absolute",
@@ -2916,48 +3577,70 @@ const Index = ({
                             },
                           }}
                         >
-                          <Textarea
-                            resize={"none"}
-                            id="search_box"
-                            borderRadius={{ base: "20px", md: "20px" }}
-                            ref={inputRef}
-                            fontSize={{ base: "14px", md: "20px" }}
-                            fontWeight={"500"}
-                            width="100%"
-                            bgColor="#FFFFFF"
-                            backdropFilter="blur(9px)"
-                            minHeight={{ base: "57px", md: "89px" }}
-                            textIndent="5px"
-                            placeholder={
-                              isRecording ? t("listening") : t("writing_text")
-                            }
-                            _placeholder={{
-                              color: "#000000",
-                              opacity: 0.3,
-                            }}
-                            color="black"
-                            border="none" // removes the border completely
-                            {...register("search")}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" && !e.shiftKey) {
-                                e.preventDefault();
-                                if (isUserLogin || chatHistory?.length === 0) {
-                                  handleAiResponse();
-                                } else {
-                                  router.replace(buildLoginUrl("/chat"));
-                                }
-                              }
-                            }}
-                            zIndex={99}
-                          />
-                          <HStack
-                            w={"100%"}
-                            justifyContent={"space-between"}
-                            alignItems={"center"}
-                            mt={{ base: "3px", md: "8px" }}
-                            mb={{ base: "0", md: "-3px" }}
-                          >
-                            <Flex align="center" gap="2">
+                          {/* دکمه رفتن به انتهای چت */}
+                          <AnimatePresence>
+                            {showScrollToBottom && (
+                              <MotionBox
+                                initial={{
+                                  opacity: 0,
+                                  y: 10,
+                                  scale: 0.8,
+                                }}
+                                animate={{
+                                  opacity: 1,
+                                  y: 0,
+                                  scale: 1,
+                                }}
+                                exit={{
+                                  opacity: 0,
+                                  y: 10,
+                                  scale: 0.8,
+                                }}
+                                transition={{
+                                  duration: 0.2,
+                                  ease: "easeOut",
+                                }}
+                                position="absolute"
+                                top={{ base: "-40px", md: "-60px" }}
+                                left="49%"
+                                transform="translateX(-50%)"
+                                zIndex={9999}
+                              >
+                                <IconButton
+                                  aria-label="رفتن به انتهای گفتگو"
+                                  onClick={scrollToBottom}
+                                  borderRadius="50%"
+                                  bg="rgba(255,255,255,0.8)"
+                                  backdropFilter="blur(25px) saturate(180%)"
+                                  WebkitBackdropFilter="blur(25px) saturate(180%)"
+                                  border="1px solid rgba(214, 211, 211, 0.8)"
+                                  color="#3646B3"
+                                  w={{ base: "32px", md: "45px" }}
+                                  h={{ base: "32px", md: "45px" }}
+                                  minW={{ base: "32px", md: "45px" }}
+                                  minH={{ base: "32px", md: "45px" }}
+                                  flexShrink={0}
+                                  boxShadow="0 4px 14px rgba(0, 0, 0, 0.13)"
+                                  icon={
+                                    <Icon
+                                      as={LuArrowDown}
+                                      boxSize={{ base: "18px", md: "25px" }}
+                                    />
+                                  }
+                                  _hover={{
+                                    bg: "#3646B3",
+                                    color: "#FFFFFF",
+                                    transform: "translateY(-2px)",
+                                  }}
+                                  _active={{
+                                    transform: "translateY(0)",
+                                  }}
+                                />
+                              </MotionBox>
+                            )}
+                          </AnimatePresence>
+                          {/* <HStack w={"100%"} alignItems={"center"} gap="2">
+                             <Flex align="center" gap="2" flexShrink={0}>
                               {!isRecording ? (
                                 isAudioUploading ? (
                                   <Spinner color="#3646B3" />
@@ -3055,7 +3738,7 @@ const Index = ({
                                   </svg>
                                   <RecordingWave />
                                 </HStack>
-                              )}
+                              )} 
                               <IconButton
                                 fontSize={"30px"}
                                 icon={<IoAddCircleOutline />}
@@ -3069,11 +3752,85 @@ const Index = ({
                               />
                             </Flex>
 
+                            <Textarea
+                              resize={"none"}
+                              id="search_box"
+                              rows={1}
+                              lineHeight={{ base: "24px", md: "28px" }}
+                              py="0"
+                              borderRadius={{ base: "20px", md: "20px" }}
+                              ref={inputRef}
+                              fontSize={{ base: "14px", md: "20px" }}
+                              fontWeight={"500"}
+                              flex="1"
+                              bgColor="#FFFFFF"
+                              backdropFilter="blur(9px)"
+                              minHeight={`${TEXTAREA_MIN_HEIGHT}px`}
+                              maxHeight={`${TEXTAREA_MAX_HEIGHT}px`}
+                              overflowY="auto"
+                              textIndent="0"
+                              placeholder={
+                                isRecording ? t("listening") : t("writing_text")
+                              }
+                          
+                              textAlign={"right"}
+                              _placeholder={{
+                                color: "#000000",
+                                opacity: 0.3,
+                              }}
+                              color="black"
+                              border="none"
+                              {...register("search")}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" && !e.shiftKey) {
+                                  e.preventDefault();
+                                  if (
+                                    isUserLogin ||
+                                    chatHistory?.length === 0
+                                  ) {
+                                    handleAiResponse();
+                                  } else {
+                                    router.replace(buildLoginUrl("/chat"));
+                                  }
+                                }
+                              }}
+                              _focus={{
+                                boxShadow: "none",
+
+                                outline: "none",
+                                borderColor: "none",
+                              }}
+                              zIndex={99}
+                              sx={{
+                                "&::-webkit-scrollbar": {
+                                  width: "3px",
+                                },
+
+                                "&::-webkit-scrollbar-track": {
+                                  background: "#F0F1F7",
+                                  borderRadius: "10px",
+                                },
+
+                                "&::-webkit-scrollbar-thumb": {
+                                  background: "#C4C7D4",
+                                  borderRadius: "10px",
+                                },
+
+                                "&::-webkit-scrollbar-thumb:hover": {
+                                  background: "#AEB2C2",
+                                },
+
+                                scrollbarWidth: "thin",
+                                scrollbarColor: "#C4C7D4 #F0F1F7",
+                              }}
+                            />
+
                             <HStack
                               height={"100%"}
                               alignItems={"center"}
                               justifyContent={"end"}
                               paddingY={"5px"}
+                              flexShrink={0}
                             >
                               {isUserLogin ? (
                                 isStreaming ? (
@@ -3136,17 +3893,23 @@ const Index = ({
                                       aria-label="send"
                                       icon={
                                         <svg
-                                          width="18"
-                                          height="18"
-                                          viewBox="0 0 18 18"
+                                          width="40"
+                                          height="40"
+                                          viewBox="0 0 40 40"
                                           fill="none"
                                           xmlns="http://www.w3.org/2000/svg"
                                         >
+                                          <rect
+                                            width="40"
+                                            height="40"
+                                            rx="20"
+                                            fill="#3646B3"
+                                          />
                                           <path
                                             fill-rule="evenodd"
                                             clip-rule="evenodd"
-                                            d="M0.720694 7.78459L16.2645 0.12078C17.0776 -0.28007 18 0.365831 18 1.33614V5.32419C18 6.16725 17.4516 6.89296 16.6905 7.05663L11.0017 8.28076C10.2766 8.43656 10.2766 9.56335 11.0017 9.71937L16.6905 10.9435C17.4516 11.1072 18 11.8327 18 12.676L18 16.6638C18 17.6341 17.0776 18.2802 16.2645 17.8791L0.720694 10.2155C-0.240232 9.74163 -0.240232 8.25828 0.720694 7.78459Z"
-                                            fill="#081438"
+                                            d="M9.72069 18.7846L25.2645 11.1208C26.0776 10.7199 27 11.3658 27 12.3361V16.3242C27 17.1673 26.4516 17.893 25.6905 18.0566L20.0017 19.2808C19.2766 19.4366 19.2766 20.5633 20.0017 20.7194L25.6905 21.9435C26.4516 22.1072 27 22.8327 27 23.676L27 27.6638C27 28.6341 26.0776 29.2802 25.2645 28.8791L9.72069 21.2155C8.75977 20.7416 8.75977 19.2583 9.72069 18.7846Z"
+                                            fill="white"
                                           />
                                         </svg>
                                       }
@@ -3158,17 +3921,20 @@ const Index = ({
                                 <Button
                                   bgColor={"#F9C96D"}
                                   color={"#3646B3"}
-                                  borderRadius={{ base: "15px", md: "15px" }}
+                                  borderRadius={"50%"}
                                   fontSize={"12px"}
                                   fontFamily={"iransans"}
                                   fontWeight={"600"}
-                                  w={{ base: "109px", md: "126px" }}
-                                  h={{ base: "33px", md: "40px" }}
+                                  w={{ base: "42px", md: "46px" }}
+                                  h={{ base: "42px", md: "46px" }}
                                   onClick={(e) =>
                                     router.replace(buildLoginUrl("/chat"))
                                   }
+                                  p={"0"}
                                 >
-                                  {t("log_in_account")}
+                                  <Box boxSize={{ base: "19px", md: "22px" }}>
+                                    <LoginButtonIcon />
+                                  </Box>
                                 </Button>
                               ) : (
                                 <Tooltip
@@ -3209,6 +3975,315 @@ const Index = ({
                                       </svg>
                                     }
                                     onClick={(e) => handleAiResponse()}
+                                  />
+                                </Tooltip>
+                              )}
+                            </HStack>
+                          </HStack> */}
+                          <HStack
+                            w="100%"
+                            alignItems="center"
+                            gap="2"
+                            minW={0}
+                            minHeight={`${TEXTAREA_MIN_HEIGHT}px`}
+                          >
+                            {/* ========================================= */}
+                            {/* LEFT: MICROPHONE / RECORDING              */}
+                            {/* ========================================= */}
+
+                            <Box
+                              flex={
+                                isRecording || isAudioProcessing
+                                  ? "1"
+                                  : "0 0 auto"
+                              }
+                              minW={0}
+                              display="flex"
+                              alignItems="center"
+                            >
+                              <VoiceRecorder
+                                ref={voiceRecorderRef}
+                                isProcessing={isAudioProcessing}
+                                disabled={isStreaming}
+                                onRecorded={handleVoiceRecorded}
+                                onRecordingChange={setIsRecording}
+                                onProcessingStart={() => {
+                                  setIsAudioProcessing(true);
+                                }}
+                                onCancel={() => {
+                                  setIsRecording(false);
+                                  setIsAudioProcessing(false);
+                                }}
+                                onError={(error) => {
+                                  console.error("Voice recorder error:", error);
+
+                                  setIsRecording(false);
+                                  setIsAudioProcessing(false);
+                                }}
+                              />
+                            </Box>
+
+                            {/* ========================================= */}
+                            {/* NEW CHAT BUTTON                           */}
+                            {/* ========================================= */}
+
+                            {!isRecording && (
+                              <IconButton
+                                fontSize="30px"
+                                icon={<IoAddCircleOutline />}
+                                color="#3646B3"
+                                borderRadius="50%"
+                                isDisabled={
+                                  !isUserLogin && chatHistory?.length > 0
+                                }
+                                display={{ base: "inline-flex", md: "none" }}
+                                onClick={() => setChatHistory([])}
+                              />
+                            )}
+
+                            {/* ========================================= */}
+                            {/* TEXTAREA                                  */}
+                            {/* ========================================= */}
+
+                            {!isRecording && !isAudioProcessing && (
+                              <Textarea
+                                resize="none"
+                                id="search_box"
+                                rows={1}
+                                lineHeight={{
+                                  base: "24px",
+                                  md: "28px",
+                                }}
+                                py="0"
+                                borderRadius={{
+                                  base: "20px",
+                                  md: "20px",
+                                }}
+                                ref={inputRef}
+                                fontSize={{
+                                  base: "14px",
+                                  md: "20px",
+                                }}
+                                fontWeight="500"
+                                flex="1"
+                                minW={0}
+                                bgColor="#FFFFFF"
+                                backdropFilter="blur(9px)"
+                                minHeight={`${TEXTAREA_MIN_HEIGHT}px`}
+                                maxHeight={`${TEXTAREA_MAX_HEIGHT}px`}
+                                overflowY="auto"
+                                textIndent="0"
+                                placeholder={
+                                  isAudioProcessing
+                                    ? "در حال تبدیل صدا به متن..."
+                                    : t("writing_text")
+                                }
+                                dir={locale === "en" ? "ltr" : "rtl"}
+                                textAlign={locale === "en" ? "left" : "right"}
+                                _placeholder={{
+                                  color: "#000000",
+                                  opacity: 0.3,
+                                }}
+                                color="black"
+                                border="none"
+                                {...register("search")}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" && !e.shiftKey) {
+                                    e.preventDefault();
+
+                                    if (
+                                      isUserLogin ||
+                                      chatHistory?.length === 0
+                                    ) {
+                                      handleAiResponse();
+                                    } else {
+                                      router.replace(buildLoginUrl("/chat"));
+                                    }
+                                  }
+                                }}
+                                _focus={{
+                                  boxShadow: "none",
+                                  outline: "none",
+                                  borderColor: "none",
+                                }}
+                                zIndex={99}
+                                sx={{
+                                  "&::-webkit-scrollbar": {
+                                    width: "3px",
+                                  },
+
+                                  "&::-webkit-scrollbar-track": {
+                                    background: "#F0F1F7",
+                                    borderRadius: "10px",
+                                  },
+
+                                  "&::-webkit-scrollbar-thumb": {
+                                    background: "#C4C7D4",
+                                    borderRadius: "10px",
+                                  },
+
+                                  "&::-webkit-scrollbar-thumb:hover": {
+                                    background: "#AEB2C2",
+                                  },
+
+                                  scrollbarWidth: "thin",
+                                  scrollbarColor: "#C4C7D4 #F0F1F7",
+                                }}
+                              />
+                            )}
+
+                            {/* ========================================= */}
+                            {/* RIGHT: EXISTING SEND / STOP BUTTON        */}
+                            {/* ========================================= */}
+
+                            <HStack
+                              height="100%"
+                              alignItems="center"
+                              justifyContent="end"
+                              paddingY="5px"
+                              flexShrink={0}
+                            >
+                              {isUserLogin ? (
+                                isStreaming ? (
+                                  <Tooltip
+                                    label="توقف پاسخ"
+                                    bgColor="#D9D9D9"
+                                    color="#333333"
+                                    hasArrow
+                                  >
+                                    <IconButton
+                                      aria-label="توقف پاسخ"
+                                      borderRadius="50%"
+                                      bg="#3646B3"
+                                      height={{ base: "32px", md: "40px" }}
+                                      width={{ base: "32px", md: "40px" }}
+                                      _hover={{
+                                        bg: "#3646B3",
+                                        opacity: 0.9,
+                                      }}
+                                      _active={{
+                                        bg: "#3646B3",
+                                      }}
+                                      icon={
+                                        <svg
+                                          width="24"
+                                          height="24"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                          xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                          <rect
+                                            x="7"
+                                            y="7"
+                                            width="10"
+                                            height="10"
+                                            rx="1.5"
+                                            fill="#FFFFFF"
+                                          />
+                                        </svg>
+                                      }
+                                      onClick={() => handleStopResponse()}
+                                    />
+                                  </Tooltip>
+                                ) : (
+                                  <Tooltip
+                                    label="پاسخ معنایی با استفاده از هوش مصنوعی"
+                                    bgColor="#D9D9D9"
+                                    color="#333333"
+                                    hasArrow
+                                  >
+                                    <IconButton
+                                      bgColor="white"
+                                      height={{ base: "32px", md: "40px" }}
+                                      width={{ base: "32px", md: "40px" }}
+                                      borderRadius="10px"
+                                      aria-label="send"
+                                      isDisabled={isAudioProcessing}
+                                      icon={
+                                        <svg
+                                          width="40"
+                                          height="40"
+                                          viewBox="0 0 40 40"
+                                          fill="none"
+                                          xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                          <rect
+                                            width="40"
+                                            height="40"
+                                            rx="20"
+                                            fill="#3646B3"
+                                          />
+                                          <path
+                                            fillRule="evenodd"
+                                            clipRule="evenodd"
+                                            d="M9.72069 18.7846L25.2645 11.1208C26.0776 10.7199 27 11.3658 27 12.3361V16.3242C27 17.1673 26.4516 17.893 25.6905 18.0566L20.0017 19.2808C19.2766 19.4366 19.2766 20.5633 20.0017 20.7194L25.6905 21.9435C26.4516 22.1072 27 22.8327 27 23.676L27 27.6638C27 28.6341 26.0776 29.2802 25.2645 28.8791L9.72069 21.2155C8.75977 20.7416 8.75977 19.2583 9.72069 18.7846Z"
+                                            fill="white"
+                                          />
+                                        </svg>
+                                      }
+                                      onClick={handleComposerSend}
+                                    />
+                                  </Tooltip>
+                                )
+                              ) : chatHistory?.length > 0 ? (
+                                <Button
+                                  bgColor="#F9C96D"
+                                  color="#3646B3"
+                                  borderRadius="50%"
+                                  fontSize="12px"
+                                  fontFamily="iransans"
+                                  fontWeight="600"
+                                  w={{ base: "42px", md: "46px" }}
+                                  h={{ base: "42px", md: "46px" }}
+                                  onClick={() =>
+                                    router.replace(buildLoginUrl("/chat"))
+                                  }
+                                  p="0"
+                                >
+                                  <Box
+                                    boxSize={{
+                                      base: "19px",
+                                      md: "22px",
+                                    }}
+                                  >
+                                    <LoginButtonIcon />
+                                  </Box>
+                                </Button>
+                              ) : (
+                                <Tooltip
+                                  label="پاسخ معنایی با استفاده از هوش مصنوعی"
+                                  bgColor="#D9D9D9"
+                                  color="#333333"
+                                  hasArrow
+                                >
+                                  <IconButton
+                                    bgColor="white"
+                                    height={{ base: "32px", md: "45px" }}
+                                    width={{ base: "32px", md: "45px" }}
+                                    borderRadius="10px"
+                                    aria-label="send"
+                                    isDisabled={isAudioProcessing}
+                                    icon={
+                                      <svg
+                                        viewBox="0 0 40 40"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                      >
+                                        <rect
+                                          width="40"
+                                          height="40"
+                                          rx="20"
+                                          fill="#3646B3"
+                                        />
+                                        <path
+                                          fill-rule="evenodd"
+                                          clip-rule="evenodd"
+                                          d="M9.72069 18.7846L25.2645 11.1208C26.0776 10.7199 27 11.3658 27 12.3361V16.3242C27 17.1673 26.4516 17.893 25.6905 18.0566L20.0017 19.2808C19.2766 19.4366 19.2766 20.5633 20.0017 20.7194L25.6905 21.9435C26.4516 22.1072 27 22.8327 27 23.676L27 27.6638C27 28.6341 26.0776 29.2802 25.2645 28.8791L9.72069 21.2155C8.75977 20.7416 8.75977 19.2583 9.72069 18.7846Z"
+                                          fill="white"
+                                        />
+                                      </svg>
+                                    }
+                                    onClick={handleComposerSend}
                                   />
                                 </Tooltip>
                               )}

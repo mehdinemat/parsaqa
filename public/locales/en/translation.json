@@ -223,6 +223,8 @@
   "register_page": "Register",
   "login_page": "Login",
   "forget_Password_page": "Forgot Password",
+
+  "user_profile_page": "Profile",
   "chat_page": "Chat Page",
   "users_list": "Users List",
   "reserves": "Saved Items",

@@ -1,7 +1,17 @@
 // components/base/PhoneInput.js
-import { Box, Flex, HStack, Input, Text } from "@chakra-ui/react";
+import {
+  Box,
+  Flex,
+  HStack,
+  Input,
+  InputGroup,
+  InputLeftElement,
+  InputRightElement,
+  Text,
+} from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MdOutlinePhone } from "react-icons/md";
 
 const DIAL_CODE = "+98";
 
@@ -9,11 +19,21 @@ export default function PhoneInput({
   fullNumber,
   setFullNumber,
   onValidityChange,
+  initialValue = "",
+  variant = "default",
+  sx,
+  placeholder,
 }) {
   const { t } = useTranslation();
-  const [number, setNumber] = useState("");
+  const [number, setNumber] = useState(initialValue);
 
   const digits = number.replace(/\D/g, "");
+
+  useEffect(() => {
+    if (!initialValue) return;
+    setNumber(initialValue);
+    setFullNumber(DIAL_CODE + initialValue);
+  }, [initialValue]);
 
   const getError = (value) => {
     if (!value) return null;
@@ -37,6 +57,62 @@ export default function PhoneInput({
   };
 
   const errorBorder = error ? "#e4002b" : "#B7B7B7";
+
+  if (variant === "profile") {
+    return (
+      <Box w={"100%"}>
+        <InputGroup>
+          <Box w={"100%"}>
+            <Box
+              as="input"
+              // dir="ltr"
+              type="text"
+              inputMode="numeric"
+              value={number}
+              onChange={handleNumberChange}
+              textIndent={"20px"}
+              placeholder={placeholder || t("phone_number")}
+              bgColor={"#F3F3F3D9"}
+              borderRadius={"10px"}
+              p={"12px"}
+              height={"39px"}
+              w={"100%"}
+              border={"1px"}
+              borderColor={error ? "#e4002b" : "transparent"}
+              fontFamily={"iransans"}
+              fontSize={"12px"}
+              backdropFilter={"blur(18px)"}
+              sx={sx}
+            />
+            {error && (
+              <Text color="#e4002b" fontSize={"10px"} mt={"2px"}>
+                {error}
+              </Text>
+            )}
+          </Box>
+          <InputLeftElement height={"39px"}>
+            <MdOutlinePhone />
+          </InputLeftElement>
+          <InputRightElement
+            height={"39px"}
+            color={"#000000"}
+            opacity={"50%"}
+            fontSize={"16px"}
+          >
+            <Text
+              color={"#333333"}
+              fontSize={"12px"}
+              fontWeight={"700"}
+              fontFamily={"iransans"}
+              dir="ltr"
+            >
+              {DIAL_CODE}
+            </Text>
+          </InputRightElement>
+        </InputGroup>
+      </Box>
+    );
+  }
 
   return (
     <Box w={"100%"}>

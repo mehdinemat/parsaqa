@@ -18,7 +18,7 @@ export const UserProvider = ({ children }) => {
   }, []);
 
   const { data: dataMe, isLoading: isLoadingMe, error } = useSWR(
-    isUserLogin ? "user/client/my-profile" : null , fetchUser
+    isUserLogin ? "user/client/my-profile" : null, fetchUser
   );
 
   return (
