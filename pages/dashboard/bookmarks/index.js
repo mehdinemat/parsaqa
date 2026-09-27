@@ -29,7 +29,7 @@ const Index = () => {
   const isMobile = useBreakpointValue({ base: true, md: false });
 
   const { data: dataLike, isLoading: isLoadingComment } = useSWR(
-    `user/client/my-actions?table_type=question&action_type=save_message`,
+    `user/action/me?table=question&type=save_message`,
   );
 
   return (
@@ -114,7 +114,7 @@ const Index = () => {
                     gap={"15px"}
                     overflowY={"auto"}
                   >
-                    {dataLike?.data?.map((item) => (
+                    {dataLike?.data?.actions?.map((item) => (
                       <BookmarkCard item={item} />
                     ))}
                   </Box>

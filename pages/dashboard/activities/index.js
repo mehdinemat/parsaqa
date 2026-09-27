@@ -37,15 +37,14 @@ const Index = () => {
   const isMobile = useBreakpointValue({ base: true, md: false });
 
   const { data: dataLike, isLoading: isLoadingLike } = useSWR(
-    `user/client/my-actions?table_type=answer&action_type=like`,
+    `user/action/me?table=answer&type=like`,
   );
-
   const { data: dataAnswer, isLoading: isLoadingAnswer } = useSWR(
-    `user/client/my-answers`,
+    `user/action/me?table=answer&type=comment`,
   );
 
   const { data: dataQuestion, isLoading: isLoadingQuestion } = useSWR(
-    `user/client/my-questions`,
+    `user/action/me?table=question&type=like`,
   );
 
   return (
@@ -175,10 +174,10 @@ const Index = () => {
                     overflowY={"auto"}
                   >
                     {(query?.type == "likes"
-                      ? dataLike?.data
+                      ? dataLike?.data?.actions
                       : query.type == "comments"
-                        ? dataAnswer?.data?.result
-                        : dataQuestion?.data?.result
+                        ? dataAnswer?.data?.actions
+                        : dataQuestion?.data?.actions
                     )?.map((item) =>
                       query.type == "likes" ? (
                         <LikeCard item={item} />

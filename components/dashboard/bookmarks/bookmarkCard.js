@@ -59,7 +59,10 @@ const BookmarkCard = ({item}) => {
             <VStack w={"100%"} alignItems={"start"}>
               <Box bgColor={'#F0F0F0B2'} w={'100%'} borderRadius={'10px'} p={'10px'}>
                 <Text fontFamily={'iransans'} fontWeight={"800"} fontSize={{ base: "10px", md: "18px" }} color={'#333333'}>
-               {item?.content}
+               {item?.question?.title}
+              </Text>
+              <Text pr={"10px"} mt={"5px"} fontFamily={'iransans'} fontWeight={"300"} fontSize={'11px'}>
+                {item?.question?.content}
               </Text>
                 </Box>
               <HStack w={"100%"} justifyContent={"space-between"}>
