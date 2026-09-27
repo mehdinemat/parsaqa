@@ -232,7 +232,7 @@ const SideHeader = ({
             </HStack>
 
             {/* History */}
-            <IconButton
+            {/* <IconButton
               aria-label="History"
               icon={<GoHistory />}
               variant="ghost"
@@ -243,7 +243,7 @@ const SideHeader = ({
                 if (!isUserLogin) return;
                 setHistoryType(!historyType);
               }}
-            />
+            /> */}
 
             {/* Menu */}
             <Menu

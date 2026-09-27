@@ -325,6 +325,7 @@ const MainLayout = ({
             flexDirection="column"
             align="stretch" // 👈 allows children to fill width
             justify="stretch"
+            dir={locale === "en" ? "ltr" : "rtl"}
           >
             {children}
             {footer && <Footer handleFooterLink={handleFooterLink} />}

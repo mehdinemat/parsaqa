@@ -2,7 +2,7 @@ import { Box, Spinner, Text, VStack } from "@chakra-ui/react";
 import { useRouter } from "next/router";
 import useRecommendedQuestions from "@/hooks/useRecommendedQuestions";
 
-const SuggestedQuestions = ({ t, setValue }) => {
+const SuggestedQuestions = ({ t, setValue, disabled }) => {
   const router = useRouter();
   const { locale } = router;
   const isEn = locale === "en";
@@ -14,12 +14,15 @@ const SuggestedQuestions = ({ t, setValue }) => {
       w={{ base: "100%", md: "874px" }}
       height={{ base: "400px", md: "315px" }}
       bgColor="#EBEDF8"
-      borderRadius={{ base: "20px", md: "20px" }}
+      borderRadius={{ base: "20px", md: "30px" }}
       px={{ base: "15px", md: "25px" }}
       py={{ base: "10px", md: "15px" }}
       boxShadow="0px 18px 40px 0px #00000025"
       dir={isEn ? "ltr" : "rtl"}
       zIndex={99}
+      opacity={disabled ? 0.5 : 1}
+      pointerEvents={disabled ? "none" : "auto"}
+      transition="opacity 0.3s ease"
     >
       <Text
         color="#3646B3"
@@ -104,8 +107,10 @@ const SuggestedQuestions = ({ t, setValue }) => {
                 }
                 borderColor="#0000001A"
                 _hover={{ color: "#3646B3" }}
-                // onClick={() => setValue("search", q.text)}
-                onClick={() => router.push(`/question_answer/${q.id}`)}
+                onClick={() => {
+                  if (disabled) return;
+                  router.push(`/question_answer/${q.id}`);
+                }}
                 mx={{ base: "10px", md: "15px" }}
                 dir={isEn ? "ltr" : "rtl"}
               >

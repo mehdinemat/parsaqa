@@ -14,6 +14,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
     "@hookform/resolvers": "^5.0.1",
+    "@wavesurfer/react": "^1.0.12",
     "axios": "^1.8.4",
     "echarts": "^6.1.0",
     "echarts-for-react": "^3.0.6",
@@ -47,7 +48,7 @@
     "slick-carousel": "^1.8.1",
     "swr": "^2.3.3",
     "use-query-params": "^2.2.1",
-    "wavesurfer.js": "^7.9.1",
+    "wavesurfer.js": "^8.0.0",
     "yup": "^1.6.1"
   }
 }

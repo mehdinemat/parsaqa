@@ -222,6 +222,8 @@
   "register_page": "التسجيل",
   "login_page": "تسجيل الدخول",
   "forget_Password_page": "نسيت كلمة المرور",
+
+  "user_profile_page": "",
   "chat_page": "صفحة الدردشة",
   "users_list": "قائمة المستخدمين",
   "reserves": "المحفوظات",
