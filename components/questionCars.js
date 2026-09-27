@@ -11,6 +11,7 @@ const QuestionCard = ({
   limit = false,
   filters,
   setFilters,
+  onTagClick,
 }) => {
   const router = useRouter();
 
@@ -18,8 +19,27 @@ const QuestionCard = ({
     router.push(`/question_answer/${id}`);
   };
 
+  // Clicking on a tag either lets the host page filter its own list
+  // (`onTagClick` / `setFilters`) or redirects the user to the questions filter
+  // page with the tag filter selected and displayed.
   const handleClickTags = (item) => {
-    setFilters({ tag: item?.id });
+    const tagId = item?.id;
+    if (!tagId) return;
+
+    if (typeof onTagClick === "function") {
+      onTagClick(item);
+      return;
+    }
+
+    if (typeof setFilters === "function") {
+      setFilters({ tag: tagId });
+      return;
+    }
+
+    router.push({
+      pathname: "/questions_filter",
+      query: { tags__id: tagId, tags_name: item?.name, filter: "tag" },
+    });
   };
 
   return (

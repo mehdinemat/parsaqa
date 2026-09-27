@@ -270,5 +270,13 @@
 
   "pin_chat": "Pin",
   "rename_chat": "Rename",
-  "delete_chat": "Delete"
+  "delete_chat": "Delete",
+
+  "filter_questions": "Filter Questions",
+  "select_source": "Select Source",
+  "select_reference": "Select Reference",
+  "select_tag": "Select Tag",
+  "apply_filter": "Apply Filter",
+  "clear_filters": "Clear Filters",
+  "no_question_found": "No question found"
 }

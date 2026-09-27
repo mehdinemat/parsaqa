@@ -69,6 +69,7 @@ const SliderSource = ({
   borderRadius,
   width = "auto",
   title,
+  onItemClick,
 }) => {
   const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
 
@@ -89,7 +90,16 @@ const SliderSource = ({
   };
 
   const handlePublicFiqure = (item) => {
-    window.open(`http://www.${item?.link}`, "_blank");
+    // When the host page provides a handler (e.g. redirecting to the questions
+    // filter page with this source preselected) prefer it, otherwise keep the
+    // default action which opens the source website in a new tab.
+    if (typeof onItemClick === "function") {
+      onItemClick(item);
+      return;
+    }
+    if (item?.link) {
+      window.open(`http://www.${item.link}`, "_blank");
+    }
   };
 
   const router = useRouter();
@@ -144,6 +154,7 @@ const SliderSource = ({
                 borderRadius={"16px"}
                 padding={{ base: "8px", md: "12px" }}
                 spacing={{ base: "6px", md: "10px" }}
+                onClick={() => handlePublicFiqure(item)}
                 boxShadow={`
     0px 0px 1px 0px #0000000D,
     0px 2px 2px 0px #0000000A,
@@ -158,7 +169,6 @@ const SliderSource = ({
                       fontWeight="500"
                       fontSize={{ base: "11px", md: "18px" }}
                       textAlign={"end"}
-                      onClick={(e) => handlePublicFiqure(item)}
                     >
                       {item.title}
                     </Text>

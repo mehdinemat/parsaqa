@@ -271,5 +271,13 @@
 
   "pin_chat": "تثبيت المحادثة",
   "rename_chat": "إعادة تسمية",
-  "delete_chat": "يمسح"
+  "delete_chat": "يمسح",
+
+  "filter_questions": "تصفية الأسئلة",
+  "select_source": "اختر المصدر",
+  "select_reference": "اختر المرجع",
+  "select_tag": "اختر الوسم",
+  "apply_filter": "تطبيق الفلتر",
+  "clear_filters": "مسح الفلاتر",
+  "no_question_found": "لم يتم العثور على سؤال"
 }

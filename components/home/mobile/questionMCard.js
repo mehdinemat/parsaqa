@@ -5,14 +5,28 @@ import { useRouter } from "next/router";
 import { GiBigDiamondRing } from "react-icons/gi";
 import { IoCheckmark, IoEyeOutline } from "react-icons/io5";
 
-const QuestionMCard = ({ data, t, type = "question", bgColor }) => {
+const QuestionMCard = ({ data, t, type = "question", bgColor, onTagClick }) => {
   const router = useRouter();
 
   const handleQuestionRouter = (id) => {
     router.push(`/question_answer/${id}`);
   };
+
+  // When the host page provides `onTagClick` (e.g. the questions filter page) it
+  // handles the tag click, otherwise the user is redirected to the questions
+  // filter page with the tag filter selected and displayed.
   const handleClickTags = (item) => {
-    router.replace(`/questions/tag/${item?.id}/${item?.name}`);
+    if (typeof onTagClick === "function") {
+      onTagClick(item);
+      return;
+    }
+
+    if (!item?.id) return;
+
+    router.push({
+      pathname: "/questions_filter",
+      query: { tags__id: item.id, tags_name: item.name, filter: "tag" },
+    });
   };
 
   return (
@@ -73,7 +87,11 @@ const QuestionMCard = ({ data, t, type = "question", bgColor }) => {
           <HStack w={"140px"} flexWrap="wrap">
             {data?.tags?.map((item, index) => (
               <Badge
-                onClick={(e) => handleClickTags(item)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  e.preventDefault();
+                  handleClickTags(item);
+                }}
                 key={index}
                 color="#16A6A6"
                 bgColor="#29CCCC2B"

@@ -72,6 +72,7 @@ const SliderCom = ({
   title,
   link,
   bgColor = "white",
+  onItemClick,
 }) => {
   const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
 
@@ -94,7 +95,16 @@ const SliderCom = ({
   };
 
   const handlePublicFiqure = (item) => {
-    window.open(item?.link, "_blank");
+    // When the host page provides a handler (e.g. redirecting to the questions
+    // filter page with this reference preselected) prefer it, otherwise keep the
+    // default action which opens the reference website in a new tab.
+    if (typeof onItemClick === "function") {
+      onItemClick(item);
+      return;
+    }
+    if (item?.link) {
+      window.open(item.link, "_blank");
+    }
     // router.push(`/questions/public_fiqure/${item?.id}/${item?.title}`);
   };
 
@@ -145,6 +155,7 @@ const SliderCom = ({
                 borderRadius={"16px"}
                 h={{ base: "225px", md: "225px" }}
                 overflow={"hidden"}
+                onClick={() => handlePublicFiqure(item)}
               >
                 <Avatar
                   w="150px"
@@ -157,7 +168,6 @@ const SliderCom = ({
                     fontWeight="bold"
                     my={"20px"}
                     fontSize={"11px"}
-                    onClick={(e) => handlePublicFiqure(item)}
                     px={{ base: "", md: "10px" }}
                   >
                     {item.title}

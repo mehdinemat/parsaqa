@@ -211,6 +211,14 @@ export default function Home({ children }) {
     setValueSearch("search", text);
   };
 
+  // Clicking an item of the home page مرجع / منابع sliders only opens the
+  // مراجع و منابع page (source_reference) where the full lists are displayed.
+  // From there a click on an item opens the questions filter page with that
+  // item preselected.
+  const handleClickResource = () => {
+    router.push("/source_reference");
+  };
+
   useEffect(() => {
     setIsUserLogin(!!localStorage.getItem("token"));
   }, []);
@@ -504,6 +512,7 @@ export default function Home({ children }) {
                   height={"fit-content"}
                   borderRadius={"13px"}
                   title={t("sources")}
+                  onItemClick={handleClickResource}
                 />
               )}
             </Box>
@@ -523,6 +532,7 @@ export default function Home({ children }) {
                     height={"133px"}
                     borderRadius={"16px"}
                     title={t("sources_title")}
+                    onItemClick={handleClickResource}
                   />
                 )}
               </VStack>

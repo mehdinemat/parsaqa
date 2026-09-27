@@ -275,5 +275,13 @@
 
   "pin_chat": "سنجاق",
   "rename_chat": "تغییر نام",
-  "delete_chat": "حذف کردن"
+  "delete_chat": "حذف کردن",
+
+  "filter_questions": "فیلتر سوالات",
+  "select_source": "انتخاب منبع",
+  "select_reference": "انتخاب مرجع",
+  "select_tag": "انتخاب تگ",
+  "apply_filter": "اعمال فیلتر",
+  "clear_filters": "حذف فیلترها",
+  "no_question_found": "سوالی یافت نشد"
 }
