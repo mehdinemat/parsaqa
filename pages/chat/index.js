@@ -10,12 +10,6 @@ import {
   Box,
   Button,
   Center,
-  Drawer,
-  DrawerBody,
-  DrawerCloseButton,
-  DrawerContent,
-  DrawerHeader,
-  DrawerOverlay,
   Grid,
   GridItem,
   HStack,
@@ -66,6 +60,9 @@ import {
 } from "use-query-params";
 import ResultSearch from "../result_search";
 import UserInfoCard from "@/components/chat/UserInfoCard";
+import UserActivitiesTabs from "@/components/chat/UserActivitiesTabs";
+import ChatSidebarList from "@/components/chat/ChatSidebarList";
+import MobileChatDrawer from "@/components/chat/MobileChatDrawer";
 import {
   IoAdd,
   IoAddCircleOutline,
@@ -78,7 +75,6 @@ import {
   IoCreateOutline,
   IoTrashOutline,
 } from "react-icons/io5";
-import { useChat } from "@/context/ChatContext";
 import { baseUrl, baseUrlUser } from "@/components/lib/api";
 import PhoneInput from "@/components/base/PhoneInput";
 import HeaderSlider from "@/components/home/headerSlider";
@@ -87,7 +83,6 @@ import { GoEye, GoEyeClosed, GoHistory } from "react-icons/go";
 import { BsLayoutSidebarReverse, BsPostcardFill } from "react-icons/bs";
 import { HiOutlineLogin } from "react-icons/hi";
 import { TiPin } from "react-icons/ti";
-import { RiPushpinFill, RiUnpinFill } from "react-icons/ri";
 import { TbCameraFilled } from "react-icons/tb";
 import { LuUserPen } from "react-icons/lu";
 import { MdOutlineEmail, MdOutlineLock } from "react-icons/md";
@@ -98,266 +93,12 @@ const Lottie = dynamic(() => import("lottie-react"), {
   ssr: false,
 });
 
-const MENU_WIDTH = 176;
-
 const patchRequest = (url, { arg }) => {
   return axios.patch(baseUrlUser + url, arg);
 };
 
 const fetchUser = (url) => {
   return axios.get(baseUrlUser + url);
-};
-
-const ChatSidebarList = ({
-  dataHistory,
-  chatSelected,
-  setChatSelected,
-  setChatSession,
-  isUserLogin,
-  openSlide,
-}) => {
-  const { t } = useTranslation();
-  const {
-    pinnedIds,
-    deletedIds,
-    togglePin,
-    deleteChat,
-    renameChat,
-    getChatTitle,
-    renamingId,
-    setRenamingId,
-    menuChatId,
-    menuPos,
-    openChatMenu,
-    closeChatMenu,
-  } = useChat();
-
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [deleteId, setDeleteId] = useState(null);
-  const menuRef = useRef(null);
-
-  const allSessions = (dataHistory?.data?.chat_sessions || []).filter(
-    (s) => !deletedIds.includes(s?.id),
-  );
-  const pinnedSessions = allSessions.filter((s) => pinnedIds.includes(s?.id));
-  const normalSessions = allSessions.filter((s) => !pinnedIds.includes(s?.id));
-
-  const commitRename = (item, value) => {
-    const clean = (value || "").trim();
-    renameChat(item?.id, clean || getChatTitle(item) || "بدون نام");
-    setRenamingId(null);
-  };
-
-  const openMenuNearEllipsis = (item, e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const left = Math.max(
-      8,
-      Math.min(rect.left, window.innerWidth - MENU_WIDTH - 8),
-    );
-    const top = Math.max(
-      8,
-      Math.min(rect.bottom + 6, window.innerHeight - 220),
-    );
-    openChatMenu(item?.id, { top, left, mobile: false });
-  };
-
-  useEffect(() => {
-    if (!menuChatId) return;
-    const handleDown = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
-        closeChatMenu();
-      }
-    };
-    document.addEventListener("mousedown", handleDown);
-    return () => document.removeEventListener("mousedown", handleDown);
-  }, [menuChatId]);
-
-  if (!isUserLogin || !openSlide) return null;
-
-  const renderItem = (item) => {
-    const isRenaming = renamingId === item?.id;
-    const isPinned = pinnedIds.includes(item?.id);
-    const isActive = String(chatSelected) === String(item?.id);
-
-    return (
-      <Box
-        key={item?.id}
-        position="relative"
-        w="100%"
-        borderRadius="20px"
-        bgColor={isActive ? "#3647b30e" : "#FFFFFF4D"}
-        boxShadow="sm"
-        _hover={{
-          bgColor: "#3647b30e",
-        }}
-        transition={"all 0.5s ease"}
-        cursor="pointer"
-        px="12px"
-        py="8px"
-        onClick={(e) => {
-          setChatSelected(item?.id);
-          setChatSession(item?.id);
-        }}
-      >
-        {isRenaming ? (
-          <Input
-            autoFocus
-            defaultValue={getChatTitle(item) || ""}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                commitRename(item, e.currentTarget.value);
-              }
-            }}
-            onBlur={(e) => {
-              if (renamingId === item?.id) {
-                commitRename(item, e.currentTarget.value);
-              }
-            }}
-            onClick={(e) => e.stopPropagation()}
-            size="sm"
-            borderRadius="10px"
-            bgColor="white"
-          />
-        ) : (
-          <HStack justify="space-between" align="center" w="100%">
-            <HStack spacing="6px" minW={0} overflow="hidden">
-              <Text
-                color="#000000"
-                fontSize="14px"
-                fontWeight={"500"}
-                fontFamily="iransans"
-                isTruncated
-              >
-                {getChatTitle(item) ? getChatTitle(item) : "بدون نام"}
-              </Text>
-              {isPinned && <RiPushpinFill size="20px" color="#3646B3" />}
-            </HStack>
-            <Box
-              flexShrink={0}
-              cursor="pointer"
-              borderRadius="md"
-              _hover={{ bg: "#0000000a" }}
-              p="2px"
-              onMouseDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (menuChatId === item?.id) {
-                  closeChatMenu();
-                } else {
-                  openMenuNearEllipsis(item, e);
-                }
-              }}
-            >
-              {/* <IoEllipsisHorizontalSharp color="#3646B3" size="18px" /> */}
-            </Box>
-          </HStack>
-        )}
-      </Box>
-    );
-  };
-
-  return (
-    <>
-      {pinnedSessions.length > 0 && (
-        <Text
-          position="sticky"
-          top="0"
-          zIndex={10}
-          bg="#F7F7F7"
-          py="8px"
-          w="100%"
-          px="10px"
-          fontSize="12px"
-          fontWeight="700"
-          color="#3646B3"
-          fontFamily="iransans"
-        >
-          سنجاق شده
-        </Text>
-      )}
-      {pinnedSessions.map(renderItem)}
-      {normalSessions.length > 0 && (
-        <Text
-          position="sticky"
-          top="0"
-          zIndex={10}
-          bg="#F7F7F7"
-          py="8px"
-          w="100%"
-          px="10px"
-          fontSize="12px"
-          fontWeight="700"
-          color="#3646B3"
-          fontFamily="iransans"
-        >
-          آخرین ها
-        </Text>
-      )}
-      {normalSessions.map(renderItem)}
-
-      <Modal
-        isOpen={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        isCentered
-      >
-        <ModalOverlay />
-        <ModalContent
-          bg="white"
-          borderRadius="20px"
-          p="24px"
-          w="85%"
-          maxW="340px"
-          mx="auto"
-        >
-          <ModalBody p="0">
-            <VStack spacing="20px">
-              <Text
-                fontSize="16px"
-                fontWeight="700"
-                color="#333"
-                fontFamily="iransans"
-                textAlign="center"
-              >
-                آیا از حذف این گفتگو مطمئن هستید؟
-              </Text>
-              <HStack w="100%" spacing="12px">
-                <Button
-                  flex="1"
-                  bgColor="#EEEEEE"
-                  color="#333"
-                  borderRadius="12px"
-                  h="40px"
-                  onClick={() => {
-                    setConfirmOpen(false);
-                    setDeleteId(null);
-                  }}
-                  cursor={"pointer"}
-                >
-                  انصراف
-                </Button>
-                <Button
-                  flex="1"
-                  bgColor="#E53E3E"
-                  color="white"
-                  borderRadius="12px"
-                  h="40px"
-                  onClick={() => {
-                    deleteChat(deleteId);
-                    setConfirmOpen(false);
-                    setDeleteId(null);
-                  }}
-                  cursor={"pointer"}
-                >
-                  تأیید
-                </Button>
-              </HStack>
-            </VStack>
-          </ModalBody>
-        </ModalContent>
-      </Modal>
-    </>
-  );
 };
 
 export default function Home({ children }) {
@@ -374,6 +115,8 @@ export default function Home({ children }) {
   const [isOpenThinking, setIsOpenThinking] = useState(false);
 
   const [openSlide, setOpenSlide] = useState(false);
+
+  const [activeTab, setActiveTab] = useState(null);
 
   const [resultsOpen, setResultsOpen] = useState(false);
 
@@ -899,6 +642,8 @@ export default function Home({ children }) {
     !filters?.search && filters?.type !== "ai" && !chatSession && !chatSelected;
   const showSearchResults = !isChatLanding;
 
+  const isTabOpen = activeTab === "activities" || activeTab === "bookmarks";
+
   // سایه پایه Input های مودال پروفایل (حالت عادی)
   const PROFILE_INPUT_SHADOW =
     "0px 33px 72px 0px #0000001A, 0px 132px 132px 0px #00000017, 0px 296px 178px 0px #0000000D, 0px 526px 210px 0px #00000003, 0px 822px 230px 0px #00000000";
@@ -977,22 +722,27 @@ export default function Home({ children }) {
           position="relative"
           templateColumns={{
             base: "1fr",
-            md: isChatLanding
+            md: isTabOpen
               ? openSlide
-                ? "246px minmax(0, 900px)"
-                : "60px minmax(0, 900px)"
-              : openSlide
-                ? `246px minmax(0, 900px) ${
-                    resultsOpen ? "minmax(0, 449px)" : "minmax(0, 166px)"
-                  }`
-                : `60px minmax(0, 900px) ${
-                    resultsOpen ? "minmax(0, 449px)" : "minmax(0, 166px)"
-                  }`,
+                ? "246px minmax(0, 1fr)"
+                : "60px minmax(0, 1fr)"
+              : isChatLanding
+                ? openSlide
+                  ? "246px minmax(0, 900px)"
+                  : "60px minmax(0, 900px)"
+                : openSlide
+                  ? `246px minmax(0, 900px) ${
+                      resultsOpen ? "minmax(0, 449px)" : "minmax(0, 166px)"
+                    }`
+                  : `60px minmax(0, 900px) ${
+                      resultsOpen ? "minmax(0, 449px)" : "minmax(0, 166px)"
+                    }`,
           }}
           gap={{
             base: "10px",
-            md:
-              isChatLanding && openSlide
+            md: isTabOpen
+              ? "32px"
+              : isChatLanding && openSlide
                 ? "200px"
                 : isChatLanding && !openSlide
                   ? "380px"
@@ -1000,7 +750,9 @@ export default function Home({ children }) {
                     ? "32px"
                     : "125px",
           }}
-          justifyContent={{ md: !isChatLanding ? "space-between" : "start" }}
+          justifyContent={{
+            md: !isChatLanding || isTabOpen ? "space-between" : "start",
+          }}
           w="100%"
           transition="grid-template-columns 0.4s cubic-bezier(0.4, 0, 0.2, 1), gap 0.4s cubic-bezier(0.4, 0, 0.2, 1)"
           // پس‌زمینه سراسری کادر چت
@@ -1099,18 +851,6 @@ export default function Home({ children }) {
                 justifyContent={"center"}
                 gap={"8px"}
               >
-                {isUserLogin && (
-                  <Icon
-                    fontSize={finalSlidesToShow == 3 ? "18px" : "15px"}
-                    color={"#3646B380"}
-                    cursor={"pointer"}
-                    mt={"-3px"}
-                    display={!openSlide ? "none" : "flex"}
-                    onClick={handleOpenProfile}
-                  >
-                    <EditProfile />
-                  </Icon>
-                )}
                 <Icon
                   fontSize={finalSlidesToShow == 3 ? "18px" : "20px"}
                   color={"#3646B380"}
@@ -1128,6 +868,8 @@ export default function Home({ children }) {
               <UserInfoCard
                 onEditProfile={handleOpenProfile}
                 onLogout={handleLogout}
+                onActivities={() => setActiveTab("activities")}
+                onBookmarks={() => setActiveTab("bookmarks")}
               />
             )}
             {/* ====== آواتار کاربر در حالت بسته ستون ====== */}
@@ -1173,6 +915,7 @@ export default function Home({ children }) {
                     setChatHistory([]);
                     setChatSelected("");
                     setChatSession("");
+                    setActiveTab(null);
                   }}
                 >
                   <Icon
@@ -1214,6 +957,7 @@ export default function Home({ children }) {
                   setChatHistory([]);
                   setChatSelected("");
                   setChatSession("");
+                  setActiveTab(null);
                 }}
               />
             )}
@@ -1302,7 +1046,10 @@ export default function Home({ children }) {
               <ChatSidebarList
                 dataHistory={dataHistory}
                 chatSelected={chatSelected}
-                setChatSelected={setChatSelected}
+                setChatSelected={(id) => {
+                  setActiveTab(null);
+                  setChatSelected(id);
+                }}
                 setChatSession={setChatSession}
                 isUserLogin={isUserLogin}
                 openSlide={openSlide}
@@ -1310,158 +1057,195 @@ export default function Home({ children }) {
             </VStack>
           </GridItem>
 
-          <GridItem
-            dir="rtl"
-            gridColumn={{ base: "auto", md: "2" }}
-            position="relative"
-            zIndex={1}
-            p="0"
-            minW={0}
-            overflow={{ base: "visible", md: "hidden" }}
-            overflowWrap="break-word"
-            wordBreak="break-word"
-            maxW="100%"
-            whiteSpace="normal"
-            h="100%"
-          >
-            <ResultSearch
-              filters={filters}
-              setFilters={setFilters}
-              source={dataSource?.data}
-              register={registerSearch}
-              handleClickAiSearch={handleClickAiSearch}
-              handleClickSearch={handleClickSearch}
-              handleClickSemanticSearch={handleClickSemanticSearch}
-              isUserLogin={isUserLogin}
-              chatType={chatType}
-              chatSelected={chatSelected}
-              setChatSelected={setChatSelected}
-              setChatSession={setChatSession}
-              chatSession={chatSession}
-              onOpen={onOpen}
-              chatHistory={chatHistory}
-              setChatHistory={setChatHistory}
-              setIsOpen={setIsOpenThinking}
-              isOpen={isOpenThinking}
-              isChatLanding={isChatLanding}
-              showSearchResults={showSearchResults}
-              questions={questions}
-              isValidating={isValidating}
-              questionsSize={size}
-              setQuestionsSize={setSize}
-              historySearch={historySearch}
-              setHistorySearch={setHistorySearch}
-            />
-          </GridItem>
+          {isTabOpen && (
+            <GridItem
+              dir="rtl"
+              gridColumn={{ base: "auto", md: "2" }}
+              position="relative"
+              zIndex={1}
+              p="0"
+              minW={0}
+              h="100%"
+              overflow="hidden"
+            >
+              <UserActivitiesTabs activeTab={activeTab} />
+            </GridItem>
+          )}
 
-          <GridItem
-            gridColumn={{ base: "auto", md: "3" }}
-            position="relative"
-            zIndex={1}
-            alignSelf="start"
-            bgColor="#FFFFFF66"
-            boxShadow={"sm"}
-            borderRadius={resultsOpen ? "30px" : "20px"}
-            h={resultsOpen ? "calc(100vh - 175px)" : "49px"}
-            w="100%"
-            overflow="hidden"
-            display={slidesToShow == 1 || !showSearchResults ? "none" : "flex"}
-            flexDirection="column"
-            transition="height 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.4s cubic-bezier(0.4, 0, 0.2, 1)"
-          >
-            <HStack
+          {!isTabOpen && (
+            <GridItem
+              dir="rtl"
+              gridColumn={{ base: "auto", md: "2" }}
+              position="relative"
+              zIndex={1}
+              p="0"
+              minW={0}
+              overflow={{ base: "visible", md: "hidden" }}
+              overflowWrap="break-word"
+              wordBreak="break-word"
+              maxW="100%"
+              whiteSpace="normal"
+              h="100%"
+            >
+              <ResultSearch
+                filters={filters}
+                setFilters={setFilters}
+                source={dataSource?.data}
+                register={registerSearch}
+                handleClickAiSearch={handleClickAiSearch}
+                handleClickSearch={handleClickSearch}
+                handleClickSemanticSearch={handleClickSemanticSearch}
+                isUserLogin={isUserLogin}
+                chatType={chatType}
+                chatSelected={chatSelected}
+                setChatSelected={setChatSelected}
+                setChatSession={setChatSession}
+                chatSession={chatSession}
+                onOpen={onOpen}
+                chatHistory={chatHistory}
+                setChatHistory={setChatHistory}
+                setIsOpen={setIsOpenThinking}
+                isOpen={isOpenThinking}
+                isChatLanding={isChatLanding}
+                showSearchResults={showSearchResults}
+                questions={questions}
+                isValidating={isValidating}
+                questionsSize={size}
+                setQuestionsSize={setSize}
+                historySearch={historySearch}
+                setHistorySearch={setHistorySearch}
+              />
+            </GridItem>
+          )}
+
+          {!isTabOpen && (
+            <GridItem
+              gridColumn={{ base: "auto", md: "3" }}
+              position="relative"
+              zIndex={1}
+              alignSelf="start"
+              bgColor="#FFFFFF66"
+              boxShadow={"sm"}
+              borderRadius={resultsOpen ? "30px" : "20px"}
+              h={resultsOpen ? "calc(100vh - 175px)" : "49px"}
               w="100%"
-              minH="49px"
-              flexShrink={0}
-              px={resultsOpen ? "20px" : "14px"}
-              justifyContent="space-between"
-              alignItems="center"
-              cursor="pointer"
-              onClick={() => setResultsOpen((v) => !v)}
-              transition="padding 0.3s ease-in-out"
+              overflow="hidden"
+              display={
+                slidesToShow == 1 || !showSearchResults ? "none" : "flex"
+              }
+              flexDirection="column"
+              transition="height 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.4s cubic-bezier(0.4, 0, 0.2, 1)"
             >
-              <HStack flexShrink={0} whiteSpace="nowrap">
-                <Icon fontSize={"25px"} color={"#3646B3"} flexShrink={0}>
-                  {resultsOpen ? <IoMenu /> : <CollapsedResultsIcon />}
-                </Icon>
-                <Text
-                  fontSize={"16px"}
-                  fontWeight={"800"}
-                  fontFamily={"iransans"}
-                  lineHeight={"178%"}
-                  color={"#3646B3"}
-                  whiteSpace="nowrap"
-                >
-                  {t("search_results")}
-                </Text>
+              <HStack
+                w="100%"
+                minH="49px"
+                flexShrink={0}
+                px={resultsOpen ? "20px" : "14px"}
+                justifyContent="space-between"
+                alignItems="center"
+                cursor="pointer"
+                onClick={() => setResultsOpen((v) => !v)}
+                transition="padding 0.3s ease-in-out"
+              >
+                <HStack flexShrink={0} whiteSpace="nowrap">
+                  <Icon fontSize={"25px"} color={"#3646B3"} flexShrink={0}>
+                    {resultsOpen ? <IoMenu /> : <CollapsedResultsIcon />}
+                  </Icon>
+                  <Text
+                    fontSize={"16px"}
+                    fontWeight={"800"}
+                    fontFamily={"iransans"}
+                    lineHeight={"178%"}
+                    color={"#3646B3"}
+                    whiteSpace="nowrap"
+                  >
+                    {t("search_results")}
+                  </Text>
+                </HStack>
+                {resultsOpen && (
+                  <Text
+                    fontSize={"14px"}
+                    fontWeight={"500"}
+                    fontFamily={"iransans"}
+                    color={"#C2C2C2"}
+                    whiteSpace="nowrap"
+                    opacity={showResultsCount ? 1 : 0}
+                    transition="opacity 0.25s ease-in-out"
+                  >
+                    {questions?.length} {t("faq")}
+                  </Text>
+                )}
               </HStack>
-              {resultsOpen && (
-                <Text
-                  fontSize={"14px"}
-                  fontWeight={"500"}
-                  fontFamily={"iransans"}
-                  color={"#C2C2C2"}
-                  whiteSpace="nowrap"
-                  opacity={showResultsCount ? 1 : 0}
-                  transition="opacity 0.25s ease-in-out"
-                >
-                  {questions?.length} {t("faq")}
-                </Text>
-              )}
-            </HStack>
-            <VStack
-              display={{ base: "none", md: "flex" }}
-              pb={"20px"}
-              px={"20px"}
-              width={"100%"}
-              gap={"15px"}
-              flex="1"
-              minH="0"
-              opacity={resultsOpen ? 1 : 0}
-              transition="opacity 0.35s ease-in-out 0.1s"
-            >
               <VStack
+                display={{ base: "none", md: "flex" }}
+                pb={"20px"}
+                px={"20px"}
+                width={"100%"}
+                gap={"15px"}
                 flex="1"
                 minH="0"
-                w="100%"
-                gap="15px"
-                overflowY="auto"
-                overflowX="hidden"
-                sx={{
-                  "&::-webkit-scrollbar": {
-                    display: "none",
-                  },
-                  msOverflowStyle: "none", // IE and Edge
-                  scrollbarWidth: "none", // Firefox
-                }}
+                opacity={resultsOpen ? 1 : 0}
+                transition="opacity 0.35s ease-in-out 0.1s"
               >
-                {questions?.map((item, index) => (
-                  <QuestionCard
-                    key={index}
-                    data={item}
-                    bgColor={"#FFFFFFB2"}
-                    t={t}
-                    setFilters={setFilters}
-                    filters={filters}
-                  />
-                ))}
-                <Stack
-                  w={"100%"}
-                  justifyContent={"center"}
-                  alignItems={"center"}
-                  mt={"5px"}
+                <VStack
+                  flex="1"
+                  minH="0"
+                  w="100%"
+                  gap="15px"
+                  overflowY="auto"
+                  overflowX="hidden"
+                  sx={{
+                    "&::-webkit-scrollbar": {
+                      display: "none",
+                    },
+                    msOverflowStyle: "none", // IE and Edge
+                    scrollbarWidth: "none", // Firefox
+                  }}
                 >
-                  {isValidating && (
-                    <Center>
-                      <Spinner />
-                    </Center>
-                  )}
-                </Stack>
+                  {questions?.map((item, index) => (
+                    <QuestionCard
+                      key={index}
+                      data={item}
+                      bgColor={"#FFFFFFB2"}
+                      t={t}
+                      setFilters={setFilters}
+                      filters={filters}
+                    />
+                  ))}
+                  <Stack
+                    w={"100%"}
+                    justifyContent={"center"}
+                    alignItems={"center"}
+                    mt={"5px"}
+                  >
+                    {isValidating && (
+                      <Center>
+                        <Spinner />
+                      </Center>
+                    )}
+                  </Stack>
+                </VStack>
               </VStack>
-            </VStack>
-          </GridItem>
+            </GridItem>
+          )}
         </Grid>
       </Box>
+
+      <MobileChatDrawer
+        isUserLogin={isUserLogin}
+        dataHistory={dataHistory}
+        chatSelected={chatSelected}
+        setChatSelected={setChatSelected}
+        setChatSession={setChatSession}
+        setFilters={setFilters}
+        setChatHistory={setChatHistory}
+        setActiveTab={setActiveTab}
+        historySearch={historySearch}
+        setHistorySearch={setHistorySearch}
+        isNewChatDisabled={isNewChatDisabled}
+        onEditProfile={handleOpenProfile}
+        onLogout={handleLogout}
+      />
 
       <Modal
         isCentered

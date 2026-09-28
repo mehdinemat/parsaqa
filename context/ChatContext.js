@@ -4,6 +4,7 @@ const ChatContext = createContext(null);
 
 export function ChatProvider({ children }) {
   const [historyType, setHistoryType] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   // ====== سنجاق / تغییر نام / حذف (فقط frontend) ======
   const [pinnedIds, setPinnedIds] = useState([]);
@@ -41,6 +42,8 @@ export function ChatProvider({ children }) {
       value={{
         historyType,
         setHistoryType,
+        mobileDrawerOpen,
+        setMobileDrawerOpen,
         pinnedIds,
         togglePin,
         renamedTitles,

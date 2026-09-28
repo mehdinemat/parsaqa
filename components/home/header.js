@@ -385,7 +385,7 @@ const Header = ({
         px={currentSize == "base" ? "10px" : "35px"}
         backdropFilter="blur(7px)"
         bgColor="#FFFFFF00"
-        height="100px"
+        height={{ base: "80px", md: "100px" }}
         w="100%"
         position="relative"
         alignItems="center"
@@ -504,7 +504,21 @@ const Header = ({
         </HStack>
 
         <HStack align="center">
-          {!isUserLogin ? (
+          <Button
+            onClick={() => router.push("")}
+            bgColor={"#FFFFFF33"}
+            color={"#FFFFFF"}
+            w={{ base: "102px", md: "255px" }}
+            h={{ base: "30px", md: "52px" }}
+            fontSize={{ base: "11.25px", md: "20px" }}
+            fontFamily={"iransans"}
+            fontWeight={"500"}
+            borderRadius={{ base: "10px", md: "20px" }}
+            _hover={{ bgColor: "#FFFFFF33" }}
+          >
+            {t("Ask_Expert")}
+          </Button>
+          {!isUserLogin && (
             <HStack
               zIndex={99}
               height={"60px"}
@@ -516,7 +530,7 @@ const Header = ({
               justifyContent={"center"}
               transition="all 0.3s ease" // smooth hover
               bg={"#F9C96D"}
-              w={{ base: "99px", md: "188px" }}
+              w={{ base: "30px", md: "188px" }}
               h={{ base: "30px", md: "60px" }}
               //           _hover={{
               //             backdropFilter: "blur(12.8px)",
@@ -541,6 +555,7 @@ const Header = ({
                       : { base: "11px", md: "20px" }
                 }
                 color="#3646B3"
+                display={{ base: "none", md: "flex" }}
               >
                 {t("log_sub")}
               </Text>
@@ -561,14 +576,15 @@ const Header = ({
                 </svg>
               </Icon>
             </HStack>
-          ) : (
+          )}
+          {/* ) : (
             <Avatar
               boxSize={{ base: "35px", md: "46px" }}
               // src={`https://minio.aiparsa.ir/parsaqa/${dataMe?.data?.[0]?.profile_image_url}`}
               onClick={(e) => router.replace("/dashboard/activities")}
               cursor={"pointer"}
-            />
-          )}
+            /> */}
+
           <Menu
             isOpen={isOpen}
             onOpen={() => setIsOpen(true)}
@@ -655,22 +671,6 @@ const Header = ({
                     <FaUserCircle size="22px" color="#3348ae" />
                     {isUserLogin ? t("menu_profile") : t("log_sub")}
                   </MenuItem>
-                  {isUserLogin && (
-                    <MenuItem
-                      _hover={{ bgColor: "#3647b318" }}
-                      borderRadius="15px"
-                      bgColor="#3646B30D"
-                      my="5px"
-                      h="35px"
-                      onClick={() =>
-                        handleProfileLink("/admin_dashboard/dashboard")
-                      }
-                      gap={"10px"}
-                    >
-                      <FaUserCog size="22px" color="#3348ae" />
-                      {t("menu_admin_panel")}
-                    </MenuItem>
-                  )}
                   <MenuItem
                     _hover={{ bgColor: "#3647b318" }}
                     borderRadius="15px"
@@ -680,7 +680,6 @@ const Header = ({
                     gap={"10px"}
                   >
                     <PiBooksFill size="22px" color="#3348ae" />
-
                     {t("sources_and_references")}
                   </MenuItem>
                   <MenuItem
@@ -702,20 +701,25 @@ const Header = ({
                     h="35px"
                     gap={"10px"}
                   >
-                    <FaUsers size="22px" color="#3348ae" />
-                    {t("users")}
-                  </MenuItem>
-                  <MenuItem
-                    _hover={{ bgColor: "#3647b318" }}
-                    borderRadius="15px"
-                    bgColor="#3646B30D"
-                    my="5px"
-                    h="35px"
-                    gap={"10px"}
-                  >
                     <TbMessageReportFilled size="22px" color="#3348ae" />
                     {t("support_and_communication")}
                   </MenuItem>
+                  {isUserLogin && (
+                    <MenuItem
+                      _hover={{ bgColor: "#3647b318" }}
+                      borderRadius="15px"
+                      bgColor="#3646B30D"
+                      my="5px"
+                      h="35px"
+                      onClick={() =>
+                        handleProfileLink("/admin_dashboard/dashboard")
+                      }
+                      gap={"10px"}
+                    >
+                      <FaUserCog size="22px" color="#3348ae" />
+                      {t("menu_admin_panel")}
+                    </MenuItem>
+                  )}
                   {isUserLogin && (
                     <MenuItem
                       _hover={{ bgColor: "#3647b318" }}
@@ -906,6 +910,24 @@ const Header = ({
                 justifyContent={"end"}
                 paddingY={"5px"}
               >
+                {!isRecording && !isAudioProcessing && (
+                  <Button
+                    dir={locale === "en" ? "ltr" : "rtl"}
+                    bgColor={"#3646B333"}
+                    h={{ base: "32px", md: "40px" }}
+                    w="fit-content"
+                    minW={{ base: "auto", md: "171px" }}
+                    whiteSpace="nowrap"
+                    flexShrink={0}
+                    p={{ base: "6px 10px", md: "10px 13px 10px 15px" }}
+                    fontSize={{ base: "12px", md: "18px" }}
+                    fontWeight={"700"}
+                    color={"#3646B3"}
+                    borderRadius="15px"
+                  >
+                    {t("Ask_Expert")}
+                  </Button>
+                )}
                 <Tooltip
                   label="پاسخ معنایی با استفاده از هوش مصنوعی"
                   bgColor={"#D9D9D9"}
@@ -934,7 +956,8 @@ const Header = ({
                     borderRadius="15px"
                     isLoading={isAiLoading}
                     loadingText={t("processing")}
-                    disabled={isAiLoading || !timmedSearch}
+                    disabled={isAiLoading}
+                    // disabled={isAiLoading || !timmedSearch}
                     leftIcon={
                       currentSize != "base" ? (
                         <svg
@@ -1005,7 +1028,15 @@ const Header = ({
                     }
                     onClick={(e) => handleAiSearchClick()}
                   >
-                    {t("ai_response")}
+                    <Text
+                      display={{
+                        base:
+                          !isRecording && !isAudioProcessing ? "flex" : "none",
+                        md: "flex",
+                      }}
+                    >
+                      {t("ai_response")}
+                    </Text>
                   </Button>
                 </Tooltip>
               </HStack>

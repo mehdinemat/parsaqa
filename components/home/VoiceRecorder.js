@@ -524,15 +524,15 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
                   md: "26px",
                 }}
                 minW={{
-                  base: "32px",
+                  base: "36px",
                   md: "36px",
                 }}
                 w={{
-                  base: "32px",
+                  base: "36px",
                   md: "56px",
                 }}
                 h={{
-                  base: "32px",
+                  base: "36px",
                   md: "56px",
                 }}
                 borderRadius="50%"
