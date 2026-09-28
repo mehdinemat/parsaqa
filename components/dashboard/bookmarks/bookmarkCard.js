@@ -17,7 +17,7 @@ import {
 import { IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5";
 import { PiBookmarkSimpleFill } from "react-icons/pi";
 
-const BookmarkCard = ({item}) => {
+const BookmarkCard = ({ item }) => {
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
 
   return (
@@ -27,23 +27,21 @@ const BookmarkCard = ({item}) => {
       height={"fit-content"}
       w={"100%"}
     >
-      <GridItem
-        colSpan={{ base: 4, md: 4 }}
-        height={"100%"}
-     
-      >
+      <GridItem colSpan={{ base: 4, md: 4 }} height={"100%"}>
         <Card
           as={VStack}
           height={"100%"}
           w={"100%"}
-          bgColor={"white"}
+          bgColor={"#FFFFFF"}
           variant={"unstyled"}
           flexShrink={0}
           gap={0}
           padding={"10px"}
-          borderRadius={'20px'}
+          border="1px solid #FFFFFF"
+          borderRadius={"20px"}
+          transition={"all 0.3s ease"}
           _hover={{ border: "1px", borderColor: "#00D2A1" }}
-            boxShadow={`
+          boxShadow={`
         0px 2.92px 5.85px 0px #0000000D,
         0px 10.72px 10.72px 0px #0000000A,
         0px 24.37px 14.62px 0px #00000008,
@@ -53,18 +51,34 @@ const BookmarkCard = ({item}) => {
           cursor={"pointer"}
         >
           <HStack w={"100%"} alignItems={"start"}>
-            <Icon fontSize={'25px'} color={'#3646B3'}>
-              <PiBookmarkSimpleFill/>
+            <Icon fontSize={"25px"} color={"#3646B3"}>
+              <PiBookmarkSimpleFill />
             </Icon>
             <VStack w={"100%"} alignItems={"start"}>
-              <Box bgColor={'#F0F0F0B2'} w={'100%'} borderRadius={'10px'} p={'10px'}>
-                <Text fontFamily={'iransans'} fontWeight={"800"} fontSize={{ base: "10px", md: "18px" }} color={'#333333'}>
-               {item?.question?.title}
-              </Text>
-              <Text pr={"10px"} mt={"5px"} fontFamily={'iransans'} fontWeight={"300"} fontSize={'11px'}>
-                {item?.question?.content}
-              </Text>
-                </Box>
+              <Box
+                bgColor={"#F0F0F0B2"}
+                w={"100%"}
+                borderRadius={"10px"}
+                p={"10px"}
+              >
+                <Text
+                  fontFamily={"iransans"}
+                  fontWeight={"800"}
+                  fontSize={{ base: "10px", md: "18px" }}
+                  color={"#333333"}
+                >
+                  {item?.question?.title}
+                </Text>
+                <Text
+                  pr={"10px"}
+                  mt={"5px"}
+                  fontFamily={"iransans"}
+                  fontWeight={"300"}
+                  fontSize={"11px"}
+                >
+                  {item?.question?.content}
+                </Text>
+              </Box>
               <HStack w={"100%"} justifyContent={"space-between"}>
                 <HStack>
                   <Badge
@@ -112,23 +126,34 @@ const BookmarkCard = ({item}) => {
                     خداشناسی
                   </Badge>
                 </HStack>
-             
               </HStack>
               <HStack w={"100%"} justifyContent={"end"}></HStack>
             </VStack>
           </HStack>
-          <HStack w={"100%"} alignItems={"start"} justifyContent={'space-between'} pr={"30px"} mt={'10px'}>
-               <HStack alignItems={"center"}>
-                  
-                  <Text
-                    fontWeight={"400"}
-                    fontSize={{ base: "7px", md: "15px" }}
-                    color={"#999999"}
-                  >
-                    اسلام کوئست
-                  </Text>
-                  <Divider orientation="vertical" />
-                </HStack>
+          <HStack
+            w={"100%"}
+            alignItems={"start"}
+            justifyContent={"space-between"}
+            pr={"30px"}
+            mt={"10px"}
+          >
+            <HStack alignItems={"center"}>
+              <Text
+                fontWeight={"300"}
+                fontSize={{ base: "7px", md: "15px" }}
+                color={"#999999"}
+              >
+                اسلام کوئست
+              </Text>
+              <Divider orientation="vertical" bgColor={"#D2D2D2"} />
+              <Text
+                fontWeight={"300"}
+                fontSize={{ base: "7px", md: "15px" }}
+                color={"#999999"}
+              >
+                اسلام کوئست
+              </Text>
+            </HStack>
             <HStack>
               <HStack gap={"14px"} color={"#999999"}>
                 <HStack gap={"5px"}>
@@ -163,11 +188,9 @@ const BookmarkCard = ({item}) => {
                   </Text>
                 </HStack>
                 <HStack gap={"5px"}>
-                  <Icon fontSize={'22px'}>
-                    <IoEyeOutline
-                    fontSize={{ base: "14px", md: "25px" }}
-                  />
-                    </Icon>
+                  <Icon fontSize={"22px"}>
+                    <IoEyeOutline fontSize={{ base: "14px", md: "25px" }} />
+                  </Icon>
                   <Text
                     fontWeight={"400"}
                     fontSize={{ base: "6px", md: "12px" }}
@@ -176,13 +199,13 @@ const BookmarkCard = ({item}) => {
                   </Text>
                 </HStack>
                 <HStack gap={"5px"}>
-                 <Icon fontSize={'22px'}>
-                   <IoChatbubbleEllipsesOutline
-                    width={"15px"}
-                    height={"10px"}
-                    fontSize={{ base: "14px", md: "22px" }}
-                  />
-                 </Icon>
+                  <Icon fontSize={"22px"}>
+                    <IoChatbubbleEllipsesOutline
+                      width={"15px"}
+                      height={"10px"}
+                      fontSize={{ base: "14px", md: "22px" }}
+                    />
+                  </Icon>
                   <Text
                     fontWeight={"400"}
                     fontSize={{ base: "6px", md: "12px" }}

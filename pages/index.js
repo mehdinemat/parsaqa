@@ -347,7 +347,7 @@ export default function Home({ children }) {
                 {" "}
                 {t("about_parsa_description")}
               </Text>
-              <Button
+              {/* <Button
                 leftIcon={
                   locale === "en" ? <IoArrowForward /> : <IoArrowBack />
                 }
@@ -363,7 +363,7 @@ export default function Home({ children }) {
                 fontWeight={"700"}
               >
                 {t("read_more")}
-              </Button>
+              </Button> */}
             </VStack>
           </GridItem>
 

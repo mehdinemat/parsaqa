@@ -4027,7 +4027,7 @@ const Index = ({
                             {/* NEW CHAT BUTTON                           */}
                             {/* ========================================= */}
 
-                            {!isRecording && (
+                            {/* {!isRecording && (
                               <IconButton
                                 fontSize="30px"
                                 icon={<IoAddCircleOutline />}
@@ -4039,7 +4039,7 @@ const Index = ({
                                 display={{ base: "inline-flex", md: "none" }}
                                 onClick={() => setChatHistory([])}
                               />
-                            )}
+                            )} */}
 
                             {/* ========================================= */}
                             {/* TEXTAREA                                  */}

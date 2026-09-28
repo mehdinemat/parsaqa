@@ -8,7 +8,6 @@ import {
   Tooltip,
   VStack,
 } from "@chakra-ui/react";
-import { useRouter } from "next/router";
 import { memo, useEffect, useRef, useState, useLayoutEffect } from "react";
 import { FiChevronDown } from "react-icons/fi";
 import { GoPencil } from "react-icons/go";
@@ -75,8 +74,12 @@ const useIsTruncated = (deps = []) => {
 
   return [ref, isTruncated];
 };
-const UserInfoCard = ({ onEditProfile, onLogout }) => {
-  const router = useRouter();
+const UserInfoCard = ({
+  onEditProfile,
+  onLogout,
+  onActivities,
+  onBookmarks,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
 
   // ✅ اضافه شد: خود کامپوننت dataMe را fetch می‌کند
@@ -93,13 +96,13 @@ const UserInfoCard = ({ onEditProfile, onLogout }) => {
       title: "فعالیت‌ها",
       icon: <IoListOutline />,
       color: "#3646B3",
-      onClick: () => router.push("/dashboard/activities"),
+      onClick: () => onActivities && onActivities(),
     },
     {
       title: "ذخیره‌ها",
       color: "#3646B3",
       icon: <PiBookmarkSimpleFill />,
-      onClick: () => router.push("/dashboard/bookmarks"),
+      onClick: () => onBookmarks && onBookmarks(),
     },
     {
       title: "ویرایش پروفایل",
@@ -126,11 +129,9 @@ const UserInfoCard = ({ onEditProfile, onLogout }) => {
   ]);
   const [usernameRef, isUsernameTruncated] = useIsTruncated([user?.username]);
 
-  const { locale } = useRouter();
-
   return (
     <Box
-      w="224px"
+      w={{ base: "100%", md: "224px" }}
       maxW="100%"
       bgColor="#3646B31A"
       borderRadius="20px"
@@ -144,12 +145,12 @@ const UserInfoCard = ({ onEditProfile, onLogout }) => {
         w="100%"
         px="14px"
         pt="14px"
-        pb="14px"
+        pb={{ base: "5px", md: "14px" }}
       >
         <HStack spacing="10px" alignItems="center" w="100%">
           <Avatar
             src={profileImage}
-            boxSize="57px"
+            boxSize={{ base: "74px", md: "57px" }}
             borderWidth="2px"
             borderColor="#F9C96D"
             flexShrink={0}
@@ -170,7 +171,7 @@ const UserInfoCard = ({ onEditProfile, onLogout }) => {
             >
               <Text
                 ref={nameRef}
-                fontSize="15px"
+                fontSize={{ base: "19px", md: "15px" }}
                 fontWeight="900"
                 fontFamily="iransans"
                 color="#000000"
@@ -192,7 +193,7 @@ const UserInfoCard = ({ onEditProfile, onLogout }) => {
             >
               <Text
                 ref={usernameRef}
-                fontSize="10px"
+                fontSize={{ base: "11px", md: "10px" }}
                 fontWeight="400"
                 fontFamily="iransans"
                 color="#3646B3"
