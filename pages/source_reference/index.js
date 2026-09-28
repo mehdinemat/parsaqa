@@ -91,11 +91,14 @@ const GroupItem = ({
           objectFit="contain"
         />
         <Text
-          color="#3646B3"
+          color="#000000"
           fontWeight="600"
           fontSize={{ base: "5px", md: "8px" }}
           textAlign="center"
           noOfLines={2}
+          whitespace="nowrap"
+          width={{ base: "50px", md: "100px" }}
+
         >
           {title}
         </Text>
@@ -170,7 +173,7 @@ const GroupSkeleton = () => (
 
 // Rounded box holding the full list of one group (مرجع / منابع). The مراجع box
 // has a #3646B3 border on white; the منابع box has no border on #F7F7F7.
-const GroupBox = ({ title, isLoading, borderColor, bgColor, children }) => (
+const GroupBox = ({ title, isLoading, borderColor, bgColor, children  , position="relative" , textBgColor='none'}) => (
   <Box
     flex="1"
     w="100%"
@@ -178,13 +181,19 @@ const GroupBox = ({ title, isLoading, borderColor, bgColor, children }) => (
     borderRadius="20px"
     p={{ base: "15px", md: "25px" }}
     bgColor={bgColor}
+    position={'relative'}
   >
     <Text
       fontWeight="700"
       color="#3646B3"
       fontSize="22px"
       fontFamily="morabba"
-      mb="15px"
+      mt={'15px'}
+      position={position}
+      top="-25px"
+      right="20px"
+      bgColor={textBgColor}
+      px="10px"
     >
       {title}
     </Text>
@@ -254,7 +263,7 @@ const Index = () => {
         alignItems={"center"}
         bgPosition="center"
       >
-        <VStack w={"100%"} pt={"170px"} maxW="container.xl">
+        <VStack w={"100%"} pt={"150px"} maxW="container.xl">
           <Text
             color={"#333333"}
             fontWeight={"800"}
@@ -281,12 +290,14 @@ const Index = () => {
           </HStack>
           {/* All مراجع / منابع in two bordered groups, no slider */}
           {/* مراجع on top, منابع at the bottom — the main layout is a VStack */}
-          <VStack spacing={"25px"} w="100%" mt={"100px"} alignItems="stretch">
+          <VStack spacing={"25px"} w="100%" mt={"60px"} alignItems="stretch" position="relative">
             <GroupBox
               title={t("sources")}
               isLoading={isLoadingReferences}
               borderColor="#3646B3"
-              bgColor="white"
+              bgColor="none"
+              position="absolute"
+              textBgColor="#fbf7f3"
             >
               <Flex
                 flexWrap="wrap"

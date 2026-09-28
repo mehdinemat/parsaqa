@@ -116,9 +116,9 @@ const Index = () => {
 
   const { data: dataSearchQuestion, isLoading: isLoadingSearchQuestion } =
     useSWR(
-      `user/question/search?content=${encodeURIComponent(
+      `user/question/search?query=${encodeURIComponent(
         queryToSearch,
-      )}&search_type=search&lang=${locale}`,
+      )}&type=semantic&lang=${locale}`,
     );
   const { trigger: triggerQuestion, isLoading: isLoadingQuestion } =
     useSWRMutation(`user/question`, postRequest);
@@ -238,6 +238,8 @@ const Index = () => {
                         bgColor={"#FBFBFB"}
                         border={"1px"}
                         borderColor={"#B7B7B7"}
+                        borderRadius={"10px"}
+                        height={'47px'}
                         {...registerQuestion("content")}
                         onBlur={(e) => {
                           setQueryToSearch(e?.target.value);
@@ -410,12 +412,13 @@ const Index = () => {
                 چگونه سؤال مؤثرتری بپرسیم؟
               </Text>
               <Text fontWeight={"400"} fontSize={"18px"}>
-                شما آماده هستید که یک سوال مرتبط با برنامه نویسی بپرسید و این
-                فرم به شما در این فرآیند کمک می کند.
+               با انتخاب موضوعاتی که به سوال شما مربوط می‌شوند این امکان را به کاربران دیگر بدهید که بتوانند سوال و پاسخ شما را راحت تر پیدا کنند و با شما تعامل داشته باشند.
               </Text>
               <Text fontWeight={"400"} fontSize={"18px"}>
-                به دنبال پرسیدن یک سوال غیر برنامه نویسی هستید؟ برای یافتن یک
-                سایت مرتبط به موضوعات اینجا مراجعه کنید.
+                پرسش‌های مرتبط را چک کنید، شاید سوال شماره قبلا پرسیده باشند.
+              </Text>
+              <Text fontWeight={"400"} fontSize={"18px"}>
+                اگر میخواهید پرسش و پاسخ شما تخصصی باشد و استادان ما پاسخ دهند، حتما مرجع و منبع مورد نظرتان را انتخاب کنید و بعد سوال را ثبت کنید.
               </Text>
             </GridItem>
             <GridItem
@@ -424,7 +427,7 @@ const Index = () => {
               borderRadius={"15px"}
               padding={"20px"}
             >
-              <Text color={"#171E4D"} fontSize={"14px"} fontWeight={"400"}>
+              <Text color={"#171E4D"} fontSize={"15px"} fontWeight={"800"} fontFamily={'iransans'}>
                 مراحل
               </Text>
               <UnorderedList
@@ -436,21 +439,16 @@ const Index = () => {
                 mt={"10px"}
               >
                 <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
-                  مشکل خود را در یک عنوان یک خطی خلاصه کنید.
+ابتدا باید در سایت ثبت‌‌نام کرده باشید.
                 </ListItem>
                 <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
-                  مشکل خود را با جزئیات بیشتر توضیح دهید
+                  پس از ثبت‌نام متن سوال خود را بطور دقیق نوشته و موضوع آن را حتما انتخاب کنید.
                 </ListItem>
                 <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
-                  آنچه را که تلاش کردید و انتظار داشتید چه اتفاقی بیفتد را توصیف
-                  کنید.
+                  برای اینکه به جواب صحیح و مستند خود برسید بهتر از مرجع تقلید خود را انتخاب کنید.
                 </ListItem>
                 <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
-                  «برچسب‌هایی» را اضافه کنید که به نمایان شدن سؤال شما برای
-                  اعضای انجمن کمک می‌کند.
-                </ListItem>
-                <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
-                  سوال خود را بررسی کنید و آن را در سایت ارسال کنید.
+                  ممکن است سوال شما را پرسیده باشند، حتما بعد از نوشتن سوال در کادر کناری چک کنید که سوال تکراری نباشد. سوال تکراری توسط ادمین ما حذف خواهد شد.
                 </ListItem>
                 {/* add more items */}
               </UnorderedList>

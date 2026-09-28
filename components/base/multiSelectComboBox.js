@@ -16,6 +16,8 @@ const customStyles = (bgColor, textColor) => ({
     color: textColor,
     borderColor: "#CBD5E0",
     width: "100%",
+    height: "47px",
+    borderRadius: "10px",
   }),
   container: (provided) => ({
     ...provided,
@@ -65,6 +67,7 @@ export default function MultiSelectComboBox({ selectedOptions, setSelectedOption
     <Box width="100%" maxW="100%" mt={2}>
       <Select
         isMulti
+        
         options={options}
         value={selectedOptions} // controlled
         onChange={handleChange} // track selection

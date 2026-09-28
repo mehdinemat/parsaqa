@@ -62,6 +62,7 @@ const QuestionCard = ({
     `,
         borderColor: "#29CCCC",
       }}
+      border="1px solid #ffffff06"
       alignItems="start"
       mb="0px"
       pb="20px"
@@ -81,6 +82,7 @@ const QuestionCard = ({
       {/* <Image src="/minquestion.png" w={'23px'} height={'32px'} mt={'10px'} mr={'10px'} /> */}
       <VStack w={"100%"} alignItems={"start"} gap={"15px"}>
         <VStack w={"100%"} alignItems={"start"} gap={"5px"}>
+          {console.log(data)}
           <Text
             fontSize={"12px"}
             w="full"
@@ -89,13 +91,11 @@ const QuestionCard = ({
             textAlign={"justify"}
             fontWeight={'800'}
           >
-            {data?.content?.slice(0, limit ? 150 : data?.content?.length)}
+            {data?.title}
           </Text>
 
           <Text fontWeight={"300"} fontSize={"12px"} lineHeight={'163%'} fontFamily={'iransans'} align={'justify'}>
-            {data?.highlight?.length > 200
-              ? `${data?.highlight?.slice(0, 350)}...`
-              : data?.highlight}
+         {data?.content?.slice(0, limit ? 150 : data?.content?.length)}
           </Text>
         </VStack>
         <Divider borderColor={"#00000017"} />

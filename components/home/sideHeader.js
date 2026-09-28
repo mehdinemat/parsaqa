@@ -45,7 +45,7 @@ const menuList = [
   { titleKey: "menu_features", en: "features" },
   { titleKey: "menu_resources", en: "resources" },
   { titleKey: "menu_questions", en: "questions" },
-  { titleKey: "menu_contacts", en: "contacts" },
+  // { titleKey: "menu_contacts", en: "contacts" },
 ];
 const SideHeader = ({
   showMenu,

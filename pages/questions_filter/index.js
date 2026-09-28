@@ -203,7 +203,7 @@ const QuestionsFilter = () => {
   }`;
 
   const { data: dataQuestion, isLoading: isLoadingQuestion } =
-    useSWR(questionQuery);
+    useSWR(questionQuery , {revalidateOnFocus: false, revalidateOnReconnect: false, revalidateIfStale: false});
 
   const handleChangeFilter = (key) => (e) => {
     const value = e?.target?.value || "";

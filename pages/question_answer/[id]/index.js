@@ -27,6 +27,7 @@ import {
   Wrap,
   WrapItem,
 } from "@chakra-ui/react";
+import { yupResolver } from "@hookform/resolvers/yup";
 import axios from "axios";
 import moment from "moment-jalaali";
 import Head from "next/head";
@@ -35,6 +36,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
+  IoIosAlert,
   IoIosArrowBack,
   IoIosArrowForward,
   IoMdCheckmarkCircleOutline,
@@ -42,6 +44,7 @@ import {
 import { TbBookmark } from "react-icons/tb";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
+import * as Yup from "yup";
 import DontLogin from "../../../components/dontLogin";
 
 const postRequest = (url, { arg: { id, ...data } }) => {
@@ -112,13 +115,24 @@ const Index = () => {
 
   const { query } = router;
 
+  // validation of the answer form : the answer content and the "topic of the
+  // question" input are required, the marja/source input is optional
+  const answerValidationSchema = Yup.object({
+    content: Yup.string().trim().required("متن پاسخ را وارد کنید"),
+    subject: Yup.string().trim().required("موضوع سوال را وارد کنید"),
+    reference: Yup.string().trim(),
+  });
+
   const {
     register: registerAnswer,
     setValue: setValueAnswer,
     getValues: getValuesAnswer,
     reset: resetAnswer,
     handleSubmit: handleSubmitAnswer,
-  } = useForm();
+    formState: { errors: errorsAnswer },
+  } = useForm({
+    resolver: yupResolver(answerValidationSchema),
+  });
   const {
     register: registerComment,
     setValue: setValueComment,
@@ -318,9 +332,15 @@ const Index = () => {
     },
   );
 
-  const { data: dataQuestionComment, isLoading: isLoadingComment } = useSWR(
-    query?.id &&
-      `user/action?table_id=${query?.id}&table_type=question&type_param=comment`,
+  // Comments belong to the answer that is currently shown (not to the question),
+  // so the table_id must be the id of the selected answer.
+  const {
+    data: dataQuestionComment,
+    isLoading: isLoadingComment,
+    mutate: mutateComment,
+  } = useSWR(
+    dataQuestionAnswer?.data?.[answerPage]?.id &&
+      `user/action?table_id=${dataQuestionAnswer?.data?.[answerPage]?.id}&table_type=answer&type_param=comment`,
   );
   const {
     data: dataQuestionLike,
@@ -423,6 +443,9 @@ const Index = () => {
       muatteAnswer();
       mutateAnswerLike();
       mutateLike();
+      // refresh the comments of the current answer so the new comment shows
+      // in the SliderCommnet component right away
+      mutateComment();
       resetComment();
     },
   });
@@ -438,7 +461,9 @@ const Index = () => {
   };
 
   const handleAddAnswer = (e) => {
-    triggerAnswer({ ...e, id: query?.id, lang: "fa" });
+    // the subject/reference inputs are only used for the form validation,
+    // the api payload stays the same as before (answer content + lang)
+    triggerAnswer({ content: e?.content, id: query?.id, lang: "fa" });
   };
 
   const handleAddAction = async (type, action, id, content = false) => {
@@ -491,7 +516,7 @@ const Index = () => {
 
   const handleSendComment = (type, action) => {
     triggerAddLike({
-      table_id: query?.id,
+      table_id: dataQuestionAnswer?.data?.[answerPage]?.id,
       table_type: type,
       type_param: action,
       content: getValuesComment("content"),
@@ -1014,6 +1039,8 @@ const Index = () => {
                       t={t}
                       handleAddAction={handleAddAction}
                       id={dataQuestionAnswer?.data?.[answerPage]?.id}
+                      comments={dataQuestionComment?.data?.result}
+                      isLoadingComment={isLoadingComment}
                     />
 
                     <Grid
@@ -1066,11 +1093,23 @@ const Index = () => {
                                 height={{ base: "35px", md: "61px" }}
                                 placeholder={t("writing_text")}
                                 border={"1px"}
-                                borderColor={"#A3A3A3"}
+                                borderColor={
+                                  errorsAnswer?.content ? "red.500" : "#A3A3A3"
+                                }
                                 bgColor={"#FBFBFB"}
                                 {...registerAnswer("content")}
                                 minH={"136px"}
                               />
+                              {errorsAnswer?.content && (
+                                <Text
+                                  color={"red.500"}
+                                  fontWeight={"500"}
+                                  fontSize={"12px"}
+                                  alignSelf={"start"}
+                                >
+                                  {errorsAnswer?.content?.message}
+                                </Text>
+                              )}
                               <HStack
                                 w={"100%"}
                                 alignItems={"start"}
@@ -1085,7 +1124,22 @@ const Index = () => {
                                     bgColor={"white"}
                                     h={"40px"}
                                     placeholder="نوشتن موضوع..."
+                                    borderColor={
+                                      errorsAnswer?.subject
+                                        ? "red.500"
+                                        : undefined
+                                    }
+                                    {...registerAnswer("subject")}
                                   />
+                                  {errorsAnswer?.subject && (
+                                    <Text
+                                      color={"red.500"}
+                                      fontWeight={"500"}
+                                      fontSize={"12px"}
+                                    >
+                                      {errorsAnswer?.subject?.message}
+                                    </Text>
+                                  )}
                                 </VStack>
                                 <VStack alignItems={"start"} w={"100%"}>
                                   <Text fontSize={"14px"} fontWeight={"700"}>
@@ -1096,36 +1150,45 @@ const Index = () => {
                                     bgColor={"white"}
                                     h={"40px"}
                                     placeholder="انتخاب مرجع"
+                                    {...registerAnswer("reference")}
                                   />
                                 </VStack>
                               </HStack>
                               <HStack w={"100%"} mt={"12px"}>
                                 <VStack w={"100%"} gap={"5px"}>
                                   <HStack w={"100%"}>
-                                    <Box
-                                      bgColor={"#3646B3"}
-                                      w={"16px"}
-                                      h={"16px"}
-                                      as={Stack}
-                                      alignItems={"center"}
-                                      justifyContent={"center"}
-                                      borderRadius={"50%"}
-                                    >
-                                      <svg
-                                        width="2"
-                                        height="9"
-                                        viewBox="0 0 2 9"
-                                        fill="none"
-                                        xmlns="http://www.w3.org/2000/svg"
+                                    {errorsAnswer?.subject ? (
+                                      <IoIosAlert color={"#E53E3E"} size={16} />
+                                    ) : (
+                                      <Box
+                                        bgColor={"#3646B3"}
+                                        w={"16px"}
+                                        h={"16px"}
+                                        as={Stack}
+                                        alignItems={"center"}
+                                        justifyContent={"center"}
+                                        borderRadius={"50%"}
                                       >
-                                        <path
-                                          d="M0.833333 0C0.999094 0 1.15806 0.0658479 1.27527 0.183058C1.39249 0.300268 1.45833 0.45924 1.45833 0.625V5.625C1.45833 5.79076 1.39249 5.94973 1.27527 6.06694C1.15806 6.18415 0.999094 6.25 0.833333 6.25C0.667573 6.25 0.508602 6.18415 0.391392 6.06694C0.274182 5.94973 0.208333 5.79076 0.208333 5.625V0.625C0.208333 0.45924 0.274182 0.300268 0.391392 0.183058C0.508602 0.0658479 0.667573 0 0.833333 0ZM0.833333 8.95833C1.05435 8.95833 1.26631 8.87054 1.42259 8.71426C1.57887 8.55798 1.66667 8.34601 1.66667 8.125C1.66667 7.90399 1.57887 7.69203 1.42259 7.53574C1.26631 7.37946 1.05435 7.29167 0.833333 7.29167C0.61232 7.29167 0.400358 7.37946 0.244078 7.53574C0.0877975 7.69203 0 7.90399 0 8.125C0 8.34601 0.0877975 8.55798 0.244078 8.71426C0.400358 8.87054 0.61232 8.95833 0.833333 8.95833Z"
-                                          fill="white"
-                                        />
-                                      </svg>
-                                    </Box>
+                                        <svg
+                                          width="2"
+                                          height="9"
+                                          viewBox="0 0 2 9"
+                                          fill="none"
+                                          xmlns="http://www.w3.org/2000/svg"
+                                        >
+                                          <path
+                                            d="M0.833333 0C0.999094 0 1.15806 0.0658479 1.27527 0.183058C1.39249 0.300268 1.45833 0.45924 1.45833 0.625V5.625C1.45833 5.79076 1.39249 5.94973 1.27527 6.06694C1.15806 6.18415 0.999094 6.25 0.833333 6.25C0.667573 6.25 0.508602 6.18415 0.391392 6.06694C0.274182 5.94973 0.208333 5.79076 0.208333 5.625V0.625C0.208333 0.45924 0.274182 0.300268 0.391392 0.183058C0.508602 0.0658479 0.667573 0 0.833333 0ZM0.833333 8.95833C1.05435 8.95833 1.26631 8.87054 1.42259 8.71426C1.57887 8.55798 1.66667 8.34601 1.66667 8.125C1.66667 7.90399 1.57887 7.69203 1.42259 7.53574C1.26631 7.37946 1.05435 7.29167 0.833333 7.29167C0.61232 7.29167 0.400358 7.37946 0.244078 7.53574C0.0877975 7.69203 0 7.90399 0 8.125C0 8.34601 0.0877975 8.55798 0.244078 8.71426C0.400358 8.87054 0.61232 8.95833 0.833333 8.95833Z"
+                                            fill="white"
+                                          />
+                                        </svg>
+                                      </Box>
+                                    )}
                                     <Text
-                                      color={"#3646B3"}
+                                      color={
+                                        errorsAnswer?.subject
+                                          ? "red.500"
+                                          : "#3646B3"
+                                      }
                                       fontWeight={"500"}
                                       fontSize={"12px"}
                                     >

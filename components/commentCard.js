@@ -1,15 +1,20 @@
 import {
   Box,
   Button,
-  HStack,
-  Input,
+  Stack,
   Text,
   Textarea,
   VStack,
 } from "@chakra-ui/react";
 import { useForm } from "react-hook-form";
 import SliderCommnet from "./sliderCommnet";
-const CommentCard = ({ t, handleAddAction, id }) => {
+const CommentCard = ({
+  t,
+  handleAddAction,
+  id,
+  comments = [],
+  isLoadingComment = false,
+}) => {
   const { register, setValue, handleSubmit, reset } = useForm();
 
   const handleAddAnswer = (e) => {
@@ -23,10 +28,15 @@ const CommentCard = ({ t, handleAddAction, id }) => {
       padding={"19px"}
       w={"100%"}
       borderRadius={"10px"}
-      as={HStack}
+      as={Stack}
+      direction={{ base: "column", md: "row" }}
+      align={{ base: "stretch", md: "center" }}
+      spacing={"20px"}
     >
+      {/* first part of the box : write a comment */}
       <VStack
-        w={"fit-content"}
+        w={{ base: "100%", md: "368px" }}
+        flexShrink={0}
         alignItems={"start"}
         mt={"0px"}
         bgColor={"white"}
@@ -42,15 +52,15 @@ const CommentCard = ({ t, handleAddAction, id }) => {
           {t("write_your_opinion")}
         </Text>
         <VStack
-          width={{ base: "35px", md: "368px" }}
+          width="100%"
           gap={{ base: "none", md: "8px" }}
           as={"form"}
           onSubmit={handleSubmit(handleAddAnswer)}
           alignItems={"start"}
         >
           <Textarea
-            height={{ base: "35px", md: "187px" }}
-            width={{ base: "35px", md: "368px" }}
+            height={{ base: "100px", md: "187px" }}
+            width="100%"
             bgColor={"#FBFBFB"}
             placeholder={t("writing_text")}
             borderRadius={"10px"}
@@ -70,7 +80,17 @@ const CommentCard = ({ t, handleAddAction, id }) => {
           </Button>
         </VStack>
       </VStack>
-      <SliderCommnet />
+      {/* second part of the box : the comments slider. It takes the remaining
+          width of the box (flex 1 + minW 0) and can never grow out of it */}
+      <Box
+        w={{ base: "100%", md: "auto" }}
+        flex={{ base: "none", md: "1" }}
+        minW={"0"}
+        maxW={"100%"}
+        overflow={"hidden"}
+      >
+        <SliderCommnet items={comments} isLoading={isLoadingComment} />
+      </Box>
     </Box>
   );
 };
