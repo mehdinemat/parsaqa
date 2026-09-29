@@ -45,11 +45,7 @@ import SuggestedQuestions from "./suggestedQuestion";
 import VoiceRecorder from "./VoiceRecorder";
 
 import MobileHeader from "./mobileHeader";
-import {
-  buildAskExpertUrl,
-  buildLoginUrl,
-  sanitizeRedirectPath,
-} from "@/components/lib/redirect";
+import { buildAskExpertUrl, buildLoginUrl } from "@/components/lib/redirect";
 import { FaUserCircle, FaUserCog, FaUsers } from "react-icons/fa";
 import { PiBooksFill } from "react-icons/pi";
 import { TbMessageReportFilled } from "react-icons/tb";
@@ -360,7 +356,9 @@ const Header = ({
   const handleExit = () => {
     localStorage.removeItem("token");
     setIsUserLogin(false);
-    router.replace(sanitizeRedirectPath(router.asPath));
+    // بعد از خروج از حساب، کاربر به صفحه اصلی هدایت می‌شود
+    router.replace("/");
+    console.log('salam')
     showToast({ status: "success", message: t("logout_success") });
   };
 
@@ -704,6 +702,7 @@ const Header = ({
                     my="5px"
                     h="35px"
                     gap={"10px"}
+                    isDisabled={true}
                   >
                     <TbMessageReportFilled size="22px" color="#3348ae" />
                     {t("support_and_communication")}
@@ -719,6 +718,7 @@ const Header = ({
                         handleProfileLink("/admin_dashboard/dashboard")
                       }
                       gap={"10px"}
+                      isDisabled={true}
                     >
                       <FaUserCog size="22px" color="#3348ae" />
                       {t("menu_admin_panel")}

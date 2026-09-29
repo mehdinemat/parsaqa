@@ -3228,7 +3228,9 @@ const Index = ({
                                                 <Box
                                                   as="div"
                                                   margin="16px 0"
-                                                  width="fit-content"
+                                                  // جدول همیشه ۱۰۰٪ عرض لایوت باشد
+                                                  width="100%"
+                                                  minW={0}
                                                   maxW="100%"
                                                   overflowX="auto"
                                                   borderRadius="25px"
@@ -3236,6 +3238,8 @@ const Index = ({
                                                   // bg="#FFFFFF"
                                                   sx={{
                                                     "& table": {
+                                                      display: "table",
+                                                      tableLayout: "auto",
                                                       borderCollapse:
                                                         "collapse",
                                                       textAlign: "right",
@@ -3281,7 +3285,11 @@ const Index = ({
                                                         "1px solid #D4D9F5",
                                                       borderLeft:
                                                         "1px solid #D4D9F5",
-                                                      whiteSpace: "nowrap",
+                                                      // متن هدر نباید عرض ستون را تعیین کند
+                                                      whiteSpace: "normal",
+                                                      wordBreak: "break-word",
+                                                      overflowWrap: "anywhere",
+                                                      textAlign: "right",
                                                     },
                                                     "& td": {
                                                       padding: "10px 14px",
@@ -3292,6 +3300,10 @@ const Index = ({
                                                         "1px solid #D4D9F5",
                                                       verticalAlign: "top",
                                                       color: "#333333",
+                                                      // متن سلول نباید عرض جدول را تعیین کند
+                                                      whiteSpace: "normal",
+                                                      wordBreak: "break-word",
+                                                      overflowWrap: "anywhere",
                                                     },
                                                     // ✅ حل مشکل: حذف borderLeft از آخرین ستون
                                                     "& th:last-child, & td:last-child":

@@ -68,6 +68,7 @@ const Index = () => {
   const router = useRouter();
   const { query } = router;
 
+
   const {
     register: registerAnswer,
     setValue: setValueAnswer,

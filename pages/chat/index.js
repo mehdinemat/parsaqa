@@ -385,7 +385,9 @@ export default function Home({ children }) {
   const handleLogout = useCallback(() => {
     localStorage.removeItem("token");
     setIsUserLogin(false);
-  }, []);
+    // بعد از خروج از حساب، کاربر به صفحه اصلی هدایت می‌شود
+    router.replace("/");
+  }, [router]);
 
   const [categoryId, setCategoryId] = useState("");
 

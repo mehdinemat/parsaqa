@@ -46,7 +46,6 @@ import { StringParam, useQueryParams, withDefault } from "use-query-params";
 import { installPWA } from "./utils/pwa";
 import { useUser } from "@/context/UserContext";
 import { useCustomToast } from "@/components/toast";
-import { sanitizeRedirectPath } from "@/components/lib/redirect";
 import Footer from "./home/footer";
 import SideHeader from "./home/sideHeader";
 import { ChatProvider } from "@/context/ChatContext";
@@ -246,7 +245,9 @@ const MainLayout = ({
   const handleExit = () => {
     localStorage.removeItem("token");
     setIsUserLogin(false);
-    router.replace(sanitizeRedirectPath(router.asPath));
+    // بعد از خروج از حساب، کاربر به صفحه اصلی هدایت می‌شود
+    router.replace("/");
+    console.log('salam')
     showToast({
       status: "success",
       message: t("logout_success"),
@@ -301,9 +302,8 @@ const MainLayout = ({
           handleExit={handleExit}
           scrollToSection={scrollToSection}
           isChatPage={isChatPage}
-          // historyType={historyType}
-          // setHistoryType={setHistoryType}
         />
+        
         {/* header */}
         <HStack
           height={"calc( 100vh )"}

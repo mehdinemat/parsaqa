@@ -694,6 +694,7 @@ const SideHeader = ({
                       my="5px"
                       h="35px"
                       gap={"10px"}
+                      isDisabled={true}
                     >
                       <TbMessageReportFilled size="22px" color="#3348ae" />
                       {t("support_and_communication")}
@@ -709,6 +710,7 @@ const SideHeader = ({
                           handleProfileLink("/admin_dashboard/dashboard")
                         }
                         gap={"10px"}
+                        isDisabled={true}
                       >
                         <FaUserCog size="22px" color="#3348ae" />
                         {t("menu_admin_panel")}

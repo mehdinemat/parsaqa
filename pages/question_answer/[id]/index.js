@@ -46,6 +46,7 @@ import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import * as Yup from "yup";
 import DontLogin from "../../../components/dontLogin";
+import { useCustomToast } from "@/components/toast";
 
 const postRequest = (url, { arg: { id, ...data } }) => {
   return axios.post(baseUrl + url + `?question_id=${id}`, data, {
@@ -84,6 +85,9 @@ const Index = () => {
 
   const router = useRouter();
 
+    const showToast = useCustomToast();
+  
+
   const { locale, asPath } = router;
 
   const toast = useToast();
@@ -114,6 +118,7 @@ const Index = () => {
   const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
 
   const { query } = router;
+
 
   // validation of the answer form : the answer content and the "topic of the
   // question" input are required, the marja/source input is optional
@@ -447,6 +452,8 @@ const Index = () => {
       // in the SliderCommnet component right away
       mutateComment();
       resetComment();
+          showToast({ status: "success", message: t('add_bookmark') });
+
     },
   });
 

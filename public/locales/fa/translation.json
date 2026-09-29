@@ -195,6 +195,7 @@
   "reset_password_failed": "تغییر رمز ناموفق بود",
   "login_success": "ورود با موفقیت انجام شد",
   "logout_success": "خروج با موفقیت انجام شد",
+  "add_bookmark":"سوال ذخیره شد",
   "email": "ایمیل",
   "first_name": "نام",
   "last_name": "نام خانوادگی",

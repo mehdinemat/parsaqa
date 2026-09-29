@@ -190,8 +190,21 @@ input:autofill {
   word-break: break-word !important;
 }
 
+/*
+  جدول‌های مارک‌داون: همیشه ۱۰۰٪ عرض لایوت باشند (نه به اندازه‌ی متن سلول‌ها).
+  اسکرول افقی (در صورت زیاد بودن ستون‌ها) توسط wrapper کامپوننت جدول انجام می‌شود.
+*/
 .answer-markdown table {
-  display: block;
+  display: table;
+  width: 100%;
   max-width: 100%;
-  overflow-x: auto;
+  table-layout: auto;
+}
+
+/* متن سلول‌ها نباید عرض جدول را تعیین کند */
+.answer-markdown table th,
+.answer-markdown table td {
+  white-space: normal;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
 }
