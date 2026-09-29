@@ -119,7 +119,6 @@ const UserInfoCard = ({
   ];
 
   const handleItemClick = (item) => {
-    setIsOpen(false);
     item.onClick();
   };
 

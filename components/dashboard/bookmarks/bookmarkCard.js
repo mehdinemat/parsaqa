@@ -15,6 +15,7 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5";
+import { LuMessageSquareText } from "react-icons/lu";
 import { PiBookmarkSimpleFill } from "react-icons/pi";
 
 const BookmarkCard = ({ item }) => {
@@ -37,8 +38,8 @@ const BookmarkCard = ({ item }) => {
           flexShrink={0}
           gap={0}
           padding={"10px"}
-          border="1px solid #FFFFFF"
           borderRadius={"20px"}
+          border="1px solid #FFFFFF"
           transition={"all 0.3s ease"}
           _hover={{ border: "1px", borderColor: "#00D2A1" }}
           boxShadow={`
@@ -80,51 +81,21 @@ const BookmarkCard = ({ item }) => {
                 </Text>
               </Box>
               <HStack w={"100%"} justifyContent={"space-between"}>
-                <HStack>
-                  <Badge
-                    bgColor={"#29CCCC2B"}
-                    color={"#16A6A6"}
-                    fontSize={{ base: "7px", md: "12px" }}
-                    padding={{ base: "2px", md: "5px" }}
-                    borderRadius={{ base: "3px", md: "5px" }}
-                    fontWeight={"300"}
-                    h={{ base: "16px", md: "25px" }}
-                  >
-                    خداشناسی
-                  </Badge>
-                  <Badge
-                    bgColor={"#29CCCC2B"}
-                    color={"#16A6A6"}
-                    fontSize={{ base: "7px", md: "12px" }}
-                    padding={{ base: "2px", md: "5px" }}
-                    borderRadius={{ base: "3px", md: "5px" }}
-                    fontWeight={"300"}
-                    h={{ base: "16px", md: "25px" }}
-                  >
-                    خداشناسی
-                  </Badge>
-                  <Badge
-                    bgColor={"#29CCCC2B"}
-                    color={"#16A6A6"}
-                    fontSize={{ base: "7px", md: "12px" }}
-                    padding={{ base: "2px", md: "5px" }}
-                    borderRadius={{ base: "3px", md: "5px" }}
-                    fontWeight={"300"}
-                    h={{ base: "16px", md: "25px" }}
-                  >
-                    خداشناسی
-                  </Badge>
-                  <Badge
-                    bgColor={"#29CCCC2B"}
-                    color={"#16A6A6"}
-                    fontSize={{ base: "7px", md: "12px" }}
-                    padding={{ base: "2px", md: "5px" }}
-                    borderRadius={{ base: "3px", md: "5px" }}
-                    fontWeight={"300"}
-                    h={{ base: "16px", md: "25px" }}
-                  >
-                    خداشناسی
-                  </Badge>
+                <HStack flexWrap="wrap" gap="4px">
+                  {item?.question?.tags?.map((tag) => (
+                    <Badge
+                      key={tag?.id}
+                      bgColor={"#29CCCC2B"}
+                      color={"#16A6A6"}
+                      fontSize={{ base: "7px", md: "12px" }}
+                      padding={{ base: "2px", md: "5px" }}
+                      borderRadius={{ base: "3px", md: "5px" }}
+                      fontWeight={"300"}
+                      h={{ base: "16px", md: "25px" }}
+                    >
+                      {tag?.name}
+                    </Badge>
+                  ))}
                 </HStack>
               </HStack>
               <HStack w={"100%"} justifyContent={"end"}></HStack>
@@ -137,29 +108,74 @@ const BookmarkCard = ({ item }) => {
             pr={"30px"}
             mt={"10px"}
           >
-            <HStack alignItems={"center"}>
-              <Text
-                fontWeight={"300"}
-                fontSize={{ base: "7px", md: "15px" }}
-                color={"#999999"}
-              >
-                اسلام کوئست
-              </Text>
-              <Divider orientation="vertical" bgColor={"#D2D2D2"} />
-              <Text
-                fontWeight={"300"}
-                fontSize={{ base: "7px", md: "15px" }}
-                color={"#999999"}
-              >
-                اسلام کوئست
-              </Text>
+            <HStack
+              alignItems="center"
+              gap={{ base: "6px", md: "10px" }}
+              flexWrap="wrap"
+            >
+              {(Array.isArray(item?.question?.source)
+                ? item.question.source
+                : item?.question?.source
+                  ? [item.question.source]
+                  : []
+              ).map((source, index) => (
+                <HStack
+                  key={source?.id ?? index}
+                  alignItems="center"
+                  gap={{ base: "6px", md: "10px" }}
+                >
+                  <Text
+                    fontWeight="300"
+                    fontSize={{ base: "7px", md: "15px" }}
+                    color="#999999"
+                    whiteSpace="nowrap"
+                  >
+                    {source?.fa_source_name}
+                  </Text>
+
+                  {index <
+                    (Array.isArray(item?.question?.source)
+                      ? item.question.source.length
+                      : 0) -
+                      1 && (
+                    <Divider
+                      orientation="vertical"
+                      borderColor="#D2D2D2"
+                      height={{ base: "14px", md: "15px" }}
+                    />
+                  )}
+                </HStack>
+              ))}
+
+              {item?.question?.categories?.[0]?.name && (
+                <>
+                  {(Array.isArray(item?.question?.source)
+                    ? item.question.source.length > 0
+                    : !!item?.question?.source) && (
+                    <Divider
+                      orientation="vertical"
+                      borderColor="#D2D2D2"
+                      height={{ base: "14px", md: "20px" }}
+                    />
+                  )}
+
+                  <Text
+                    fontWeight="300"
+                    fontSize={{ base: "7px", md: "15px" }}
+                    color="#999999"
+                    whiteSpace="nowrap"
+                  >
+                    {item?.question?.categories?.[0]?.name}
+                  </Text>
+                </>
+              )}
             </HStack>
             <HStack>
               <HStack gap={"14px"} color={"#999999"}>
                 <HStack gap={"5px"}>
                   <svg
-                    width={currentSize == "base" ? "12" : "20"}
-                    height={currentSize == "base" ? "12" : "20"}
+                    width={currentSize == "base" ? "12" : "19"}
+                    height={currentSize == "base" ? "12" : "19"}
                     viewBox="0 0 20 20"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -184,7 +200,7 @@ const BookmarkCard = ({ item }) => {
                     fontWeight={"400"}
                     fontSize={{ base: "6px", md: "12px" }}
                   >
-                    {item?.like_count} پسند
+                    {item?.question?.like_count} پسند
                   </Text>
                 </HStack>
                 <HStack gap={"5px"}>
@@ -195,12 +211,12 @@ const BookmarkCard = ({ item }) => {
                     fontWeight={"400"}
                     fontSize={{ base: "6px", md: "12px" }}
                   >
-                    {item?.viewer} بازدید
+                    {item?.question?.viewer} بازدید
                   </Text>
                 </HStack>
                 <HStack gap={"5px"}>
-                  <Icon fontSize={"22px"}>
-                    <IoChatbubbleEllipsesOutline
+                  <Icon fontSize={"21px"}>
+                    <LuMessageSquareText
                       width={"15px"}
                       height={"10px"}
                       fontSize={{ base: "14px", md: "22px" }}
@@ -210,7 +226,7 @@ const BookmarkCard = ({ item }) => {
                     fontWeight={"400"}
                     fontSize={{ base: "6px", md: "12px" }}
                   >
-                    {item?.comment_count} جواب
+                    {item?.question?.answer_count} جواب
                   </Text>
                 </HStack>
               </HStack>

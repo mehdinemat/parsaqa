@@ -45,7 +45,11 @@ import SuggestedQuestions from "./suggestedQuestion";
 import VoiceRecorder from "./VoiceRecorder";
 
 import MobileHeader from "./mobileHeader";
-import { buildLoginUrl, sanitizeRedirectPath } from "@/components/lib/redirect";
+import {
+  buildAskExpertUrl,
+  buildLoginUrl,
+  sanitizeRedirectPath,
+} from "@/components/lib/redirect";
 import { FaUserCircle, FaUserCog, FaUsers } from "react-icons/fa";
 import { PiBooksFill } from "react-icons/pi";
 import { TbMessageReportFilled } from "react-icons/tb";
@@ -505,11 +509,11 @@ const Header = ({
 
         <HStack align="center">
           <Button
-            onClick={() => router.push("")}
+            onClick={() => router.push(buildAskExpertUrl(isUserLogin))}
             bgColor={"#FFFFFF33"}
             color={"#FFFFFF"}
             w={{ base: "102px", md: "255px" }}
-            h={{ base: "30px", md: "52px" }}
+            h={{ base: "30px", md: "59px" }}
             fontSize={{ base: "11.25px", md: "20px" }}
             fontFamily={"iransans"}
             fontWeight={"500"}
@@ -682,7 +686,7 @@ const Header = ({
                     <PiBooksFill size="22px" color="#3348ae" />
                     {t("sources_and_references")}
                   </MenuItem>
-                  <MenuItem
+                  {/* <MenuItem
                     _hover={{ bgColor: "#3647b318" }}
                     borderRadius="15px"
                     bgColor="#3646B30D"
@@ -692,7 +696,7 @@ const Header = ({
                   >
                     <IoNewspaper size="22px" color="#3348ae" />
                     {t("news")}
-                  </MenuItem>
+                  </MenuItem> */}
                   <MenuItem
                     _hover={{ bgColor: "#3647b318" }}
                     borderRadius="15px"
@@ -924,6 +928,7 @@ const Header = ({
                     fontWeight={"700"}
                     color={"#3646B3"}
                     borderRadius="15px"
+                    onClick={() => router.push(buildAskExpertUrl(isUserLogin))}
                   >
                     {t("Ask_Expert")}
                   </Button>

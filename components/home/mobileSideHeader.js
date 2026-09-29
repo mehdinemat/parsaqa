@@ -18,7 +18,10 @@ import { IoAddCircleOutline } from "react-icons/io5";
 import NextLink from "next/link";
 import { useUser } from "@/context/UserContext";
 import MobileDrawer from "./mobileDrawer";
-import { buildLoginUrl } from "@/components/lib/redirect";
+import {
+  buildAskExpertUrl,
+  buildLoginUrl,
+} from "@/components/lib/redirect";
 import useLocaleSwitch from "@/hooks/useLocaleSwitch";
 
 const MobileSideHeader = ({
@@ -101,7 +104,7 @@ const MobileSideHeader = ({
             color="#3646B3"
             cursor="pointer"
             aria-label={t("ask_your_question")}
-            onClick={() => router.push("/new_question")}
+            onClick={() => router.push(buildAskExpertUrl(isUserLogin))}
           >
             <svg
               viewBox="0 0 24 24"

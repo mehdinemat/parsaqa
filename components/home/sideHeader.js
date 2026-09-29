@@ -29,7 +29,10 @@ import { IoIosArrowDown } from "react-icons/io";
 import MobileSideHeader from "./mobileSideHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { buildLoginUrl } from "@/components/lib/redirect";
+import {
+  buildAskExpertUrl,
+  buildLoginUrl,
+} from "@/components/lib/redirect";
 import useLocaleSwitch from "@/hooks/useLocaleSwitch";
 import { IoLogOut, IoNewspaper } from "react-icons/io5";
 import { TbMessageReportFilled } from "react-icons/tb";
@@ -47,6 +50,15 @@ const menuList = [
   { titleKey: "menu_questions", en: "questions" },
   // { titleKey: "menu_contacts", en: "contacts" },
 ];
+
+const pagesMenuList = [
+  { titleKey: "menu_home", path: "/" },
+  { titleKey: "menu_qa", path: "/questions_filter" },
+  { titleKey: "menu_about", path: "/aboutus" },
+  { titleKey: "menu_resources", path: "/source_reference" },
+  { titleKey: "menu_chatbot", path: "/chat" },
+];
+
 const SideHeader = ({
   showMenu,
   menuDefault,
@@ -80,6 +92,8 @@ const SideHeader = ({
   const { historyType, setHistoryType, setMobileDrawerOpen } = useChat();
 
   const { locale, asPath } = router;
+
+  const isHomePage = router.pathname === "/";
 
   const { localeOptions, currentLocaleLabelKey, changeLocale } =
     useLocaleSwitch();
@@ -231,7 +245,7 @@ const SideHeader = ({
             <HStack spacing="15px">
               {/* دکمه «پرسش از کارشناس» */}
               <Button
-                onClick={() => router.push("")}
+                onClick={() => router.push(buildAskExpertUrl(isUserLogin))}
                 bgColor={"#3646B333"}
                 color={"#3646B3"}
                 w="102px"
@@ -475,41 +489,64 @@ const SideHeader = ({
             dir={locale === "en" ? "ltr" : "rtl"}
             display={slidesToShow == 1 ? "none" : "flex"}
           >
-            {menuList?.map((item) => {
-              const isActive = item.en === activeSection; // بررسی فعال بودن سکشن
+            {isHomePage
+              ? menuList?.map((item) => {
+                  const isActive = item.en === activeSection; // بررسی فعال بودن سکشن
 
-              return (
-                <Text
-                  key={item.en}
-                  color={"#3646B3"}
-                  fontFamily={"iransans"}
-                  fontWeight={isActive ? "700" : "400"} // ← تغییر وزن فونت به صورت داینامیک
-                  fontSize={finalSlidesToShow == 3 ? "15px" : "20px"}
-                  cursor={"pointer"}
-                  // استفاده از transparent برای جلوگیری از پرش ۱ پیکسلی متن
-                  borderBottom={
-                    isActive ? "2px solid #3646B3" : "2px solid transparent"
-                  }
-                  transition="all 0.3s ease" // انیمیشن نرم برای تغییرات
-                  whiteSpace={"nowrap"}
-                  onClick={() => {
-                    scrollToSection(item?.en);
-                    setActiveSection(item?.en); // ← تغییر فوری وضعیت هنگام کلیک
-                  }}
-                >
-                  {t(item?.titleKey)}
-                </Text>
-              );
-            })}
+                  return (
+                    <Text
+                      key={item.en}
+                      color={"#3646B3"}
+                      fontFamily={"iransans"}
+                      fontWeight={isActive ? "700" : "400"} // ← تغییر وزن فونت به صورت داینامیک
+                      fontSize={finalSlidesToShow == 3 ? "15px" : "20px"}
+                      cursor={"pointer"}
+                      // استفاده از transparent برای جلوگیری از پرش ۱ پیکسلی متن
+                      borderBottom={
+                        isActive ? "2px solid #3646B3" : "2px solid transparent"
+                      }
+                      transition="all 0.3s ease" // انیمیشن نرم برای تغییرات
+                      whiteSpace={"nowrap"}
+                      onClick={() => {
+                        scrollToSection(item?.en);
+                        setActiveSection(item?.en); // ← تغییر فوری وضعیت هنگام کلیک
+                      }}
+                    >
+                      {t(item?.titleKey)}
+                    </Text>
+                  );
+                })
+              : pagesMenuList?.map((item) => {
+                  const isActive = router.pathname === item.path;
+
+                  return (
+                    <Text
+                      key={item.path}
+                      color={"#3646B3"}
+                      fontFamily={"iransans"}
+                      fontWeight={isActive ? "700" : "400"}
+                      fontSize={finalSlidesToShow == 3 ? "15px" : "20px"}
+                      cursor={"pointer"}
+                      borderBottom={
+                        isActive ? "2px solid #3646B3" : "2px solid transparent"
+                      }
+                      transition="all 0.3s ease"
+                      whiteSpace={"nowrap"}
+                      onClick={() => router.push(item.path)}
+                    >
+                      {t(item?.titleKey)}
+                    </Text>
+                  );
+                })}
           </HStack>
 
           <HStack gap={{ base: "10px", md: "12px" }}>
             <Button
-              onClick={() => router.push("")}
+              onClick={() => router.push(buildAskExpertUrl(isUserLogin))}
               bgColor={"#3646B333"}
               color={"#3646B3"}
               w={{ base: "102px", md: "255px" }}
-              h={{ base: "30px", md: "52px" }}
+              h={{ base: "30px", md: "59px" }}
               fontSize={{ base: "11.25px", md: "20px" }}
               fontFamily={"iransans"}
               fontWeight={"500"}
@@ -696,7 +733,7 @@ const SideHeader = ({
                       <PiBooksFill size="22px" color="#3348ae" />
                       {t("sources_and_references")}
                     </MenuItem>
-                    <MenuItem
+                    {/* <MenuItem
                       _hover={{ bgColor: "#3647b318" }}
                       borderRadius="15px"
                       bgColor="#3646B30D"
@@ -706,7 +743,7 @@ const SideHeader = ({
                     >
                       <IoNewspaper size="22px" color="#3348ae" />
                       {t("news")}
-                    </MenuItem>
+                    </MenuItem> */}
                     <MenuItem
                       _hover={{ bgColor: "#3647b318" }}
                       borderRadius="15px"

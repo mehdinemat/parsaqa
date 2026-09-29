@@ -181,12 +181,21 @@ const Index = () => {
 
       {!isUserLogin ? (
         <Box
-          minH={"200px"}
           as={Container}
           maxW="container.xl"
+          w="100%"
+          minH={{
+            base: "calc(100dvh - 80px)",
+            md: "calc(100dvh - 100px)",
+          }}
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+          pt={{ base: "20px", md: "20px" }}
+          px={{ base: "16px", md: "24px" }}
           scrollSnapAlign="start"
         >
-          <Center h={"100%"} scrollSnapAlign="start">
+          <Center w="100%">
             <DontLogin />
           </Center>
         </Box>
@@ -239,7 +248,7 @@ const Index = () => {
                         border={"1px"}
                         borderColor={"#B7B7B7"}
                         borderRadius={"10px"}
-                        height={'47px'}
+                        height={"47px"}
                         {...registerQuestion("content")}
                         onBlur={(e) => {
                           setQueryToSearch(e?.target.value);
@@ -412,13 +421,17 @@ const Index = () => {
                 چگونه سؤال مؤثرتری بپرسیم؟
               </Text>
               <Text fontWeight={"400"} fontSize={"18px"}>
-               با انتخاب موضوعاتی که به سوال شما مربوط می‌شوند این امکان را به کاربران دیگر بدهید که بتوانند سوال و پاسخ شما را راحت تر پیدا کنند و با شما تعامل داشته باشند.
+                با انتخاب موضوعاتی که به سوال شما مربوط می‌شوند این امکان را به
+                کاربران دیگر بدهید که بتوانند سوال و پاسخ شما را راحت تر پیدا
+                کنند و با شما تعامل داشته باشند.
               </Text>
               <Text fontWeight={"400"} fontSize={"18px"}>
                 پرسش‌های مرتبط را چک کنید، شاید سوال شماره قبلا پرسیده باشند.
               </Text>
               <Text fontWeight={"400"} fontSize={"18px"}>
-                اگر میخواهید پرسش و پاسخ شما تخصصی باشد و استادان ما پاسخ دهند، حتما مرجع و منبع مورد نظرتان را انتخاب کنید و بعد سوال را ثبت کنید.
+                اگر میخواهید پرسش و پاسخ شما تخصصی باشد و استادان ما پاسخ دهند،
+                حتما مرجع و منبع مورد نظرتان را انتخاب کنید و بعد سوال را ثبت
+                کنید.
               </Text>
             </GridItem>
             <GridItem
@@ -427,7 +440,12 @@ const Index = () => {
               borderRadius={"15px"}
               padding={"20px"}
             >
-              <Text color={"#171E4D"} fontSize={"15px"} fontWeight={"800"} fontFamily={'iransans'}>
+              <Text
+                color={"#171E4D"}
+                fontSize={"15px"}
+                fontWeight={"800"}
+                fontFamily={"iransans"}
+              >
                 مراحل
               </Text>
               <UnorderedList
@@ -439,16 +457,20 @@ const Index = () => {
                 mt={"10px"}
               >
                 <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
-ابتدا باید در سایت ثبت‌‌نام کرده باشید.
+                  ابتدا باید در سایت ثبت‌‌نام کرده باشید.
                 </ListItem>
                 <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
-                  پس از ثبت‌نام متن سوال خود را بطور دقیق نوشته و موضوع آن را حتما انتخاب کنید.
+                  پس از ثبت‌نام متن سوال خود را بطور دقیق نوشته و موضوع آن را
+                  حتما انتخاب کنید.
                 </ListItem>
                 <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
-                  برای اینکه به جواب صحیح و مستند خود برسید بهتر از مرجع تقلید خود را انتخاب کنید.
+                  برای اینکه به جواب صحیح و مستند خود برسید بهتر از مرجع تقلید
+                  خود را انتخاب کنید.
                 </ListItem>
                 <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
-                  ممکن است سوال شما را پرسیده باشند، حتما بعد از نوشتن سوال در کادر کناری چک کنید که سوال تکراری نباشد. سوال تکراری توسط ادمین ما حذف خواهد شد.
+                  ممکن است سوال شما را پرسیده باشند، حتما بعد از نوشتن سوال در
+                  کادر کناری چک کنید که سوال تکراری نباشد. سوال تکراری توسط
+                  ادمین ما حذف خواهد شد.
                 </ListItem>
                 {/* add more items */}
               </UnorderedList>

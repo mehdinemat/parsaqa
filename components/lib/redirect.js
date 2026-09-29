@@ -13,3 +13,6 @@ export const sanitizeRedirectPath = (path) => {
 
 export const buildLoginUrl = (asPath) =>
   `/login?redirect=${encodeURIComponent(sanitizeRedirectPath(asPath))}`;
+
+export const buildAskExpertUrl = (isUserLogin) =>
+  isUserLogin ? "/new_question" : buildLoginUrl("/new_question");

@@ -7,6 +7,8 @@
   "menu_features": "ویژگی‌ها",
   "menu_resources": "مراجع و منابع",
   "menu_questions": "سوالات متداول",
+  "menu_qa": "پرسش و پاسخ",
+  "menu_chatbot": "چت‌بات",
   "menu_contacts": "راه‌های ارتباطی",
 
   "about_parsa_title": "درباره پارسا",
@@ -263,7 +265,7 @@
 
   "no_suggestions_available": "در حال حاضر پیشنهادی موجود نیست",
 
-  "menu_profile": "پروفایل",
+  "menu_profile": "داشبورد",
 
   "menu_profile-2": "پروفایل (ورود/ثبت نام)",
   "menu_admin_panel": "دسترسی ادمین",

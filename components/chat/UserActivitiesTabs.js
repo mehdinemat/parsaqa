@@ -61,7 +61,7 @@ const UserActivitiesTabs = ({ activeTab }) => {
   // lazy load: فقط تبِ فعال ریکوئست می‌زند؛ تب‌های بازدیدشده در کش SWR می‌مانند
   const questionKey =
     !isBookmarks && activityFilter === "questions"
-      ? "user/action/me?table=question&type=like"
+      ? "user/action/me?table=question"
       : null;
   const answerKey =
     !isBookmarks && activityFilter === "comments"
@@ -85,8 +85,11 @@ const UserActivitiesTabs = ({ activeTab }) => {
     isLoading: isLoadingAnswer,
     error: errorAnswer,
   } = useSWR(answerKey);
-  const { data: dataLike, isLoading: isLoadingLike, error: errorLike } =
-    useSWR(likeKey);
+  const {
+    data: dataLike,
+    isLoading: isLoadingLike,
+    error: errorLike,
+  } = useSWR(likeKey);
   const {
     data: dataBookmark,
     isLoading: isLoadingBookmark,
