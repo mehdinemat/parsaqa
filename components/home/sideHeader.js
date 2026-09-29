@@ -104,6 +104,7 @@ const SideHeader = ({
       });
     }, observerOptions);
 
+
     // مشاهده تمام سکشن‌هایی که ID دارند (مطابق با منو)
     menuList.forEach((item) => {
       const element = document.getElementById(item.en);
@@ -127,30 +128,6 @@ const SideHeader = ({
     router.push(link);
   };
 
-  const humbergerMenu = () => (
-    <svg
-      width="174"
-      height="263"
-      viewBox="0 0 174 263"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M22.877 22.0254H7.22429"
-        stroke="#3646B3"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <path
-        d="M16.8059 16.6072H7.27366M22.8262 27.4436H13.2941"
-        stroke="#3646B3"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-  );
 
   return (
     (showMenu || menuDefault) && (
@@ -442,30 +419,6 @@ const SideHeader = ({
             </HStack>
           </HStack>
 
-          {/* <HStack
-            gap={"40px"}
-            position="absolute"
-            left="50%"
-            transform="translateX(-50%)"
-            dir={locale === "en" ? "ltr" : "rtl"}
-            display={slidesToShow == 1 ? "none" : "flex"}
-          >
-            {menuList?.map((item) => (
-              <Text
-                color={"#3646B3"}
-                fontFamily={"iransans"}
-                fontWeight={"400"}
-                fontSize={finalSlidesToShow == 3 ? "15px" : "20px"}
-                cursor={"pointer"}
-                // _hover={{ borderBottom: "1px solid #3646B3" }}
-                _active={{ borderBottom: "1px solid white" }}
-                onClick={() => scrollToSection(item?.en)}
-                whiteSpace={"nowrap"}
-              >
-                {t(item?.titleKey)}
-              </Text>
-            ))}
-          </HStack> */}
 
           <HStack
             gap={"40px"}
@@ -531,16 +484,6 @@ const SideHeader = ({
                 bg={"#F9C96D"}
                 w={{ base: "99px", md: "188px" }}
                 h={{ base: "30px", md: "60px" }}
-                //           _hover={{
-                //             backdropFilter: "blur(12.8px)",
-                //             boxShadow: `
-                //   0px 3px 7px 0px #0000000D,
-                //   0px 12px 12px 0px #0000000A,
-                //   0px 28px 17px 0px #00000008,
-                //   0px 50px 20px 0px #00000003,
-                //   0px 77px 22px 0px #00000000
-                // `,
-                //           }}
                 borderRadius={{ base: "10px", md: "20px" }}
               >
                 <Text
