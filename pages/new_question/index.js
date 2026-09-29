@@ -298,7 +298,7 @@ const Index = () => {
                                     // use onMouseDown instead of onClick to prevent blur
                                     setQueryToSearch(q.title);
                                     setShowSuggestions(false);
-                                    router.push(`/question_answer?id=${q?.id}`);
+                                    router.push(`/question_answer/${q?.id}`);
                                   }}
                                 >
                                   <Text mb={"10px"}>{q.title}</Text>

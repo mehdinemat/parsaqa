@@ -36,15 +36,15 @@ export const useAxiosInterceptors = (showToast) => {
           response?.data?.status &&
           !response?.config?.skipSuccessToast
         ) {
-          showToast({
-            title: response?.config?.url?.includes("/like")
-              ? "با موفقیت ثبت شد"
-              : "موفقیت",
-            description: response?.data?.detail,
-            status: "success",
-            duration: 5000,
-            isClosable: true,
-          });
+          // showToast({
+          //   title: response?.config?.url?.includes("/like")
+          //     ? "با موفقیت ثبت شد"
+          //     : "موفقیت",
+          //   description: response?.data?.detail,
+          //   status: "success",
+          //   duration: 5000,
+          //   isClosable: true,
+          // });
         }
         return response;
       },
