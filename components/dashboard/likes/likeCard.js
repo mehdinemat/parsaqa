@@ -15,9 +15,10 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5";
+import { LuMessageSquareText } from "react-icons/lu";
 import { PiBookmarkSimpleFill } from "react-icons/pi";
 
-const LikeCard = ({item}) => {
+const LikeCard = ({ item }) => {
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
 
   return (
@@ -27,11 +28,7 @@ const LikeCard = ({item}) => {
       height={"fit-content"}
       w={"100%"}
     >
-      <GridItem
-        colSpan={{ base: 4, md: 4 }}
-        height={"100%"}
-     
-      >
+      <GridItem colSpan={{ base: 4, md: 4 }} height={"100%"}>
         <Card
           as={VStack}
           height={"100%"}
@@ -41,9 +38,11 @@ const LikeCard = ({item}) => {
           flexShrink={0}
           gap={0}
           padding={"10px"}
-          borderRadius={'20px'}
+          borderRadius={"20px"}
+          border="1px solid #FFFFFF"
+          transition={"all 0.3s ease"}
           _hover={{ border: "1px", borderColor: "#00D2A1" }}
-            boxShadow={`
+          boxShadow={`
         0px 2.92px 5.85px 0px #0000000D,
         0px 10.72px 10.72px 0px #0000000A,
         0px 24.37px 14.62px 0px #00000008,
@@ -53,26 +52,40 @@ const LikeCard = ({item}) => {
           cursor={"pointer"}
         >
           <HStack w={"100%"} alignItems={"start"}>
-            <Image src="/verify.png" w={'27px'} h={'27px'}/>
+            <Image src="/verify.png" w={"27px"} h={"27px"} />
             <VStack w={"100%"} alignItems={"start"}>
-              <Box bgColor={'#F0F0F0B2'} w={'100%'} borderRadius={'10px'} p={'10px'}>
-                <Text fontFamily={'iransans'} fontWeight={"800"} fontSize={{ base: "10px", md: "18px" }} color={'#333333'}>
-               {item?.content}
-              </Text>
-                </Box>
+              <Box
+                bgColor={"#F0F0F0B2"}
+                w={"100%"}
+                borderRadius={"10px"}
+                p={"10px"}
+              >
+                <Text
+                  fontFamily={"iransans"}
+                  fontWeight={"800"}
+                  fontSize={{ base: "10px", md: "18px" }}
+                  color={"#333333"}
+                  noOfLines={2}
+                >
+                  {item?.answer?.content}
+                </Text>
+              </Box>
               <HStack w={"100%"} justifyContent={"space-between"}>
-                <HStack>
-                  <Badge
-                    bgColor={"#29CCCC2B"}
-                    color={"#16A6A6"}
-                    fontSize={{ base: "7px", md: "12px" }}
-                    padding={{ base: "2px", md: "5px" }}
-                    borderRadius={{ base: "3px", md: "5px" }}
-                    fontWeight={"300"}
-                    h={{ base: "16px", md: "25px" }}
-                  >
-                    خداشناسی
-                  </Badge>
+                <HStack flexWrap="wrap" gap="4px">
+                  {/* {item?.question?.tags?.map((tag) => (
+                    <Badge
+                      key={tag?.id}
+                      bgColor={"#29CCCC2B"}
+                      color={"#16A6A6"}
+                      fontSize={{ base: "7px", md: "12px" }}
+                      padding={{ base: "2px", md: "5px" }}
+                      borderRadius={{ base: "3px", md: "5px" }}
+                      fontWeight={"300"}
+                      h={{ base: "16px", md: "25px" }}
+                    >
+                      {tag?.name}
+                    </Badge>
+                  ))} */}
                   <Badge
                     bgColor={"#29CCCC2B"}
                     color={"#16A6A6"}
@@ -107,29 +120,59 @@ const LikeCard = ({item}) => {
                     خداشناسی
                   </Badge>
                 </HStack>
-             
               </HStack>
               <HStack w={"100%"} justifyContent={"end"}></HStack>
             </VStack>
           </HStack>
-          <HStack w={"100%"} alignItems={"start"} justifyContent={'space-between'} pr={"30px"} mt={'10px'}>
-               <HStack alignItems={"center"}>
-                  
+          <HStack
+            w={"100%"}
+            alignItems={"start"}
+            justifyContent={"space-between"}
+            pr={"30px"}
+            mt={"10px"}
+          >
+            <HStack
+              alignItems="center"
+              gap={{ base: "6px", md: "10px" }}
+              flexWrap="wrap"
+            >
+              {(Array.isArray(item?.answer?.source)
+                ? item.answer.source
+                : item?.answer?.source
+                  ? [item.answer.source]
+                  : []
+              ).map((source, index, sources) => (
+                <HStack
+                  key={source?.id ?? index}
+                  alignItems="center"
+                  gap={{ base: "6px", md: "10px" }}
+                >
                   <Text
-                    fontWeight={"400"}
+                    fontWeight="400"
                     fontSize={{ base: "7px", md: "15px" }}
-                    color={"#999999"}
+                    color="#999999"
+                    whiteSpace="nowrap"
                   >
-                    اسلام کوئست
+                    {source?.fa_source_name}
                   </Text>
-                  <Divider orientation="vertical" />
+
+                  {index < sources.length - 1 && (
+                    <Divider
+                      orientation="vertical"
+                      borderColor="#D2D2D2"
+                      borderWidth={{ base: "1px", md: "1px" }}
+                      height={{ base: "14px", md: "20px" }}
+                    />
+                  )}
                 </HStack>
+              ))}
+            </HStack>
             <HStack>
               <HStack gap={"14px"} color={"#999999"}>
                 <HStack gap={"5px"}>
                   <svg
-                    width={currentSize == "base" ? "12" : "20"}
-                    height={currentSize == "base" ? "12" : "20"}
+                    width={currentSize == "base" ? "12" : "19"}
+                    height={currentSize == "base" ? "12" : "19"}
                     viewBox="0 0 20 20"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
@@ -154,35 +197,33 @@ const LikeCard = ({item}) => {
                     fontWeight={"400"}
                     fontSize={{ base: "6px", md: "12px" }}
                   >
-                    {item?.like_count} پسند
+                    {item?.answer?.like_count} پسند
                   </Text>
                 </HStack>
                 <HStack gap={"5px"}>
-                  <Icon fontSize={'22px'}>
-                    <IoEyeOutline
-                    fontSize={{ base: "14px", md: "25px" }}
-                  />
-                    </Icon>
+                  <Icon fontSize={"22px"}>
+                    <IoEyeOutline fontSize={{ base: "14px", md: "25px" }} />
+                  </Icon>
                   <Text
                     fontWeight={"400"}
                     fontSize={{ base: "6px", md: "12px" }}
                   >
-                    23بازدید
+                    {item?.question?.viewer} بازدید
                   </Text>
                 </HStack>
                 <HStack gap={"5px"}>
-                 <Icon fontSize={'22px'}>
-                   <IoChatbubbleEllipsesOutline
-                    width={"15px"}
-                    height={"10px"}
-                    fontSize={{ base: "14px", md: "22px" }}
-                  />
-                 </Icon>
+                  <Icon fontSize={"22px"}>
+                    <LuMessageSquareText
+                      width={"15px"}
+                      height={"10px"}
+                      fontSize={{ base: "14px", md: "22px" }}
+                    />
+                  </Icon>
                   <Text
                     fontWeight={"400"}
                     fontSize={{ base: "6px", md: "12px" }}
                   >
-                    {item?.comment_count}جواب
+                    {item?.question?.answer_count} جواب
                   </Text>
                 </HStack>
               </HStack>

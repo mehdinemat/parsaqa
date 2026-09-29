@@ -115,16 +115,19 @@ const MobileChatDrawer = ({
       key: "sources",
       icon: <PiBooksFill size="20px" color="#3348ae" />,
       label: t("sources_and_references"),
+      onClick: () => router.push("/questions_filter"),
     },
-    {
-      key: "news",
-      icon: <IoNewspaper size="20px" color="#3348ae" />,
-      label: t("news"),
-    },
+    // {
+    //   key: "news",
+    //   icon: <IoNewspaper size="20px" color="#3348ae" />,
+    //   label: t("news"),
+    //   onClick: () => router.push("/news"),
+    // },
     {
       key: "support",
       icon: <TbMessageReportFilled size="20px" color="#3348ae" />,
       label: t("support_and_communication"),
+      onClick: () => router.push(""),
     },
     {
       key: "admin",
@@ -286,6 +289,7 @@ const MobileChatDrawer = ({
                 }}
               >
                 {item.icon}
+
                 <Text
                   fontSize="14px"
                   fontWeight="600"

@@ -17,9 +17,8 @@ import { IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5";
 import { TiInputChecked } from "react-icons/ti";
 
 const QuestionCard = ({ data }) => {
+  const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
 
-    const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
-  
   return (
     <Grid
       templateColumns="repeat(4, 1fr)"
@@ -35,8 +34,7 @@ const QuestionCard = ({ data }) => {
           w={"100%"}
           gap={0}
           padding={"10px"}
-         
-              boxShadow={`
+          boxShadow={`
         3.32px 3.32px 3.32px 0px #1619240D,
         -3.32px -1.66px 3.32px 0px #FFFFFF,
         0px 2.92px 5.85px 0px #0000000D,
@@ -46,7 +44,8 @@ const QuestionCard = ({ data }) => {
         0px 67.26px 18.52px 0px #00000000
       `}
           borderRadius={"15px"}
-
+          border="1px solid #FFFFFF"
+          transition={"all 0.3s ease"}
           _hover={{ border: "1px", borderColor: "#00D2A1" }}
           cursor={"pointer"}
         >
@@ -89,90 +88,163 @@ const QuestionCard = ({ data }) => {
                     : "تایید شده"}
                 </Button> */}
               </HStack>
-              <Text fontFamily={'iransans'} fontWeight={"800"} fontSize={"20px"} color={'#333333'} align={'justify'}>
-                {data?.title}
+              <Text
+                fontFamily={"iransans"}
+                fontWeight={"800"}
+                fontSize={"20px"}
+                color={"#333333"}
+                align={"justify"}
+              >
+                {data?.question?.title}
               </Text>
-              <HStack w={"100%"} justifyContent={"space-between"}>
-                {/* <HStack>
-                  <Badge bgColor={'#29CCCC2B'} color={'#16A6A6'} fontSize={'12px'} padding={'5px'} borderRadius={'5px'}>خداشناسی</Badge>
-                  <Badge bgColor={'#29CCCC2B'} color={'#16A6A6'} fontSize={'12px'} padding={'5px'} borderRadius={'5px'}>خداشناسی</Badge>
-                  <Badge bgColor={'#29CCCC2B'} color={'#16A6A6'} fontSize={'12px'} padding={'5px'} borderRadius={'5px'}>خداشناسی</Badge>
-                  <Badge bgColor={'#29CCCC2B'} color={'#16A6A6'} fontSize={'12px'} padding={'5px'} borderRadius={'5px'}>خداشناسی</Badge>
-                </HStack> */}
+              <Text
+                fontFamily={"iransans"}
+                fontWeight={"400"}
+                fontSize={"14px"}
+                color={"#666666"}
+                align={"justify"}
+                mt={"5px"}
+                noOfLines={3}
+              >
+                {data?.question?.content}
+              </Text>
+              <HStack
+                alignItems="center"
+                gap={{ base: "6px", md: "10px" }}
+                flexWrap="wrap"
+              >
+                {(Array.isArray(data?.question?.source)
+                  ? data.question.source
+                  : data?.question?.source
+                    ? [data.question.source]
+                    : []
+                ).map((source, index, sources) => (
+                  <HStack
+                    key={source?.id ?? index}
+                    alignItems="center"
+                    gap={{ base: "6px", md: "10px" }}
+                  >
+                    <Text
+                      fontWeight="400"
+                      fontSize={{ base: "7px", md: "12px" }}
+                      color="#999999"
+                      whiteSpace="nowrap"
+                    >
+                      {source?.fa_source_name}
+                    </Text>
+
+                    {index < sources.length - 1 && (
+                      <Divider
+                        orientation="vertical"
+                        borderColor="#D2D2D2"
+                        borderWidth="1px"
+                        height={{ base: "14px", md: "18px" }}
+                      />
+                    )}
+                  </HStack>
+                ))}
               </HStack>
               <HStack w={"100%"} justifyContent={"end"}></HStack>
               <Divider my={"5px"} />
             </VStack>
           </HStack>
           <HStack w={"100%"} justifyContent={"space-between"}>
-            <HStack alignItems={"start"}>
-              <Text fontWeight={"400"} fontSize={"12px"} color={"#999999"}>
-                اسلام کوئست
-              </Text>
-              <Divider orientation="vertical" />
+            <HStack
+              alignItems="center"
+              gap={{ base: "6px", md: "10px" }}
+              flexWrap="wrap"
+            >
+              {(Array.isArray(data?.question?.source)
+                ? data.question.source
+                : data?.question?.source
+                  ? [data.question.source]
+                  : []
+              ).map((source, index, sources) => (
+                <HStack
+                  key={source?.id ?? index}
+                  alignItems="center"
+                  gap={{ base: "6px", md: "10px" }}
+                >
+                  <Text
+                    fontWeight="400"
+                    fontSize={{ base: "7px", md: "12px" }}
+                    color="#999999"
+                    whiteSpace="nowrap"
+                  >
+                    {source?.fa_source_name}
+                  </Text>
+
+                  {index < sources.length - 1 && (
+                    <Divider
+                      orientation="vertical"
+                      borderColor="#D2D2D2"
+                      borderWidth="1px"
+                      height={{ base: "14px", md: "18px" }}
+                    />
+                  )}
+                </HStack>
+              ))}
             </HStack>
-            <HStack alignItems={"start"} color={'#999999'}>
+            <HStack alignItems={"start"} color={"#999999"}>
               <HStack gap={"14px"} color={"#999999"}>
-                             <HStack gap={"5px"}>
-                               <svg
-                                 width={currentSize == "base" ? "12" : "20"}
-                                 height={currentSize == "base" ? "12" : "20"}
-                                 viewBox="0 0 20 20"
-                                 fill="none"
-                                 xmlns="http://www.w3.org/2000/svg"
-                               >
-                                 <path
-                                   d="M17.8125 10.9373C17.1875 14.0623 14.8313 17.0048 11.525 17.6623C9.91249 17.9834 8.23976 17.7876 6.745 17.1028C5.25024 16.418 4.00965 15.279 3.19987 13.848C2.39009 12.4171 2.0524 10.7672 2.23489 9.13316C2.41738 7.49914 3.11074 5.96434 4.21625 4.74731C6.48375 2.24981 10.3125 1.56231 13.4375 2.81231"
-                                   stroke="#999999"
-                                   stroke-width="1.5"
-                                   stroke-linecap="round"
-                                   stroke-linejoin="round"
-                                 />
-                                 <path
-                                   d="M7.1875 9.6875L10.3125 12.8125L17.8125 4.6875"
-                                   stroke="#999999"
-                                   stroke-width="1.5"
-                                   stroke-linecap="round"
-                                   stroke-linejoin="round"
-                                 />
-                               </svg>
-             
-                               <Text
-                                 fontWeight={"400"}
-                                 fontSize={{ base: "6px", md: "12px" }}
-                               >
-                                 {data?.like_count} پسند
-                               </Text>
-                             </HStack>
-                             <HStack gap={"5px"}>
-                               <Icon fontSize={'22px'}>
-                                 <IoEyeOutline
-                                 fontSize={{ base: "14px", md: "25px" }}
-                               />
-                                 </Icon>
-                               <Text
-                                 fontWeight={"400"}
-                                 fontSize={{ base: "6px", md: "12px" }}
-                               >
-                                 23بازدید
-                               </Text>
-                             </HStack>
-                             <HStack gap={"5px"}>
-                              <Icon fontSize={'22px'}>
-                                <IoChatbubbleEllipsesOutline
-                                 width={"15px"}
-                                 height={"10px"}
-                                 fontSize={{ base: "14px", md: "22px" }}
-                               />
-                              </Icon>
-                               <Text
-                                 fontWeight={"400"}
-                                 fontSize={{ base: "6px", md: "12px" }}
-                               >
-                                 {data?.comment_count}جواب
-                               </Text>
-                             </HStack>
-                           </HStack>
+                <HStack gap={"5px"}>
+                  <svg
+                    width={currentSize == "base" ? "12" : "20"}
+                    height={currentSize == "base" ? "12" : "20"}
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M17.8125 10.9373C17.1875 14.0623 14.8313 17.0048 11.525 17.6623C9.91249 17.9834 8.23976 17.7876 6.745 17.1028C5.25024 16.418 4.00965 15.279 3.19987 13.848C2.39009 12.4171 2.0524 10.7672 2.23489 9.13316C2.41738 7.49914 3.11074 5.96434 4.21625 4.74731C6.48375 2.24981 10.3125 1.56231 13.4375 2.81231"
+                      stroke="#999999"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M7.1875 9.6875L10.3125 12.8125L17.8125 4.6875"
+                      stroke="#999999"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+
+                  <Text
+                    fontWeight={"400"}
+                    fontSize={{ base: "6px", md: "12px" }}
+                  >
+                    {data?.question?.like_count} پسند
+                  </Text>
+                </HStack>
+                <HStack gap={"5px"}>
+                  <Icon fontSize={"22px"}>
+                    <IoEyeOutline fontSize={{ base: "14px", md: "25px" }} />
+                  </Icon>
+                  <Text
+                    fontWeight={"400"}
+                    fontSize={{ base: "6px", md: "12px" }}
+                  >
+                    {data?.question?.viewer} بازدید
+                  </Text>
+                </HStack>
+                <HStack gap={"5px"}>
+                  <Icon fontSize={"22px"}>
+                    <IoChatbubbleEllipsesOutline
+                      width={"15px"}
+                      height={"10px"}
+                      fontSize={{ base: "14px", md: "22px" }}
+                    />
+                  </Icon>
+                  <Text
+                    fontWeight={"400"}
+                    fontSize={{ base: "6px", md: "12px" }}
+                  >
+                    {data?.question?.answer_count} جواب
+                  </Text>
+                </HStack>
+              </HStack>
             </HStack>
             {/* <HStack w={"100%"} justifyContent={"end"}>
               <Text fontWeight={"500"} fontSize={"14px"} color={"#3646B3"}>

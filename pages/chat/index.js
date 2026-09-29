@@ -180,6 +180,19 @@ export default function Home({ children }) {
     }
   };
 
+  const handleSetActiveTab = (tab) => {
+    setActiveTab(tab);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (tab === "activities" || tab === "bookmarks") {
+        url.searchParams.set("tab", tab);
+      } else {
+        url.searchParams.delete("tab");
+      }
+      window.history.replaceState({}, "", url);
+    }
+  };
+
   const router = useRouter();
   const { locale } = useRouter();
 
@@ -487,6 +500,14 @@ export default function Home({ children }) {
     if (chatId) {
       setChatSelected(chatId);
       setChatSessionState(chatId);
+    }
+  }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    if (tab === "activities" || tab === "bookmarks") {
+      setActiveTab(tab);
     }
   }, []);
 
@@ -868,8 +889,8 @@ export default function Home({ children }) {
               <UserInfoCard
                 onEditProfile={handleOpenProfile}
                 onLogout={handleLogout}
-                onActivities={() => setActiveTab("activities")}
-                onBookmarks={() => setActiveTab("bookmarks")}
+                onActivities={() => handleSetActiveTab("activities")}
+                onBookmarks={() => handleSetActiveTab("bookmarks")}
               />
             )}
             {/* ====== آواتار کاربر در حالت بسته ستون ====== */}
@@ -915,7 +936,7 @@ export default function Home({ children }) {
                     setChatHistory([]);
                     setChatSelected("");
                     setChatSession("");
-                    setActiveTab(null);
+                    handleSetActiveTab(null);
                   }}
                 >
                   <Icon
@@ -957,7 +978,7 @@ export default function Home({ children }) {
                   setChatHistory([]);
                   setChatSelected("");
                   setChatSession("");
-                  setActiveTab(null);
+                  handleSetActiveTab(null);
                 }}
               />
             )}
@@ -1047,7 +1068,7 @@ export default function Home({ children }) {
                 dataHistory={dataHistory}
                 chatSelected={chatSelected}
                 setChatSelected={(id) => {
-                  setActiveTab(null);
+                  handleSetActiveTab(null);
                   setChatSelected(id);
                 }}
                 setChatSession={setChatSession}
@@ -1239,7 +1260,7 @@ export default function Home({ children }) {
         setChatSession={setChatSession}
         setFilters={setFilters}
         setChatHistory={setChatHistory}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleSetActiveTab}
         historySearch={historySearch}
         setHistorySearch={setHistorySearch}
         isNewChatDisabled={isNewChatDisabled}

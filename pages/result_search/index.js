@@ -2070,6 +2070,30 @@ const Index = ({
     }
   }, [chatType]);
 
+  // وقتی کاربر «گفتگوی جدید» می‌زند (همه چیز خالی می‌شود)، استریم و لودینگ را متوقف کن
+  useEffect(() => {
+    const isNewChatState =
+      !chatSelected &&
+      !chatSession &&
+      !(filters?.search || "").trim() &&
+      chatHistory?.length === 0;
+
+    if (!isNewChatState) return;
+
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
+
+    setIsStreaming(false);
+    setChatDone(false);
+    setConditionStream("");
+    setBotStream("");
+    setAiMessage("");
+    setMetaData("");
+    pendingContentRef.current = "";
+  }, [chatSelected, chatSession, filters?.search, chatHistory?.length]);
+
   const forceScrollRef = useRef(false);
   const isUserScrolledUpRef = useRef(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
