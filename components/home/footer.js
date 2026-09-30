@@ -311,6 +311,10 @@ const Footer = ({ handleFooterLink }) => {
                   <Text
                     fontWeight={"600"}
                     fontSize={{ base: "12px", md: "14px" }}
+                      opacity={0.5}
+  cursor="default"
+  pointerEvents="none"
+
                   >
                     {t("footer_support_title")}
                   </Text>
@@ -319,6 +323,10 @@ const Footer = ({ handleFooterLink }) => {
                   padding={"5px"}
                   bgColor={"#3646B3"}
                   borderRadius={"4px"}
+                    opacity={0.5}
+  cursor="default"
+  pointerEvents="none"
+
                 >
                   <Text
                     color={"white"}
@@ -354,6 +362,7 @@ const Footer = ({ handleFooterLink }) => {
               </Text>
               <HStack gap={{ base: "15px", md: "30px" }}>
                 <IconButton
+                isDisabled={true}
                   boxSize={"37px"}
                   icon={<IoLogoTwitter color="#29CCCC" fontSize={"25px"} />}
                   boxShadow={`
@@ -366,6 +375,7 @@ const Footer = ({ handleFooterLink }) => {
                 />
 
                 <IconButton
+                isDisabled={true}
                   boxSize={"37px"}
                   icon={<IoLogoInstagram color="#29CCCC" fontSize={"25px"} />}
                   boxShadow={`
@@ -377,6 +387,7 @@ const Footer = ({ handleFooterLink }) => {
         `}
                 />
                 <IconButton
+                isDisabled={true}
                   boxSize={"37px"}
                   icon={<FaTelegram color="#29CCCC" fontSize={"25px"} />}
                   boxShadow={`
