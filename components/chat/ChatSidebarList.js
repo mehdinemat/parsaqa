@@ -53,7 +53,7 @@ const ChatSidebarList = ({
 
   const commitRename = (item, value) => {
     const clean = (value || "").trim();
-    renameChat(item?.id, clean || getChatTitle(item) || "بدون نام");
+    renameChat(item?.id, clean || getChatTitle(item) || t("no_name"));
     setRenamingId(null);
   };
 
@@ -82,6 +82,14 @@ const ChatSidebarList = ({
   }, [menuChatId]);
 
   if (!isUserLogin || !openSlide) return null;
+
+  // تشخیص جهت متن بر اساس محتوای آن (نه بر اساس زبان سایت)
+  const PERSIAN_ARABIC_REGEX = /[\u0600-\u06FF\u0750-\u077F]/;
+
+  const getTextDirection = (text) => {
+    if (!text) return "rtl";
+    return PERSIAN_ARABIC_REGEX.test(text) ? "rtl" : "ltr";
+  };
 
   const renderItem = (item) => {
     const isRenaming = renamingId === item?.id;
@@ -131,13 +139,20 @@ const ChatSidebarList = ({
           />
         ) : (
           <HStack justify="space-between" align="center" w="100%">
-            <HStack spacing="6px" minW={0} overflow="hidden" py="3px">
+            <HStack spacing="6px" minW={0} overflow="hidden" py="3px" flex="1">
               <Text
                 color="#000000"
                 fontSize="14px"
                 fontWeight={"500"}
                 fontFamily="iransans"
                 isTruncated
+                w="100%"
+                dir={getTextDirection(getChatTitle(item))}
+                textAlign={
+                  getTextDirection(getChatTitle(item)) === "rtl"
+                    ? "right"
+                    : "left"
+                }
               >
                 {getChatTitle(item) ? getChatTitle(item) : "بدون نام"}
               </Text>
@@ -185,7 +200,7 @@ const ChatSidebarList = ({
           color="#3646B3"
           fontFamily="iransans"
         >
-          سنجاق شده
+          {t("pinned")}
         </Text>
       )}
       {pinnedSessions.map(renderItem)}
@@ -205,7 +220,7 @@ const ChatSidebarList = ({
           color="#3646B3"
           fontFamily="iransans"
         >
-          آخرین ها
+          {t("recent_chats")}
         </Text>
       )}
       {normalSessions.map(renderItem)}
@@ -233,7 +248,7 @@ const ChatSidebarList = ({
                 fontFamily="iransans"
                 textAlign="center"
               >
-                آیا از حذف این گفتگو مطمئن هستید؟
+                {t("confirm_delete_chat")}
               </Text>
               <HStack w="100%" spacing="12px">
                 <Button
@@ -248,7 +263,7 @@ const ChatSidebarList = ({
                   }}
                   cursor={"pointer"}
                 >
-                  انصراف
+                  {t("cancel")}
                 </Button>
                 <Button
                   flex="1"
@@ -263,7 +278,7 @@ const ChatSidebarList = ({
                   }}
                   cursor={"pointer"}
                 >
-                  تأیید
+                  {t("confirm")}
                 </Button>
               </HStack>
             </VStack>

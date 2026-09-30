@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { GoPencil } from "react-icons/go";
 import useSWR from "swr";
+import { useTranslation } from "react-i18next";
 import CommentCard from "../dashboard/comments/commentCard";
 import LikeCard from "../dashboard/likes/likeCard";
 import QuestionCard from "../questionCars";
@@ -13,6 +14,8 @@ import Profile from "./profile";
 const MobileUserPage = ({ dataSaved }) => {
 
   const { dataMe } = useUser()
+
+  const { t } = useTranslation();
 
 
   const { data: dataQuestion, isLoading: isLoadingQuestion } = useSWR(`user/client/my-questions`)
@@ -45,7 +48,7 @@ const MobileUserPage = ({ dataSaved }) => {
       {getLastPathSegment(activePage) === "comments" && <Box as={VStack} w={'100%'} bgColor={'#F7F7F7'} borderRadius={'15px'} height={'calc( 100vh - 70px )'} gap={'10px'} overflowY={'auto'} mt={'60px'} padding={'15px'} mb={'90px'}>
         <HStack w={'100%'} alignItems={'center'} justifyContent={'space-between'}>
           <HStack>
-            <Text fontSize={'10px'} fontWeight={'400'} color={'#979797'}>مرتبط سازی بر اساس</Text>
+            <Text fontSize={'10px'} fontWeight={'400'} color={'#979797'}>{t("sort_by_relevance")}</Text>
             <Select w={'90px'} bgColor={'white'} color={'#3646B3'} height={'25px'} borderRadius={'13px'}>
               <option>1</option>
               <option>2</option>
@@ -102,7 +105,7 @@ const MobileUserPage = ({ dataSaved }) => {
             <Avatar h={getLastPathSegment(activePage) === "profile" ? '18px' : '32px'} w={getLastPathSegment(activePage) === "profile" ? '18px' : '32px'} />
             {/* 👇 show text only if condition is true */}
             {getLastPathSegment(activePage) === "profile" && (
-              <span style={{ fontSize: "12px", marginRight: '10px' }}>پروفایل</span>
+              <span style={{ fontSize: "12px", marginRight: '10px' }}>{t("profile")}</span>
             )}
           </Button>
         </Link>
@@ -125,7 +128,7 @@ const MobileUserPage = ({ dataSaved }) => {
 
             {/* 👇 show text only if condition is true */}
             {getLastPathSegment(activePage) === "questions" && (
-              <span style={{ fontSize: "12px" }}>سوالات</span>
+              <span style={{ fontSize: "12px" }}>{t("questions")}</span>
             )}
           </Button>
         </Link>
@@ -148,7 +151,7 @@ const MobileUserPage = ({ dataSaved }) => {
 
             {/* 👇 show text only if condition is true */}
             {getLastPathSegment(activePage) === "answers" && (
-              <span style={{ fontSize: "12px", marginRight: '5px' }}>پاسخ‌ها</span>
+              <span style={{ fontSize: "12px", marginRight: '5px' }}>{t("answers_plural")}</span>
             )}
           </Button>
         </Link>
@@ -171,7 +174,7 @@ const MobileUserPage = ({ dataSaved }) => {
 
             {/* 👇 show text only if condition is true */}
             {getLastPathSegment(activePage) === "comments" && (
-              <span style={{ fontSize: "12px", marginRight: '5px' }}>دیدگاه‌ها</span>
+              <span style={{ fontSize: "12px", marginRight: '5px' }}>{t("comments")}</span>
             )}
           </Button>
         </Link>
@@ -195,7 +198,7 @@ const MobileUserPage = ({ dataSaved }) => {
 
             {/* 👇 show text only if condition is true */}
             {getLastPathSegment(activePage) === "likes" && (
-              <span style={{ fontSize: "12px", marginRight: '5px' }}>پسندها</span>
+              <span style={{ fontSize: "12px", marginRight: '5px' }}>{t("likes")}</span>
             )}
           </Button>
         </Link>

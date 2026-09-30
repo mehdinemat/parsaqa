@@ -24,6 +24,8 @@ import { IoClose, IoMic, IoSquare } from "react-icons/io5";
 import { useWavesurfer } from "@wavesurfer/react";
 import RecordPlugin from "wavesurfer.js/dist/plugins/record.esm.js";
 import { FaCircle } from "react-icons/fa";
+import { useTranslation } from "react-i18next";
+import { useRouter } from "next/router";
 
 const TranscribingSpinner = ({ size = 1, color = "#3646B3" }) => {
   const barCount = 4;
@@ -81,6 +83,10 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
 ) {
   const rootRef = useRef(null);
   const containerRef = useRef(null);
+
+  const { t } = useTranslation();
+  const { locale } = useRouter();
+  const isEn = locale === "en";
 
   const [isRecording, setIsRecording] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
@@ -372,9 +378,9 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
       {/* ================================================= */}
 
       {!isRecording && !isProcessing && (
-        <Tooltip label="ضبط صدا" hasArrow>
+        <Tooltip label={t("record_voice")} hasArrow>
           <IconButton
-            aria-label="ضبط صدا"
+            aria-label={t("record_voice")}
             icon={<IoMic />}
             onClick={startRecording}
             isDisabled={disabled}
@@ -427,7 +433,8 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
           {/* پس‌زمینه‌ی پیل، همانند حالت ضبط */}
           <Box
             position="absolute"
-            insetStart="0px"
+            left={isEn ? "0px" : "auto"}
+            right={isEn ? "auto" : "0px"}
             top="50%"
             transform="translateY(-50%)"
             bg="#EBEDF8"
@@ -437,10 +444,10 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
             zIndex={0}
             pointerEvents="none"
           />
-
           <Box
             position="absolute"
-            insetStart="2px"
+            left={isEn ? "2px" : "auto"}
+            right={isEn ? "auto" : "2px"}
             top="50%"
             transform="translateY(-50%)"
             display="flex"
@@ -448,20 +455,12 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
             justifyContent="center"
             bg="#3646B3"
             borderRadius="50%"
-            minW={{
-              base: "32px",
-              md: "56px",
-            }}
-            w={{
-              base: "32px",
-              md: "56px",
-            }}
-            h={{
-              base: "32px",
-              md: "56px",
-            }}
+            minW={{ base: "32px", md: "56px" }}
+            w={{ base: "32px", md: "56px" }}
+            h={{ base: "32px", md: "56px" }}
             flexShrink={0}
-            ms="-10px"
+            marginLeft={isEn ? "-10px" : "0px"}
+            marginRight={isEn ? "0px" : "-10px"}
             zIndex={1}
           >
             <TranscribingSpinner size={1.5} color="#FFFFFF" />
@@ -475,11 +474,12 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
             whiteSpace="nowrap"
             isTruncated
             maxW="calc(100% - 80px)"
-            ps={{ base: "45px", md: "70px" }}
+            pl={isEn ? { base: "45px", md: "70px" } : "0px"}
+            pr={isEn ? "0px" : { base: "45px", md: "70px" }}
             position="relative"
             zIndex={1}
           >
-            در حال تبدیل صدا به متن...
+            {t("converting_voice_to_text")}
           </Text>
         </Flex>
       )}
@@ -493,7 +493,8 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
           {/* پس‌زمینه‌ی پیل (بیضی) که از کنار دکمه کنسل شروع و از پشت دکمه توقف رد می‌شود */}
           <Box
             position="absolute"
-            insetStart="0px"
+            left={isEn ? "0px" : "auto"}
+            right={isEn ? "auto" : "0px"}
             top="50%"
             transform="translateY(-50%)"
             bg="#EBEDF8"
@@ -511,45 +512,29 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
             zIndex={1}
           >
             {/* Cancel */}
-            <Tooltip label="لغو ضبط" hasArrow>
+            <Tooltip label={t("cancel_recording")} hasArrow>
               <IconButton
-                aria-label="لغو ضبط"
+                aria-label={t("cancel_recording")}
                 icon={<IoClose />}
                 onClick={cancelRecording}
                 variant="ghost"
                 color="#FFFFFF"
                 bg="#3646B3"
-                fontSize={{
-                  base: "23px",
-                  md: "26px",
-                }}
-                minW={{
-                  base: "36px",
-                  md: "36px",
-                }}
-                w={{
-                  base: "36px",
-                  md: "56px",
-                }}
-                h={{
-                  base: "36px",
-                  md: "56px",
-                }}
+                fontSize={{ base: "23px", md: "26px" }}
+                minW={{ base: "36px", md: "36px" }}
+                w={{ base: "36px", md: "56px" }}
+                h={{ base: "36px", md: "56px" }}
                 borderRadius="50%"
                 flexShrink={0}
-                _hover={
-                  {
-                    // bg: "#3646B31A",
-                  }
-                }
-                ms={"-8px"}
+                marginLeft={isEn ? "-8px" : "0px"}
+                marginRight={isEn ? "0px" : "-8px"}
               />
             </Tooltip>
 
             {/* Stop */}
-            <Tooltip label="توقف ضبط" hasArrow>
+            <Tooltip label={t("stop_recording")} hasArrow>
               <IconButton
-                aria-label="توقف ضبط"
+                aria-label={t("stop_recording")}
                 icon={<FaCircle />}
                 onClick={stopRecording}
                 variant="ghost"
@@ -592,8 +577,8 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
       <Box
         ref={containerRef}
         position="absolute"
-        insetStart={{ base: "90px", md: "102px" }} // همیشه ثابت، دیگه به isRecording وابسته نیست
-        insetEnd="0px"
+        left={isEn ? { base: "90px", md: "102px" } : "0px"}
+        right={isEn ? "0px" : { base: "90px", md: "102px" }}
         top="0px"
         h="56px"
         overflow="hidden"

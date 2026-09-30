@@ -11,6 +11,7 @@ import {
   Input,
   InputGroup,
   InputLeftElement,
+  InputRightElement,
   Text,
   VStack,
 } from "@chakra-ui/react";
@@ -137,6 +138,8 @@ const MobileChatDrawer = ({
     },
   ];
 
+  const { locale } = useRouter();
+
   return (
     <Drawer
       isOpen={mobileDrawerOpen}
@@ -148,7 +151,7 @@ const MobileChatDrawer = ({
         bg="#e8e9ec"
         maxW="85%"
         w="338px"
-        dir="rtl"
+        dir={locale === "en" ? "ltr" : "rtl"}
         borderRadius="0 30px 30px 0"
       >
         <DrawerBody
@@ -188,9 +191,81 @@ const MobileChatDrawer = ({
                 <Userbadge />
               </Icon>
               <Text color="#CC8600" fontSize="12px" fontWeight="600">
-                عادی
+                {t("role_normal")}
               </Text>
             </Box>
+            {/* <Box
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+              h="30px"
+              border="0.78px solid #6DF9F9"
+              borderRadius="12px"
+              bgColor="#6DF9F91A"
+              gap="3px"
+              px="15px"
+            >
+              <Icon
+                fontSize="25px"
+                ml="5px"
+                color="#6DF9F9"
+                width="13px"
+                height="13px"
+              >
+                <Userbadge />
+              </Icon>
+              <Text color="#008484" fontSize="12px" fontWeight="600">
+                کارشناس
+              </Text>
+            </Box>
+            <Box
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+              h="30px"
+              border="0.78px solid #826DF9"
+              borderRadius="12px"
+              bgColor="#826DF91A"
+              gap="3px"
+              px="15px"
+            >
+              <Icon
+                fontSize="25px"
+                ml="5px"
+                color="#826DF9"
+                width="13px"
+                height="13px"
+              >
+                <Userbadge />
+              </Icon>
+              <Text color="#604FBC" fontSize="12px" fontWeight="600">
+                ناظر
+              </Text>
+            </Box>
+            <Box
+              display="flex"
+              justifyContent="center"
+              alignItems="center"
+              h="30px"
+              border="0.78px solid #F96D6F"
+              borderRadius="12px"
+              bgColor="#F96D6F1A"
+              gap="3px"
+              px="15px"
+            >
+              <Icon
+                fontSize="25px"
+                ml="5px"
+                color="#F96D6F"
+                width="13px"
+                height="13px"
+              >
+                <Userbadge />
+              </Icon>
+              <Text color="#A8494A" fontSize="12px" fontWeight="600">
+                ناظر ارشد
+              </Text>
+            </Box> */}
             <Box
               cursor="pointer"
               display="flex"
@@ -309,6 +384,7 @@ const MobileChatDrawer = ({
             pr="12px"
             mt="10px"
             spacing="10px"
+            pl={locale === "en" ? "10px" : "0px"}
           >
             <Icon fontSize="22px" color="#3646B3" flexShrink={0}>
               <GoHistory />
@@ -321,28 +397,40 @@ const MobileChatDrawer = ({
               lineHeight="178%"
               whiteSpace="nowrap"
             >
-              تاریخچه گفتگو
+              {t("chat_history")}
             </Text>
           </HStack>
 
           {/* جستجو */}
           <InputGroup>
-            <InputLeftElement>
-              <IconButton
-                opacity=".5"
-                fontSize="25px"
-                color="#000000"
-                icon={<IoSearch />}
-                ps={"10px"}
-                pt={"3px"}
-              />
-            </InputLeftElement>
+            {locale === "en" ? (
+              <InputRightElement>
+                <IconButton
+                  opacity={".5"}
+                  fontSize={"25px"}
+                  color={"#000000"}
+                  icon={<IoSearch />}
+                />
+              </InputRightElement>
+            ) : (
+              <InputLeftElement>
+                <IconButton
+                  opacity={".5"}
+                  fontSize={"25px"}
+                  color={"#000000"}
+                  icon={<IoSearch />}
+                />
+              </InputLeftElement>
+            )}
             <Input
               bgColor="#5F636826"
-              placeholder="جستجو"
+              placeholder={t("just_search")}
               borderRadius="20px"
               opacity=".5"
               minH="40px"
+              dir={locale === "en" ? "ltr" : "rtl"}
+              textAlign={locale === "en" ? "left" : "right"}
+              pl={locale === "en" ? "35px" : "0"}
               value={historySearch}
               onChange={(e) => setHistorySearch(e.target.value)}
             />

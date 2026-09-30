@@ -247,6 +247,8 @@ const ThinkingStepper = ({
   isOpen,
   onToggle,
 }) => {
+  const { t } = useTranslation();
+
   const steps = [
     // {
     //   id: 1,
@@ -308,7 +310,7 @@ const ThinkingStepper = ({
             fontFamily={"iransans"}
             className={!thinkingDone ? "thinking-shimmer-text" : undefined}
           >
-            {thinkingDone ? "فرآیند فکر کردن" : "درحال فکر کردن ..."}
+            {thinkingDone ? t("thinking_process") : t("thinking_now")}
           </Text>
           <Text
             fontSize="12px"
@@ -400,7 +402,7 @@ const ThinkingStepper = ({
 
                     {isActive && isStreaming && (
                       <Text fontSize="11px" color="#999" mt="2px">
-                        درحال پردازش ...
+                        {t("processing")}
                       </Text>
                     )}
                   </Box>
@@ -628,7 +630,7 @@ const Index = ({
   // ثبت تغییر نام
   const commitRename = (item, value) => {
     const clean = (value || "").trim();
-    renameChat(item?.id, clean || getChatTitle(item) || "بدون نام");
+    renameChat(item?.id, clean || getChatTitle(item) || t("no_name"));
     setRenamingId(null);
   };
 
@@ -761,7 +763,7 @@ const Index = ({
             >
               {getChatTitle(item)
                 ? `${getChatTitle(item)?.slice(0, showHistory ? 10 : 1060)}`
-                : "بدون نام"}
+                : t("no_name")}
             </Text>
             {isPinned && <RiPushpinFill size="25px" color="#00000080" />}
           </HStack>
@@ -1210,7 +1212,7 @@ const Index = ({
               msg.id === streamId
                 ? {
                     ...msg,
-                    content: "خطایی در دریافت پاسخ رخ داد.",
+                    content: t("error_fetching_response"),
                     thinkingDone: true,
                   }
                 : msg,
@@ -1700,7 +1702,7 @@ const Index = ({
             if (parsed?.state === "thinking" && parsed?.chunk) {
               thinkingMessage += parsed.chunk;
 
-              setConditionStream("در حال فکر کردن");
+              setConditionStream(t("thinking_now"));
 
               setChatHistory((prev) =>
                 prev.map((msg) =>
@@ -1825,7 +1827,7 @@ const Index = ({
           msg.id === streamId
             ? {
                 ...msg,
-                content: "خطایی در دریافت پاسخ رخ داد.",
+                content: t("error_fetching_response"),
                 thinkingDone: true,
               }
             : msg,
@@ -1986,7 +1988,7 @@ const Index = ({
       console.error("Voice processing failed:", error);
 
       toast({
-        title: "تبدیل صدا به متن انجام نشد.",
+        title: t("voice_to_text_failed"),
         status: "error",
         duration: 3000,
         isClosable: true,
@@ -2172,7 +2174,7 @@ const Index = ({
         render: (props) => (
           <ToastContent
             status="copy"
-            message="کپی شد!"
+            message={t("copied")}
             onClose={props.onClose}
             duration={3000}
           />
@@ -2528,7 +2530,7 @@ const Index = ({
                           </InputLeftElement>
                           <Input
                             bgColor={"#5f63681f"}
-                            placeholder="جستجو در تاریخچه گفتگو"
+                            placeholder={t("search_in_chat_history")}
                             _placeholder={{
                               color: "#000000",
                               fontSize: "14px",
@@ -2569,7 +2571,7 @@ const Index = ({
                           color="#3646B3"
                           fontFamily="iransans"
                         >
-                          سنجاق شده
+                          {t("pinned")}
                         </Text>
                       )}
                       {pinnedSessions.map(renderChatItem)}
@@ -2582,7 +2584,7 @@ const Index = ({
                           color="#3646B3"
                           fontFamily="iransans"
                         >
-                          تازه ها
+                          {t("recent")}
                         </Text>
                       )}
                       {normalSessions.map(renderChatItem)}
@@ -2625,7 +2627,7 @@ const Index = ({
                           },
                         }}
                       >
-                        <Box dir="rtl" minH="100%">
+                        <Box dir={locale === "en" ? "ltr" : "rtl"} minH="100%">
                           {chatHistory?.length === 0 &&
                             !isSessionCreating &&
                             !isStreaming && (
@@ -2656,11 +2658,17 @@ const Index = ({
                                   color="#00000080"
                                   textAlign="center"
                                 >
-                                  از{" "}
-                                  <Box as="span" color="#3646B3">
-                                    پارسا
-                                  </Box>{" "}
-                                  بپرس
+                                  {t("ask_parsa", { name: t("parsa") })
+                                    .split(t("parsa"))
+                                    .map((part, i) =>
+                                      i % 2 === 1 ? (
+                                        <Box key={i} as="span" color="#3646B3">
+                                          {t("parsa")}
+                                        </Box>
+                                      ) : (
+                                        part
+                                      ),
+                                    )}
                                   <Box
                                     as="svg"
                                     display="inline-block"
@@ -2721,21 +2729,6 @@ const Index = ({
                                   alignSelf={
                                     chat.role === 2 ? "flex-start" : "flex-end"
                                   }
-                                  // border={".3px"}
-                                  // bgColor={
-                                  //   chat.role === 2 ? "#DFE3FF" : "transparent"
-                                  // }
-                                  // mx={size == "base" ? "5px" : "15px"}
-                                  // py={"12px"}
-                                  // borderRadius={"30px"}
-                                  // borderBottomRightRadius={
-                                  //   chat.role === 2 ? "0px" : "20px"
-                                  // }
-                                  // w={"auto"}
-                                  // maxW={
-                                  //   chat.role === 2 ? "fit-content" : "100%"
-                                  // }
-                                  // justifyContent={"start"}
                                   textAlign={"justify"}
                                   w="100%"
                                   position="relative"
@@ -2810,7 +2803,7 @@ const Index = ({
                                               bg: "#E2E2E2",
                                             }}
                                           >
-                                            لغو
+                                            {t("cancel")}
                                           </Button>
 
                                           <Button
@@ -2830,7 +2823,7 @@ const Index = ({
                                               bg: "#2D3A99",
                                             }}
                                           >
-                                            ارسال
+                                            {t("send")}
                                           </Button>
                                         </HStack>
                                       </VStack>
@@ -2905,8 +2898,8 @@ const Index = ({
                                           <Tooltip
                                             label={
                                               copiedMessageId === chat.id
-                                                ? "کپی شد"
-                                                : "کپی پیام"
+                                                ? t("copied")
+                                                : t("copy_message")
                                             }
                                             placement="bottom"
                                             hasArrow
@@ -2915,7 +2908,7 @@ const Index = ({
                                             p={"5px 10px"}
                                           >
                                             <IconButton
-                                              aria-label="کپی پیام"
+                                              aria-label={t("copy_message")}
                                               variant="ghost"
                                               size="sm"
                                               minW="30px"
@@ -3631,7 +3624,7 @@ const Index = ({
                                 zIndex={9999}
                               >
                                 <IconButton
-                                  aria-label="رفتن به انتهای گفتگو"
+                                  aria-label={t("go_to_end_of_chat")}
                                   onClick={scrollToBottom}
                                   borderRadius="50%"
                                   bg="rgba(255,255,255,0.8)"
@@ -3859,13 +3852,13 @@ const Index = ({
                               {isUserLogin ? (
                                 isStreaming ? (
                                   <Tooltip
-                                    label="توقف پاسخ"
+                                    label={t("stop_response")}
                                     bgColor={"#D9D9D9"}
                                     color={"#333333"}
                                     hasArrow
                                   >
                                     <IconButton
-                                      aria-label="توقف پاسخ"
+                                      aria-label={t("stop_response")}
                                       borderRadius="50%"
                                       bg="#3646B3"
                                       height={{ base: "32px", md: "40px" }}
@@ -3895,7 +3888,7 @@ const Index = ({
                                   </Tooltip>
                                 ) : (
                                   <Tooltip
-                                    label="پاسخ معنایی با استفاده از هوش مصنوعی"
+                                    label={t("semantic_answer_tooltip")}
                                     bgColor={"#D9D9D9"}
                                     color={"#333333"}
                                     sx={{
@@ -3962,7 +3955,7 @@ const Index = ({
                                 </Button>
                               ) : (
                                 <Tooltip
-                                  label="پاسخ معنایی با استفاده از هوش مصنوعی"
+                                  label={t("semantic_answer_tooltip")}
                                   bgColor={"#D9D9D9"}
                                   color={"#333333"}
                                   sx={{
@@ -4010,6 +4003,7 @@ const Index = ({
                             gap="2"
                             minW={0}
                             minHeight={`${TEXTAREA_MIN_HEIGHT}px`}
+                            dir={locale === "en" ? "ltr" : "rtl"}
                           >
                             {/* ========================================= */}
                             {/* LEFT: MICROPHONE / RECORDING              */}
@@ -4099,7 +4093,7 @@ const Index = ({
                                 textIndent="0"
                                 placeholder={
                                   isAudioProcessing
-                                    ? "در حال تبدیل صدا به متن..."
+                                    ? t("converting_voice_to_text")
                                     : t("writing_text")
                                 }
                                 dir={locale === "en" ? "ltr" : "rtl"}
@@ -4170,13 +4164,13 @@ const Index = ({
                               {isUserLogin ? (
                                 isStreaming ? (
                                   <Tooltip
-                                    label="توقف پاسخ"
+                                    label={t("stop_response")}
                                     bgColor="#D9D9D9"
                                     color="#333333"
                                     hasArrow
                                   >
                                     <IconButton
-                                      aria-label="توقف پاسخ"
+                                      aria-label={t("stop_response")}
                                       borderRadius="50%"
                                       bg="#3646B3"
                                       height={{ base: "32px", md: "40px" }}
@@ -4211,7 +4205,7 @@ const Index = ({
                                   </Tooltip>
                                 ) : (
                                   <Tooltip
-                                    label="پاسخ معنایی با استفاده از هوش مصنوعی"
+                                    label={t("semantic_answer_tooltip")}
                                     bgColor="#D9D9D9"
                                     color="#333333"
                                     hasArrow
@@ -4230,6 +4224,12 @@ const Index = ({
                                           viewBox="0 0 40 40"
                                           fill="none"
                                           xmlns="http://www.w3.org/2000/svg"
+                                          style={{
+                                            transform:
+                                              locale === "en"
+                                                ? "scaleX(-1)"
+                                                : "none",
+                                          }}
                                         >
                                           <rect
                                             width="40"
@@ -4275,7 +4275,7 @@ const Index = ({
                                 </Button>
                               ) : (
                                 <Tooltip
-                                  label="پاسخ معنایی با استفاده از هوش مصنوعی"
+                                  label={t("semantic_answer_tooltip")}
                                   bgColor="#D9D9D9"
                                   color="#333333"
                                   hasArrow
@@ -4357,7 +4357,7 @@ const Index = ({
                 <RiPushpinFill size="25px" color="#00000080" />
               )}
               <Text fontSize="14px" color="#333" fontFamily="iransans">
-                {pinnedIds.includes(menuChatId) ? "حذف سنجاق" : t("pin_chat")}
+                {pinnedIds.includes(menuChatId) ? t("unpin") : t("pin_chat")}
               </Text>
             </HStack>
 
@@ -4453,7 +4453,7 @@ const Index = ({
                 fontFamily="iransans"
                 textAlign="center"
               >
-                آیا از حذف این گفتگو مطمئن هستید؟
+                {t("confirm_delete_chat")}
               </Text>
               <HStack w="100%" spacing="12px">
                 <Button
@@ -4467,7 +4467,7 @@ const Index = ({
                     setDeleteId(null);
                   }}
                 >
-                  انصراف
+                  {t("cancel")}
                 </Button>
                 <Button
                   flex="1"
@@ -4481,7 +4481,7 @@ const Index = ({
                     setDeleteId(null);
                   }}
                 >
-                  تأیید
+                  {t("confirm")}
                 </Button>
               </HStack>
             </VStack>

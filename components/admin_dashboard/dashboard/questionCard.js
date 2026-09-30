@@ -2,8 +2,10 @@ import { Avatar, Button, Card, Checkbox, Divider, HStack, Text, VStack } from "@
 import moment from "moment-jalaali";
 import { IoArrowBack, IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5";
 import { TiInputChecked } from "react-icons/ti";
+import { useTranslation } from "react-i18next";
 
 const questionCard = ({ data }) => {
+  const { t } = useTranslation();
   return (
     <Card as={VStack} height={'126px'} w={'100%'} bgColor={'#F7F7F7'} variant={'unstyled'} flexShrink={0} gap={0} padding={'10px'}>
       <HStack w={'100%'} alignItems={'start'} >
@@ -30,15 +32,15 @@ const questionCard = ({ data }) => {
               <HStack gap={'14px'}>
                 <HStack gap={'2px'}>
                   <TiInputChecked width={'10px'} height={'10px'} color="#C2C2C2" />
-                  <Text fontWeight={'600'} fontSize={'7px'} color={'#C2C2C2'}>{data?.like_count} پسند</Text>
+                  <Text fontWeight={'600'} fontSize={'7px'} color={'#C2C2C2'}>{data?.like_count} {t("like")}</Text>
                 </HStack>
                 <HStack gap={'2px'}>
                   <IoEyeOutline width={'10px'} height={'10px'} color="#C2C2C2" />
-                  <Text fontWeight={'600'} fontSize={'7px'} color={'#C2C2C2'}>{data?.viewer} بازدید</Text>
+                  <Text fontWeight={'600'} fontSize={'7px'} color={'#C2C2C2'}>{data?.viewer} {t("view")}</Text>
                 </HStack>
                 <HStack gap={'2px'}>
                   <IoChatbubbleEllipsesOutline width={'10px'} height={'10px'} color="#C2C2C2" />
-                  <Text fontWeight={'600'} fontSize={'7px'} color={'#C2C2C2'}>{data?.comment_count} کامنت</Text>
+                  <Text fontWeight={'600'} fontSize={'7px'} color={'#C2C2C2'}>{data?.comment_count} {t("comment")}</Text>
                 </HStack>
               </HStack>
             </HStack>
@@ -54,7 +56,7 @@ const questionCard = ({ data }) => {
             <Text fontWeight={'200'} fontSize={'5px'}>mohamadi@gmail.com</Text>
           </VStack>
         </HStack>
-        <Button rightIcon={<IoArrowBack />} bgColor={'#3646B3'} height={'18px'} width={'91px'} fontSize={'8px'}>مشاهده کامل</Button>
+        <Button rightIcon={<IoArrowBack />} bgColor={'#3646B3'} height={'18px'} width={'91px'} fontSize={'8px'}>{t("view_full")}</Button>
       </HStack>
     </Card>
   )

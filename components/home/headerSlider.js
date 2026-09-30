@@ -58,7 +58,7 @@ const SliderProduct = ({
   const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
   const finalSlidesToShow = isBetween ? 3 : slidesToShow;
   const [activeIndex, setActiveIndex] = useState(0);
-  const centerPadding = useBreakpointValue({ base: "18%", md: "31%" });
+  const centerPadding = useBreakpointValue({ base: "18%", md: "10%", lg: "31%" });
   const sliderSettings = {
     dots: false,
     infinite: true,
@@ -141,9 +141,9 @@ const SliderProduct = ({
                     position="relative"
                     // bg={isActive ? "#2865FFB2" : "#5D8BFF33"}
                     bg={"#5D8BFF33"}
-                    h={slidesToShow == 1 ? "381px" : "235px"}
+                    h={{ base: "381px", md: "260px", lg: "235px" }}
                     w="100%"
-                    minW={{ base: "245px", md: "715px" }}
+                    minW={{ base: "245px", md: "380px", lg: "715px" }}
                     mx="auto"
                     borderRadius="28px"
                     backdropFilter="blur(20px)"
@@ -161,7 +161,7 @@ const SliderProduct = ({
                   >
                     <VStack
                       alignItems={"end"}
-                      pr={slidesToShow == 1 ? "20px" : "220px"}
+                      pr={{ base: "20px", md: "160px", lg: "220px" }}
                       py={"40px"}
                       ml={"20px"}
                       h={"100%"}
@@ -176,13 +176,17 @@ const SliderProduct = ({
                             ? isEn
                               ? "17px"
                               : "22px"
-                            : finalSlidesToShow == 3
+                            : slidesToShow == 2
                               ? isEn
-                                ? "24px"
-                                : "30px"
-                              : isEn
-                                ? "32px"
-                                : "35px"
+                                ? "22px"
+                                : "26px"
+                              : finalSlidesToShow == 3
+                                ? isEn
+                                  ? "24px"
+                                  : "30px"
+                                : isEn
+                                  ? "32px"
+                                  : "35px"
                         }
                         fontWeight={"700"}
                         textAlign={"end"}
@@ -196,17 +200,21 @@ const SliderProduct = ({
                         fontWeight={300}
                         textAlign={"end"}
                         fontSize={
-                          finalSlidesToShow == 3
+                          slidesToShow == 1
                             ? isEn
-                              ? "14px"
-                              : "17px"
-                            : slidesToShow == 1
+                              ? "11px"
+                              : "12px"
+                            : slidesToShow == 2
                               ? isEn
-                                ? "11px"
-                                : "12px"
-                              : isEn
-                                ? "16px"
-                                : "19px"
+                                ? "13px"
+                                : "15px"
+                              : finalSlidesToShow == 3
+                                ? isEn
+                                  ? "14px"
+                                  : "17px"
+                                : isEn
+                                  ? "16px"
+                                  : "19px"
                         }
                       >
                         {t(item?.description)}
@@ -215,10 +223,10 @@ const SliderProduct = ({
                     <Image
                       src={item?.image}
                       position={"absolute"}
-                      right={{ base: "30px", md: "10px" }}
-                      top={slidesToShow == 1 ? "0px" : "30px"}
-                      w={slidesToShow == 1 ? "159px" : "175px"}
-                      h={slidesToShow == 1 ? "159px" : "180px"}
+                      right={{ base: "30px", md: "15px", lg: "10px" }}
+                      top={{ base: "0px", md: "20px", lg: "30px" }}
+                      w={{ base: "159px", md: "140px", lg: "175px" }}
+                      h={{ base: "159px", md: "140px", lg: "180px" }}
                       // transform={"rotate(10deg)"}
                     />
                   </Box>

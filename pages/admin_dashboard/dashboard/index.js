@@ -218,31 +218,31 @@ const Index = () => {
           <GridItem as={Grid} alignItems={'start'} justifyContent={'start'} colSpan={5} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(5, 1fr)" }} maxH="calc( 100vh - 30px )">
             <Grid as={GridItem} colSpan={2} color={'#3646B3'} alignItems={'start'} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(4, 1fr)" }}>
              <VStack as={GridItem} colSpan={1} alignItems={'start'}>
-                <Text>{moment().format("HH:mm")} {moment().format("A") === "AM" ? "ق.ظ" : "ب.ظ"}</Text>
+                <Text>{moment().format("HH:mm")} {moment().format("A") === "AM" ? t("am_abbr") : t("pm_abbr")}</Text>
                 <Text>{moment().format("jYYYY/jMM/jDD")}</Text>
              </VStack>
              <GridItem as={HStack} colSpan={3} bgColor={'#F3F3F3'} height={'58px'} borderRadius={'14px'} w={'100%'} justifyContent={'space-between'} p={'10px'}>
                 <Box onClick={e=>setQuery({date:'365'})} cursor={'pointer'}   boxShadow={query.date == "365"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"}
-                 w={'97px'} as={Stack} alignItems={'center'} bgColor={query.date == "365"  &&'#D2D7FF'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#3646B3'}  fontWeight={'800'}>سالانه</Text></Box>
-                <Box onClick={e=>setQuery({date:'30'})} bgColor={query.date == "30"  &&'#D2D7FF'} boxShadow={query.date == "30"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"} cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>ماهانه</Text></Box>
-                <Box onClick={e=>setQuery({date:'7'})} bgColor={query.date == "7"  &&'#D2D7FF'} boxShadow={query.date == "7"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"} cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>هفتگی</Text></Box>
-                <Box onClick={e=>setQuery({date:'1'})} bgColor={query.date == "1"  &&'#D2D7FF'} boxShadow={query.date == "1"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"}  cursor={'pointer'} w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>روزانه</Text></Box>
+                 w={'97px'} as={Stack} alignItems={'center'} bgColor={query.date == "365"  &&'#D2D7FF'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#3646B3'}  fontWeight={'800'}>{t("yearly")}</Text></Box>
+                <Box onClick={e=>setQuery({date:'30'})} bgColor={query.date == "30"  &&'#D2D7FF'} boxShadow={query.date == "30"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"} cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>{t("monthly")}</Text></Box>
+                <Box onClick={e=>setQuery({date:'7'})} bgColor={query.date == "7"  &&'#D2D7FF'} boxShadow={query.date == "7"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"} cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>{t("weekly")}</Text></Box>
+                <Box onClick={e=>setQuery({date:'1'})} bgColor={query.date == "1"  &&'#D2D7FF'} boxShadow={query.date == "1"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"}  cursor={'pointer'} w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>{t("daily")}</Text></Box>
              </GridItem>
             </Grid>
             <HStack as={GridItem} colSpan={3} color={'#3646B3'} justifyContent={'end'} w={'100%'} fontFamily={'iransans'}>
               <HStack px={'20px'}>
                 <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.questions_count}</Text>
-            <Text fontSize={'14px'} fontWeight={'700'}>پرسش</Text>
+            <Text fontSize={'14px'} fontWeight={'700'}>{t("count_questions")}</Text>
               </HStack>
               <Divider orientation="vertical" h={'50px'} />
                <HStack px={'20px'}>
                 <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.answers_count}</Text>
-            <Text fontSize={'14px'} fontWeight={'700'}>پاسخ</Text>
+            <Text fontSize={'14px'} fontWeight={'700'}>{t("count_answers")}</Text>
               </HStack>
               <Divider orientation="vertical" h={'50px'} />
                <HStack px={'20px'}>
                 <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.comments_count}</Text>
-            <Text fontSize={'14px'} fontWeight={'700'}>دیدگاه</Text>
+            <Text fontSize={'14px'} fontWeight={'700'}>{t("count_comments")}</Text>
               </HStack>
               <Divider orientation="vertical" h={'50px'} />
                <HStack px={'20px'}>
@@ -251,7 +251,7 @@ const Index = () => {
                   <Text fontSize={'8px'}fontWeight={'700'}>آنلاین</Text>
                 </Box> */}
                 <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.users_count}</Text>
-            <Text fontSize={'14px'} fontWeight={'700'}>کاربر</Text>
+            <Text fontSize={'14px'} fontWeight={'700'}>{t("user")}</Text>
               </HStack>
             </HStack>
           <Box>
@@ -283,7 +283,7 @@ const Index = () => {
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
            {isLoadingInteraction?<Center h={'100%'}> <Spinner color="blue.500" size={'xl'}/></Center>: <DoughnutChart 
-        title={'نمودار تعامل و نظر کاربران'}
+        title={t("chart_user_interaction")}
         chartData={interactionChartData}
         col={isUnder1700 ? false : true}
         height='270px'
@@ -319,7 +319,7 @@ const Index = () => {
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
            { isLoadingChat ?<Center h={'100%'}> <Spinner color="blue.500" size={'xl'}/></Center> :  <DoughnutChart 
-              title={'نمودار نظرسنجی چت'}
+              title={t("chart_chat_survey")}
               chartData={chatChartData}
              col={isUnder1700 ? false : true}
               height='270px'
@@ -374,7 +374,7 @@ const Index = () => {
         0px 16.38px 5.12px 0px #00000000
       " p={'15px'} pr={'25px'}>
                 {clientBarData?.dates &&  <StackedBarChart 
-            title={'نمودار کاربران'}
+            title={t("chart_users")}
             chartData={clientBarData.series}
             dates={clientBarData.dates.map(date => {
               // Format date to Persian month/day or keep as is
@@ -394,7 +394,7 @@ const Index = () => {
         0px 16.38px 5.12px 0px #00000000
       " p={'22px'}fontSize={'16px'} fontWeight={'900'} height={'100%'} >
           <Flex justifyContent="space-between" alignItems="center" w="100%">
-            <Text fontFamily={'iransans'} fontWeight={'900'} fontSize={'15px'} color={'#1E1B39'}>بیشترین کلمات جستجو شده</Text>
+            <Text fontFamily={'iransans'} fontWeight={'900'} fontSize={'15px'} color={'#1E1B39'}>{t("most_searched_keywords")}</Text>
             <Select
               w={'102px'}
               h={'28px'}
@@ -407,9 +407,9 @@ const Index = () => {
               border={'none'}
               color={'#3646B3'}
             >
-              <option value="all">همه</option>
-              <option value="today">امروز</option>
-              <option value="week">این هفته</option>
+              <option value="all">{t("all")}</option>
+              <option value="today">{t("today")}</option>
+              <option value="week">{t("this_week")}</option>
             </Select>
           </Flex>
           {/* <Box width={'100%'} bgColor={'white'} p={'10px'} mt={'20px'} borderRadius={'10px'}>
@@ -440,7 +440,7 @@ const Index = () => {
         0px 10.24px 4.1px 0px #00000003,
         0px 16.38px 5.12px 0px #00000000
        " p={'22px'} fontSize={'16px'} fontWeight={'900'}  height={'100%'} >
- <Text fontFamily={'iransans'} fontWeight={'900'} fontSize={'15px'} color={'#1E1B39'}>ادمین‌ها</Text>
+ <Text fontFamily={'iransans'} fontWeight={'900'} fontSize={'15px'} color={'#1E1B39'}>{t("admins")}</Text>
  <Box as={Stack} gap={'10px'} mt={'20px'} overflowY="auto"  height="calc(100% - 30px)" css={{ "&::-webkit-scrollbar": { display: "none" }, scrollbarWidth: "none" }}>
   {
     dataAdminList?.data?.data?.users?.map((item)=>(
@@ -449,7 +449,7 @@ const Index = () => {
         <Button variant={'outline'} leftIcon={<svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M14.8438 7.41833L13.1974 5.44673L13.4268 2.83684L10.9911 2.25529L9.71591 0L7.42188 1.03545L5.12784 0L3.85263 2.25529L1.4169 2.82975L1.64631 5.43964L0 7.41833L1.64631 9.38993L1.4169 12.0069L3.85263 12.5885L5.12784 14.8438L7.42188 13.8012L9.71591 14.8367L10.9911 12.5814L13.4268 11.9998L13.1974 9.38993L14.8438 7.41833Z" fill="#826DF9"/>
 </svg>} bgColor={'#826DF91A'} borderColor={'#826DF9'} color={'#604FBC'} height={'32px'} width={'81px'} fontFamily={'iransans'} fontSize={'10px'} 
-      fontWeight={'600'}>{item?.roles?.find((it)=>(it?.name == 'admin')) ? 'ادمین':'کاربر'}</Button>
+      fontWeight={'600'}>{item?.roles?.find((it)=>(it?.name == 'admin')) ? t("admin") : t("user")}</Button>
       <Avatar src="/avatar.png"/>
       <Text fontFamily={'iransans'} fontSize={'16px'} fontWeight={'700'}>{item?.first_name} {item?.last_name}</Text>
       <Text fontFamily={'iransans'} fontSize={'13px'} color={'#00000066'}>{item?.username}</Text>

@@ -62,12 +62,12 @@ const Index = () => {
             borderRadius={"15px"}
             padding={'10px'}
           >
-            <Text fontWeight={'700'} fontSize={'30px'} pr={'16px'} >سوالات</Text>
+            <Text fontWeight={'700'} fontSize={'30px'} pr={'16px'} >{t("questions")}</Text>
             <Grid templateColumns="repeat(4, 1fr)" gap={6} w={'100%'} p={'10px'} >
               <GridItem bgColor={"white"} w={"100%"} height={"100%"} colSpan={3} borderRadius={"15px"} padding={'15px'}>
                 <HStack w={'100%'} justifyContent={'space-between'} paddingX={'16px'}>
                   <HStack color="#979797" alignItems={'baseline'}>
-                    <Text height={'20px'} fontWeight={'800'} fontSize={'18px'}>مرتب سازی براساس</Text>
+                    <Text height={'20px'} fontWeight={'800'} fontSize={'18px'}>{t("admin_sort_by")}</Text>
                     <Select bgColor={'#F3F3F3'} height={'40px'} width={'90px'}>
                       <option>1</option>
                       <option>2</option>

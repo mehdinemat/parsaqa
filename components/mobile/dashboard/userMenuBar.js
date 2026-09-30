@@ -26,6 +26,7 @@ import { FaQuestion } from "react-icons/fa";
 import { GiGlobeRing } from "react-icons/gi";
 import { IoIosArrowDown, IoIosMenu } from "react-icons/io";
 import { IoPeopleOutline, IoPersonOutline, IoSettingsOutline } from "react-icons/io5";
+import { useTranslation } from "react-i18next";
 
 // const menuList = [
 //   {
@@ -66,17 +67,18 @@ import { IoPeopleOutline, IoPersonOutline, IoSettingsOutline } from "react-icons
 // ];
 
 const menuList = [
-  { title: 'پروفایل', icon: <IoPersonOutline />, link: 'profile' },
-  { title: 'پرسش‌ها', icon: <FaQuestion />, link: 'questions' },
-  { title: 'پاسخ‌ها', icon: <BsReply />, link: 'answers' },
-  { title: 'نوشته‌ها', icon: <CiFileOn />, link: 'profile' },
-  { title: 'حسنات', icon: <GiGlobeRing />, link: 'goods' },
-  { title: 'دوستان', icon: <IoPeopleOutline />, link: 'friends' },
-  { title: 'حساب کاربری', icon: <IoSettingsOutline />, link: 'account' },
+  { title: 'پروفایل', icon: <IoPersonOutline />, link: 'profile', t_title: 'profile' },
+  { title: 'پرسش‌ها', icon: <FaQuestion />, link: 'questions', t_title: 'questions_plural' },
+  { title: 'پاسخ‌ها', icon: <BsReply />, link: 'answers', t_title: 'answers_plural' },
+  { title: 'نوشته‌ها', icon: <CiFileOn />, link: 'profile', t_title: 'posts' },
+  { title: 'حسنات', icon: <GiGlobeRing />, link: 'goods', t_title: 'good_deeds' },
+  { title: 'دوستان', icon: <IoPeopleOutline />, link: 'friends', t_title: 'friends' },
+  { title: 'حساب کاربری', icon: <IoSettingsOutline />, link: 'account', t_title: 'user_account' },
 ]
 
 const UserMenuBar = () => {
   const router = useRouter();
+  const { t } = useTranslation();
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   const handleClickMenuLink = (link) => {
@@ -105,7 +107,7 @@ const UserMenuBar = () => {
               <Image src="../../parsaw.png" w={"91px"} h={"37px"} />
             </HStack>
             <Text fontSize={"md"} fontWeight={"normal"} color={"white"}>
-              پنل کاربری
+              {t("user_panel")}
             </Text>
           </DrawerHeader>
           <DrawerBody
@@ -124,7 +126,7 @@ const UserMenuBar = () => {
               {menuList?.map((item) => (
                 <HStack onClick={(e) => handleClickMenuLink(item?.link)} alignItems={'center'}>
                   <IconButton icon={item?.icon} fontSize={'20px'} />
-                  <Text fontSize={"md"}>{item?.title}</Text>
+                  <Text fontSize={"md"}>{t(item?.t_title)}</Text>
                 </HStack>
               ))}
               <Menu w={"100%"}>
@@ -143,14 +145,14 @@ const UserMenuBar = () => {
                     bgColor={"#3646B3"}
                   >
                     <HStack w={"100%"} justifyContent={"space-between"}>
-                      <Text>فارسی</Text>
+                      <Text>{t("header_persian")}</Text>
                       <IoIosArrowDown />
                     </HStack>
                   </MenuButton>
                 </HStack>
                 <MenuList w={"100%"}>
-                  <MenuItem color={"black"}>انگلیسی</MenuItem>
-                  <MenuItem color={"black"}>عربی</MenuItem>
+                  <MenuItem color={"black"}>{t("header_english")}</MenuItem>
+                  <MenuItem color={"black"}>{t("header_arabic")}</MenuItem>
                 </MenuList>
               </Menu>
               <Stack
@@ -168,13 +170,13 @@ const UserMenuBar = () => {
                   fontWeight={"normal"}
                   borderRadius={"10px"}
                 >
-                  سوال خود را بپرسید
+                  {t("ask_your_question")}
                 </Button>
               </Stack>
             </VStack>
           </DrawerBody>
           <DrawerFooter>
-            <Text fontSize={"sm"}>مؤسسه هوش مصنوعی و تمدن اسلامی (همتا)</Text>
+            <Text fontSize={"sm"}>{t("institute")}</Text>
           </DrawerFooter>
         </DrawerContent>
       </Drawer>

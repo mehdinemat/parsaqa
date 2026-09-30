@@ -3,8 +3,10 @@
 import { Avatar, Box, Button, Card, Checkbox, Divider, Grid, GridItem, HStack, Image, Text, VStack } from "@chakra-ui/react"
 import { IoArrowBack, IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5"
 import { TiInputChecked } from "react-icons/ti"
+import { useTranslation } from "react-i18next"
 
 const CommentCard = () => {
+  const { t } = useTranslation();
   return (
     <Grid templateColumns='repeat(4, 1fr)' gap={2} height={'170px'} w={'100%'}>
       <GridItem colSpan={3} height={'100%'}>
@@ -67,7 +69,7 @@ const CommentCard = () => {
               </VStack>
             </HStack>
           </HStack>
-          <Button leftIcon={<IoArrowBack />} bgColor={'#29CCCC'} minHeight={'36px'} w={'100%'} mt={'2px'} borderRadius={'10px'}>مشاهده فعالیت</Button>
+          <Button leftIcon={<IoArrowBack />} bgColor={'#29CCCC'} minHeight={'36px'} w={'100%'} mt={'2px'} borderRadius={'10px'}>{t("view_activity")}</Button>
         </Card>
       </GridItem>
     </Grid>

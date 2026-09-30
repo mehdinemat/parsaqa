@@ -13,6 +13,7 @@ import axios from "axios";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import useSWRMutation from "swr/mutation";
 const Lottie = dynamic(() => import("lottie-react"), {
   ssr: false,
@@ -25,6 +26,8 @@ const postRequest = (url, { arg }) => {
 const Index = () => {
 
   const router = useRouter()
+
+  const { t } = useTranslation();
 
   const { register: registerUser, setValue: setValueUser, getValues: getValuesUser, handleSubmit: handleSubmitUser } = useForm();
 
@@ -67,15 +70,15 @@ const Index = () => {
           >
             <Image src="./loginlogo.png" width={{ base: '120px', md: "165px" }} height={"68px"} />
             <Text fontSize={{ base: '20px', md: "23px" }} color={"#333333"} textAlign={'center'} w={"327px"} mb={"20px"}>
-              شبکه اجتماعی پرسش و پاسخ دینی
+              {t("religious_qna_social_network")}
             </Text>
             <Divider w={"350px"} h={"2px"} bgColor={"#29CCCC"} />
             <Text fontSize={{ base: '20px', md: "25px" }} mt={"20px"}>
-              ورود دو مرحله ای به حساب کاربری
+              {t("two_step_login_title")}
             </Text>
             <Input
               height={"46px"}
-              placeholder="شماره همراه"
+              placeholder={t("mobile_phone")}
               my={"10px"}
               {...registerUser('phone')}
               sx={{
@@ -85,7 +88,7 @@ const Index = () => {
               }}
             />
             <Button w={"100%"} bgColor={"#29CCCC"} height={"46px"} my={"20px"} type="submit">
-              ورود
+              {t("login")}
             </Button>
             {/* <Button
               variant={"outline"}

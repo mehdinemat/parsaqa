@@ -29,10 +29,7 @@ import { IoIosArrowDown } from "react-icons/io";
 import MobileSideHeader from "./mobileSideHeader";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  buildAskExpertUrl,
-  buildLoginUrl,
-} from "@/components/lib/redirect";
+import { buildAskExpertUrl, buildLoginUrl } from "@/components/lib/redirect";
 import useLocaleSwitch from "@/hooks/useLocaleSwitch";
 import { IoLogOut, IoNewspaper } from "react-icons/io5";
 import { TbMessageReportFilled } from "react-icons/tb";
@@ -118,7 +115,6 @@ const SideHeader = ({
       });
     }, observerOptions);
 
-
     // مشاهده تمام سکشن‌هایی که ID دارند (مطابق با منو)
     menuList.forEach((item) => {
       const element = document.getElementById(item.en);
@@ -142,7 +138,6 @@ const SideHeader = ({
     router.push(link);
   };
 
-
   return (
     (showMenu || menuDefault) && (
       <Box
@@ -152,13 +147,13 @@ const SideHeader = ({
         left={0}
         zIndex={999} // 👈 Ensure it stays on top
         width="100%"
-        height={{ base: "60px", md: "80px" }}
+        height={{ base: "60px", md: "70px", lg: "80px" }}
         alignItems={"center"}
         justifyContent={"center"}
         bg="#FFFFFF00" // 👈 semi-transparent background
         backdropFilter="blur(38.2px)" // 👈 blur effect
         p={2}
-        px={slidesToShow === 1 ? "5px" : "35px"}
+        px={{ base: "5px", md: "20px", lg: "35px" }}
         boxShadow={"sm"}
       >
         {/* Mobile Chat Header */}
@@ -317,6 +312,7 @@ const SideHeader = ({
           height="100px"
           w="100%"
           position="relative"
+          zIndex={1000}
           alignItems="center"
         >
           <HStack
@@ -336,12 +332,12 @@ const SideHeader = ({
                   width={
                     finalSlidesToShow == 3
                       ? "18px"
-                      : { base: "16px", md: "29px" }
+                      : { base: "16px", md: "22px", lg: "29px" }
                   }
                   height={
                     finalSlidesToShow == 3
                       ? "25px"
-                      : { base: "23px", md: "42px" }
+                      : { base: "23px", md: "32px", lg: "42px" }
                   }
                   ml={{ base: "0", md: "5px" }}
                   onClick={(e) => router.push("/")}
@@ -354,12 +350,12 @@ const SideHeader = ({
                   width={
                     finalSlidesToShow == 3
                       ? "70px"
-                      : { base: "56px", md: "100px" }
+                      : { base: "56px", md: "80px", lg: "100px" }
                   }
                   height={
                     finalSlidesToShow == 3
                       ? "30px"
-                      : { base: "23px", md: "41px" }
+                      : { base: "23px", md: "33px", lg: "41px" }
                   }
                   onClick={(e) => router.push("/")}
                   cursor={"pointer"}
@@ -385,7 +381,7 @@ const SideHeader = ({
                 >
                   <HStack color="white">
                     <Text
-                      fontSize={{ base: "12px", md: "20px" }}
+                      fontSize={{ base: "12px", md: "16px", lg: "20px" }}
                       color={"#3646B3"}
                     >
                       {t(currentLocaleLabelKey)}
@@ -415,14 +411,18 @@ const SideHeader = ({
               position="absolute"
               left="50%"
               transform="translateX(-50%)"
-              display={slidesToShow == 1 ? "none" : "flex"}
+              display={{ base: "none", md: "none", lg: "flex" }}
             >
               {menuList?.map((item) => (
                 <Text
                   color={"#3646B3"}
                   fontFamily={"iransans"}
                   fontWeight={"400"}
-                  fontSize={finalSlidesToShow == 3 ? "10px" : "20px"}
+                  fontSize={
+                    finalSlidesToShow == 3
+                      ? "10px"
+                      : { base: "14px", md: "16px", lg: "20px" }
+                  }
                   cursor={"pointer"}
                   _hover={{ borderBottom: "1px solid #3646B3" }}
                   onClick={() => scrollToSection(item?.en)}
@@ -433,14 +433,13 @@ const SideHeader = ({
             </HStack>
           </HStack>
 
-
           <HStack
             gap={"40px"}
             position="absolute"
             left="50%"
             transform="translateX(-50%)"
             dir={locale === "en" ? "ltr" : "rtl"}
-            display={slidesToShow == 1 ? "none" : "flex"}
+            display={{ base: "none", md: "none", lg: "flex" }}
           >
             {isHomePage
               ? menuList?.map((item) => {
@@ -452,7 +451,11 @@ const SideHeader = ({
                       color={"#3646B3"}
                       fontFamily={"iransans"}
                       fontWeight={isActive ? "700" : "400"} // ← تغییر وزن فونت به صورت داینامیک
-                      fontSize={finalSlidesToShow == 3 ? "15px" : "20px"}
+                      fontSize={
+                        finalSlidesToShow == 3
+                          ? "15px"
+                          : { base: "14px", md: "16px", lg: "20px" }
+                      }
                       cursor={"pointer"}
                       // استفاده از transparent برای جلوگیری از پرش ۱ پیکسلی متن
                       borderBottom={
@@ -478,7 +481,11 @@ const SideHeader = ({
                       color={"#3646B3"}
                       fontFamily={"iransans"}
                       fontWeight={isActive ? "700" : "400"}
-                      fontSize={finalSlidesToShow == 3 ? "15px" : "20px"}
+                      fontSize={
+                        finalSlidesToShow == 3
+                          ? "15px"
+                          : { base: "14px", md: "16px", lg: "20px" }
+                      }
                       cursor={"pointer"}
                       borderBottom={
                         isActive ? "2px solid #3646B3" : "2px solid transparent"
@@ -498,9 +505,9 @@ const SideHeader = ({
               onClick={() => router.push(buildAskExpertUrl(isUserLogin))}
               bgColor={"#3646B333"}
               color={"#3646B3"}
-              w={{ base: "102px", md: "255px" }}
-              h={{ base: "30px", md: "59px" }}
-              fontSize={{ base: "11.25px", md: "20px" }}
+              w={{ base: "102px", md: "180px", lg: "255px" }}
+              h={{ base: "30px", md: "44px", lg: "59px" }}
+              fontSize={{ base: "11.25px", md: "15px", lg: "20px" }}
               fontFamily={"iransans"}
               fontWeight={"500"}
               borderRadius={{ base: "10px", md: "20px" }}
@@ -519,8 +526,8 @@ const SideHeader = ({
                 justifyContent={"center"}
                 transition="all 0.3s ease" // smooth hover
                 bg={"#F9C96D"}
-                w={{ base: "99px", md: "188px" }}
-                h={{ base: "30px", md: "60px" }}
+                w={{ base: "99px", md: "130px", lg: "188px" }}
+                h={{ base: "30px", md: "44px", lg: "60px" }}
                 borderRadius={{ base: "10px", md: "20px" }}
               >
                 <Text
@@ -528,10 +535,10 @@ const SideHeader = ({
                   fontWeight="500"
                   fontSize={
                     locale === "en"
-                      ? { base: "8px", md: "17px" }
+                      ? { base: "8px", md: "14px", lg: "17px" }
                       : locale == "ar"
-                        ? { base: "8px", md: "13px" }
-                        : { base: "10px", md: "20px" }
+                        ? { base: "8px", md: "11px", lg: "13px" }
+                        : { base: "10px", md: "15px", lg: "20px" }
                   }
                   color="#3646B3"
                 >
@@ -562,8 +569,8 @@ const SideHeader = ({
               <MenuButton
                 as={Button}
                 display={isUserLogin ? "inline-flex" : "none"}
-                boxSize={{ base: "27px", md: "56px" }}
-                minW={{ base: "27px", md: "56px" }}
+                boxSize={{ base: "27px", md: "40px", lg: "56px" }}
+                minW={{ base: "27px", md: "40px", lg: "56px" }}
                 p="0"
                 bgColor="transparent"
                 _hover={{ bgColor: "transparent" }}
@@ -587,17 +594,23 @@ const SideHeader = ({
                   >
                     {isOpen2 ? (
                       <Box
-                        boxSize={{ base: "27px", md: "56px" }}
+                        boxSize={{ base: "29px", md: "56px" }}
                         display="flex"
                         alignItems="center"
                         justifyContent="center"
                         bgColor={"#3646B31A"}
-                        borderRadius={"15px"}
+                        borderRadius={{ base: "10px", md: "15px", lg: "15px" }}
                       >
-                        <TfiClose size={"20px"} color={"#3646B3"} />
+                        <TfiClose
+                          boxSize={{ base: "12px", md: "15px", lg: "20px" }}
+                          color={"#3646B3"}
+                        />
                       </Box>
                     ) : (
-                      <Icon width="38px" height="30px">
+                      <Icon
+                        width={{ base: "25px", md: "30px", lg: "38px" }}
+                        height="30px"
+                      >
                         <svg
                           viewBox="0 0 34 30"
                           fill="none"
@@ -656,9 +669,7 @@ const SideHeader = ({
                       my="5px"
                       h="35px"
                       onClick={() =>
-                        handleProfileLink(
-                          isUserLogin ? "/dashboard/profile" : "/login",
-                        )
+                        handleProfileLink(isUserLogin ? "/profile" : "/login")
                       }
                       gap={"10px"}
                     >

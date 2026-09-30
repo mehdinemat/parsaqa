@@ -38,18 +38,21 @@ const EmptyState = ({ text }) => (
   </Center>
 );
 
-const ErrorState = () => (
-  <Center h="100%" py="40px">
-    <Text
-      fontFamily="iransans"
-      fontWeight="600"
-      fontSize="14px"
-      color="#B33638"
-    >
-      خطا در دریافت داده‌ها
-    </Text>
-  </Center>
-);
+const ErrorState = () => {
+  const { t } = useTranslation();
+  return (
+    <Center h="100%" py="40px">
+      <Text
+        fontFamily="iransans"
+        fontWeight="600"
+        fontSize="14px"
+        color="#B33638"
+      >
+        {t("error_fetching_data")}
+      </Text>
+    </Center>
+  );
+};
 
 const UserActivitiesTabs = ({ activeTab }) => {
   const { t } = useTranslation();
@@ -249,14 +252,14 @@ const UserActivitiesTabs = ({ activeTab }) => {
               </CardWrapper>
             ))
           ) : (
-            <EmptyState text="ذخیره‌ای ثبت نشده است" />
+            <EmptyState text={t("no_saved_items")} />
           )
         ) : activityList?.length ? (
           activityList?.map((item, index) => (
             <CardWrapper key={index}>{renderActivityCard(item)}</CardWrapper>
           ))
         ) : (
-          <EmptyState text="فعالیتی ثبت نشده است" />
+          <EmptyState text={t("no_activity")} />
         )}
       </VStack>
     </VStack>

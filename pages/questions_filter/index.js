@@ -83,7 +83,9 @@ const getExternalUrl = (link) => {
 // Displayed instead of the منبع / مرجع select when the page is opened from the
 // home page sliders: the image and the name of the preselected item and, at the
 // end of the line, its website url (clicking on it opens the website).
-const PreselectedItem = ({ image, title, link, url }) => (
+const PreselectedItem = ({ image, title, link, url }) => {
+  const { t } = useTranslation();
+  return (
   <HStack
     flex={"1"}
     w="100%"
@@ -115,7 +117,7 @@ const PreselectedItem = ({ image, title, link, url }) => (
 
     {url && (
       <HStack gap={"5px"} flexShrink={0}>
-      <Text color={'#000000'} fontFamily={'iransans'} fontWeight={'400'} fontSize={'22px'}>سایت رسمی:</Text>
+      <Text color={'#000000'} fontFamily={'iransans'} fontWeight={'400'} fontSize={'22px'}>{t("official_site")}:</Text>
       <Link href={url} isExternal flexShrink={0} title={link || url}>
         <Text
           color={"#3646B3"}
@@ -130,7 +132,8 @@ const PreselectedItem = ({ image, title, link, url }) => (
       </HStack>
     )}
   </HStack>
-);
+  );
+};
 
 const QuestionsFilter = () => {
   const { t } = useTranslation();

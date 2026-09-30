@@ -85,17 +85,17 @@ const Index = () => {
 
     const items = [
       { 
-        name: "بی پاسخ", 
+        name: t("unanswered"), 
         value: question_null_answer_count?.count || 0,
         percentage: question_null_answer_count?.percentage || 0
       },
       { 
-        name: "یک پاسخ", 
+        name: t("one_answer"), 
         value: question_one_answer_count?.count || 0,
         percentage: question_one_answer_count?.percentage || 0
       },
       { 
-        name: "چند پاسخ", 
+        name: t("multiple_answers"), 
         value: question_more_one_answer_count?.count || 0,
         percentage: question_more_one_answer_count?.percentage || 0
       }
@@ -141,32 +141,32 @@ const Index = () => {
            <GridItem as={Grid} alignItems={'start'} justifyContent={'start'} colSpan={6} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(6, 1fr)" }}  >
                       <Grid as={GridItem} colSpan={3} color={'#3646B3'} alignItems={'start'} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(4, 1fr)" }} >
                         <VStack as={GridItem} colSpan={1} alignItems={'start'}>
-                          <Text>{moment().format("HH:mm")} {moment().format("A") === "AM" ? "ق.ظ" : "ب.ظ"}</Text>
+                          <Text>{moment().format("HH:mm")} {moment().format("A") === "AM" ? t("am_abbr") : t("pm_abbr")}</Text>
                           <Text>{moment().format("jYYYY/jMM/jDD")}</Text>
                         </VStack>
                       
                         <GridItem as={HStack} colSpan={3} bgColor={'#F3F3F3'} height={'58px'} borderRadius={'14px'} w={'100%'} justifyContent={'space-between'} p={'10px'}>
                                        <Box onClick={e=>setQuery({date:'365'})} cursor={'pointer'}   boxShadow={query.date == "365"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"}
-                                        w={'97px'} as={Stack} alignItems={'center'} bgColor={query.date == "365"  &&'#D2D7FF'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#3646B3'}  fontWeight={'800'}>سالانه</Text></Box>
-                                       <Box onClick={e=>setQuery({date:'30'})} bgColor={query.date == "30"  &&'#D2D7FF'} boxShadow={query.date == "30"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"} cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>ماهانه</Text></Box>
-                                       <Box onClick={e=>setQuery({date:'7'})} bgColor={query.date == "7"  &&'#D2D7FF'} boxShadow={query.date == "7"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"} cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>هفتگی</Text></Box>
-                                       <Box onClick={e=>setQuery({date:'1'})} bgColor={query.date == "1"  &&'#D2D7FF'} boxShadow={query.date == "1"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"}  cursor={'pointer'} w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>روزانه</Text></Box>
+                                        w={'97px'} as={Stack} alignItems={'center'} bgColor={query.date == "365"  &&'#D2D7FF'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#3646B3'}  fontWeight={'800'}>{t("yearly")}</Text></Box>
+                                       <Box onClick={e=>setQuery({date:'30'})} bgColor={query.date == "30"  &&'#D2D7FF'} boxShadow={query.date == "30"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"} cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>{t("monthly")}</Text></Box>
+                                       <Box onClick={e=>setQuery({date:'7'})} bgColor={query.date == "7"  &&'#D2D7FF'} boxShadow={query.date == "7"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"} cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>{t("weekly")}</Text></Box>
+                                       <Box onClick={e=>setQuery({date:'1'})} bgColor={query.date == "1"  &&'#D2D7FF'} boxShadow={query.date == "1"  &&"3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"}  cursor={'pointer'} w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>{t("daily")}</Text></Box>
                                     </GridItem>
                       </Grid>
                      <HStack as={GridItem} colSpan={3} color={'#3646B3'} justifyContent={'end'} w={'100%'} fontFamily={'iransans'}>
               <HStack px={'20px'}>
                 <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.questions_count}</Text>
-            <Text fontSize={'14px'} fontWeight={'700'}>پرسش</Text>
+            <Text fontSize={'14px'} fontWeight={'700'}>{t("count_questions")}</Text>
               </HStack>
               <Divider orientation="vertical" h={'50px'} />
                <HStack px={'20px'}>
                 <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.answers_count}</Text>
-            <Text fontSize={'14px'} fontWeight={'700'}>پاسخ</Text>
+            <Text fontSize={'14px'} fontWeight={'700'}>{t("count_answers")}</Text>
               </HStack>
               <Divider orientation="vertical" h={'50px'} />
                <HStack px={'20px'}>
                 <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.comments_count}</Text>
-            <Text fontSize={'14px'} fontWeight={'700'}>دیدگاه</Text>
+            <Text fontSize={'14px'} fontWeight={'700'}>{t("count_comments")}</Text>
               </HStack>
               <Divider orientation="vertical" h={'50px'} />
                <HStack px={'20px'}>
@@ -175,7 +175,7 @@ const Index = () => {
                   <Text fontSize={'8px'}fontWeight={'700'}>آنلاین</Text>
                 </Box> */}
                 <Text fontSize={'22px'}fontWeight={'700'}>{dataGlobal?.data?.users_count}</Text>
-            <Text fontSize={'14px'} fontWeight={'700'}>کاربر</Text>
+            <Text fontSize={'14px'} fontWeight={'700'}>{t("user")}</Text>
               </HStack>
             </HStack>
                     <Box>
@@ -193,7 +193,7 @@ const Index = () => {
         0px 10.24px 4.1px 0px #00000003,
         0px 16.38px 5.12px 0px #00000000
       " h={'100%'}>
-              <Text  fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار دسته‌بندی ها</Text>
+              <Text  fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>{t("chart_categories")}</Text>
                 <Box  w={'100%'}>
                   <SunburstChart 
           height="400px"
@@ -214,13 +214,13 @@ const Index = () => {
         0px 16.38px 5.12px 0px #00000000
       " h={'100%'}>
               <Flex justifyContent="space-between" alignItems="center" mb={'15px'}>
-                <Text fontWeight={'900'} fontSize={'22px'} fontFamily={'iransans'}>نمودار کلید واژه ها</Text>
+                <Text fontWeight={'900'} fontSize={'22px'} fontFamily={'iransans'}>{t("chart_keywords")}</Text>
                 <InputGroup w={'164.31px'} h={'19.08px'}>
                   <InputRightElement pointerEvents="none" h={'100%'} w={'20px'} fontSize={'12px'}>
                     <CiSearch />
                   </InputRightElement>
                   <Input
-                    placeholder="جستجو کلیدواژه"
+                    placeholder={t("search_keyword")}
                     h={'19.08px'}
                     borderRadius={'4.71px'}
                     bg={'#FFFFFF'}
@@ -260,7 +260,7 @@ const Index = () => {
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >
                  <DoughnutChart 
-              title={'نمودار  پرسش و پاسخ ها'}
+              title={t("chart_questions_answers")}
               chartData={questionAnswerChartData}
               col={isUnder1700 ? false:true}
                height="415px" width="470px" widthCenter="170px" heightCenter="170px"
@@ -279,7 +279,7 @@ const Index = () => {
         0px 10.24px 4.1px 0px #00000003,
         0px 16.38px 5.12px 0px #00000000
       " h={'100%'}>
-              <Text  fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>نمودار منابع</Text>
+              <Text  fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}>{t("chart_sources")}</Text>
                <Box  w={'100%'} mt={'20px'}
               // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
               >

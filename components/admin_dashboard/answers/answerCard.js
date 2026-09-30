@@ -2,8 +2,10 @@
 import { Box, Card, Checkbox, Divider, Grid, GridItem, HStack, Text, VStack } from "@chakra-ui/react"
 import { IoChatbubbleEllipsesOutline } from "react-icons/io5"
 import { TiInputChecked } from "react-icons/ti"
+import { useTranslation } from "react-i18next"
 
 const AnswerCard = ({ data }) => {
+  const { t } = useTranslation();
   return (
     <Grid templateColumns='repeat(4, 1fr)' gap={2} height={'170px'} w={'100%'}>
       <GridItem colSpan={4} height={'100%'}>
@@ -38,7 +40,7 @@ const AnswerCard = ({ data }) => {
               <HStack gap={'14px'} color={'#3646B3'}>
                 <HStack gap={'2px'} >
                   <TiInputChecked width={'10px'} height={'15px'} />
-                  <Text fontWeight={'600'} fontSize={'12px'} whiteSpace="nowrap">{data?.like_count} پسند</Text>
+                  <Text fontWeight={'600'} fontSize={'12px'} whiteSpace="nowrap">{data?.like_count} {t("like")}</Text>
                 </HStack>
                 {/* <HStack gap={'2px'}>
                   <IoEyeOutline width={'10px'} height={'15px'} />
@@ -46,7 +48,7 @@ const AnswerCard = ({ data }) => {
                 </HStack> */}
                 <HStack gap={'2px'}>
                   <IoChatbubbleEllipsesOutline width={'15px'} height={'10px'} />
-                  <Text fontWeight={'600'} fontSize={'12px'} whiteSpace="nowrap">{data?.comment_count} کامنت</Text>
+                  <Text fontWeight={'600'} fontSize={'12px'} whiteSpace="nowrap">{data?.comment_count} {t("comment")}</Text>
                 </HStack>
               </HStack>
             </HStack>

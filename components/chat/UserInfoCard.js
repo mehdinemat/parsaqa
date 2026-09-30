@@ -17,6 +17,7 @@ import { RxExit } from "react-icons/rx";
 import useSWR from "swr";
 import { baseUrlUser } from "@/components/lib/api";
 import axios from "axios";
+import { useTranslation } from "react-i18next";
 
 const fetchUser = (url) => {
   return axios.get(baseUrlUser + url);
@@ -40,8 +41,7 @@ const DividerLine = () => (
   </svg>
 );
 
-const DEFAULT_BIO =
-  "لورم ایپسوم متن ساختگی با تولید سادگی از صنعت چاپ، و با استفاده از طراحان گرافیــک اســت،";
+const DEFAULT_BIO = "";
 
 // هوک تشخیص truncate شدن متن
 const useIsTruncated = (deps = []) => {
@@ -82,6 +82,8 @@ const UserInfoCard = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
+  const { t } = useTranslation();
+
   // ✅ اضافه شد: خود کامپوننت dataMe را fetch می‌کند
   const { data: dataMe } = useSWR(`user/client/my-profile`, fetchUser);
 
@@ -89,29 +91,29 @@ const UserInfoCard = ({
 
   const profileImage = user?.profile_image_url
     ? `https://minio.aiparsa.ir/parsaqa/${user.profile_image_url}`
-    : "/avatar-2.jpg";
+    : "/avatar-1.png";
 
   const menuItems = [
     {
-      title: "فعالیت‌ها",
+      title: t("activities"),
       icon: <IoListOutline />,
       color: "#3646B3",
       onClick: () => onActivities && onActivities(),
     },
     {
-      title: "ذخیره‌ها",
+      title: t("reserves"),
       color: "#3646B3",
       icon: <PiBookmarkSimpleFill />,
       onClick: () => onBookmarks && onBookmarks(),
     },
     {
-      title: "ویرایش پروفایل",
+      title: t("edit_profile"),
       icon: <GoPencil />,
       color: "#3646B3",
       onClick: onEditProfile,
     },
     {
-      title: "خروج از حساب",
+      title: t("sign_out"),
       icon: <RxExit />,
       color: "#B33638",
       onClick: onLogout,
@@ -162,7 +164,7 @@ const UserInfoCard = ({
             textAlign="start"
           >
             <Tooltip
-              label={`${user?.first_name || "نام و نام خانوداگی"} ${user?.last_name || ""}`}
+              label={`${user?.first_name || t("full_name")} ${user?.last_name || ""}`}
               placement="top"
               hasArrow
               openDelay={300}
@@ -178,13 +180,13 @@ const UserInfoCard = ({
                 isTruncated
                 maxW="100%"
               >
-                {user?.first_name || "نام و نام خانوادگی"}{" "}
+                {user?.first_name || t("full_name")}{" "}
                 {user?.last_name || ""}
               </Text>
             </Tooltip>
 
             <Tooltip
-              label={`${user?.username || "نام کاربری"}`}
+              label={`${user?.username || t("username")}`}
               placement="top"
               hasArrow
               openDelay={300}

@@ -369,10 +369,11 @@ const Header = ({
       // dir={locale === "en" ? "ltr" : "rtl"}
       // marginTop={{ base: "60px", md: "100px" }}
       as={Stack}
-      justifyContent={"center"}
+      justifyContent="flex-start"
       alignItems={"center"}
       width="100%"
-      height={"100vh"}
+      minHeight="100vh"
+      sx={{ minHeight: "100dvh" }}
       scrollSnapAlign="start"
       scrollSnapStop="always"
       bg={"#3646B3"}
@@ -386,12 +387,13 @@ const Header = ({
       id="ai"
     >
       <HStack
-        px={currentSize == "base" ? "10px" : "35px"}
+        px={{ base: "10px", md: "20px", lg: "35px" }}
         backdropFilter="blur(7px)"
         bgColor="#FFFFFF00"
-        height={{ base: "80px", md: "100px" }}
+        height={{ base: "80px", md: "90px", lg: "100px" }}
         w="100%"
         position="relative"
+        zIndex={1000}
         alignItems="center"
         justifyContent={"space-between"}
         boxShadow={"sm"}
@@ -402,10 +404,14 @@ const Header = ({
               <Image
                 src="./headerquestionlogo.png"
                 width={
-                  finalSlidesToShow == 3 ? "18px" : { base: "16px", md: "29px" }
+                  finalSlidesToShow == 3
+                    ? "18px"
+                    : { base: "16px", md: "22px", lg: "29px" }
                 }
                 height={
-                  finalSlidesToShow == 3 ? "25px" : { base: "23px", md: "42px" }
+                  finalSlidesToShow == 3
+                    ? "25px"
+                    : { base: "23px", md: "32px", lg: "42px" }
                 }
                 ml={{ base: "0px", md: "5px" }}
                 cursor={"pointer"}
@@ -419,10 +425,12 @@ const Header = ({
                 width={
                   finalSlidesToShow == 3
                     ? "70px"
-                    : { base: "56px", md: "100px" }
+                    : { base: "56px", md: "80px", lg: "100px" }
                 }
                 height={
-                  finalSlidesToShow == 3 ? "30px" : { base: "23px", md: "41px" }
+                  finalSlidesToShow == 3
+                    ? "30px"
+                    : { base: "23px", md: "33px", lg: "41px" }
                 }
                 cursor="pointer"
               />
@@ -448,7 +456,7 @@ const Header = ({
               borderRadius={"15px"}
             >
               <HStack color="white">
-                <Text fontSize={{ base: "12px", md: "20px" }}>
+                <Text fontSize={{ base: "12px", md: "16px", lg: "20px" }}>
                   {locale == "en"
                     ? t("header_english")
                     : locale == "fa"
@@ -473,11 +481,11 @@ const Header = ({
         </HStack>
 
         <HStack
-          gap={"40px"}
+          gap={{ base: "40px", md: "20px", lg: "40px" }}
           position="absolute"
           left="50%"
           transform="translateX(-50%)"
-          display={currentSize == "base" ? "none" : "flex"}
+          display={{ base: "none", md: "none", lg: "flex" }}
           dir={locale == "en" ? "ltr" : "rtl"}
         >
           {menuList?.map((item) => {
@@ -490,7 +498,11 @@ const Header = ({
                 fontFamily={"iransans"}
                 whiteSpace={"nowrap"}
                 fontWeight={isActive ? "700" : "400"}
-                fontSize={finalSlidesToShow == 3 ? "15px" : "20px"}
+                fontSize={
+                  finalSlidesToShow == 3
+                    ? "15px"
+                    : { base: "14px", md: "16px", lg: "20px" }
+                }
                 cursor={"pointer"}
                 borderBottom={
                   isActive ? "2px solid #FFFFFF" : "2px solid transparent"
@@ -512,9 +524,9 @@ const Header = ({
             onClick={() => router.push(buildAskExpertUrl(isUserLogin))}
             bgColor={"#FFFFFF33"}
             color={"#FFFFFF"}
-            w={{ base: "102px", md: "255px" }}
-            h={{ base: "30px", md: "59px" }}
-            fontSize={{ base: "11.25px", md: "20px" }}
+            w={{ base: "102px", md: "180px", lg: "255px" }}
+            h={{ base: "30px", md: "44px", lg: "59px" }}
+            fontSize={{ base: "11.25px", md: "15px", lg: "20px" }}
             fontFamily={"iransans"}
             fontWeight={"500"}
             borderRadius={{ base: "10px", md: "20px" }}
@@ -534,8 +546,8 @@ const Header = ({
               justifyContent={"center"}
               transition="all 0.3s ease" // smooth hover
               bg={"#F9C96D"}
-              w={{ base: "30px", md: "188px" }}
-              h={{ base: "30px", md: "60px" }}
+              w={{ base: "30px", md: "130px", lg: "188px" }}
+              h={{ base: "30px", md: "44px", lg: "60px" }}
               //           _hover={{
               //             backdropFilter: "blur(12.8px)",
               //             boxShadow: `
@@ -553,10 +565,10 @@ const Header = ({
                 fontWeight="500"
                 fontSize={
                   locale === "en"
-                    ? { base: "9px", md: "17px" }
+                    ? { base: "9px", md: "14px", lg: "17px" }
                     : locale == "ar"
-                      ? { base: "7px", md: "13px" }
-                      : { base: "11px", md: "20px" }
+                      ? { base: "7px", md: "11px", lg: "13px" }
+                      : { base: "11px", md: "15px", lg: "20px" }
                 }
                 color="#3646B3"
                 display={{ base: "none", md: "flex" }}
@@ -565,8 +577,8 @@ const Header = ({
               </Text>
 
               <Icon
-                height={{ base: "15px", md: "29px" }}
-                width={{ base: "15px", md: "28px" }}
+                height={{ base: "15px", md: "22px", lg: "29px" }}
+                width={{ base: "15px", md: "22px", lg: "28px" }}
               >
                 <svg
                   viewBox="0 0 16 15"
@@ -666,9 +678,7 @@ const Header = ({
                     my="5px"
                     h="35px"
                     onClick={() =>
-                      handleProfileLink(
-                        isUserLogin ? "/dashboard/profile" : "/login",
-                      )
+                      handleProfileLink(isUserLogin ? "/profile" : "/login")
                     }
                     gap={"10px"}
                   >
@@ -750,9 +760,11 @@ const Header = ({
         as={Container}
         maxW="5xl"
         w={"100%"}
+        flex="1"
+        minH={0}
         alignItems={"center"}
         justifyContent={"space-between"}
-        mt={{ base: "25px", md: "60px" }}
+        mt={{ base: "20px", md: "60px" }}
         px={{ base: "16px", md: "0px" }}
       >
         <VStack
@@ -764,12 +776,12 @@ const Header = ({
         >
           <Text
             fontFamily="morabba"
-            fontSize={{ base: "25px", md: "50px" }}
+            fontSize={{ base: "23px", md: "36px", lg: "50px" }}
             color="white"
             textAlign="center"
             fontWeight="700"
-            mt={{ base: "10px", md: "50px" }}
-            mb={{ base: "20px", md: "50px" }}
+            mt={{ base: "0px", md: "30px", lg: "50px" }}
+            mb={{ base: "10px", md: "30px", lg: "50px" }}
             sx={{
               "@media (min-width: 120em)": {
                 marginBottom: "40px",
@@ -796,8 +808,8 @@ const Header = ({
             alignItems={"center"}
             justifyContent={"center"}
             position="relative"
-            borderRadius={{ base: "20px", md: "30px" }}
-            px={{ base: "5px", md: "10px" }}
+            borderRadius={{ base: "20px", md: "25px", lg: "30px" }}
+            px={{ base: "5px", md: "8px", lg: "10px" }}
             py={
               isRecording || isAudioProcessing
                 ? "3px"
@@ -806,10 +818,16 @@ const Header = ({
             bgColor={"#FFFFFF"}
             height={
               isRecording || isAudioProcessing
-                ? { base: "63px", md: "63px" }
-                : { base: "111px", md: "163px" }
+                ? { base: "63px", md: "63px", lg: "63px" }
+                : { base: "111px", md: "135px", lg: "163px" }
             }
-            w={{ base: "100%", md: "874px" }}
+            minHeight={
+              isRecording || isAudioProcessing
+                ? { base: "63px", md: "63px", lg: "63px" }
+                : { base: "111px", md: "135px", lg: "163px" }
+            }
+            flexShrink={0}
+            w={{ base: "100%", md: "620px", lg: "874px" }}
             transition="height 0.4s cubic-bezier(0.4, 0, 0.2, 1), padding 0.4s cubic-bezier(0.4, 0, 0.2, 1)"
             boxShadow={`
         0px 18px 40px 0px #00000040,
@@ -844,14 +862,14 @@ const Header = ({
             {!isRecording && !isAudioProcessing && (
               <Textarea
                 resize={"none"}
-                borderRadius={{ base: "20px", md: "25px" }}
+                borderRadius={{ base: "20px", md: "22px", lg: "25px" }}
                 ref={inputRef}
-                fontSize={{ base: "14px", md: "20px" }}
+                fontSize={{ base: "14px", md: "17px", lg: "20px" }}
                 fontWeight={"500"}
                 width="100%"
                 bgColor="#FFFFFF"
                 backdropFilter="blur(9px)"
-                minHeight={{ base: "57px", md: "89px" }}
+                minHeight={{ base: "57px", md: "72px", lg: "89px" }}
                 textIndent="5px"
                 placeholder={t("home_parsa_placeholder_input")}
                 _placeholder={{
@@ -863,10 +881,14 @@ const Header = ({
                 border="none"
                 {...register("search")}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
+                  if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
                     handleAiSearchClick();
                   }
+                }}
+                _focus={{
+                  outline: "none",
+                  boxShadow: "none",
                 }}
               />
             )}
@@ -918,13 +940,13 @@ const Header = ({
                   <Button
                     dir={locale === "en" ? "ltr" : "rtl"}
                     bgColor={"#3646B333"}
-                    h={{ base: "32px", md: "40px" }}
+                    h={{ base: "32px", md: "36px", lg: "40px" }}
                     w="fit-content"
-                    minW={{ base: "auto", md: "171px" }}
+                    minW={{ base: "auto", md: "140px", lg: "171px" }}
                     whiteSpace="nowrap"
                     flexShrink={0}
                     p={{ base: "6px 10px", md: "10px 13px 10px 15px" }}
-                    fontSize={{ base: "12px", md: "18px" }}
+                    fontSize={{ base: "12px", md: "15px", lg: "18px" }}
                     fontWeight={"700"}
                     color={"#3646B3"}
                     borderRadius="15px"
@@ -934,7 +956,7 @@ const Header = ({
                   </Button>
                 )}
                 <Tooltip
-                  label="پاسخ معنایی با استفاده از هوش مصنوعی"
+                  label={t("semantic_answer_tooltip")}
                   bgColor={"#D9D9D9"}
                   color={"#333333"}
                   sx={{
@@ -951,11 +973,17 @@ const Header = ({
                   <Button
                     dir={locale === "en" ? "ltr" : "rtl"}
                     bgColor={"#081438"}
-                    h={{ base: "32px", md: "40px" }}
+                    h={{ base: "32px", md: "36px", lg: "40px" }}
                     w={"fit-content"}
-                    // px={{ base: "12px", md: "18px" }}
-                    p={"10px 13px 10px 15px"}
-                    fontSize={{ base: "12px", md: "14px" }}
+                    minW={0}
+                    flexShrink={0}
+                    p={{
+                      base: "6px 8px",
+                      md: "8px 12px",
+                      lg: "10px 13px 10px 15px",
+                    }}
+                    fontSize={{ base: "10px", md: "14px" }}
+                    iconSpacing={{ base: "3px", md: "8px" }}
                     fontWeight={"700"}
                     color={"white"}
                     borderRadius="15px"
