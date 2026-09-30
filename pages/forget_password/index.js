@@ -45,16 +45,16 @@ const Index = () => {
 
   const validationSchema = Yup.object({
     username: Yup.string()
-      .required("نام کاربری را وارد کنید")
-      .min(3, "نام کاربری باید حداقل 3 کاراکتر باشد"),
-    email: Yup.string().email("ایمیل اشتباست"),
+      .required(t("username_enter"))
+      .min(3, t("username_min_length")),
+    email: Yup.string().email(t("email_is_wrong")),
     password: Yup.string()
-      .required("رمز عبور را وارد کنید")
-      .min(6, "رمز عبور حداقل باید 6 کاراکتر باشد"),
+      .required(t("password_required"))
+      .min(6, t("password_min_length")),
 
     re_password: Yup.string()
-      .oneOf([Yup.ref("password"), null], "تکرار رمز عبور اشتباست")
-      .required("لطفا تکرار رمز عبور را وارد کنید"),
+      .oneOf([Yup.ref("password"), null], t("password_mismatch_auth"))
+      .required(t("re_password_required")),
   });
 
   const {
@@ -77,7 +77,7 @@ const Index = () => {
           data?.data?.success || message.includes("code sended");
 
         if (isCodeSent) {
-          setToastData({ status: "success", message: "کد تایید ارسال شد" });
+          setToastData({ status: "success", message: t("verification_code_sent") });
           router.push(
             `/two_step_login/verify_code?phone=${encodeURIComponent(
               fullNumber,

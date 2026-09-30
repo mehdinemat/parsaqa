@@ -22,6 +22,7 @@ import remarkBreaks from "remark-breaks";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import { StringParam, useQueryParams, withDefault } from "use-query-params";
+import { useTranslation } from "react-i18next";
 import { baseUrl } from "./lib/api";
 import LoadingDots from "./loadingDots";
 
@@ -30,6 +31,7 @@ const postRequest = (url, { arg }) => {
 };
 
 export default function ChatBot() {
+  const { t } = useTranslation();
   const [filters, setFilters] = useQueryParams({
     chat: withDefault(StringParam, ""),
   });

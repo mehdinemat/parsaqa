@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { CiBookmark } from "react-icons/ci";
 import { IoIosArrowForward } from "react-icons/io";
 import useSWR from "swr";
+import { useTranslation } from "react-i18next";
 import Activities from "../dashboard/activities";
 import Bookmarks from "../dashboard/bookmarks";
 import Friends from "../dashboard/friends";
@@ -95,6 +96,8 @@ const Profile = ({ dataSaved }) => {
   const [showAll, setShowAll] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
 
+  const { t } = useTranslation();
+
   const { dataMe } = useUser();
   const { data: dataFollowers, isLoading: isLoadingFollowers } = useSWR(
     dataMe?.data?.[0]?.id &&
@@ -164,7 +167,7 @@ const Profile = ({ dataSaved }) => {
         >
           {activity}
           <Text color={"#3646B3"} fontSize={"10px"} fontWeight={"700"}>
-            فعالیت ها
+            {t("activities_title")}
           </Text>
         </VStack>
         <VStack
@@ -178,7 +181,7 @@ const Profile = ({ dataSaved }) => {
         >
           {friends}
           <Text color={"#3646B3"} fontSize={"10px"} fontWeight={"700"}>
-            دوستان من
+            {t("my_friends")}
           </Text>
         </VStack>
         <VStack
@@ -192,7 +195,7 @@ const Profile = ({ dataSaved }) => {
         >
           {saved}
           <Text color={"#3646B3"} fontSize={"10px"} fontWeight={"700"}>
-            ذخیره شده‌ها
+            {t("saved_items")}
           </Text>
         </VStack>
       </Box>
@@ -208,7 +211,7 @@ const Profile = ({ dataSaved }) => {
           <HStack w={"100%"} justifyContent={"space-between"}>
             <HStack alignItems={"center"} fontSize={"20px"}>
               <Image src="/activity1.png" h={"34px"} w={"34px"} />
-              <Text fontWeight={"bold"}>فعالیت ها</Text>
+              <Text fontWeight={"bold"}>{t("activities_title")}</Text>
             </HStack>
             {/* <Text color={'#3646B3'} fontSize={'8px'} cursor={'pointer'} onClick={e => setShowAll(true)}>مشاهده کامل</Text> */}
           </HStack>
@@ -243,7 +246,7 @@ const Profile = ({ dataSaved }) => {
                 />
               )}
               <Image src="/friends1.png" h={"34px"} w={"34px"} />
-              <Text fontWeight={"bold"}>دوستان</Text>
+              <Text fontWeight={"bold"}>{t("friends")}</Text>
             </HStack>
             <Text
               color={"#3646B3"}
@@ -251,7 +254,7 @@ const Profile = ({ dataSaved }) => {
               cursor={"pointer"}
               onClick={(e) => setShowAll(true)}
             >
-              مشاهده کامل
+              {t("view_full")}
             </Text>
           </HStack>
           <Box
@@ -287,7 +290,7 @@ const Profile = ({ dataSaved }) => {
                 />
               )}
               <CiBookmark />
-              <Text fontWeight={"bold"}>ذخیره شده‌ ها</Text>
+              <Text fontWeight={"bold"}>{t("saved_items")}</Text>
             </HStack>
             <Text
               color={"#3646B3"}
@@ -295,7 +298,7 @@ const Profile = ({ dataSaved }) => {
               cursor={"pointer"}
               onClick={(e) => setShowAll(true)}
             >
-              مشاهده کامل
+              {t("view_full")}
             </Text>
           </HStack>
           <Box

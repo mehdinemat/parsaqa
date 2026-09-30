@@ -8,8 +8,10 @@ import { IoPerson } from "react-icons/io5";
 import { MdOutlineEmail } from "react-icons/md";
 import { RiForbid2Line, RiMedalLine } from "react-icons/ri";
 import { TiInputChecked } from "react-icons/ti";
+import { useTranslation } from "react-i18next";
 
 const UserInfoCard = () => {
+  const { t } = useTranslation();
   return (
     <VStack w={'100%'} alignItems={'start'} justifyContent={'space-between'} height={'100%'}>
       <VStack w={'100%'} alignItems={'start'}>
@@ -43,7 +45,7 @@ const UserInfoCard = () => {
               <svg width="14" height="13" viewBox="0 0 14 13" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M14 6.49689L12.4473 4.77019L12.6636 2.48447L10.3664 1.97516L9.16364 0L7 0.906832L4.83636 0L3.63364 1.97516L1.33636 2.47826L1.55273 4.76398L0 6.49689L1.55273 8.2236L1.33636 10.5155L3.63364 11.0248L4.83636 13L7 12.087L9.16364 12.9938L10.3664 11.0186L12.6636 10.5093L12.4473 8.2236L14 6.49689Z" fill="#F9C96D"/>
 </svg>
-              <Text fontFamily={'iransans'} fontWeight={'400'} fontSize={'14px'} color={'#000000'}>سطح عادی</Text>
+              <Text fontFamily={'iransans'} fontWeight={'400'} fontSize={'14px'} color={'#000000'}>{t("normal_level")}</Text>
               </Box>
             <HStack w={'100%'} gap={'10px'} >
               <Box display={'flex'} alignItems={'center'} justifyContent={'center'} width={'100%'} height={'50px'} bgColor={'#F3F3F3'} borderRadius={'10px'}>
@@ -57,28 +59,28 @@ const UserInfoCard = () => {
             <Box display={'flex'} alignItems={'center'} justifyContent={'space-between'} width={'100%'} padding={'10px'} height={'30px'} bgColor={'#F3F3F3'} borderRadius={'10px'}>
               <HStack>
                 <CiBookmark />
-                <Text fontSize={'14px'}>ذخیره شده ‌ها</Text>
+                <Text fontSize={'14px'}>{t("saved_items")}</Text>
               </HStack>
               <Text fontSize={'14px'}>7</Text>
             </Box>
             <Box display={'flex'} alignItems={'center'} justifyContent={'space-between'} width={'100%'} padding={'10px'} height={'30px'} bgColor={'#F3F3F3'} borderRadius={'10px'}>
               <HStack>
                 <HiOutlineChatBubbleOvalLeftEllipsis />
-                <Text fontSize={'14px'}>تعداد دیدگاه ها</Text>
+                <Text fontSize={'14px'}>{t("comments_count")}</Text>
               </HStack>
               <Text fontSize={'14px'}>7</Text>
             </Box>
             <Box display={'flex'} alignItems={'center'} justifyContent={'space-between'} width={'100%'} padding={'10px'} height={'30px'} bgColor={'#F3F3F3'} borderRadius={'10px'}>
               <HStack>
                 <TiInputChecked />
-                <Text fontSize={'14px'}>پسـند ها</Text>
+                <Text fontSize={'14px'}>{t("likes_count")}</Text>
               </HStack>
               <Text fontSize={'14px'}>7</Text>
             </Box>
             <Box display={'flex'} alignItems={'center'} justifyContent={'space-between'} width={'100%'} padding={'10px'} height={'30px'} bgColor={'#F3F3F3'} borderRadius={'10px'}>
               <HStack>
                 <CiHeart />
-                <Text fontSize={'14px'}>میزان رضایت کابران</Text>
+                <Text fontSize={'14px'}>{t("user_satisfaction_rate")}</Text>
               </HStack>
               <Text fontSize={'14px'} fontWeight={'500'}>7</Text>
             </Box>
@@ -86,7 +88,7 @@ const UserInfoCard = () => {
         </Box>
       </VStack>
       <HStack w={'100%'} padding={'14px'} justifyContent={'space-between'} >
-        <Button bgColor={'#FF00001A'}  color={'red'} borderRadius={'10px'} fontFamily={'iransans'} fontWeight={'400'} fontSize={'14px'} leftIcon={<RiForbid2Line />} w={'100%'} >مسدود کردن </Button>
+        <Button bgColor={'#FF00001A'}  color={'red'} borderRadius={'10px'} fontFamily={'iransans'} fontWeight={'400'} fontSize={'14px'} leftIcon={<RiForbid2Line />} w={'100%'} >{t("block")}</Button>
       </HStack>
     </VStack>
   )

@@ -1,5 +1,6 @@
 import { Box, HStack, Stack, Text, VStack } from "@chakra-ui/react";
 import { useRouter } from "next/router";
+import { useTranslation } from "react-i18next";
 import { FaHeadphonesAlt } from "react-icons/fa";
 import { IoDocuments } from "react-icons/io5";
 import { MdKeyboardVoice } from "react-icons/md";
@@ -44,6 +45,7 @@ const siteData = [
 
 const Header = ({ children }) => {
   const router = useRouter();
+  const { t } = useTranslation();
 
   return (
     <Box pt={{ base: "60px", md: "80px" }} scrollSnapAlign="start" w={"100%"}>
@@ -91,7 +93,7 @@ const Header = ({ children }) => {
                   color={"white"}
                   fontWeight={"800"}
                 >
-                  درباره
+                  {t("about_page")}
                 </Text>
                 <Text
                   fontFamily={"morabba"}
@@ -99,7 +101,7 @@ const Header = ({ children }) => {
                   fontWeight={"800"}
                   color={"#29CCCC"}
                 >
-                  پارسا
+                  {t("parsa")}
                 </Text>
               </HStack>
               <Text
@@ -109,7 +111,7 @@ const Header = ({ children }) => {
                 fontSize={{ base: "18px", md: "26px" }}
                 my={"0px"}
               >
-                شبکه اجتماعی پرسش و پاسخ دینی
+                {t("religious_qna_social_network")}
               </Text>
               {/* <Text color={'white'} w={'470px'}>لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ، و با استفاده از طراحان گرافیک است، چاپگرها و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است.</Text> */}
             </Stack>

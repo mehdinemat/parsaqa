@@ -83,7 +83,8 @@ const SliderCom = ({
     dots: false,
     infinite: true,
     speed: 500,
-    slidesToShow: slidesToShow == 1 ? 1.5 : 5.4, // ← اعشاری: peek از سمت چپ
+    slidesToShow:
+      slidesToShow == 1 ? 1.5 : slidesToShow == 2 ? 3.5 : 5.4, // ← اعشاری: peek از سمت چپ
     slidesToScroll: 1,
     rtl: router.locale !== "en", // ← RTL در فارسی/عربی، LTR در انگلیسی
     centerMode: true,

@@ -53,9 +53,9 @@ const Footer = ({ handleFooterLink }) => {
         pb={"30px"}
       >
         <Stack
-          direction={{ base: "column", md: "row" }}
+          direction={{ base: "column", md: "column", lg: "row" }}
           height={"100%"}
-          alignItems={"start"}
+          alignItems={{ base: "start", md: "center", lg: "start" }}
           justifyContent={"space-between"}
           gap={"40px"}
         >
@@ -161,10 +161,10 @@ const Footer = ({ handleFooterLink }) => {
           <VStack
             w={"100%"}
             height={"100%"}
-            alignItems={{ base: "start", md: "center" }}
+            alignItems={{ base: "start", md: "start", lg: "center" }}
           >
             <VStack
-              alignItems={{ base: "start", md: "center" }}
+              alignItems={{ base: "start", md: "start", lg: "center" }}
               gap={"20px"}
               height={"100%"}
               w={"100%"}
@@ -175,7 +175,7 @@ const Footer = ({ handleFooterLink }) => {
                 fontWeight={"bold"}
                 fontFamily={"morabba"}
                 // width={{ base: "none", md: "fit-content" }}
-                ms={{ base: "0", md: locale === "en" ? "-130px" : "-80px" }}
+                ms={{ base: "0", md: "0", lg: locale === "en" ? "-130px" : "-80px" }}
               >
                 {t("parsa")}
               </Text>

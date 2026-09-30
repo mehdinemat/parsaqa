@@ -277,7 +277,7 @@ export default function Home({ children }) {
             duration: 4000,
             isClosable: true,
             status: "success",
-            title: "رمز عبور تغییر کرد.",
+            title: t("password_changed"),
           });
         }
       },
@@ -287,8 +287,8 @@ export default function Home({ children }) {
           duration: 4000,
           isClosable: true,
           status: "error",
-          title: "خطا",
-          description: "تغییر رمز ناموفق بود",
+          title: t("error"),
+          description: t("password_change_failed"),
         });
       },
     });
@@ -373,7 +373,7 @@ export default function Home({ children }) {
       duration: 6000,
       isClosable: true,
       status: "success",
-      title: "اطلاعات ارسال شد.",
+      title: t("info_submitted"),
     });
 
     onCloseProfile();
@@ -706,7 +706,7 @@ export default function Home({ children }) {
   const profileUser = dataMe?.data?.data || dataMe?.data?.[0];
   const profileImage = profileUser?.profile_image_url
     ? `https://minio.aiparsa.ir/parsaqa/${profileUser.profile_image_url}`
-    : "/avatar-2.jpg";
+    : "/avatar-1.png";
 
   return (
     <MainLayout
@@ -838,35 +838,108 @@ export default function Home({ children }) {
                   </>
                 )}
                 {isUserLogin && (
-                  <Box
-                    display={slidesToShow === 1 ? "none" : "flex"}
-                    justifyContent={"center"}
-                    alignItems={"center"}
-                    w={"70px"}
-                    h={"30px"}
-                    border={"0.78px solid #F9C96D"}
-                    borderRadius={"12px"}
-                    bgColor={"#F9C96D1A"}
-                    gap={"3px"}
-                    px={"15px"}
+                  <HStack
+                    w="100%"
+                    justifyContent="space-between"
+                    alignItems="center"
                   >
-                    <Icon
-                      fontSize={"25px"}
-                      ml={"5px"}
-                      color="#F9C96D"
-                      width="13px"
-                      height="13px"
+                    <Box
+                      display="flex"
+                      justifyContent="center"
+                      alignItems="center"
+                      h="30px"
+                      border="0.78px solid #F9C96D"
+                      borderRadius="12px"
+                      bgColor="#F9C96D1A"
+                      gap="3px"
+                      px="15px"
                     >
-                      <Userbadge />
-                    </Icon>
-                    <Text
-                      color={"#CC8600"}
-                      fontSize={"12px"}
-                      fontWeight={"600"}
-                    >
-                      عادی
-                    </Text>
-                  </Box>
+                      <Icon
+                        fontSize="25px"
+                        ml="5px"
+                        color="#F9C96D"
+                        width="13px"
+                        height="13px"
+                      >
+                        <Userbadge />
+                      </Icon>
+                      <Text color="#CC8600" fontSize="12px" fontWeight="600">
+                        {t("role_normal")}
+                      </Text>
+                    </Box>
+                    {/* <Box
+                              display="flex"
+                              justifyContent="center"
+                              alignItems="center"
+                              h="30px"
+                              border="0.78px solid #6DF9F9"
+                              borderRadius="12px"
+                              bgColor="#6DF9F91A"
+                              gap="3px"
+                              px="15px"
+                            >
+                              <Icon
+                                fontSize="25px"
+                                ml="5px"
+                                color="#6DF9F9"
+                                width="13px"
+                                height="13px"
+                              >
+                                <Userbadge />
+                              </Icon>
+                              <Text color="#008484" fontSize="12px" fontWeight="600">
+                                کارشناس
+                              </Text>
+                            </Box>
+                            <Box
+                              display="flex"
+                              justifyContent="center"
+                              alignItems="center"
+                              h="30px"
+                              border="0.78px solid #826DF9"
+                              borderRadius="12px"
+                              bgColor="#826DF91A"
+                              gap="3px"
+                              px="15px"
+                            >
+                              <Icon
+                                fontSize="25px"
+                                ml="5px"
+                                color="#826DF9"
+                                width="13px"
+                                height="13px"
+                              >
+                                <Userbadge />
+                              </Icon>
+                              <Text color="#604FBC" fontSize="12px" fontWeight="600">
+                                ناظر
+                              </Text>
+                            </Box>
+                            <Box
+                              display="flex"
+                              justifyContent="center"
+                              alignItems="center"
+                              h="30px"
+                              border="0.78px solid #F96D6F"
+                              borderRadius="12px"
+                              bgColor="#F96D6F1A"
+                              gap="3px"
+                              px="15px"
+                            >
+                              <Icon
+                                fontSize="25px"
+                                ml="5px"
+                                color="#F96D6F"
+                                width="13px"
+                                height="13px"
+                              >
+                                <Userbadge />
+                              </Icon>
+                              <Text color="#A8494A" fontSize="12px" fontWeight="600">
+                                ناظر ارشد
+                              </Text>
+                            </Box> */}
+                  </HStack>
                 )}
               </HStack>
               <HStack
@@ -990,8 +1063,8 @@ export default function Home({ children }) {
               display={!isUserLogin ? "none" : "flex"}
               justifyContent={openSlide ? "start" : "center"}
               w={"100%"}
-              pr={openSlide ? "12px" : "0"}
-              pl={!openSlide ? "0" : "0"}
+              pr={openSlide ? "8px" : "0"}
+              pl={!openSlide && locale === "en" ? "0" : "10px"}
               mt={"10px"}
               transition="all 0.35s cubic-bezier(0.4, 0, 0.2, 1)"
               spacing={openSlide ? "6px" : "0"}
@@ -1018,26 +1091,41 @@ export default function Home({ children }) {
                 overflow="hidden"
                 transition="opacity 0.25s ease, width 0.25s ease"
               >
-                تاریخچه گفتگو
+                {t("chat_history")}
               </Text>
             </HStack>
             {isUserLogin &&
               (openSlide ? (
                 <InputGroup>
-                  <InputLeftElement>
-                    <IconButton
-                      opacity={".5"}
-                      fontSize={"25px"}
-                      color={"#000000"}
-                      icon={<IoSearch />}
-                    />
-                  </InputLeftElement>
+                  {locale === "en" ? (
+                    <InputRightElement>
+                      <IconButton
+                        opacity={".5"}
+                        fontSize={"25px"}
+                        color={"#000000"}
+                        icon={<IoSearch />}
+                      />
+                    </InputRightElement>
+                  ) : (
+                    <InputLeftElement>
+                      <IconButton
+                        opacity={".5"}
+                        fontSize={"25px"}
+                        color={"#000000"}
+                        icon={<IoSearch />}
+                      />
+                    </InputLeftElement>
+                  )}
+
                   <Input
                     bgColor={"#5F636826"}
-                    placeholder="جستجو"
+                    placeholder={t("just_search")}
                     borderRadius={"20px"}
                     opacity={".5"}
                     minH={"40px"}
+                    dir={locale === "en" ? "ltr" : "rtl"}
+                    textAlign={locale === "en" ? "left" : "right"}
+                    pl={locale === "en" ? "35px" : "0"}
                     onChange={(e) => setHistorySearch(e.target.value)}
                   />
                 </InputGroup>
@@ -1367,7 +1455,7 @@ export default function Home({ children }) {
                     fontFamily={"iransans"}
                     ps={"10px"}
                   >
-                    مشخصات فردی
+                    {t("personal_info")}
                   </Text>
 
                   <InputGroup>
@@ -1376,9 +1464,9 @@ export default function Home({ children }) {
                         as={Input}
                         textIndent={"20px"}
                         {...registerProfile("first_name", {
-                          required: "نام الزامی است",
+                          required: t("name_required"),
                         })}
-                        placeholder="نام و نام خانوادگی"
+                        placeholder={t("full_name")}
                         bgColor={"#F3F3F3"}
                         borderRadius={"10px"}
                         p={"12px"}
@@ -1407,9 +1495,9 @@ export default function Home({ children }) {
                         as={Input}
                         textIndent={"20px"}
                         {...registerProfile("username", {
-                          required: "نام کاربری الزامی است",
+                          required: t("username_required"),
                         })}
-                        placeholder="نام کاربری"
+                        placeholder={t("username")}
                         bgColor={"#F3F3F3D9"}
                         borderRadius={"10px"}
                         p={"12px"}
@@ -1454,13 +1542,13 @@ export default function Home({ children }) {
                         as="input"
                         textIndent={"20px"}
                         {...registerProfile("email", {
-                          required: "ایمیل الزامی است",
+                          required: t("email_required"),
                           pattern: {
                             value: /^\S+@\S+$/i,
-                            message: "ایمیل نامعتبر است",
+                            message: t("email_invalid"),
                           },
                         })}
-                        placeholder="ایمیل"
+                        placeholder={t("email")}
                         bgColor={"#F3F3F3D9"}
                         borderRadius={"10px"}
                         p={"12px"}
@@ -1489,7 +1577,7 @@ export default function Home({ children }) {
                     onValidityChange={setProfilePhoneValid}
                     initialValue={initialPhone}
                     variant="profile"
-                    placeholder="شماره کاربر"
+                    placeholder={t("user_number")}
                     sx={profileInputSx}
                   />
 
@@ -1500,7 +1588,7 @@ export default function Home({ children }) {
                     <Textarea
                       bgColor={"#F3F3F3D9"}
                       borderRadius={"10px"}
-                      placeholder={"بیوگرافی"}
+                      placeholder={t("bio")}
                       backdropFilter={"blur(15px)"}
                       sx={profileInputSx}
                       textIndent={"20px"}
@@ -1528,7 +1616,7 @@ export default function Home({ children }) {
                     fontFamily={"iransans"}
                     ps={"10px"}
                   >
-                    امنیت
+                    {t("security")}
                   </Text>
 
                   <InputGroup>
@@ -1539,7 +1627,7 @@ export default function Home({ children }) {
                         name="password"
                         autoComplete="current-password"
                         textIndent={"20px"}
-                        placeholder="رمز عبور"
+                        placeholder={t("password")}
                         bgColor={"#F3F3F3D9"}
                         borderRadius={"10px"}
                         p={"12px"}
@@ -1569,7 +1657,7 @@ export default function Home({ children }) {
                         _hover={{ bgColor: "#3646B333" }}
                         onClick={onOpenChangePassword}
                       >
-                        تغییر
+                        {t("change")}
                       </Button>
                     </InputRightElement>
                   </InputGroup>
@@ -1592,7 +1680,7 @@ export default function Home({ children }) {
                     fontWeight={"800"}
                     onClick={handleCloseProfile}
                   >
-                    حذف تغییرات
+                    {t("discard_changes")}
                   </Button>
                   <Button
                     leftIcon={<IoCheckmark fontSize={"20px"} />}
@@ -1606,7 +1694,7 @@ export default function Home({ children }) {
                     type="submit"
                     isLoading={isSubmittingProfile || isLoadingUpdateProfile}
                   >
-                    ذخیره
+                    {t("save")}
                   </Button>
                 </HStack>
               </VStack>
@@ -1646,7 +1734,7 @@ export default function Home({ children }) {
                   fontWeight={"900"}
                   fontFamily={"iransans"}
                 >
-                  تغییر رمز عبور
+                  {t("change_password")}
                 </Text>
 
                 <InputGroup>
@@ -1656,13 +1744,13 @@ export default function Home({ children }) {
                       type={showNewPassword ? "text" : "password"}
                       textIndent={"20px"}
                       {...registerPassword("password", {
-                        required: "رمز عبور جدید الزامی است",
+                        required: t("new_password_required"),
                         minLength: {
                           value: 6,
-                          message: "رمز عبور حداقل باید ۶ کاراکتر باشد",
+                          message: t("password_min"),
                         },
                       })}
-                      placeholder="رمز عبور جدید"
+                      placeholder={t("new_password")}
                       bgColor={"#F3F3F3D9"}
                       borderRadius={"10px"}
                       p={"12px"}
@@ -1701,12 +1789,12 @@ export default function Home({ children }) {
                       type={showRepeatPassword ? "text" : "password"}
                       textIndent={"20px"}
                       {...registerPassword("re_password", {
-                        required: "تکرار رمز عبور الزامی است",
+                        required: t("confirm_password_required"),
                         validate: (value) =>
                           value === getValuesPassword("password") ||
-                          "تکرار رمز عبور یکسان نیست",
+                          t("passwords_do_not_match"),
                       })}
-                      placeholder="تکرار رمز عبور"
+                      placeholder={t("confirm_password")}
                       bgColor={"#F3F3F3D9"}
                       borderRadius={"10px"}
                       p={"12px"}
@@ -1751,7 +1839,7 @@ export default function Home({ children }) {
                   type="submit"
                   isLoading={isSubmittingPassword || isLoadingChangePassword}
                 >
-                  ذخیره
+                  {t("save")}
                 </Button>
               </VStack>
             </ModalBody>

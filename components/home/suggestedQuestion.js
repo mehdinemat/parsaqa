@@ -11,11 +11,11 @@ const SuggestedQuestions = ({ t, setValue, disabled }) => {
   return (
     <VStack
       align="stretch"
-      w={{ base: "100%", md: "874px" }}
-      height={{ base: "400px", md: "315px" }}
+      w={{ base: "100%", md: "620px", lg: "874px" }}
+      height={{ base: "400px", md: "340px", lg: "315px" }}
       bgColor="#EBEDF8"
-      borderRadius={{ base: "20px", md: "30px" }}
-      px={{ base: "15px", md: "25px" }}
+      borderRadius={{ base: "20px", md: "25px", lg: "30px" }}
+      px={{ base: "15px", md: "20px", lg: "25px" }}
       py={{ base: "10px", md: "15px" }}
       boxShadow="0px 18px 40px 0px #00000025"
       dir={isEn ? "ltr" : "rtl"}
@@ -27,7 +27,7 @@ const SuggestedQuestions = ({ t, setValue, disabled }) => {
       <Text
         color="#3646B3"
         fontWeight="700"
-        fontSize={{ base: "14px", md: "18px" }}
+        fontSize={{ base: "14px", md: "16px", lg: "18px" }}
         mb={{ base: "3px", md: "5px" }}
         textAlign="start"
       >
@@ -98,7 +98,7 @@ const SuggestedQuestions = ({ t, setValue, disabled }) => {
                 key={q.id}
                 cursor="pointer"
                 textAlign="start"
-                fontSize={{ base: "13px", md: "16px" }}
+                fontSize={{ base: "13px", md: "15px", lg: "16px" }}
                 fontWeight="400"
                 color="#1A202C"
                 py={{ base: "10px", md: "14px" }}

@@ -72,16 +72,22 @@ const SliderSource = ({
   onItemClick,
 }) => {
   const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
+  const centerPadding = useBreakpointValue({
+    base: "30px",
+    md: "60px",
+    lg: "100px",
+  });
 
   const sliderSettings = {
     dots: false,
     infinite: true,
     speed: 500,
-    slidesToShow: slidesToShow == 1 ? 1 : 3.7, // or 1 or 2
+    slidesToShow:
+      slidesToShow == 1 ? 1 : slidesToShow == 2 ? 2.5 : 3.7, // or 1 or 2
     slidesToScroll: 1,
     rtl: false, // for RTL support,
     centerMode: true,
-    centerPadding: slidesToShow == 1 ? "30px" : "100px",
+    centerPadding,
     nextArrow: <NextArrow />,
     prevArrow: <PrevArrow />,
 
@@ -167,7 +173,7 @@ const SliderSource = ({
                   {item.title && (
                     <Text
                       fontWeight="500"
-                      fontSize={{ base: "11px", md: "18px" }}
+                      fontSize={{ base: "11px", md: "15px", lg: "18px" }}
                       textAlign={"end"}
                     >
                       {item.title}
@@ -175,7 +181,7 @@ const SliderSource = ({
                   )}
                   <Text
                     fontWeight="300"
-                    fontSize={{ base: "10px", md: "15px" }}
+                    fontSize={{ base: "10px", md: "12px", lg: "15px" }}
                     color={"#999999"}
                   >
                     پرسش {item.count}

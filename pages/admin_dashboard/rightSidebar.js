@@ -40,6 +40,7 @@ import {
 } from "react-icons/io5";
 import { RiDashboard3Line } from "react-icons/ri";
 import { RxExit } from "react-icons/rx";
+import { useTranslation } from "react-i18next";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
@@ -53,15 +54,6 @@ const avatarList = [
   "/p7.png",
 ];
 
-const menuList = [
-  { title: "داشبورد", icon: <RiDashboard3Line />, link: "dashboard" },
-  { title: "پرسش و پاسخ", icon: <FaQuestion />, link: "questions" },
-  { title: "تیکت ها", icon: <Icon as={BsReply} transform="scaleX(-1)" />, link: "tickets" },
-  { title: "کاربران", icon: <HiOutlineUsers />, link: "users" },
- 
-  // { title: "حسنات", icon: <BsReply />, link: "users" },
-];
-
 const patchRequest = (url, { arg }) => {
   return axios.patch(baseUrl + url, arg);
 };
@@ -72,6 +64,16 @@ const fetchUser= (url )=>{
 
 const RightSidebar = () => {
   const toast = useToast();
+  const { t } = useTranslation();
+
+  const menuList = [
+    { title: t("menu_profile"), icon: <RiDashboard3Line />, link: "dashboard" },
+    { title: t("menu_qa"), icon: <FaQuestion />, link: "questions" },
+    { title: t("admin_menu_tickets"), icon: <Icon as={BsReply} transform="scaleX(-1)" />, link: "tickets" },
+    { title: t("users"), icon: <HiOutlineUsers />, link: "users" },
+
+    // { title: "حسنات", icon: <BsReply />, link: "users" },
+  ];
 
   const {
     data: dataMe,
@@ -188,7 +190,7 @@ const RightSidebar = () => {
               fontSize={"17px"}
               fontWeight={"800"}
             >
-              اطلاعات ارسال شد.
+              {t("info_submitted")}
             </Text>
           </HStack>
         </Box>
@@ -308,7 +310,7 @@ const RightSidebar = () => {
 <path d="M14.8438 7.41833L13.1974 5.44673L13.4268 2.83684L10.9911 2.25529L9.71591 0L7.42188 1.03545L5.12784 0L3.85263 2.25529L1.4169 2.82975L1.64631 5.43964L0 7.41833L1.64631 9.38993L1.4169 12.0069L3.85263 12.5885L5.12784 14.8438L7.42188 13.8012L9.71591 14.8367L10.9911 12.5814L13.4268 11.9998L13.1974 9.38993L14.8438 7.41833Z" fill="#F96D6F"/>
 </svg>
               </Icon>
-              <Text color={'#F96D6F'} fontSize={'12px'} fontFamily={'iransans'} fontWeight={'600'}>ناظر ارشد</Text>
+              <Text color={'#F96D6F'} fontSize={'12px'} fontFamily={'iransans'} fontWeight={'600'}>{t("senior_moderator")}</Text>
             </Box>
           </HStack>
           <HStack
@@ -329,7 +331,7 @@ const RightSidebar = () => {
               fontWeight={"800"}
               fontSize={"10px"}
             >
-              خروج از حساب
+              {t("sign_out")}
             </Text>
           </HStack>
           </VStack>
@@ -367,7 +369,7 @@ const RightSidebar = () => {
                     onClose();
                   }}
                 >
-                  ذخیره در پروفایل
+                  {t("save_to_profile")}
                 </Button>
               </VStack>
               <VStack w={"100%"} h={"100%"} justifyContent={"start"}>
@@ -395,7 +397,7 @@ const RightSidebar = () => {
                       document.getElementById("hiddenFileInput").click()
                     }
                   >
-                    آپلود عکس
+                    {t("upload_photo")}
                   </Button>
                   <Button
                     bgColor={"#EBEDF8"}
@@ -408,7 +410,7 @@ const RightSidebar = () => {
                       setPreviewUrl(profileSelected);
                     }}
                   >
-                    انتخاب آواتار
+                    {t("choose_avatar")}
                   </Button>
                 </HStack>
                 <Grid

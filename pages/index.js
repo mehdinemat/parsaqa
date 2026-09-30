@@ -17,7 +17,6 @@ import {
   Spinner,
   Stack,
   Text,
-  useBreakpointValue,
   VStack,
 } from "@chakra-ui/react";
 import "slick-carousel/slick/slick-theme.css";
@@ -115,7 +114,6 @@ export default function Home({ children }) {
 
   const router = useRouter();
   const { locale } = useRouter();
-  const slidesToShow = useBreakpointValue({ base: 1, md: 2, lg: 4 }); // responsive value
 
   const [categoryId, setCategoryId] = useState("");
 
@@ -197,7 +195,7 @@ export default function Home({ children }) {
   const handleClickAiSearch = (type = 1, search = "") => {
     setChatType(type);
     router.push({
-      pathname: "/chat",
+      pathname: "/profile",
       query: {
         search: search || watchSearch("search"),
         type: "ai",
@@ -306,12 +304,13 @@ export default function Home({ children }) {
             overflow="hidden"
             bgColor="#F2F2F2"
             backdropFilter="blur(20px)"
-            height={{ base: "950px", md: "880px" }}
+            height={{ base: "950px", md: "auto", lg: "880px" }}
+            pb={{ md: "30px" }}
             display="flex"
-            flexDir={slidesToShow == 1 ? "column" : "row"}
+            flexDir={{ base: "column", md: "column", lg: "row" }}
             alignItems="center"
             justifyContent={{ base: "start", md: "center" }}
-            gap={slidesToShow == 1 ? "20px" : "0"}
+            gap={{ base: "20px", md: "30px", lg: "0px" }}
             // py={{ base: "40px", md: "0px" }}
             id="aboutus"
             backgroundImage="url('/bg3.jpg')"
@@ -322,27 +321,27 @@ export default function Home({ children }) {
           >
             <Image
               src="/aboutus.png"
-              w={slidesToShow == 1 ? "391px" : "610px"}
-              h={slidesToShow == 1 ? "391px" : "610px"}
+              w={{ base: "391px", md: "450px", lg: "610px" }}
+              h={{ base: "391px", md: "450px", lg: "610px" }}
               mt={"50px"}
             />
             <VStack
-              w={slidesToShow == 1 ? "100%" : "580px"}
-              px={slidesToShow == 1 ? "30px" : "0px"}
+              w={{ base: "100%", md: "100%", lg: "580px" }}
+              px={{ base: "30px", md: "40px", lg: "0px" }}
               alignItems={"start"}
-              h={"400px"}
+              h={{ base: "400px", md: "auto", lg: "400px" }}
               gap={"20px"}
             >
               <Text
                 color={"#3646B3"}
-                fontSize={slidesToShow == 1 ? "25px" : "33px"}
+                fontSize={{ base: "25px", md: "28px", lg: "33px" }}
                 fontFamily={"morabba"}
                 fontWeight={"800"}
               >
                 {t("about_parsa_title")}
               </Text>
               <Text
-                fontSize={slidesToShow == 1 ? "12px" : "16px"}
+                fontSize={{ base: "12px", md: "14px", lg: "16px" }}
                 lineHeight={"180%"}
                 align={"justify"}
                 ml={"0px"}
@@ -388,7 +387,7 @@ export default function Home({ children }) {
             bgPosition="center"
           >
             <Text
-              fontSize={slidesToShow == 1 ? "25px" : "33px"}
+              fontSize={{ base: "25px", md: "28px", lg: "33px" }}
               fontFamily={"morabba"}
               fontWeight={"800"}
               color={"#FFFFFF"}
@@ -410,7 +409,7 @@ export default function Home({ children }) {
             gap={"30px"}
             alignItems="stretch"
             justifyContent="center"
-            padding={slidesToShow == 1 ? "30px" : "0px"}
+            padding={{ base: "30px", md: "20px", lg: "0px" }}
           >
             <Box
               as={VStack}
@@ -436,7 +435,7 @@ export default function Home({ children }) {
                   top={"15px"}
                 />
                 <Text
-                  fontSize={slidesToShow == 1 ? "25px" : "33px"}
+                  fontSize={{ base: "25px", md: "28px", lg: "33px" }}
                   fontFamily={"morabba"}
                   fontWeight={"800"}
                   color={"#3646B3"}
@@ -447,9 +446,10 @@ export default function Home({ children }) {
               <Grid
                 templateColumns={{
                   base: "repeat(2, 1fr)",
-                  md: "repeat(4, 1fr)",
+                  md: "repeat(3, 1fr)",
+                  lg: "repeat(4, 1fr)",
                 }}
-                gap={{ base: 5, md: 6 }}
+                gap={{ base: 5, md: 5, lg: 6 }}
                 // w={"100%"}
               >
                 {parsaAiList?.map((item) => (
@@ -457,8 +457,8 @@ export default function Home({ children }) {
                     as={VStack}
                     alignItems={"center"}
                     justifyContent={"center"}
-                    w={{ base: "100%", md: "250px" }}
-                    h={{ base: "141px", md: "216px" }}
+                    w={{ base: "100%", md: "100%", lg: "250px" }}
+                    h={{ base: "141px", md: "180px", lg: "216px" }}
                     bgColor={item?.color}
                     borderRadius={"30px"}
                     p={"16px"}
@@ -473,7 +473,7 @@ export default function Home({ children }) {
                     <Text
                       fontFamily={"iransans"}
                       fontWeight={500}
-                      fontSize={slidesToShow == 1 ? "10px" : "16px"}
+                      fontSize={{ base: "10px", md: "13px", lg: "16px" }}
                       lineHeight={"150%"}
                       textAlign={"center"}
                     >
@@ -542,17 +542,17 @@ export default function Home({ children }) {
             </Box>
 
             <Box
-              width={slidesToShow == 1 ? "100%" : "container.md"}
+              width={{ base: "100%", md: "container.md" }}
               as={Stack}
               justifyContent={"center"}
               alignItems={"center"}
               gap={"20px"}
               id="questions"
-              px={slidesToShow == 1 ? "20px" : "0px"}
+              px={{ base: "20px", md: "0px" }}
             >
               <Text
                 color="#3646B3"
-                fontSize={slidesToShow == 1 ? "25px" : "31px"}
+                fontSize={{ base: "25px", md: "28px", lg: "31px" }}
                 fontWeight={"800"}
                 fontFamily="morabba"
               >
@@ -587,7 +587,9 @@ export default function Home({ children }) {
                             {t(item?.title)}
                           </Box>
 
-                          <Icon fontSize={slidesToShow == 1 ? "22px" : "25px"}>
+                          <Icon
+                            fontSize={{ base: "22px", md: "24px", lg: "25px" }}
+                          >
                             {isExpanded ? <FiMinus /> : <IoAdd />}
                           </Icon>
                         </AccordionButton>
@@ -611,8 +613,8 @@ export default function Home({ children }) {
             backdropFilter="blur(20px)"
             minH="326px"
             display="flex"
-            flexDir={slidesToShow == 1 ? "column" : "row"}
-            gap={{ base: "50px", md: "80px" }}
+            flexDir={{ base: "column", md: "row" }}
+            gap={{ base: "50px", md: "50px", lg: "80px" }}
             alignItems="center"
             justifyContent="center"
             backgroundImage="url('/homebg.jpg')"
@@ -620,14 +622,14 @@ export default function Home({ children }) {
             dir={locale === "en" ? "ltr" : "rtl"}
           >
             <Text
-              fontSize={slidesToShow == 1 ? "22.68px" : "33px"}
+              fontSize={{ base: "22.68px", md: "26px", lg: "33px" }}
               fontFamily={"iransans"}
               fontWeight={"400"}
               color={"#FFFFFF"}
               textAlign={"center"}
-              px={slidesToShow == 1 ? "80px" : "0px"}
+              px={{ base: "80px", md: "0px" }}
               letterSpacing={locale === "en" ? "3px" : "inherit"}
-              sx={{ wordSpacing: `${slidesToShow == 1 ? "0px" : "6px"}` }}
+              sx={{ wordSpacing: { base: "0px", md: "3px", lg: "6px" } }}
             >
               {t("ask_for_free_title")
                 .split(/(رایــگان|مجانًا|Free)/)
@@ -642,12 +644,12 @@ export default function Home({ children }) {
                 )}
             </Text>
             <Button
-              h={slidesToShow == 1 ? "48px" : "57px"}
-              w={slidesToShow == 1 ? "223px" : "265px"}
+              h={{ base: "48px", md: "52px", lg: "57px" }}
+              w={{ base: "223px", md: "240px", lg: "265px" }}
               bgColor={"#F9C96D"}
               color={"#3646B3"}
               borderRadius={{ base: "18px", md: "23px" }}
-              fontSize={slidesToShow == 1 ? "18px" : "22px"}
+              fontSize={{ base: "18px", md: "20px", lg: "22px" }}
               fontWeight={"800"}
               fontFamily={"iransans"}
               gap={{ base: "5px", md: "10px" }}
@@ -670,7 +672,7 @@ export default function Home({ children }) {
                 )
               }
               onClick={() => {
-                router.push("/chat?type=ai");
+                router.push("/profile?type=ai");
               }}
             >
               {t("Chat_with_Parsa")}

@@ -11,6 +11,7 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
+import { useTranslation } from "react-i18next";
 
 const items = [
   {
@@ -31,6 +32,7 @@ const items = [
 ];
 
 const Index = () => {
+  const { t } = useTranslation();
   return (
     <MainLayout menuDefault={true}>
       <Header />
@@ -64,7 +66,7 @@ const Index = () => {
                 color="#3646B3"
                 fontFamily="morabba"
               >
-                درباره پارسا
+                {t("about_parsa_title")}
                 {/* {t("about_parsa")} */}
               </Text>
 
@@ -74,18 +76,7 @@ const Index = () => {
                 textAlign="justify"
                 fontWeight="400"
               >
-                بسیاری از مردم جامعه، در زندگی روزمره خود با مسائل دینی مختلفی
-                مواجه می‌شوند که دریافت پاسخ این پرسشها گاها برای آنها ناممکن و
-                یا زمان بر است. از این رو در سالهای گذشته، سامانه‌های برخط
-                متعددی آماده شده است که از طرفی روند پرسش سوال را بصورت
-                الکترونیکی در اختیار مردم قرارداده و از طرف دیگر، امکان پاسخگویی
-                متمرکز را برای دفاتر مراجع و مراکز پاسخ گویی، فراهم نموده است.
-                اما این سامانه‌ها با مشکلات متعددی دست و پنجه نرم می‌کنند که
-                تاثیر بسیار بدی در خدمات آنها گذاشته است. نبود موتور جستجوی
-                معنایی پرسش و پاسخ سیستم هوشمند پاسخگویی به سوالات چالش سوالات
-                تکراری چالش تگ‌گذاری انبوه سوالات چالش غلط های نگارشی و املایی
-                کاربران و حتی افراد خبره پاسخ گو سوالات نامناسب و مناسب حال
-                کاربران ...{" "}
+                {t("about_parsa_intro")}
               </Text>
             </VStack>
           </HStack>
@@ -98,11 +89,10 @@ const Index = () => {
             fontSize={"33px"}
             color={"#3646B3"}
           >
-            ویژگی‌های پارسا
+            {t("Parsa_features")}
           </Text>
           <Text>
-            گروه پارسا در اين زمينه تلاش هايی به عمل آورده است که از جمله آن به
-            موارد زیر می‌توان اشاره نمود.
+            {t("parsa_features_intro")}
           </Text>
         </VStack>
         <Box bgColor={"#F7F7F7"}>
@@ -137,7 +127,7 @@ const Index = () => {
                 fontSize={{ base: "10px", md: "16px" }}
                 textAlign={"justify"}
               >
-                یافتن سوالات مشابه، مرتبط و تکراری
+                {t("parsa_ai_feature_1")}
               </Text>
             </VStack>
             <VStack
@@ -161,7 +151,7 @@ const Index = () => {
                 textAlign={"justify"}
                 fontSize={{ base: "10px", md: "16px" }}
               >
-                موتور جستجوی سوالات از تمامی پایگاه‌های پرسش و پاسخ اسلامی
+                {t("parsa_ai_feature_2")}
               </Text>
             </VStack>
             <VStack
@@ -184,7 +174,7 @@ const Index = () => {
                 fontSize={{ base: "10px", md: "16px" }}
                 textAlign={"justify"}
               >
-                تگ‌گذاری خودکار سوالات
+                {t("parsa_ai_feature_3")}
               </Text>
             </VStack>
             <VStack
@@ -207,7 +197,7 @@ const Index = () => {
                 fontSize={{ base: "10px", md: "16px" }}
                 textAlign={"justify"}
               >
-                سیستم‌های توصیه‌گر سوال
+                {t("parsa_ai_feature_4")}
               </Text>
             </VStack>
             <VStack
@@ -230,7 +220,7 @@ const Index = () => {
                 fontSize={{ base: "10px", md: "16px" }}
                 textAlign={"justify"}
               >
-                ساده سازی متن
+                {t("parsa_ai_feature_5")}
               </Text>
             </VStack>
             <VStack
@@ -254,7 +244,7 @@ const Index = () => {
                 textAlign={"justify"}
                 fontSize={{ base: "10px", md: "16px" }}
               >
-                تصحیح غلط های املایی در سوالات، پاسخ‌ها و متن مورد جستجو
+                {t("parsa_ai_feature_6")}
               </Text>
             </VStack>
             <VStack
@@ -278,7 +268,7 @@ const Index = () => {
                 textAlign={"justify"}
                 fontSize={{ base: "10px", md: "16px" }}
               >
-                یافتن پاسخ سوال از متن خام کتابهای اسلامی
+                {t("parsa_ai_feature_7")}
               </Text>
             </VStack>
             <VStack
@@ -302,7 +292,7 @@ const Index = () => {
                 textAlign={"justify"}
                 fontSize={{ base: "10px", md: "16px" }}
               >
-                سامانه لیبل گذاری دیتا و تولید دیتاست
+                {t("parsa_ai_feature_8")}
               </Text>
             </VStack>
           </Grid>
@@ -321,11 +311,10 @@ const Index = () => {
               color={"#3646B3"}
               fontFamily={"morabba"}
             >
-              تیم پارسا
+              {t("parsa_team")}
             </Text>
             <Text color={"gray"}>
-              گروه پارسا در اين زمينه تلاش هايی به عمل آورده است که از جمله آن
-              به موارد زیر می‌توان اشاره نمود.
+              {t("parsa_features_intro")}
             </Text>
           </VStack>
         </HStack>

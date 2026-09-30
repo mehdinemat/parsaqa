@@ -119,8 +119,8 @@ const Index = () => {
   // validation of the answer form : the answer content and the "topic of the
   // question" input are required, the marja/source input is optional
   const answerValidationSchema = Yup.object({
-    content: Yup.string().trim().required("متن پاسخ را وارد کنید"),
-    subject: Yup.string().trim().required("موضوع سوال را وارد کنید"),
+    content: Yup.string().trim().required(t("answer_text_required")),
+    subject: Yup.string().trim().required(t("question_subject_required")),
     reference: Yup.string().trim(),
   });
 
@@ -339,7 +339,7 @@ const Index = () => {
                 fontSize={"17px"}
                 fontWeight={"800"}
               >
-                پاسخ شما ثبت شد.
+                {t("answer_submitted")}
               </Text>
             </HStack>
           </Box>
@@ -403,7 +403,7 @@ const Index = () => {
       content: content || {},
     }).catch(() => null);
     if (action === "comment" && result) {
-      toast({ status: "success", title: "نظر شما با موفقیت ثبت شد." });
+      toast({ status: "success", title: t("comment_submitted") });
     }
   };
 
@@ -632,7 +632,7 @@ const Index = () => {
                                   fill="#3646B3"
                                 />
                               </svg>
-                              <Text fontSize={"16px"}>پاسخ خلاصه شده</Text>
+                              <Text fontSize={"16px"}>{t("summarized_answer")}</Text>
                             </HStack>
                           </Badge>
                           <Text
@@ -932,7 +932,7 @@ const Index = () => {
                                   fontSize={"14px"}
                                   lineHeight={"176%"}
                                 >
-                                  مشاهده کامل
+                                  {t("view_full")}
                                 </Text>
                                 <IoIosArrowBack />
                               </Stack>
@@ -1000,9 +1000,7 @@ const Index = () => {
                           {!isUserLogin ? (
                             <DontLogin
                               redirectPath={router.asPath}
-                              title={
-                                "برای پاسخ به این سوال، ابتدا در سایت ورود/ثبت‌نام کنید."
-                              }
+                              title={t("login_to_answer")}
                             />
                           ) : (
                             <VStack
@@ -1045,12 +1043,12 @@ const Index = () => {
                               >
                                 <VStack alignItems={"start"} w={"100%"}>
                                   <Text fontSize={"14px"} fontWeight={"700"}>
-                                    موضوع سوال خود را وارد کنید
+                                    {t("enter_question_subject")}
                                   </Text>
                                   <Input
                                     bgColor={"white"}
                                     h={"40px"}
-                                    placeholder="نوشتن موضوع..."
+                                    placeholder={t("write_subject")}
                                     borderColor={
                                       errorsAnswer?.subject
                                         ? "red.500"
@@ -1070,13 +1068,12 @@ const Index = () => {
                                 </VStack>
                                 <VStack alignItems={"start"} w={"100%"}>
                                   <Text fontSize={"14px"} fontWeight={"700"}>
-                                    مرجع تقلید یا منبع مورد نظر خود را انتخاب
-                                    کنید (اختیاری)
+                                    {t("select_reference_optional")}
                                   </Text>
                                   <Input
                                     bgColor={"white"}
                                     h={"40px"}
-                                    placeholder="انتخاب مرجع"
+                                    placeholder={t("select_reference")}
                                     {...registerAnswer("reference")}
                                   />
                                 </VStack>
@@ -1119,8 +1116,7 @@ const Index = () => {
                                       fontWeight={"500"}
                                       fontSize={"12px"}
                                     >
-                                      برای سوال خود 1 الی 4 موضوع می‌توانید
-                                      انتخاب کنید
+                                      {t("select_1_to_4_subjects")}
                                     </Text>
                                   </HStack>
                                   <HStack w={"100%"}>
@@ -1151,8 +1147,7 @@ const Index = () => {
                                       fontWeight={"500"}
                                       fontSize={"12px"}
                                     >
-                                      اگر از مرجع تقلید یا منبع خاصی میخواهید
-                                      پاسخ دریافت کنید آن را انتخاب کنید.
+                                      {t("select_specific_reference")}
                                     </Text>
                                   </HStack>
                                 </VStack>

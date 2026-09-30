@@ -108,40 +108,19 @@ const QuestionCard = ({ data }) => {
               >
                 {data?.question?.content}
               </Text>
-              <HStack
-                alignItems="center"
-                gap={{ base: "6px", md: "10px" }}
-                flexWrap="wrap"
-              >
-                {(Array.isArray(data?.question?.source)
-                  ? data.question.source
-                  : data?.question?.source
-                    ? [data.question.source]
-                    : []
-                ).map((source, index, sources) => (
-                  <HStack
-                    key={source?.id ?? index}
-                    alignItems="center"
-                    gap={{ base: "6px", md: "10px" }}
+              <HStack w={"100%"} flexWrap="wrap" gap="4px" mt={"10px"}>
+                {data?.question?.tags?.map((tag) => (
+                  <Badge
+                    key={tag?.id}
+                    bgColor={"#29CCCC2B"}
+                    color={"#16A6A6"}
+                    fontSize={"12px"}
+                    padding={"5px"}
+                    borderRadius={"5px"}
+                    fontWeight={"300"}
                   >
-                    <Text
-                      fontWeight="400"
-                      fontSize={{ base: "7px", md: "12px" }}
-                      color="#999999"
-                      whiteSpace="nowrap"
-                    >
-                      {source?.fa_source_name}
-                    </Text>
-
-                    {index < sources.length - 1 && (
-                      <Divider
-                        orientation="vertical"
-                        borderColor="#D2D2D2"
-                        borderWidth="1px"
-                        height={{ base: "14px", md: "18px" }}
-                      />
-                    )}
-                  </HStack>
+                    {tag?.name}
+                  </Badge>
                 ))}
               </HStack>
               <HStack w={"100%"} justifyContent={"end"}></HStack>

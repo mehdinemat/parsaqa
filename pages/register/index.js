@@ -50,7 +50,7 @@ const Index = () => {
   const router = useRouter();
 
   const validationSchema = Yup.object({
-    email: Yup.string().email("ایمیل اشتباه است"),
+    email: Yup.string().email(t("email_is_wrong")),
     password: Yup.string()
       .required(t("password_required"))
       .min(6, t("password_min")),

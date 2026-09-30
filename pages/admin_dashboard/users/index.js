@@ -84,16 +84,16 @@ const Index = () => {
                                  <GridItem colSpan={3}></GridItem>
                                  <GridItem as={HStack} colSpan={1} bgColor={'#F3F3F3'} height={'58px'} borderRadius={'14px'} w={'100%'} justifyContent={'space-between'} p={'10px'}>
                                     <Box cursor={'pointer'}   boxShadow="3.68px 3.68px 3.68px 0px #1619241A, -3.68px -1.84px 3.68px 0px #FFFFFF"
-                                     w={'97px'} as={Stack} alignItems={'center'} bgColor={'#D2D7FF'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#3646B3'}  fontWeight={'800'}>سالانه</Text></Box>
-                                    <Box cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>ماهانه</Text></Box>
-                                    <Box cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>هفتگی</Text></Box>
-                                    <Box  cursor={'pointer'} w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>روزانه</Text></Box>
+                                     w={'97px'} as={Stack} alignItems={'center'} bgColor={'#D2D7FF'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#3646B3'}  fontWeight={'800'}>{t("yearly")}</Text></Box>
+                                    <Box cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>{t("monthly")}</Text></Box>
+                                    <Box cursor={'pointer'}  w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>{t("weekly")}</Text></Box>
+                                    <Box  cursor={'pointer'} w={'97px'} as={Stack} alignItems={'center'} h={'100%'} justifyContent={'center'} borderRadius={'10px'}><Text fontSize={'15px'} fontFamily={'iransans'} color={'#161A25'} opacity={'.6'}>{t("daily")}</Text></Box>
                                  </GridItem>
                                   <GridItem colSpan={1} as={HStack} alignItems={'center'} justifyContent={'end'} h={'100%'}>
                                 
                                    <HStack fontFamily={'iransans'} gap={'2px'}>
                                     <Text color={'#3646B3'} fontWeight={'700'} fontSize={'15px'}>{dataAdminList?.data?.data?.users?.length}</Text>
-                                    <Text color={'#3646B3'} fontWeight={'700'} fontSize={'9px'}>کاربر</Text>
+                                    <Text color={'#3646B3'} fontWeight={'700'} fontSize={'9px'}>{t("user")}</Text>
                                    </HStack>
                                   </GridItem>
                                 </Grid>
@@ -114,7 +114,7 @@ const Index = () => {
                             w="118px"
                             h="20px"
                           >
-                            نمودار سطح کاربران
+                            {t("users_level_chart")}
                           </Text>
                           <VStack spacing={0}>
                            <DoughnutChart col={false} heightBox={'fit-content'}/>

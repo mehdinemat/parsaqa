@@ -146,7 +146,8 @@ const MainLayout = ({
 
   const inputRef = useRef(null);
 
-  const isChatPage = router.pathname === "/chat";
+  const isChatPage =
+    router.pathname === "/chat" || router.pathname === "/profile";
 
   // const [historyType, setHistoryType] = useState(false);
 

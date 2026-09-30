@@ -86,39 +86,6 @@ const LikeCard = ({ item }) => {
                       {tag?.name}
                     </Badge>
                   ))} */}
-                  <Badge
-                    bgColor={"#29CCCC2B"}
-                    color={"#16A6A6"}
-                    fontSize={{ base: "7px", md: "12px" }}
-                    padding={{ base: "2px", md: "5px" }}
-                    borderRadius={{ base: "3px", md: "5px" }}
-                    fontWeight={"300"}
-                    h={{ base: "16px", md: "25px" }}
-                  >
-                    خداشناسی
-                  </Badge>
-                  <Badge
-                    bgColor={"#29CCCC2B"}
-                    color={"#16A6A6"}
-                    fontSize={{ base: "7px", md: "12px" }}
-                    padding={{ base: "2px", md: "5px" }}
-                    borderRadius={{ base: "3px", md: "5px" }}
-                    fontWeight={"300"}
-                    h={{ base: "16px", md: "25px" }}
-                  >
-                    خداشناسی
-                  </Badge>
-                  <Badge
-                    bgColor={"#29CCCC2B"}
-                    color={"#16A6A6"}
-                    fontSize={{ base: "7px", md: "12px" }}
-                    padding={{ base: "2px", md: "5px" }}
-                    borderRadius={{ base: "3px", md: "5px" }}
-                    fontWeight={"300"}
-                    h={{ base: "16px", md: "25px" }}
-                  >
-                    خداشناسی
-                  </Badge>
                 </HStack>
               </HStack>
               <HStack w={"100%"} justifyContent={"end"}></HStack>

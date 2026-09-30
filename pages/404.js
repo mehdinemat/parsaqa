@@ -1,10 +1,12 @@
 import MainLayout from "@/components/mainLayout"
 import { Box, Button, HStack, Image, Text, VStack } from "@chakra-ui/react"
 import { useRouter } from "next/router"
+import { useTranslation } from "react-i18next"
 
 const Custom404 = () => {
 
   const router = useRouter()
+  const { t } = useTranslation();
 
   const handleLinkToHomePage = () => {
     router.replace('/')
@@ -27,8 +29,8 @@ const Custom404 = () => {
             <Image src={'./zero.png'} w={'105px'} h={'129px'} />
             <Image src={'./first4.png'} w={'105px'} h={'129px'} />
           </HStack>
-          <Text fontWeight={'bold'} fontSize={'20px'}>صفحه مورد نظر پیدا نشد!</Text>
-          <Button bgColor={'#29CCCC'} fontWeight={'normal'} onClick={handleLinkToHomePage}>بازگشت به صفحه اصلی</Button>
+          <Text fontWeight={'bold'} fontSize={'20px'}>{t("page_not_found")}</Text>
+          <Button bgColor={'#29CCCC'} fontWeight={'normal'} onClick={handleLinkToHomePage}>{t("back_to_home")}</Button>
         </VStack>
       </Box>
     </MainLayout>

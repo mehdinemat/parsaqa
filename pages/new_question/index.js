@@ -125,8 +125,8 @@ const Index = () => {
 
   const validationSchema = Yup.object({
     content: Yup.string()
-      .required("محتوا الزامی است") // "Content is required"
-      .min(10, "محتوا باید حداقل ۱۰ کاراکتر باشد"), // "Content must be at least 10 characters"
+      .required(t("content_required")) // "Content is required"
+      .min(10, t("content_min_length")), // "Content must be at least 10 characters"
   });
 
   const {
@@ -243,7 +243,7 @@ const Index = () => {
               </Text> */}
                     <Box position="relative" w="100%">
                       <Input
-                        placeholder="نوشتن عنوان ..."
+                        placeholder={t("write_title")}
                         bgColor={"#FBFBFB"}
                         border={"1px"}
                         borderColor={"#B7B7B7"}
@@ -417,20 +417,16 @@ const Index = () => {
                 alignItems={"start"}
                 color={"#3646B3"}
               >
-                چگونه سؤال مؤثرتری بپرسیم؟
+                {t("how_to_ask_a_better_question")}
               </Text>
               <Text fontWeight={"400"} fontSize={"18px"}>
-                با انتخاب موضوعاتی که به سوال شما مربوط می‌شوند این امکان را به
-                کاربران دیگر بدهید که بتوانند سوال و پاسخ شما را راحت تر پیدا
-                کنند و با شما تعامل داشته باشند.
+                {t("tips_text_1")}
               </Text>
               <Text fontWeight={"400"} fontSize={"18px"}>
-                پرسش‌های مرتبط را چک کنید، شاید سوال شماره قبلا پرسیده باشند.
+                {t("tips_text_2")}
               </Text>
               <Text fontWeight={"400"} fontSize={"18px"}>
-                اگر میخواهید پرسش و پاسخ شما تخصصی باشد و استادان ما پاسخ دهند،
-                حتما مرجع و منبع مورد نظرتان را انتخاب کنید و بعد سوال را ثبت
-                کنید.
+                {t("tips_text_3")}
               </Text>
             </GridItem>
             <GridItem
@@ -445,7 +441,7 @@ const Index = () => {
                 fontWeight={"800"}
                 fontFamily={"iransans"}
               >
-                مراحل
+                {t("steps")}
               </Text>
               <UnorderedList
                 width={"100%"}
@@ -456,20 +452,16 @@ const Index = () => {
                 mt={"10px"}
               >
                 <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
-                  ابتدا باید در سایت ثبت‌‌نام کرده باشید.
+                  {t("step_1")}
                 </ListItem>
                 <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
-                  پس از ثبت‌نام متن سوال خود را بطور دقیق نوشته و موضوع آن را
-                  حتما انتخاب کنید.
+                  {t("step_2")}
                 </ListItem>
                 <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
-                  برای اینکه به جواب صحیح و مستند خود برسید بهتر از مرجع تقلید
-                  خود را انتخاب کنید.
+                  {t("step_3")}
                 </ListItem>
                 <ListItem cursor="pointer" fontSize={"15px"} fontWeight={"400"}>
-                  ممکن است سوال شما را پرسیده باشند، حتما بعد از نوشتن سوال در
-                  کادر کناری چک کنید که سوال تکراری نباشد. سوال تکراری توسط
-                  ادمین ما حذف خواهد شد.
+                  {t("step_4")}
                 </ListItem>
                 {/* add more items */}
               </UnorderedList>
