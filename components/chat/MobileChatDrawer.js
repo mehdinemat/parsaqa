@@ -129,12 +129,14 @@ const MobileChatDrawer = ({
       icon: <TbMessageReportFilled size="20px" color="#3348ae" />,
       label: t("support_and_communication"),
       onClick: () => router.push(""),
+      disabled: true,
     },
     {
       key: "admin",
       icon: <FaUserCog size="20px" color="#3348ae" />,
       label: t("menu_admin_panel"),
       onClick: () => router.push("/admin_dashboard/dashboard"),
+      disabled: true,
     },
   ];
 
@@ -352,13 +354,16 @@ const MobileChatDrawer = ({
             {menuItems.map((item) => (
               <HStack
                 key={item.key}
-                _hover={{ bgColor: "#3647b318" }}
                 borderRadius="15px"
                 h="35px"
                 px="15px"
                 gap="10px"
-                cursor="pointer"
+                cursor={item.disabled ? "not-allowed" : "pointer"}
+                opacity={item.disabled ? 0.45 : 1}
+                _hover={item.disabled ? {} : { bgColor: "#3647b318" }}
                 onClick={() => {
+                  if (item.disabled) return;
+
                   setMobileDrawerOpen(false);
                   item.onClick?.();
                 }}

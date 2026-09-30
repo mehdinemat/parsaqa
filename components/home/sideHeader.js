@@ -201,7 +201,10 @@ const SideHeader = ({
                     <IoIosArrowDown fontSize="10px" />
                   </HStack>
                 </MenuButton>
-                <MenuList>
+                <MenuList
+                  minW={{ base: "90px", md: "auto" }}
+                  w={{ base: "90px", md: "auto" }}
+                >
                   {localeOptions.map((option) => (
                     <MenuItem
                       key={option.code}

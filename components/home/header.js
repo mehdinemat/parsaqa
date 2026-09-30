@@ -267,6 +267,39 @@ const Header = ({
 
   // وقتی کاربر از سکشن اول (هیرو) عبور می‌کند، هدر ثابت شیشه‌ایِ آبی می‌شود تا
   // متن/لوگوی سفید روی سکشن‌های روشنِ پایین صفحه خوانا بماند
+
+  // useEffect(() => {
+  //   const handleScroll = () => {
+  //     const headerHeight = currentSize === "base" ? 80 : 100;
+
+  //     let currentSection = "ai";
+
+  //     menuList.forEach((item) => {
+  //       const element = document.getElementById(item.en);
+
+  //       if (!element) return;
+
+  //       const sectionTop = element.getBoundingClientRect().top;
+
+  //       if (sectionTop <= headerHeight) {
+  //         currentSection = item.en;
+  //       }
+  //     });
+
+  //     setActiveSection(currentSection);
+  //   };
+
+  //   handleScroll();
+
+  //   window.addEventListener("scroll", handleScroll, {
+  //     passive: true,
+  //   });
+
+  //   return () => {
+  //     window.removeEventListener("scroll", handleScroll);
+  //   };
+  // }, [currentSize]);
+
   const isScrolled = activeSection !== "ai";
 
   const inputRef = useRef(null);
@@ -362,7 +395,7 @@ const Header = ({
     setIsUserLogin(false);
     // بعد از خروج از حساب، کاربر به صفحه اصلی هدایت می‌شود
     router.replace("/");
-    console.log('salam')
+    console.log("salam");
     showToast({ status: "success", message: t("logout_success") });
   };
 
@@ -647,10 +680,22 @@ const Header = ({
                   transition={{ duration: 0.25 }}
                 >
                   {isOpen ? (
-                    <IconButton
-                      icon={<TfiClose size={"20px"} />}
+                    // <IconButton
+                    //   icon={<TfiClose boxSize={{ base: "10px", md: "20px" }} />}
+                    //   bgColor={"#3646B31A"}
+                    // />
+                    <Box
+                      boxSize={{ base: "17px", md: "56px" }}
+                      display="flex"
+                      alignItems="center"
+                      justifyContent="center"
                       bgColor={"#3646B31A"}
-                    />
+                      borderRadius={{ base: "10px", md: "15px", lg: "15px" }}
+                    >
+                      <TfiClose
+                        boxSize={{ base: "12px", md: "15px", lg: "20px" }}
+                      />
+                    </Box>
                   ) : (
                     <Image
                       src="/menuheader.png"
@@ -748,6 +793,7 @@ const Header = ({
                         handleProfileLink("/admin_dashboard/dashboard")
                       }
                       gap={"10px"}
+                      isDisabled={true}
                     >
                       <FaUserCog size="22px" color="#3348ae" />
                       {t("menu_admin_panel")}
@@ -837,7 +883,7 @@ const Header = ({
             bgColor={"#FFFFFF"}
             height={
               isRecording || isAudioProcessing
-                ? { base: "63px", md: "63px", lg: "63px" }
+                ? { base: "50px", md: "63px", lg: "63px" }
                 : { base: "111px", md: "135px", lg: "163px" }
             }
             minHeight={

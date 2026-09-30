@@ -55,7 +55,7 @@ import axios from "axios";
 // import Recorder from "recorder-js";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
@@ -2658,17 +2658,20 @@ const Index = ({
                                   color="#00000080"
                                   textAlign="center"
                                 >
-                                  {t("ask_parsa")
+                                  {t("ask_parsa", { name: t("parsa") })
                                     .split(t("parsa"))
-                                    .map((part, i) =>
-                                      i % 2 === 1 ? (
-                                        <Box key={i} as="span" color="#3646B3">
-                                          {t("parsa")}
-                                        </Box>
-                                      ) : (
-                                        part
-                                      ),
-                                    )}
+                                    .map((part, i, parts) => (
+                                      <React.Fragment key={i}>
+                                        {part}
+
+                                        {i < parts.length - 1 && (
+                                          <Box as="span" color="#3646B3">
+                                            {t("parsa")}
+                                          </Box>
+                                        )}
+                                      </React.Fragment>
+                                    ))}
+
                                   <Box
                                     as="svg"
                                     display="inline-block"

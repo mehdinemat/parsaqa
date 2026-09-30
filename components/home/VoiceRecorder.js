@@ -26,11 +26,16 @@ import RecordPlugin from "wavesurfer.js/dist/plugins/record.esm.js";
 import { FaCircle } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "next/router";
+import { useBreakpointValue } from "@chakra-ui/react";
 
-const TranscribingSpinner = ({ size = 1, color = "#3646B3" }) => {
+const TranscribingSpinner = ({ color = "#3646B3" }) => {
   const barCount = 4;
 
-  // ابعاد متناسب با size
+  const size = useBreakpointValue({
+    base: 1,
+    md: 1.5,
+  });
+
   const barWidth = 4 * size;
   const minHeight = 6 * size;
   const maxHeight = 20 * size;
@@ -372,6 +377,7 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
       minW={expanded ? "0" : "38px"}
       h="56px"
       flexShrink={0}
+      pr={{ base: isEn ? "0px" : "5px", md: "0" }}
     >
       {/* ================================================= */}
       {/* IDLE                                              */}
@@ -455,19 +461,19 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
             justifyContent="center"
             bg="#3646B3"
             borderRadius="50%"
-            minW={{ base: "32px", md: "56px" }}
-            w={{ base: "32px", md: "56px" }}
-            h={{ base: "32px", md: "56px" }}
+            minW={{ base: "46px", md: "56px" }}
+            w={{ base: "46px", md: "56px" }}
+            h={{ base: "46px", md: "56px" }}
             flexShrink={0}
             marginLeft={isEn ? "-10px" : "0px"}
             marginRight={isEn ? "0px" : "-10px"}
             zIndex={1}
           >
-            <TranscribingSpinner size={1.5} color="#FFFFFF" />
+            <TranscribingSpinner color="#FFFFFF" />
           </Box>
 
           <Text
-            fontSize="14px"
+            fontSize={{ base: "10px", md: "14px" }}
             color="#3646B3"
             fontFamily="iransans"
             fontWeight="500"
@@ -475,7 +481,7 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
             isTruncated
             maxW="calc(100% - 80px)"
             pl={isEn ? { base: "45px", md: "70px" } : "0px"}
-            pr={isEn ? "0px" : { base: "45px", md: "70px" }}
+            pr={isEn ? "0px" : { base: "55px", md: "70px" }}
             position="relative"
             zIndex={1}
           >
@@ -521,9 +527,9 @@ const VoiceRecorder = forwardRef(function VoiceRecorder(
                 color="#FFFFFF"
                 bg="#3646B3"
                 fontSize={{ base: "23px", md: "26px" }}
-                minW={{ base: "36px", md: "36px" }}
-                w={{ base: "36px", md: "56px" }}
-                h={{ base: "36px", md: "56px" }}
+                minW={{ base: "46px", md: "56px" }}
+                w={{ base: "46px", md: "56px" }}
+                h={{ base: "46px", md: "56px" }}
                 borderRadius="50%"
                 flexShrink={0}
                 marginLeft={isEn ? "-8px" : "0px"}
