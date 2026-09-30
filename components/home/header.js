@@ -265,6 +265,10 @@ const Header = ({
     };
   }, []);
 
+  // وقتی کاربر از سکشن اول (هیرو) عبور می‌کند، هدر ثابت شیشه‌ایِ آبی می‌شود تا
+  // متن/لوگوی سفید روی سکشن‌های روشنِ پایین صفحه خوانا بماند
+  const isScrolled = activeSection !== "ai";
+
   const inputRef = useRef(null);
 
   const breakpoint = useBreakpoint();
@@ -383,16 +387,31 @@ const Header = ({
       position={"relative"}
       id="ai"
     >
+      {/* هدر زیر fixed شده است، پس این باکس فقط فضای آن را در چیدمان هیرو نگه می‌دارد */}
+      <Box
+        height={{ base: "80px", md: "100px" }}
+        w="100%"
+        flexShrink={0}
+        pointerEvents="none"
+        aria-hidden="true"
+      />
+
       <HStack
         px={currentSize == "base" ? "10px" : "35px"}
         backdropFilter="blur(7px)"
-        bgColor="#FFFFFF00"
+        bgColor={isScrolled ? "#3646B3E6" : "#FFFFFF00"}
+        transition="background-color 0.3s ease, box-shadow 0.3s ease"
         height={{ base: "80px", md: "100px" }}
         w="100%"
-        position="relative"
+        position="fixed"
+        top="0"
+        left="0"
+        zIndex={1000}
+        // Stack به فرزند دوم marginTop می‌دهد؛ برای هدر fixed آن را صفر می‌کنیم
+        sx={{ mt: "0px !important" }}
         alignItems="center"
         justifyContent={"space-between"}
-        boxShadow={"sm"}
+        boxShadow={isScrolled ? "md" : "sm"}
       >
         <HStack>
           <NextLink href="/" passHref>

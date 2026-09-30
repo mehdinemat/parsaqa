@@ -35,6 +35,27 @@ a {
   text-decoration: none;
 }
 
+/* Home page: when the header is fixed, keep the anchored sections clear of it */
+#ai,
+#aboutus,
+#features,
+#resources,
+#questions,
+#contacts {
+  scroll-margin-top: 80px;
+}
+
+@media (min-width: 48em) {
+  #ai,
+  #aboutus,
+  #features,
+  #resources,
+  #questions,
+  #contacts {
+    scroll-margin-top: 100px;
+  }
+}
+
 /* Keep inputs' background fixed even when the browser autofills them */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,

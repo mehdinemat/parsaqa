@@ -113,6 +113,9 @@ const MainLayout = ({
   isUserLogin,
   lockScroll,
   scrollToSection,
+  // صفحه‌هایی که هدر ثابت مخصوص خودشان را دارند (مثل صفحه اصلی) می‌توانند این
+  // هدر ثابت پیش‌فرض را غیرفعال کنند تا دو هدر روی هم نیفتند
+  hideSideHeader = false,
   footer = true,
 }) => {
   const { t } = useTranslation();
@@ -287,22 +290,24 @@ const MainLayout = ({
         position={"relative"}
       >
         {/* header */}
-        <SideHeader
-          showMenu={showMenu}
-          menuDefault={menuDefault}
-          showInput={showInput}
-          setShowInput={setShowInput}
-          inputRef={inputRef}
-          registerSearch={registerSearch}
-          handleClickSearch={handleClickSearch}
-          isUserLogin={isUserLogin}
-          dataMe={dataMe}
-          isOpen2={isOpen2}
-          setIsOpen2={setIsOpen2}
-          handleExit={handleExit}
-          scrollToSection={scrollToSection}
-          isChatPage={isChatPage}
-        />
+        {!hideSideHeader && (
+          <SideHeader
+            showMenu={showMenu}
+            menuDefault={menuDefault}
+            showInput={showInput}
+            setShowInput={setShowInput}
+            inputRef={inputRef}
+            registerSearch={registerSearch}
+            handleClickSearch={handleClickSearch}
+            isUserLogin={isUserLogin}
+            dataMe={dataMe}
+            isOpen2={isOpen2}
+            setIsOpen2={setIsOpen2}
+            handleExit={handleExit}
+            scrollToSection={scrollToSection}
+            isChatPage={isChatPage}
+          />
+        )}
         
         {/* header */}
         <HStack
