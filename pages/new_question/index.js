@@ -289,10 +289,9 @@ const Index = () => {
                             <List spacing={1}>
                               {dataSearchQuestion?.data?.result?.map((q) => (
                                 <ListItem
-                                  minHeight={"50px"}
+                                  minHeight={"30px"}
                                   key={q.id}
                                   px={3}
-                                  py={2}
                                   _hover={{ bg: "gray.100", cursor: "pointer" }}
                                   onMouseDown={() => {
                                     // use onMouseDown instead of onClick to prevent blur
@@ -302,9 +301,9 @@ const Index = () => {
                                   }}
                                 >
                                   <Text mb={"10px"}>{q.title}</Text>
-                                  <Text fontSize={"xs"} color={"gray.600"}>
+                                  {/* <Text fontSize={"xs"} color={"gray.600"}>
                                     {q?.content}
-                                  </Text>
+                                  </Text> */}
                                 </ListItem>
                               ))}
                             </List>

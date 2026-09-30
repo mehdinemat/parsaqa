@@ -665,7 +665,7 @@ const Header = ({
                     h="35px"
                     onClick={() =>
                       handleProfileLink(
-                        isUserLogin ? "/dashboard/profile" : "/login",
+                        isUserLogin ? "/chat?type=ai" : "/login",
                       )
                     }
                     gap={"10px"}
@@ -718,7 +718,6 @@ const Header = ({
                         handleProfileLink("/admin_dashboard/dashboard")
                       }
                       gap={"10px"}
-                      isDisabled={true}
                     >
                       <FaUserCog size="22px" color="#3348ae" />
                       {t("menu_admin_panel")}
