@@ -142,6 +142,8 @@ const QuestionsFilter = () => {
 
   const [page, setPage] = useState(1);
 
+  const [isUserLogin, setIsUserLogin] = useState("");
+
   // Every change on a select is applied to the api immediately
   const [filters, setFilters] = useState(() => getFiltersFromQuery(router.query));
   const [tagName, setTagName] = useState(() => getTagNameFromQuery(router.query));
@@ -208,6 +210,10 @@ const QuestionsFilter = () => {
   const { data: dataQuestion, isLoading: isLoadingQuestion } =
     useSWR(questionQuery , {revalidateOnFocus: false, revalidateOnReconnect: false, revalidateIfStale: false});
 
+      useEffect(() => {
+    setIsUserLogin(!!localStorage.getItem("token"));
+  }, []);
+
   const handleChangeFilter = (key) => (e) => {
     const value = e?.target?.value || "";
     setPage(1);
@@ -267,7 +273,10 @@ const QuestionsFilter = () => {
 
   return (
     <MainLayout
-     menuDefault={true}>
+     menuDefault={true}
+      setIsUserLogin={setIsUserLogin}
+      isUserLogin={isUserLogin}
+     >
       <Head>
         <title>{`${t("parsa")} | ${t("questions")}`}</title>
         <link rel="icon" href="/question.png" />

@@ -34,7 +34,7 @@ import { IoIosArrowDown } from "react-icons/io";
 import { IoArrowBack, IoLogOut, IoNewspaper, IoSearch } from "react-icons/io5";
 import { TfiClose } from "react-icons/tfi";
 import useSWRMutation from "swr/mutation";
-import { baseUrl } from "../lib/api";
+import { baseUrl, baseUrlUser } from "../lib/api";
 import { encodeMonoWav } from "../lib/wav";
 import { useCustomToast } from "@/components/toast";
 import { useUser } from "@/context/UserContext";
@@ -49,30 +49,9 @@ import { buildAskExpertUrl, buildLoginUrl } from "@/components/lib/redirect";
 import { FaUserCircle, FaUserCog, FaUsers } from "react-icons/fa";
 import { PiBooksFill } from "react-icons/pi";
 import { TbMessageReportFilled } from "react-icons/tb";
+import useSWR from "swr";
 
-const siteData = [
-  {
-    title: "سوال",
-    number: "234",
-    t_title: "question",
-  },
-  {
-    title: "برچسب",
-    number: "52353",
-    t_title: "tag",
-  },
-  {
-    title: "مرجع",
-    number: "43",
-    t_title: "reference",
-  },
-  {
-    title: "منبع",
-    number: "2",
-    size: "base",
-    t_title: "source",
-  },
-];
+
 
 const menuList = [
   { titleKey: "menu_home", en: "ai" },
@@ -83,12 +62,6 @@ const menuList = [
   // { titleKey: "menu_contacts", en: "contacts" },
 ];
 
-const dataTranslate = {
-  سوال: "question_count",
-  برچسب: "tag_count",
-  منبع: "source_count",
-  مرجع: "public_figure_count",
-};
 
 const texts = [
   "سکه‌هاى طلاى رایج آیا زکات دارند یا خیر؟",
@@ -192,6 +165,10 @@ const postRequest = (url, { arg }) => {
   return axios.post(baseUrl + url, arg);
 };
 
+const authFetcher = (url )=>{
+  return axios.get(baseUrlUser + url )
+}
+
 const Header = ({
   data,
   t,
@@ -210,6 +187,8 @@ const Header = ({
 }) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+
+  const {data:dataRole , isLoading:isLoadingRole } = useSWR('admin/role' , authFetcher)
 
   const { dataMe } = useUser();
 
@@ -770,7 +749,7 @@ const Header = ({
                     <IoNewspaper size="22px" color="#3348ae" />
                     {t("news")}
                   </MenuItem> */}
-                  <MenuItem
+                  {/* <MenuItem
                     _hover={{ bgColor: "#3647b318" }}
                     borderRadius="15px"
                     bgColor="#3646B30D"
@@ -781,9 +760,9 @@ const Header = ({
                   >
                     <TbMessageReportFilled size="22px" color="#3348ae" />
                     {t("support_and_communication")}
-                  </MenuItem>
+                  </MenuItem> */}
                   {isUserLogin && (
-                    <MenuItem
+                  dataRole?.data?.data?.roles?.[0]?.permissions?.[0]?.codename == 'admin' &&  <MenuItem
                       _hover={{ bgColor: "#3647b318" }}
                       borderRadius="15px"
                       bgColor="#3646B30D"
@@ -793,7 +772,6 @@ const Header = ({
                         handleProfileLink("/admin_dashboard/dashboard")
                       }
                       gap={"10px"}
-                      isDisabled={true}
                     >
                       <FaUserCog size="22px" color="#3348ae" />
                       {t("menu_admin_panel")}
@@ -1001,7 +979,7 @@ const Header = ({
                 justifyContent={"end"}
                 paddingY={"5px"}
               >
-                {!isRecording && !isAudioProcessing && (
+                {/* {!isRecording && !isAudioProcessing && (
                   <Button
                     dir={locale === "en" ? "ltr" : "rtl"}
                     bgColor={"#3646B333"}
@@ -1019,7 +997,7 @@ const Header = ({
                   >
                     {t("Ask_Expert")}
                   </Button>
-                )}
+                )} */}
                 <Tooltip
                   label={t("semantic_answer_tooltip")}
                   bgColor={"#D9D9D9"}

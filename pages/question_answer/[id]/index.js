@@ -292,8 +292,9 @@ const Index = () => {
   );
 
   const is_like = dataAnswerLike?.data?.result?.find(
-    (like) => like?.user__username == dataMe?.data?.[0]?.username,
+    (like) => like?.user__username == dataMe?.data?.data?.username,
   )?.id;
+
 
   const {
     trigger: triggerAnswer,
@@ -372,7 +373,7 @@ const Index = () => {
       // in the SliderCommnet component right away
       mutateComment();
       resetComment();
-          showToast({ status: "success", message: t('add_bookmark') });
+       
 
     },
   });
@@ -396,6 +397,7 @@ const Index = () => {
   const handleAddAction = async (type, action, id, content = false) => {
     if (!isUserLogin) return router.push(`/login?redirect=${router.asPath}`);
     setLike(true);
+
     const result = await triggerAddLike({
       table_id: id || query?.id,
       table_type: type,
@@ -405,6 +407,7 @@ const Index = () => {
     if (action === "comment" && result) {
       toast({ status: "success", title: t("comment_submitted") });
     }
+      if(action =='like' || action == 'save_message') showToast({ status: "success", message: action == 'like' ? 'پسند افزوده شد' : action == 'save_message' && t('add_bookmark') });
   };
 
   const handleUpdateAction = (action_id) => {
@@ -470,6 +473,13 @@ const Index = () => {
   const handleLikeQuestion = () => {
     setLike(!like);
   };
+
+  const handleCatClick = (item)=>{
+     router.push({
+      pathname: "/questions_filter",
+      query: { tags__id: item?.id, tags_name: item?.name, filter: "tag" },
+    });
+  }
 
   return (
     <MainLayout
@@ -735,9 +745,11 @@ const Index = () => {
                               {dataQuestion?.data?.result?.[0]?.categories?.map(
                                 (cat) => (
                                   <Text
+                                  cursor={'pointer'}
                                     color={"#999999"}
                                     fontSize={{ base: "14px", md: "16px" }}
                                     fontWeight={"400"}
+                                    
                                   >
                                     {cat?.name}
                                   </Text>
@@ -890,6 +902,8 @@ const Index = () => {
                                           display="flex"
                                           alignItems="center"
                                           justifyContent="center"
+                                          cursor={'pointer'}
+                                          onClick={e=>handleCatClick(tag)}
                                         >
                                           {tag?.name}
                                         </Badge>

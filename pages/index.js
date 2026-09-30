@@ -213,8 +213,11 @@ export default function Home({ children }) {
   // مراجع و منابع page (source_reference) where the full lists are displayed.
   // From there a click on an item opens the questions filter page with that
   // item preselected.
-  const handleClickResource = () => {
-    router.push("/source_reference");
+  const handleClickResource = (item) => {
+     router.push({
+      pathname: "/questions_filter",
+      query: { public_figure_id: item.id, filter: "reference" },
+    });
   };
 
   useEffect(() => {

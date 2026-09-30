@@ -82,7 +82,6 @@ const QuestionCard = ({
       {/* <Image src="/minquestion.png" w={'23px'} height={'32px'} mt={'10px'} mr={'10px'} /> */}
       <VStack w={"100%"} alignItems={"start"} gap={"15px"}>
         <VStack w={"100%"} alignItems={"start"} gap={"5px"}>
-          {console.log(data)}
           <Text
             fontSize={"12px"}
             w="full"
