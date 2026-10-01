@@ -237,6 +237,8 @@ const QuestionsFilter = () => {
   const selectedSource = dataSource?.data?.find(
     (item) => String(item?.id) === String(filters.source_id)
   );
+
+  console.log(selectedSource)
   const selectedReference = dataReferences?.data?.result?.find(
     (item) => String(item?.id) === String(filters.public_figure_id)
   );

@@ -219,6 +219,12 @@ export default function Home({ children }) {
       query: { public_figure_id: item.id, filter: "reference" },
     });
   };
+    const handleClickRefrences = (item) => {
+     router.push({
+      pathname: "/questions_filter",
+      query: { source_id: item.id, filter: "source" },
+    });
+  };
 
   useEffect(() => {
     setIsUserLogin(!!localStorage.getItem("token"));
@@ -538,7 +544,7 @@ export default function Home({ children }) {
                     height={"133px"}
                     borderRadius={"16px"}
                     title={t("sources_title")}
-                    onItemClick={handleClickResource}
+                    onItemClick={handleClickRefrences}
                   />
                 )}
               </VStack>
