@@ -187,8 +187,8 @@ const Header = ({
 }) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-
-  const {data:dataRole , isLoading:isLoadingRole } = useSWR('admin/role' , authFetcher)
+  console.log(isUserLogin, "isUserLogin");
+  const {data:dataRole , isLoading:isLoadingRole } = useSWR(isUserLogin && 'admin/role', authFetcher);
 
   const { dataMe } = useUser();
 
