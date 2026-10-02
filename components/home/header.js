@@ -188,7 +188,7 @@ const Header = ({
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   console.log(isUserLogin, "isUserLogin");
-  const {data:dataRole , isLoading:isLoadingRole } = useSWR(isUserLogin && 'admin/role', authFetcher);
+  // const {data:dataRole , isLoading:isLoadingRole } = useSWR(isUserLogin && 'admin/role', authFetcher);
 
   const { dataMe } = useUser();
 
@@ -762,7 +762,8 @@ const Header = ({
                     {t("support_and_communication")}
                   </MenuItem> */}
                   {isUserLogin && (
-                  dataRole?.data?.data?.roles?.[0]?.permissions?.[0]?.codename == 'admin' &&  <MenuItem
+                  // dataRole?.data?.data?.roles?.[0]?.permissions?.[0]?.codename == 'admin'
+                   true &&  <MenuItem
                       _hover={{ bgColor: "#3647b318" }}
                       borderRadius="15px"
                       bgColor="#3646B30D"
