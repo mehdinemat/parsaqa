@@ -8,6 +8,7 @@ metadata:
 trigger:
   branch:
     - main
+    - stage
   event:
     - push
 
@@ -28,8 +29,13 @@ steps:
       - |
         set -e
 
-        IMAGE_NAME="registry.hamtaa.org/library/$${DRONE_REPO_NAME}:$${DRONE_COMMIT_SHA}"
-        LATEST_IMAGE="registry.hamtaa.org/library/$${DRONE_REPO_NAME}:latest"
+        REPO_NAME="$${DRONE_REPO_NAME}"
+        if [ "$${DRONE_BRANCH}" = "stage" ]; then
+          REPO_NAME="$${REPO_NAME}_stage"
+        fi
+
+        IMAGE_NAME="registry.hamtaa.org/library/$${REPO_NAME}:$${DRONE_COMMIT_SHA}"
+        LATEST_IMAGE="registry.hamtaa.org/library/$${REPO_NAME}:latest"
 
         echo "========================================"
         echo "Repository : $${DRONE_REPO_NAME}"
@@ -72,15 +78,24 @@ steps:
         set -e
 
         REPO_NAME="$${DRONE_REPO_NAME}"
+        DEPLOYMENT_NAME="$${REPO_NAME}"
+
+        if [ "$${DRONE_BRANCH}" = "stage" ]; then
+          REPO_NAME="$${REPO_NAME}_stage"
+          DEPLOYMENT_NAME="$${DEPLOYMENT_NAME}-stage"
+        fi
         IMAGE_NAME="registry.hamtaa.org/library/$${REPO_NAME}:$${DRONE_COMMIT_SHA}"
 
-        echo "Repo: $${REPO_NAME}"
-        echo "Image: $${IMAGE_NAME}"
+        echo "Branch     : $${DRONE_BRANCH}"
+        echo "Repo       : $${REPO_NAME}"
+        echo "Deployment : $${DEPLOYMENT_NAME}"
+        echo "Image      : $${IMAGE_NAME}"
 
         kubectl -n product set image \
-          deployment/$${REPO_NAME} \
-          $${REPO_NAME}=$${IMAGE_NAME}
+          deployment/$${DEPLOYMENT_NAME} \
+          $${DEPLOYMENT_NAME}=$${IMAGE_NAME}
 
         kubectl -n product rollout status \
-          deployment/$${REPO_NAME} \
+          deployment/$${DEPLOYMENT_NAME} \
           --timeout=300s
+
