@@ -3,9 +3,9 @@ import { useRouter } from "next/router";
 
 // export const baseUrl = "https://parsa.api.t.etratnet.ir/api/";
 
-export const adminUrl = "https://api.t.parsaqa.com";
-export const baseUrl = adminUrl + "/api/";
-export const baseUrlUser = baseUrl + '/auth-pkg/v1/';
+export const baseUrl = env.API_BASE_URL
+export const baseUrlUser = env.API_BASE_URL + '/auth-pkg/v1/';
+export const adminUrl = env.API_BASE_URL;
 
 // export const baseUrl = 'http://192.168.10.161:8000/api';
 
