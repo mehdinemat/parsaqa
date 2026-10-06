@@ -51,8 +51,6 @@ import { PiBooksFill } from "react-icons/pi";
 import { TbMessageReportFilled } from "react-icons/tb";
 import useSWR from "swr";
 
-
-
 const menuList = [
   { titleKey: "menu_home", en: "ai" },
   { titleKey: "menu_about", en: "aboutus" },
@@ -61,7 +59,6 @@ const menuList = [
   { titleKey: "menu_questions", en: "questions" },
   // { titleKey: "menu_contacts", en: "contacts" },
 ];
-
 
 const texts = [
   "سکه‌هاى طلاى رایج آیا زکات دارند یا خیر؟",
@@ -165,9 +162,9 @@ const postRequest = (url, { arg }) => {
   return axios.post(baseUrl + url, arg);
 };
 
-const authFetcher = (url )=>{
-  return axios.get(baseUrlUser + url )
-}
+const authFetcher = (url) => {
+  return axios.get(baseUrlUser + url);
+};
 
 const Header = ({
   data,
@@ -188,7 +185,10 @@ const Header = ({
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
 
-  const {data:dataRole , isLoading:isLoadingRole } = useSWR('admin/role' , authFetcher)
+  const { data: dataRole, isLoading: isLoadingRole } = useSWR(
+    "admin/role",
+    authFetcher,
+  );
 
   const { dataMe } = useUser();
 
@@ -380,7 +380,7 @@ const Header = ({
 
   return (
     <Box
-      // dir={locale === "en" ? "ltr" : "rtl"}
+      dir={locale === "en" ? "rtl" : "rtl"}
       // marginTop={{ base: "60px", md: "100px" }}
       as={Stack}
       justifyContent="flex-start"
@@ -412,7 +412,7 @@ const Header = ({
       <HStack
         px={{ base: "10px", md: "20px", lg: "35px" }}
         backdropFilter="blur(7px)"
-        bgColor={isScrolled ? "#3646B3E6" : "#FFFFFF00"}
+        bgColor={isScrolled ? "#3647b390" : "#FFFFFF00"}
         transition="background-color 0.3s ease, box-shadow 0.3s ease"
         height={{ base: "80px", md: "100px" }}
         w="100%"
@@ -664,7 +664,7 @@ const Header = ({
                     //   bgColor={"#3646B31A"}
                     // />
                     <Box
-                      boxSize={{ base: "17px", md: "56px" }}
+                      boxSize={{ base: "17px", md: "28px" }}
                       display="flex"
                       alignItems="center"
                       justifyContent="center"
@@ -710,6 +710,7 @@ const Header = ({
             `}
                   ml={"20px"}
                   borderRadius={"0px 30px 30px 30px"}
+                  dir={locale === "en" ? "ltr" : "rtl"}
                 >
                   <MenuItem
                     _hover={{ bgColor: "#3647b318" }}
@@ -761,22 +762,24 @@ const Header = ({
                     <TbMessageReportFilled size="22px" color="#3348ae" />
                     {t("support_and_communication")}
                   </MenuItem> */}
-                  {isUserLogin && (
-                  dataRole?.data?.data?.roles?.[0]?.permissions?.[0]?.codename == 'admin' &&  <MenuItem
-                      _hover={{ bgColor: "#3647b318" }}
-                      borderRadius="15px"
-                      bgColor="#3646B30D"
-                      my="5px"
-                      h="35px"
-                      onClick={() =>
-                        handleProfileLink("/admin_dashboard/dashboard")
-                      }
-                      gap={"10px"}
-                    >
-                      <FaUserCog size="22px" color="#3348ae" />
-                      {t("menu_admin_panel")}
-                    </MenuItem>
-                  )}
+                  {isUserLogin &&
+                    dataRole?.data?.data?.roles?.[0]?.permissions?.[0]
+                      ?.codename == "admin" && (
+                      <MenuItem
+                        _hover={{ bgColor: "#3647b318" }}
+                        borderRadius="15px"
+                        bgColor="#3646B30D"
+                        my="5px"
+                        h="35px"
+                        onClick={() =>
+                          handleProfileLink("/admin_dashboard/dashboard")
+                        }
+                        gap={"10px"}
+                      >
+                        <FaUserCog size="22px" color="#3348ae" />
+                        {t("menu_admin_panel")}
+                      </MenuItem>
+                    )}
                   {isUserLogin && (
                     <MenuItem
                       _hover={{ bgColor: "#3647b318" }}

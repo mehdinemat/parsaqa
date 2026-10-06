@@ -18,6 +18,7 @@ import BookmarkCard from "@/components/dashboard/bookmarks/bookmarkCard";
 import LikeCard from "@/components/dashboard/likes/likeCard";
 import CommentCard from "@/components/dashboard/comments/commentCard";
 import QuestionCard from "@/components/dashboard/questions/questionCard";
+import { useRouter } from "next/router";
 
 const CardWrapper = ({ children }) => (
   <Box w={{ base: "386px", md: "1086px" }} maxW="100%">
@@ -57,6 +58,12 @@ const ErrorState = () => {
 const UserActivitiesTabs = ({ activeTab }) => {
   const { t } = useTranslation();
 
+  const router = useRouter();
+
+  const locale = router.locale || "fa";
+  const isRtl = ["fa", "ar"].includes(locale);
+  const direction = isRtl ? "rtl" : "ltr";
+
   const [activityFilter, setActivityFilter] = useState("questions");
 
   const isBookmarks = activeTab === "bookmarks";
@@ -64,18 +71,18 @@ const UserActivitiesTabs = ({ activeTab }) => {
   // lazy load: فقط تبِ فعال ریکوئست می‌زند؛ تب‌های بازدیدشده در کش SWR می‌مانند
   const questionKey =
     !isBookmarks && activityFilter === "questions"
-      ? "user/action/me?table=question"
+      ? `user/action/me?table=question&lang=${locale}`
       : null;
   const answerKey =
     !isBookmarks && activityFilter === "comments"
-      ? "user/action/me?table=answer&type=comment"
+      ? `user/action/me?table=answer&type=comment&lang=${locale}`
       : null;
   const likeKey =
     !isBookmarks && activityFilter === "likes"
-      ? "user/action/me?table=answer&type=like"
+      ? `user/action/me?table=answer&type=like&lang=${locale}`
       : null;
   const bookmarkKey = isBookmarks
-    ? "user/action/me?table=question&type=save_message"
+    ? `user/action/me?table=question&type=save_message&lang=${locale}`
     : null;
 
   const {
@@ -142,7 +149,7 @@ const UserActivitiesTabs = ({ activeTab }) => {
       minH={0}
       gap="16px"
       alignItems="center"
-      dir="rtl"
+      dir={direction}
     >
       {isBookmarks ? (
         <HStack w="100%" justifyContent="space-between" alignItems="center">
@@ -208,11 +215,11 @@ const UserActivitiesTabs = ({ activeTab }) => {
                   <Text
                     fontFamily="iransans"
                     fontWeight={isActive ? "800" : "700"}
-                    fontSize={isActive ? "12px" : "12px"}
+                    fontSize="12px"
                     color={isActive ? "#3646B3" : undefined}
                     opacity={isActive ? undefined : ".6"}
                   >
-                    {f.label}
+                    {t(f.labelKey)}
                   </Text>
                 </Box>
               );

@@ -11,6 +11,7 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
+import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
 
 const items = [
@@ -33,6 +34,7 @@ const items = [
 
 const Index = () => {
   const { t } = useTranslation();
+  const locale = useRouter();
   return (
     <MainLayout menuDefault={true}>
       <Header />
@@ -48,7 +50,6 @@ const Index = () => {
       >
         <Center>
           <HStack
-            dir="rtl"
             w="100%"
             justifyContent="space-between"
             gap="25px"
@@ -91,9 +92,7 @@ const Index = () => {
           >
             {t("Parsa_features")}
           </Text>
-          <Text>
-            {t("parsa_features_intro")}
-          </Text>
+          <Text>{t("parsa_features_intro")}</Text>
         </VStack>
         <Box bgColor={"#F7F7F7"}>
           <Grid
@@ -124,8 +123,8 @@ const Index = () => {
                 />
               </Box>
               <Text
+                textAlign={"center"}
                 fontSize={{ base: "10px", md: "16px" }}
-                textAlign={"justify"}
               >
                 {t("parsa_ai_feature_1")}
               </Text>
@@ -147,8 +146,7 @@ const Index = () => {
                 />
               </Box>
               <Text
-                align={"justify"}
-                textAlign={"justify"}
+                textAlign={"center"}
                 fontSize={{ base: "10px", md: "16px" }}
               >
                 {t("parsa_ai_feature_2")}
@@ -171,8 +169,8 @@ const Index = () => {
                 />
               </Box>
               <Text
+                textAlign={"center"}
                 fontSize={{ base: "10px", md: "16px" }}
-                textAlign={"justify"}
               >
                 {t("parsa_ai_feature_3")}
               </Text>
@@ -194,8 +192,8 @@ const Index = () => {
                 />
               </Box>
               <Text
+                textAlign={"center"}
                 fontSize={{ base: "10px", md: "16px" }}
-                textAlign={"justify"}
               >
                 {t("parsa_ai_feature_4")}
               </Text>
@@ -217,8 +215,8 @@ const Index = () => {
                 />
               </Box>
               <Text
+                textAlign={"center"}
                 fontSize={{ base: "10px", md: "16px" }}
-                textAlign={"justify"}
               >
                 {t("parsa_ai_feature_5")}
               </Text>
@@ -240,8 +238,7 @@ const Index = () => {
                 />
               </Box>
               <Text
-                align={"justify"}
-                textAlign={"justify"}
+                textAlign={"center"}
                 fontSize={{ base: "10px", md: "16px" }}
               >
                 {t("parsa_ai_feature_6")}
@@ -264,8 +261,7 @@ const Index = () => {
                 />
               </Box>
               <Text
-                align={"justify"}
-                textAlign={"justify"}
+                textAlign={"center"}
                 fontSize={{ base: "10px", md: "16px" }}
               >
                 {t("parsa_ai_feature_7")}
@@ -288,8 +284,7 @@ const Index = () => {
                 />
               </Box>
               <Text
-                align={"justify"}
-                textAlign={"justify"}
+                textAlign={"center"}
                 fontSize={{ base: "10px", md: "16px" }}
               >
                 {t("parsa_ai_feature_8")}
@@ -313,9 +308,7 @@ const Index = () => {
             >
               {t("parsa_team")}
             </Text>
-            <Text color={"gray"}>
-              {t("parsa_features_intro")}
-            </Text>
+            <Text color={"gray"}>{t("parsa_features_intro")}</Text>
           </VStack>
         </HStack>
 

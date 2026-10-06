@@ -15,6 +15,8 @@ import { QueryParamProvider } from "use-query-params";
 import i18n from "../i18n"; // Assuming i18n.js is in the root directory
 import animationData from "../public/animations/loading.json";
 
+import RouteProgressBar from "@/components/base/RouteProgressBar";
+
 import Head from "next/head";
 
 import "../styles/globals.css";
@@ -77,8 +79,12 @@ function MyApp({ Component, pageProps }) {
 
       <ChakraProvider
         theme={theme}
-        toastOptions={{ defaultOptions: { render: renderToast, position: "top" } }}
+        toastOptions={{
+          defaultOptions: { render: renderToast, position: "top" },
+        }}
       >
+        <RouteProgressBar />
+
         <QueryParamProvider
           adapter={Adapter}
           options={{ enableBatching: true }}
