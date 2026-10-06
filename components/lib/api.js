@@ -104,7 +104,7 @@ export const useAxiosInterceptors = (showToast) => {
 export const fetcher = async (url) => {
   try {
     console.log(baseUrl , url)
-    const response = await axios.get(process.env.API_BASE_URL + url);
+    const response = await axios.get(baseUrl + url);
     return response.data;
   } catch (err) {
     const error = new Error("An error occurred while fetching the data.");
