@@ -14,12 +14,15 @@ import {
   useBreakpointValue,
   VStack,
 } from "@chakra-ui/react";
+import { useRouter } from "next/router";
 import { IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5";
 import { LuMessageSquareText } from "react-icons/lu";
 import { PiBookmarkSimpleFill } from "react-icons/pi";
+import { pickLocalizedField, pickLocalizedText } from "@/components/lib/localize";
 
 const LikeCard = ({ item }) => {
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
+  const { locale } = useRouter();
 
   return (
     <Grid
@@ -67,7 +70,7 @@ const LikeCard = ({ item }) => {
                   color={"#333333"}
                   noOfLines={2}
                 >
-                  {item?.answer?.content}
+                  {pickLocalizedText(item?.answer, "content", locale)}
                 </Text>
               </Box>
               <HStack w={"100%"} justifyContent={"space-between"}>
@@ -120,7 +123,7 @@ const LikeCard = ({ item }) => {
                     color="#999999"
                     whiteSpace="nowrap"
                   >
-                    {source?.fa_source_name}
+                    {pickLocalizedField(source, "source_name", locale)}
                   </Text>
 
                   {index < sources.length - 1 && (
