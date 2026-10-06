@@ -1,5 +1,14 @@
 [
-  { "type": "questions", "label": "پرسش‌ها" },
-  { "type": "comments", "label": "دیدگاه‌ها" },
-  { "type": "likes", "label": "پسند‌ها" }
+  {
+    "type": "questions",
+    "labelKey": "activity_tab_questions"
+  },
+  {
+    "type": "comments",
+    "labelKey": "activity_tab_comments"
+  },
+  {
+    "type": "likes",
+    "labelKey": "activity_tab_likes"
+  }
 ]

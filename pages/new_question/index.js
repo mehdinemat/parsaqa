@@ -37,6 +37,10 @@ import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import * as Yup from "yup";
 import DontLogin from "@/components/dontLogin";
+import {
+  pickLocalizedField,
+  pickLocalizedText,
+} from "@/components/lib/localize";
 
 const data = [
   {
@@ -150,7 +154,7 @@ const Index = () => {
   const handleAddNewQuestion = (e) => {
     triggerQuestion({
       ...e,
-      lang: "fa",
+      lang: locale,
       tags: selectedOptions.map((item) => item.value),
       categories: [],
     });
@@ -295,12 +299,16 @@ const Index = () => {
                                   _hover={{ bg: "gray.100", cursor: "pointer" }}
                                   onMouseDown={() => {
                                     // use onMouseDown instead of onClick to prevent blur
-                                    setQueryToSearch(q.title);
+                                    setQueryToSearch(
+                                      pickLocalizedText(q, "title", locale),
+                                    );
                                     setShowSuggestions(false);
                                     router.push(`/question_answer/${q?.id}`);
                                   }}
                                 >
-                                  <Text mb={"10px"}>{q.title}</Text>
+                                  <Text mb={"10px"}>
+                                    {pickLocalizedText(q, "title", locale)}
+                                  </Text>
                                   {/* <Text fontSize={"xs"} color={"gray.600"}>
                                     {q?.content}
                                   </Text> */}
@@ -338,7 +346,7 @@ const Index = () => {
                       optionsList={
                         dataReferences?.data?.result?.map((it) => ({
                           value: it?.id,
-                          label: it?.full_name,
+                          label: pickLocalizedField(it, "full_name", locale),
                         })) || []
                       }
                       setInputValue={setInputValueTags}
@@ -368,7 +376,7 @@ const Index = () => {
                     optionsList={
                       dataTag?.data?.result?.map((it) => ({
                         value: it?.id,
-                        label: it?.name,
+                        label: pickLocalizedField(it, "name", locale),
                       })) || []
                     }
                     setInputValue={setInputValue}

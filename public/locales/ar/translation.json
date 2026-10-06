@@ -449,5 +449,11 @@
   "good_deeds": "الحسنات",
   "user_account": "الحساب",
   "page_not_found": "لم يتم العثور على الصفحة المطلوبة!",
-  "back_to_home": "العودة إلى الصفحة الرئيسية"
+  "back_to_home": "العودة إلى الصفحة الرئيسية",
+
+  "activity_tab_questions": "الأسئلة",
+  "activity_tab_comments": "التعليقات",
+  "activity_tab_likes": "الإعجابات",
+
+  "Linking_based_on": "الربط بناءً على"
 }

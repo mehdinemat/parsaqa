@@ -10,7 +10,9 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import moment from "moment-jalaali";
+import { useRouter } from "next/router";
 import { IoChatbubbleEllipsesOutline } from "react-icons/io5";
+import { pickLocalizedText } from "@/components/lib/localize";
 
 const CommentCard = ({
   titleFontSize = "14px",
@@ -18,6 +20,8 @@ const CommentCard = ({
   dateFontSize = "14px",
   data,
 }) => {
+  const { locale } = useRouter();
+
   return (
     <Grid
       templateColumns="repeat(4, 1fr)"
@@ -83,7 +87,7 @@ const CommentCard = ({
                 p={"10px"}
                 borderRadius={"5px"}
                 as={HStack}
-                borderRight={"4px solid #3646B3"}
+                borderInlineStart={"4px solid #3646B3"}
               >
                 <Text
                   fontFamily={"iransans"}
@@ -102,7 +106,7 @@ const CommentCard = ({
                   fontFamily={"iransans"}
                   noOfLines={1}
                 >
-                  {data?.answer?.content}
+                  {pickLocalizedText(data?.answer, "content", locale)}
                 </Text>
               </Box>
               <HStack w={"100%"} justifyContent={"start"} color={"#333333"}>

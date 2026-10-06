@@ -98,7 +98,6 @@ const GroupItem = ({
           noOfLines={2}
           whitespace="nowrap"
           width={{ base: "50px", md: "100px" }}
-
         >
           {title}
         </Text>
@@ -144,12 +143,7 @@ const GroupItem = ({
       </HStack>
 
       {count ? (
-        <Text
-          color="#999999"
-          fontWeight="400"
-          fontSize="12px"
-          flexShrink={0}
-        >
+        <Text color="#999999" fontWeight="400" fontSize="12px" flexShrink={0}>
           پرسش {count}
         </Text>
       ) : null}
@@ -173,7 +167,15 @@ const GroupSkeleton = () => (
 
 // Rounded box holding the full list of one group (مرجع / منابع). The مراجع box
 // has a #3646B3 border on white; the منابع box has no border on #F7F7F7.
-const GroupBox = ({ title, isLoading, borderColor, bgColor, children  , position="relative" , textBgColor='none'}) => (
+const GroupBox = ({
+  title,
+  isLoading,
+  borderColor,
+  bgColor,
+  children,
+  position = "relative",
+  textBgColor = "none",
+}) => (
   <Box
     flex="1"
     w="100%"
@@ -181,14 +183,14 @@ const GroupBox = ({ title, isLoading, borderColor, bgColor, children  , position
     borderRadius="20px"
     p={{ base: "15px", md: "25px" }}
     bgColor={bgColor}
-    position={'relative'}
+    position={"relative"}
   >
     <Text
       fontWeight="700"
       color="#3646B3"
       fontSize="22px"
       fontFamily="morabba"
-      mt={'15px'}
+      mt={"15px"}
       position={position}
       top="-25px"
       right="20px"
@@ -218,7 +220,8 @@ const Index = () => {
 
   const { data: dataReferences, isLoading: isLoadingReferences } =
     useSWR("user/public-figure");
-  const { data: dataSource, isLoading: isLoadingSource } = useSWR("user/source");
+  const { data: dataSource, isLoading: isLoadingSource } =
+    useSWR("user/source");
 
   // Redirect to the questions filter page with the clicked "مرجع" preselected
   // and only the reference filter displayed for the user (same rule as the
@@ -270,11 +273,11 @@ const Index = () => {
             fontSize={"33px"}
             fontFamily={"morabba"}
           >
-            مراجع و منابع
+            {t("menu_resources")}
           </Text>
           <HStack w={"100%"} justifyContent={"center"}>
             <Text color={"#979797"} fontWeight={"500"} fontSize={"18px"}>
-              مرتبط سازی بر اساس
+             {t("Linking_based_on")}
             </Text>
             <Select
               w={"117px"}
@@ -290,7 +293,13 @@ const Index = () => {
           </HStack>
           {/* All مراجع / منابع in two bordered groups, no slider */}
           {/* مراجع on top, منابع at the bottom — the main layout is a VStack */}
-          <VStack spacing={"25px"} w="100%" mt={"60px"} alignItems="stretch" position="relative">
+          <VStack
+            spacing={"25px"}
+            w="100%"
+            mt={"60px"}
+            alignItems="stretch"
+            position="relative"
+          >
             <GroupBox
               title={t("sources")}
               isLoading={isLoadingReferences}
@@ -299,12 +308,7 @@ const Index = () => {
               position="absolute"
               textBgColor="#fbf7f3"
             >
-              <Flex
-                flexWrap="wrap"
-                gap="50px"
-                w="100%"
-                justifyContent="center"
-              >
+              <Flex flexWrap="wrap" gap="50px" w="100%" justifyContent="center">
                 {dataReferences?.data?.result?.map((val) => (
                   <GroupItem
                     key={val?.id}
