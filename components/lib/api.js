@@ -3,10 +3,9 @@ import { useRouter } from "next/router";
 
 // export const baseUrl = "https://parsa.api.t.etratnet.ir/api/";
 
-export const baseUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/`
-console.log(baseUrl)
-export const baseUrlUser = process.env.NEXT_PUBLIC_API_BASE_URL + '/auth-pkg/v1/';
-export const adminUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL}/`;
+export const baseUrl = "https://api.t.parsaqa.com/api/";
+export const baseUrlUser = "https://api.t.parsaqa.com/auth-pkg/v1/";
+export const adminUrl = "https://api.t.parsaqa.com/";
 
 // export const baseUrl = 'http://192.168.10.161:8000/api';
 
@@ -103,7 +102,6 @@ export const useAxiosInterceptors = (showToast) => {
 
 export const fetcher = async (url) => {
   try {
-    console.log(baseUrl , url)
     const response = await axios.get(baseUrl + url);
     return response.data;
   } catch (err) {
