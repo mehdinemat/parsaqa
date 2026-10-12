@@ -143,10 +143,10 @@ const SideHeader = ({
     return axios.get(baseUrlUser + url);
   };
 
-  const { data: dataRole, isLoading: isLoadingRole } = useSWR(
-    "admin/role",
-    authFetcher,
-  );
+  // const { data: dataRole, isLoading: isLoadingRole } = useSWR(
+  //   "admin/role",
+  //   authFetcher,
+  // );
 
   return (
     (showMenu || menuDefault) && (
