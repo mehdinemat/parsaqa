@@ -38,6 +38,7 @@ import { PiBooksFill } from "react-icons/pi";
 import { GoHistory } from "react-icons/go";
 
 import { useChat } from "@/context/ChatContext";
+import useSWR from "swr";
 
 const menuList = [
   { titleKey: "menu_home", en: "ai" },
@@ -53,7 +54,7 @@ const pagesMenuList = [
   { titleKey: "menu_qa", path: "/questions_filter" },
   { titleKey: "menu_about", path: "/aboutus" },
   { titleKey: "menu_resources", path: "/source_reference" },
-  { titleKey: "menu_chatbot", path: "/chat" },
+  { titleKey: "menu_chatbot", path: "/profile" },
 ];
 
 const SideHeader = ({
@@ -137,6 +138,15 @@ const SideHeader = ({
   const handleProfileLink = (link) => {
     router.push(link);
   };
+
+  const authFetcher = (url) => {
+    return axios.get(baseUrlUser + url);
+  };
+
+  const { data: dataRole, isLoading: isLoadingRole } = useSWR(
+    "admin/role",
+    authFetcher,
+  );
 
   return (
     (showMenu || menuDefault) && (
@@ -664,6 +674,7 @@ const SideHeader = ({
                         `}
                     ml={"20px"}
                     borderRadius={"0px 30px 30px 30px"}
+                    dir={locale === "en" ? "ltr" : "rtl"}
                   >
                     <MenuItem
                       _hover={{ bgColor: "#3647b318" }}
@@ -701,7 +712,7 @@ const SideHeader = ({
                       <IoNewspaper size="22px" color="#3348ae" />
                       {t("news")}
                     </MenuItem> */}
-                    <MenuItem
+                    {/* <MenuItem
                       _hover={{ bgColor: "#3647b318" }}
                       borderRadius="15px"
                       bgColor="#3646B30D"
@@ -712,24 +723,25 @@ const SideHeader = ({
                     >
                       <TbMessageReportFilled size="22px" color="#3348ae" />
                       {t("support_and_communication")}
-                    </MenuItem>
-                    {isUserLogin && (
-                      <MenuItem
-                        _hover={{ bgColor: "#3647b318" }}
-                        borderRadius="15px"
-                        bgColor="#3646B30D"
-                        my="5px"
-                        h="35px"
-                        onClick={() =>
-                          handleProfileLink("/admin_dashboard/dashboard")
-                        }
-                        gap={"10px"}
-                        isDisabled={true}
-                      >
-                        <FaUserCog size="22px" color="#3348ae" />
-                        {t("menu_admin_panel")}
-                      </MenuItem>
-                    )}
+                    </MenuItem> */}
+                    {isUserLogin &&
+                      dataRole?.data?.data?.roles?.[0]?.permissions?.[0]
+                        ?.codename == "admin" && (
+                        <MenuItem
+                          _hover={{ bgColor: "#3647b318" }}
+                          borderRadius="15px"
+                          bgColor="#3646B30D"
+                          my="5px"
+                          h="35px"
+                          onClick={() =>
+                            handleProfileLink("/admin_dashboard/dashboard")
+                          }
+                          gap={"10px"}
+                        >
+                          <FaUserCog size="22px" color="#3348ae" />
+                          {t("menu_admin_panel")}
+                        </MenuItem>
+                      )}
                     {isUserLogin && (
                       <MenuItem
                         _hover={{ bgColor: "#3647b318" }}

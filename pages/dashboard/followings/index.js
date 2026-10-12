@@ -43,11 +43,11 @@ const Index = () => {
 
   const { data: dataFollowing, mutate: mutateFollowing } = useSWR(
     dataMe?.data?.[0]?.id &&
-      `user/client/follows/${dataMe?.data?.[0]?.id}?query_type=following`
+      `user/client/follows/${dataMe?.data?.[0]?.id}?query_type=following`,
   );
 
   const { data: dataClientsList, isLoading: isLoadingClientList } = useSWR(
-    `user/client?page=1&size=10`
+    `user/client?page=1&size=10`,
   );
 
   const { trigger: triggerFollow, isLoading: isLoadingFollow } = useSWRMutation(
@@ -57,7 +57,7 @@ const Index = () => {
       onSuccess: () => {
         mutateFollowing();
       },
-    }
+    },
   );
 
   const [type, setType] = useState(false);
@@ -134,7 +134,7 @@ const Index = () => {
                   fontWeight={"600"}
                   color={"#979797"}
                 >
-                  مرتبط سازی بر اساس
+                  {t("Linking_based_on")}
                 </Text>
                 <Select
                   w={{ base: "89px", md: "120px" }}

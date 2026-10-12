@@ -13,11 +13,14 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import moment from "moment-jalaali";
+import { useRouter } from "next/router";
 import { IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5";
 import { TiInputChecked } from "react-icons/ti";
+import { pickLocalizedField, pickLocalizedText } from "@/components/lib/localize";
 
 const QuestionCard = ({ data }) => {
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
+  const { locale } = useRouter();
 
   return (
     <Grid
@@ -95,7 +98,7 @@ const QuestionCard = ({ data }) => {
                 color={"#333333"}
                 align={"justify"}
               >
-                {data?.question?.title}
+                {pickLocalizedText(data?.question, "title", locale)}
               </Text>
               <Text
                 fontFamily={"iransans"}
@@ -106,7 +109,7 @@ const QuestionCard = ({ data }) => {
                 mt={"5px"}
                 noOfLines={3}
               >
-                {data?.question?.content}
+                {pickLocalizedText(data?.question, "content", locale)}
               </Text>
               <HStack w={"100%"} flexWrap="wrap" gap="4px" mt={"10px"}>
                 {data?.question?.tags?.map((tag) => (
@@ -119,7 +122,7 @@ const QuestionCard = ({ data }) => {
                     borderRadius={"5px"}
                     fontWeight={"300"}
                   >
-                    {tag?.name}
+                    {pickLocalizedField(tag, "name", locale)}
                   </Badge>
                 ))}
               </HStack>
@@ -150,7 +153,7 @@ const QuestionCard = ({ data }) => {
                     color="#999999"
                     whiteSpace="nowrap"
                   >
-                    {source?.fa_source_name}
+                    {pickLocalizedField(source, "source_name", locale)}
                   </Text>
 
                   {index < sources.length - 1 && (

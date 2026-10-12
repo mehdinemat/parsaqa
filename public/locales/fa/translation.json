@@ -450,5 +450,11 @@
   "good_deeds": "حسنات",
   "user_account": "حساب کاربری",
   "page_not_found": "صفحه مورد نظر پیدا نشد!",
-  "back_to_home": "بازگشت به صفحه اصلی"
+  "back_to_home": "بازگشت به صفحه اصلی",
+
+  "activity_tab_questions": "پرسش‌ها",
+  "activity_tab_comments": "دیدگاه‌ها",
+  "activity_tab_likes": "پسندها",
+
+  "Linking_based_on": "مرتبط سازی بر اساس"
 }

@@ -1,5 +1,7 @@
 import { Box, useColorModeValue } from "@chakra-ui/react";
+import { useRouter } from "next/router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import Select from "react-select";
 
 const initialOptions = [
@@ -35,11 +37,17 @@ const customStyles = (bgColor, textColor) => ({
   }),
 });
 
-export default function MultiSelectComboBox({ selectedOptions, setSelectedOptions, optionsList, setInputValue, inputValue }) {
+export default function MultiSelectComboBox({
+  selectedOptions,
+  setSelectedOptions,
+  optionsList,
+  setInputValue,
+  inputValue,
+}) {
   const [options, setOptions] = useState(optionsList || initialOptions);
   const bgColor = useColorModeValue("#FBFBFB", "#2D3748");
   const textColor = useColorModeValue("black", "white");
-  console.log(optionsList)
+  console.log(optionsList);
   const handleInputChange = async (newValue) => {
     setInputValue(newValue);
 
@@ -59,19 +67,23 @@ export default function MultiSelectComboBox({ selectedOptions, setSelectedOption
 
   const fakeFetch = async (query) => {
     return optionsList.filter((opt) =>
-      opt.label.toLowerCase().includes(query.toLowerCase())
+      opt.label.toLowerCase().includes(query.toLowerCase()),
     );
   };
+
+  const { t } = useTranslation();
+
+  const router = useRouter();
+  const { locale } = router;
 
   return (
     <Box width="100%" maxW="100%" mt={2}>
       <Select
         isMulti
-        
         options={options}
         value={selectedOptions} // controlled
         onChange={handleChange} // track selection
-        placeholder="موضوع خود را وارد کنید"
+        placeholder={t("enter_your_topic")}
         styles={customStyles(bgColor, textColor)}
         onInputChange={handleInputChange}
         inputValue={inputValue}

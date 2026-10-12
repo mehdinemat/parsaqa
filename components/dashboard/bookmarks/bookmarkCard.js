@@ -14,12 +14,15 @@ import {
   useBreakpointValue,
   VStack,
 } from "@chakra-ui/react";
+import { useRouter } from "next/router";
 import { IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5";
 import { LuMessageSquareText } from "react-icons/lu";
 import { PiBookmarkSimpleFill } from "react-icons/pi";
+import { pickLocalizedField, pickLocalizedText } from "@/components/lib/localize";
 
 const BookmarkCard = ({ item }) => {
   const currentSize = useBreakpointValue({ base: "base", md: "md", lg: "lg" });
+  const { locale } = useRouter();
 
   return (
     <Grid
@@ -68,7 +71,7 @@ const BookmarkCard = ({ item }) => {
                   fontSize={{ base: "10px", md: "18px" }}
                   color={"#333333"}
                 >
-                  {item?.question?.title}
+                  {pickLocalizedText(item?.question, "title", locale)}
                 </Text>
                 <Text
                   pr={"10px"}
@@ -77,7 +80,7 @@ const BookmarkCard = ({ item }) => {
                   fontWeight={"300"}
                   fontSize={"11px"}
                 >
-                  {item?.question?.content}
+                  {pickLocalizedText(item?.question, "content", locale)}
                 </Text>
               </Box>
               <HStack w={"100%"} justifyContent={"space-between"}>
@@ -93,7 +96,7 @@ const BookmarkCard = ({ item }) => {
                       fontWeight={"300"}
                       h={{ base: "16px", md: "25px" }}
                     >
-                      {tag?.name}
+                      {pickLocalizedField(tag, "name", locale)}
                     </Badge>
                   ))}
                 </HStack>
@@ -130,7 +133,7 @@ const BookmarkCard = ({ item }) => {
                     color="#999999"
                     whiteSpace="nowrap"
                   >
-                    {source?.fa_source_name}
+                    {pickLocalizedField(source, "source_name", locale)}
                   </Text>
 
                   {index <
@@ -165,7 +168,11 @@ const BookmarkCard = ({ item }) => {
                     color="#999999"
                     whiteSpace="nowrap"
                   >
-                    {item?.question?.categories?.[0]?.name}
+                    {pickLocalizedField(
+                      item?.question?.categories?.[0],
+                      "name",
+                      locale,
+                    )}
                   </Text>
                 </>
               )}
