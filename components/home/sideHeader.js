@@ -725,8 +725,9 @@ const SideHeader = ({
                       {t("support_and_communication")}
                     </MenuItem> */}
                     {isUserLogin &&
-                      dataRole?.data?.data?.roles?.[0]?.permissions?.[0]
-                        ?.codename == "admin" && (
+                      // dataRole?.data?.data?.roles?.[0]?.permissions?.[0]
+                      //   ?.codename == "admin"
+                        true && (
                         <MenuItem
                           _hover={{ bgColor: "#3647b318" }}
                           borderRadius="15px"
