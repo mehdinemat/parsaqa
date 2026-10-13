@@ -63,6 +63,7 @@ import UserInfoCard from "@/components/chat/UserInfoCard";
 import UserActivitiesTabs from "@/components/chat/UserActivitiesTabs";
 import ChatSidebarList from "@/components/chat/ChatSidebarList";
 import MobileChatDrawer from "@/components/chat/MobileChatDrawer";
+import ChatHistoryMenu from "@/components/chatHistoryMenu";
 import {
   IoAdd,
   IoAddCircleOutline,
@@ -1357,6 +1358,8 @@ export default function Home({ children }) {
         onEditProfile={handleOpenProfile}
         onLogout={handleLogout}
       />
+
+      <ChatHistoryMenu />
 
       <Modal
         isCentered

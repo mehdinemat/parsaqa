@@ -1,65 +1,122 @@
-import { Avatar, Button, Card, Checkbox, Divider, HStack, Text, VStack } from "@chakra-ui/react";
-import moment from "moment-jalaali";
-import { IoArrowBack, IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5";
-import { TiInputChecked } from "react-icons/ti";
+import { Box, Divider, HStack, Icon, Text, VStack } from "@chakra-ui/react";
+import { pickAdminText, pickLocalizedField } from "@/components/lib/localize";
 import { useTranslation } from "react-i18next";
+import { IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5";
+import TagChip from "../questions2/tagChip";
+import UserBox from "../questions2/userBox";
 
-const questionCard = ({ data }) => {
+const LikeIcon = ({ color = "#999999" }) => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 20 20"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M17.8125 10.9373C17.1875 14.0623 14.8313 17.0048 11.525 17.6623C9.91249 17.9834 8.23976 17.7876 6.745 17.1028C5.25024 16.418 4.00965 15.279 3.19987 13.848C2.39009 12.4171 2.0524 10.7672 2.23489 9.13316C2.41738 7.49914 3.11074 5.96434 4.21625 4.74731C6.48375 2.24981 10.3125 1.56231 13.4375 2.81231"
+      stroke={color}
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7.1875 9.6875L10.3125 12.8125L17.8125 4.6875"
+      stroke={color}
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const QuestionCard = ({ data, locale, selected, onSelect }) => {
   const { t } = useTranslation();
+
+  const text = pickAdminText(data, locale);
+  const sourceName = data?.source
+    ? pickLocalizedField(data.source, "source_name", locale)
+    : "";
+
   return (
-    <Card as={VStack} height={'126px'} w={'100%'} bgColor={'#F7F7F7'} variant={'unstyled'} flexShrink={0} gap={0} padding={'10px'}>
-      <HStack w={'100%'} alignItems={'start'} >
-        <Checkbox></Checkbox>
-        <VStack w={'100%'} alignItems={'start'}>
-          <Text fontWeight={'400'} fontSize={'10px'}>{data?.content?.slice(0, 100)}</Text>
-          <HStack w={'100%'} justifyContent={'space-between'}>
-            {/* <HStack>
-              <Badge colorScheme="blue" fontSize={'7px'}>خداشناسی</Badge>
-              <Badge colorScheme="blue" fontSize={'7px'}>خداشناسی</Badge>
-              <Badge colorScheme="blue" fontSize={'7px'}>خداشناسی</Badge>
-              <Badge colorScheme="blue" fontSize={'7px'}>خداشناسی</Badge>
-            </HStack> */}
-            <Text fontWeight={'400'} fontSize={'8px'}>{moment(data?.created_at).format("jYYYY/jMM/jDD")}
+    <VStack
+      as={Box}
+      w="100%"
+      maxW="735px"
+      bgColor={selected ? "#EBEDF8" : "#FFFFFF"}
+      borderRadius="10px"
+      p="23.63px"
+      gap="18.9px"
+      alignItems="stretch"
+      justifyContent={"space-between"}
+      cursor="pointer"
+      overflow="hidden"
+      onClick={() => onSelect?.(data)}
+    >
+      <Text
+        noOfLines={2}
+        fontWeight="500"
+        fontSize="19.02px"
+        lineHeight="150%"
+        fontFamily="iransans"
+      >
+        <Text fontWeight="700" as="span" color="#3646B3">
+          {t("question_label")}
+        </Text>
+        {text}
+      </Text>
+      <UserBox
+        user={data?.user}
+        variant="small"
+        bg={selected ? "#FFFFFF" : "#EBEDF8"}
+      />
+      <Divider w="100%" borderColor="#3646B333" />
+      <HStack w="100%" alignItems="center" justifyContent="space-between">
+        <Box w="189px" maxW="189px" flexShrink={0}>
+          <HStack flexWrap="wrap" gap="4.73px">
+            {data?.tags?.map((tag) => (
+              <TagChip
+                key={tag?.id ?? tag?.name}
+                label={pickLocalizedField(tag, "name", locale) || tag?.name}
+              />
+            ))}
+          </HStack>
+        </Box>
+        <HStack gap="14px" color="#999999" flexShrink={0}>
+          <HStack gap="5px">
+            <LikeIcon />
+            <Text fontWeight="400" fontSize="12px" whiteSpace="nowrap">
+              {data?.like_count ?? 0} {t("like")}
             </Text>
           </HStack>
-          <HStack w={'100%'} justifyContent={'space-between'}>
-            {/* <HStack>
-              <Avatar height={'13px'} width={'13px'} />
-              <Text fontWeight={'400'} fontSize={'7px'}>اسلام کوئست</Text>
-              <Divider orientation="vertical" />
-            </HStack> */}
-            <HStack>
-              <HStack gap={'14px'}>
-                <HStack gap={'2px'}>
-                  <TiInputChecked width={'10px'} height={'10px'} color="#C2C2C2" />
-                  <Text fontWeight={'600'} fontSize={'7px'} color={'#C2C2C2'}>{data?.like_count} {t("like")}</Text>
-                </HStack>
-                <HStack gap={'2px'}>
-                  <IoEyeOutline width={'10px'} height={'10px'} color="#C2C2C2" />
-                  <Text fontWeight={'600'} fontSize={'7px'} color={'#C2C2C2'}>{data?.viewer} {t("view")}</Text>
-                </HStack>
-                <HStack gap={'2px'}>
-                  <IoChatbubbleEllipsesOutline width={'10px'} height={'10px'} color="#C2C2C2" />
-                  <Text fontWeight={'600'} fontSize={'7px'} color={'#C2C2C2'}>{data?.comment_count} {t("comment")}</Text>
-                </HStack>
-              </HStack>
-            </HStack>
+          <HStack gap="5px">
+            <Icon as={IoEyeOutline} fontSize="16px" />
+            <Text fontWeight="400" fontSize="12px" whiteSpace="nowrap">
+              {data?.viewer ?? 0} {t("view")}
+            </Text>
           </HStack>
-          <Divider my={'5px'} />
-        </VStack>
-      </HStack>
-      <HStack w={'100%'} alignItems={'start'}>
-        <HStack w={'100%'}>
-          <Avatar height={'19px'} width={'19px'} />
-          <VStack gap={0} alignItems={'start'}>
-            <Text fontWeight={'800'} fontSize={'9px'}>محمد مهدی</Text>
-            <Text fontWeight={'200'} fontSize={'5px'}>mohamadi@gmail.com</Text>
-          </VStack>
+          <HStack gap="5px">
+            <Icon as={IoChatbubbleEllipsesOutline} fontSize="16px" />
+            <Text fontWeight="400" fontSize="12px" whiteSpace="nowrap">
+              {data?.answer_count ?? 0} {t("answer_one")}
+            </Text>
+          </HStack>
         </HStack>
-        <Button rightIcon={<IoArrowBack />} bgColor={'#3646B3'} height={'18px'} width={'91px'} fontSize={'8px'}>{t("view_full")}</Button>
       </HStack>
-    </Card>
-  )
-}
+      {sourceName && (
+        <Text
+          w="100%"
+          textAlign="end"
+          fontWeight="300"
+          fontSize="14.93px"
+          color="#999999"
+          fontFamily="iransans"
+        >
+          {sourceName}
+        </Text>
+      )}
+    </VStack>
+  );
+};
 
-export default questionCard
+export default QuestionCard;
