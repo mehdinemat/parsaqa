@@ -16,6 +16,27 @@ export const pickLocalizedField = (obj, baseField, locale, fallback = "fa") => {
   );
 };
 
+// پاسخ‌های api ادمین: آرایه other_content با lang.name برای هر زبان
+// متن زبان جاری → متن اصلی (is_origin) → فیلد خام
+export const pickAdminText = (obj, locale, rawField = "content") => {
+  if (!obj) return "";
+  const contents = obj?.other_content || obj?.other_contents || [];
+  const local =
+    contents.find((c) => c?.lang?.name === locale)?.text ||
+    contents.find((c) => c?.lang?.name === locale)?.summary;
+  const origin = contents.find((c) => c?.is_origin)?.text;
+  return local || origin || obj?.[rawField] || obj?.title || obj?.content || "";
+};
+
+// مراجع (source) پاسخ/پرسش: فعلاً فیلد تک‌ماندر source، در صورتی که
+// بعداً آرایه sources برگردانده شود بدون تغییر کار می‌کند
+export const getReferences = (obj) => {
+  if (!obj) return [];
+  if (Array.isArray(obj.sources)) return obj.sources;
+  if (obj.source) return [obj.source];
+  return [];
+};
+
 // متن‌هایی که ممکن است در other_contents با کلید lang__name باشند
 // (مثل title / content) یا به‌صورت فیلد پیشونددار/بدون پیشوند برگردند
 export const pickLocalizedText = (obj, baseField, locale, fallback = "fa") => {

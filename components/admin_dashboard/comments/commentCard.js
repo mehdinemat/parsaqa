@@ -1,79 +1,217 @@
+import { Box, HStack, Text, VStack } from "@chakra-ui/react";
+import { ReplyIcon } from "../questions2/shared";
+import UserBox from "../questions2/userBox";
+import { useTranslation } from "react-i18next";
+import moment from "moment-jalaali";
 
+const CARD_SHADOW = `
+  0px 1.02px 1.02px 0px #0000000D,
+  0px 3.07px 3.07px 0px #0000000A,
+  0px 6.14px 3.07px 0px #00000008,
+  0px 10.24px 4.1px 0px #00000003,
+  0px 16.38px 5.12px 0px #00000000
+`;
 
-import { Avatar, Box, Button, Card, Checkbox, Divider, Grid, GridItem, HStack, Image, Text, VStack } from "@chakra-ui/react"
-import { IoArrowBack, IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5"
-import { TiInputChecked } from "react-icons/ti"
-import { useTranslation } from "react-i18next"
+const REPLY_BTN_SHADOW = `
+  0px 0.54px 1.08px 0px #0000000D,
+  0px 1.62px 1.62px 0px #0000000A,
+  0px 3.25px 2.16px 0px #00000008,
+  0px 5.95px 2.16px 0px #00000003,
+  0px 9.2px 2.7px 0px #00000000
+`;
 
-const CommentCard = () => {
+const LikeIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 16 16"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <path
+      d="M14.2497 8.75005C13.7497 11.25 11.8647 13.604 9.21974 14.13C7.92973 14.3869 6.59155 14.2303 5.39574 13.6824C4.19993 13.1346 3.20746 12.2234 2.55963 11.0786C1.91181 9.93389 1.64165 8.61393 1.78765 7.30672C1.93364 5.99951 2.48833 4.77167 3.37274 3.79805C5.18674 1.80005 8.24974 1.25005 10.7497 2.25005"
+      stroke="#29CCCC"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M5.75 7.75L8.25 10.25L14.25 3.75"
+      stroke="#29CCCC"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const DislikeIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 16 16"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <g opacity="0.5">
+      <path
+        d="M6 6L10.25 10.25"
+        stroke="#FF0000"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M10.25 6L6 10.25"
+        stroke="#FF0000"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </g>
+    <circle
+      opacity="0.5"
+      cx="8"
+      cy="8"
+      r="6.2"
+      stroke="#FF0000"
+      strokeWidth="1.6"
+    />
+  </svg>
+);
+const FALLBACK = {
+  content:
+    "آیا می‌توان نذر کرد که فطریه را به زلزله‌زده‌گان داد؟ در صورت امکان پاسخ را با ذکر منبع بفرمایید تا با اطمینان عمل کنیم.",
+  user: { id: 1, username: "محمد محمدی", first_name: "محمد" },
+  likes: 3,
+  dislikes: 1,
+  created_at: "2026-09-28T14:30:00Z",
+};
+
+const CommentCard = ({ data, onReply }) => {
   const { t } = useTranslation();
+  const c = data || FALLBACK;
+
   return (
-    <Grid templateColumns='repeat(4, 1fr)' gap={2} height={'170px'} w={'100%'}>
-      <GridItem colSpan={3} height={'100%'}>
-        <Card as={VStack} height={'100%'} w={'100%'} bgColor={'white'} variant={'unstyled'} flexShrink={0} gap={0} padding={'10px'} borderRadius={'10px'}>
-          <HStack w={'100%'} alignItems={'start'} >
-            <Checkbox></Checkbox>
-            <VStack w={'100%'} alignItems={'start'}>
-              <Text fontWeight={'400'} fontSize={'18px'}>آیا می‌توان نذر کرد که فطریه را به زلزله زده‌گان داد؟  داد؟</Text>
-              <Box display={'flex'} height={'38px'} bgColor={'white'} w={'100%'} alignItems={'center'} p={'8px'} position={'relative'} pr={'10px'} borderRadius={'5px'}>
-                <Box bgColor={'#3646B3'} height={'90%'} w={'3px'} position={'absolute'} zIndex={'9999'} borderTopRightRadius={'10px'} borderBottomRightRadius={'10px'} right={'2px'} />
-                <Text>آیا می‌توان نذر کرد که فطریه را به زلزله زده‌گان داد؟  داد؟</Text>
-              </Box>
-              <HStack w={'100%'} justifyContent={'end'}>
+    <VStack
+      as={Box}
+      w="100%"
+      maxW="719px"
+      mx="auto"
+      h={{ base: "auto", md: "207px" }}
+      bgColor="white"
+      borderRadius="15px 15px 0 15px"
+      boxShadow={CARD_SHADOW}
+      fontFamily="iransans"
+      p="12px 14px"
+      gap="10px"
+      alignItems="stretch"
+      overflow="hidden"
+    >
+      <HStack
+        w="100%"
+        justifyContent="space-between"
+        alignItems="center"
+        flexShrink={0}
+      >
+        <UserBox
+          user={c.user}
+          variant="small"
+          nameColor="#3646B3"
+          bg="#EBEDF8"
+        />
+        <HStack
+          as="button"
+          type="button"
+          onClick={() => onReply?.(c)}
+          w="102px"
+          h="25px"
+          borderRadius="24.61px"
+          py="3.04px"
+          pr="1.82px"
+          pl="3.04px"
+          gap="5px"
+          bg="#EBEDF8"
+          boxShadow={REPLY_BTN_SHADOW}
+          alignItems="center"
+          justifyContent="center"
+          cursor="pointer"
+          flexShrink={0}
+        >
+          <ReplyIcon w={9} />
+          <Text
+            fontWeight="800"
+            fontSize="10px"
+            color="#3646B3"
+            fontFamily="iransans"
+            whiteSpace="nowrap"
+          >
+            {t("reply_to_comment")}
+          </Text>
+        </HStack>
+      </HStack>
 
+      <Text
+        w="100%"
+        fontWeight="400"
+        fontSize="13px"
+        lineHeight="188%"
+        textAlign="justify"
+        color="#333333"
+        fontFamily="iransans"
+        noOfLines={4}
+      >
+        {c.content}
+      </Text>
 
-              </HStack>
-              <Divider my={'5px'} />
-            </VStack>
+      <Box
+        w="100%"
+        h="0px"
+        mt="auto"
+        borderTop="0.5px solid #A3A3A3"
+        opacity="0.5"
+        flexShrink={0}
+      />
+
+      <HStack w="100%" justifyContent="space-between" alignItems="center">
+        <HStack gap="28px">
+          <HStack gap="4px" alignItems="center">
+            <Text
+              fontSize="13px"
+              fontWeight="600"
+              color="#29CCCC"
+              fontFamily="iransans"
+              pt={"5px"}
+            >
+              {c.likes ?? 0}
+            </Text>
+            <LikeIcon />
           </HStack>
-          <HStack w={'100%'} alignItems={'start'}>
-            <HStack w={'100%'}>
-              <Text fontWeight={'500'} fontSize={'14px'} color={'#3646B3'}>1404/4/1</Text>
-              <Text fontWeight={'500'} fontSize={'14px'} color={'#3646B3'}>15:30</Text>
-
-              {/* <Avatar height={'19px'} width={'19px'} />
-                         <VStack gap={0} alignItems={'start'}>
-                           <Text fontWeight={'800'} fontSize={'9px'}>محمد مهدی</Text>
-                           <Text fontWeight={'200'} fontSize={'5px'}>mohamadi@gmail.com</Text>
-                         </VStack> */}
-            </HStack>
-            <HStack>
-              <HStack gap={'14px'} color={'#3646B3'}>
-                <HStack gap={'2px'} >
-                  <TiInputChecked width={'10px'} height={'15px'} />
-                  <Text fontWeight={'600'} fontSize={'12px'} >3پسند</Text>
-                </HStack>
-                <HStack gap={'2px'}>
-                  <IoEyeOutline width={'10px'} height={'15px'} />
-                  <Text fontWeight={'600'} fontSize={'12px'} >3پسند</Text>
-                </HStack>
-                <HStack gap={'2px'}>
-                  <IoChatbubbleEllipsesOutline width={'15px'} height={'10px'} />
-                  <Text fontWeight={'600'} fontSize={'12px'} >3پسند</Text>
-                </HStack>
-              </HStack>
-            </HStack>
+          <HStack gap="4px" alignItems="center">
+            <Text
+              fontSize="13px"
+              fontWeight="600"
+              color="#FF0000"
+              fontFamily="iransans"
+              pt={"3px"}
+            >
+              {c.dislikes ?? 0}
+            </Text>
+            <DislikeIcon />
           </HStack>
-        </Card>
-      </GridItem>
-      <GridItem height={'100%'} >
-        <Card height={'100%'} w={'100%'} variant={'unstyled'} flexShrink={0} position={'relative'} bg={'#F3F3F3'}>
-          <Image position={'absolute'} src="/medal.png" height={'56px'} w={'40px'} left={'10px'} />
-          <Text fontWeight={'900'} fontSize={'15px'} position={'absolute'} color={'#29CCCC'} left={'25px'} top={'27px'}>7</Text>
-          <HStack w={'100%'} height={'100%'} justifyContent={'space-between'} bgColor={'white'} padding={'16px'} borderRadius={'10px'}>
-            <HStack position={'relative'}>
-              <Avatar height={'42px'} width={'42px'} />
-              <VStack gap={0} w={'100%'} alignItems={'start'}>
-                <Text fontWeight={'900'} fontSize={'15px'}>محمد محمدی</Text>
-                <Text fontWeight={'300'} fontSize={'10px'}>mohammadi@gmail.com</Text>
-              </VStack>
-            </HStack>
-          </HStack>
-          <Button leftIcon={<IoArrowBack />} bgColor={'#29CCCC'} minHeight={'36px'} w={'100%'} mt={'2px'} borderRadius={'10px'}>{t("view_activity")}</Button>
-        </Card>
-      </GridItem>
-    </Grid>
-  )
-}
+        </HStack>
+        <Text
+          fontWeight="500"
+          fontSize="15px"
+          color="#999999"
+          fontFamily="iransans"
+          whiteSpace="nowrap"
+        >
+          {moment(c.created_at).format("jYYYY/jMM/jDD")}
+        </Text>
+      </HStack>
+    </VStack>
+  );
+};
 
-export default CommentCard
+export default CommentCard;

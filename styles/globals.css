@@ -95,6 +95,37 @@ input:autofill {
   background: #555; /* Thumb color on hover */
 }
 
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #b7b7b7 transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar {
+  width: 2px;
+  height: 2px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb {
+  background: #b7b7b7;
+  border-radius: 2px;
+}
+
+.gray-scrollbar {
+  scrollbar-color: #b7b7b7 #f1f1f1;
+}
+
+.gray-scrollbar::-webkit-scrollbar-thumb {
+  background: #b7b7b7;
+}
+
+.gray-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #a0a0a0;
+}
+
 .masonry-grid {
   display: flex;
   margin-left: -16px; /* gutter size offset */
