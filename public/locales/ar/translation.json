@@ -159,6 +159,9 @@
   "most_viewed_questions": "الأسئلة الأكثر مشاهدة",
   "report_inappropriate_content": "الإبلاغ عن محتوى غير مناسب",
   "comments": "التعليقات",
+  "comments_label": "التعليقات: ",
+  "reply_to_comment": "الرد على التعليق",
+  "write_comment": "اكتب تعليقك...",
   "you_must_log": "يجب تسجيل الدخول للإجابة على هذا السؤال.",
   "AI-generated": "الإجابات التي تُنشئها أدوات الذكاء الاصطناعي غير مسموح بها.",
   "submit_answer": "إرسال الإجابة",
@@ -455,5 +458,19 @@
   "activity_tab_comments": "التعليقات",
   "activity_tab_likes": "الإعجابات",
 
-  "Linking_based_on": "الربط بناءً على"
+  "Linking_based_on": "الربط بناءً على",
+  "gender": "الجنس",
+  "birthday": "تاريخ الميلاد",
+  "country": "الدولة",
+  "website": "الموقع الإلكتروني",
+  "roles": "الأدوار",
+  "verify_status": "حالة التحقق",
+  "verified": "موثّق",
+  "not_verified": "غير موثّق",
+  "registered_at": "تاريخ التسجيل",
+  "father_name": "اسم الأب",
+  "male": "ذكر",
+  "female": "أنثى",
+  "other": "أخرى",
+  "profile_image_url": "رابط صورة الملف الشخصي"
 }

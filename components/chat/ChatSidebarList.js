@@ -13,6 +13,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RiPushpinFill } from "react-icons/ri";
+import { IoEllipsisHorizontalSharp } from "react-icons/io5";
 import { useChat } from "@/context/ChatContext";
 
 const MENU_WIDTH = 176;
@@ -174,7 +175,7 @@ const ChatSidebarList = ({
                 }
               }}
             >
-              {/* <IoEllipsisHorizontalSharp color="#3646B3" size="18px" /> */}
+              <IoEllipsisHorizontalSharp color="#3647b3be" size="18px" />
             </Box>
           </HStack>
         )}

@@ -29,7 +29,7 @@ import _ from "lodash";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { BsReply } from "react-icons/bs";
-import { FaCheck, FaQuestion } from "react-icons/fa";
+import { FaCheck, FaQuestion, FaRegQuestionCircle } from "react-icons/fa";
 import { GoPencil, GoUpload } from "react-icons/go";
 import { HiOutlineUsers } from "react-icons/hi";
 import {
@@ -58,9 +58,9 @@ const patchRequest = (url, { arg }) => {
   return axios.patch(baseUrl + url, arg);
 };
 
-const fetchUser= (url )=>{
-  return axios.get(baseUrlUser + url)
-}
+const fetchUser = (url) => {
+  return axios.get(baseUrlUser + url);
+};
 
 const RightSidebar = () => {
   const toast = useToast();
@@ -69,7 +69,16 @@ const RightSidebar = () => {
   const menuList = [
     { title: t("menu_profile"), icon: <RiDashboard3Line />, link: "dashboard" },
     { title: t("menu_qa"), icon: <FaQuestion />, link: "questions" },
-    { title: t("admin_menu_tickets"), icon: <Icon as={BsReply} transform="scaleX(-1)" />, link: "tickets" },
+    {
+      title: t("menu_qa_2"),
+      icon: <FaQuestion />,
+      link: "questions2",
+    },
+    {
+      title: t("admin_menu_tickets"),
+      icon: <Icon as={BsReply} transform="scaleX(-1)" />,
+      link: "tickets",
+    },
     { title: t("users"), icon: <HiOutlineUsers />, link: "users" },
 
     // { title: "حسنات", icon: <BsReply />, link: "users" },
@@ -79,7 +88,7 @@ const RightSidebar = () => {
     data: dataMe,
     isLoading: isLoadingMe,
     mutate: mutateMe,
-  } = useSWR(`user/client/my-profile` , fetchUser);
+  } = useSWR(`user/client/my-profile`, fetchUser);
 
   const { trigger: triggerUpdateProfile, isLoading: isLoadingUpdateProfile } =
     useSWRMutation(`user/client/update`, patchRequest);
@@ -106,6 +115,8 @@ const RightSidebar = () => {
     const segments = path.split("/").filter(Boolean);
     return _.last(segments);
   };
+
+  const isItemActive = (link) => getLastPathSegment(activePage) === link;
 
   const handleClickLink = (link) => {
     router.push(`/admin_dashboard/${link}`);
@@ -151,7 +162,7 @@ const RightSidebar = () => {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: formData,
-      }
+      },
     );
     setIsLoading(false);
     toast({
@@ -208,15 +219,15 @@ const RightSidebar = () => {
     mutateMe();
   };
 
-  const handleExit =()=>{
-    localStorage.removeItem('token')
+  const handleExit = () => {
+    localStorage.removeItem("token");
     // بعد از خروج از حساب، کاربر به صفحه اصلی هدایت می‌شود
-    router.replace('/')
-  }
+    router.replace("/");
+  };
 
-  const handleHome=()=>{
-    router.replace('/')
-  }
+  const handleHome = () => {
+    router.replace("/");
+  };
 
   return (
     <VStack
@@ -228,11 +239,16 @@ const RightSidebar = () => {
       padding={"10px"}
       pt={"10px"}
       bgColor={"#3646B3"}
-      height={"calc( 100vh - 50px )"}
+      height={"calc( 100vh - 30px )"}
     >
-      <HStack w={'100%'} justifyContent={'space-between'} mt={'10px'}>
-        <Image src="/bg_admin_dashboard.png" w={'105px'} h={'43px'} onClick={e=>handleHome()} cursor={"pointer"}/>
-       
+      <HStack w={"100%"} justifyContent={"space-between"} mt={"10px"}>
+        <Image
+          src="/bg_admin_dashboard.png"
+          w={"105px"}
+          h={"43px"}
+          onClick={(e) => handleHome()}
+          cursor={"pointer"}
+        />
       </HStack>
       {!isEdit && (
         <VStack
@@ -249,31 +265,19 @@ const RightSidebar = () => {
                 position={"relative"}
                 cursor={"pointer"}
                 onClick={(e) => handleClickLink(item?.link)}
-                bgColor={
-                  getLastPathSegment(activePage)?.includes(item?.link) 
-                    ? "white"
-                    : "#F7F7F71A"
-                }
+                bgColor={isItemActive(item?.link) ? "white" : "#F7F7F71A"}
                 w={"100%"}
                 borderRadius={"10px"}
-                height={'44px'}
+                height={"44px"}
               >
                 <IconButton
                   icon={item?.icon}
-                  color={
-                    getLastPathSegment(activePage)?.includes(item?.link) 
-                      ? "#3646B3"
-                      : "white"
-                  }
+                  color={isItemActive(item?.link) ? "#3646B3" : "white"}
                   fontSize={"20px"}
                 />
                 <Text
                   fontWeight={"800"}
-                  color={
-                    getLastPathSegment(activePage)?.includes(item?.link) 
-                      ? "#3646B3"
-                      : "white"
-                  }
+                  color={isItemActive(item?.link) ? "#3646B3" : "white"}
                   fontSize={"18px"}
                 >
                   {item?.title}
@@ -281,59 +285,84 @@ const RightSidebar = () => {
               </HStack>
             ))}
           </VStack>
-           <VStack w={'100%'} >
-             <HStack
-            position={"relative"}
-            cursor={"pointer"}
-           
-            w={"100%"}
-            borderRadius={"10px"}
-            bgColor={"#F7F7F71A"}
-            justifyContent={"space-between"}
-            gap={'5px'}
-            height={'53px'}
-            alignItems={'center'}
-            px={'12px'}
-            py={'7px'}
-          >
-            <Text
-              color={"white"}
-              textAlign={"center"}
-              fontWeight={"500"}
-              fontSize={"14px"}
+          <VStack w={"100%"}>
+            <HStack
+              position={"relative"}
+              cursor={"pointer"}
+              w={"100%"}
+              borderRadius={"10px"}
+              bgColor={"#F7F7F71A"}
+              justifyContent={"space-between"}
+              gap={"5px"}
+              height={"53px"}
+              alignItems={"center"}
+              px={"12px"}
+              py={"7px"}
             >
-      {dataMe?.data?.data?.first_name} {dataMe?.data?.data?.last_name}
-            </Text>
-            <Box as={HStack} alignItems={'center'} justifyContent={'center'} w={'81px'} h={'28px'} border={'1px'} bgColor={'#F96D6F1A'} borderColor={'#F96D6F'} borderRadius={'8px'}>
-              <Icon>
-                <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M14.8438 7.41833L13.1974 5.44673L13.4268 2.83684L10.9911 2.25529L9.71591 0L7.42188 1.03545L5.12784 0L3.85263 2.25529L1.4169 2.82975L1.64631 5.43964L0 7.41833L1.64631 9.38993L1.4169 12.0069L3.85263 12.5885L5.12784 14.8438L7.42188 13.8012L9.71591 14.8367L10.9911 12.5814L13.4268 11.9998L13.1974 9.38993L14.8438 7.41833Z" fill="#F96D6F"/>
-</svg>
-              </Icon>
-              <Text color={'#F96D6F'} fontSize={'12px'} fontFamily={'iransans'} fontWeight={'600'}>{t("senior_moderator")}</Text>
-            </Box>
-          </HStack>
-          <HStack
-            position={"relative"}
-            cursor={"pointer"}
-            onClick={(e) => handleExit()}
-            w={"100%"}
-            borderRadius={"10px"}
-            bgColor={"#F7F7F71A"}
-            justifyContent={"center"}
-            gap={0}
-            height={'34px'}
-          >
-            <IconButton icon={<RxExit />} fontSize={"20px"} />
-            <Text
-              color={"white"}
-              textAlign={"center"}
-              fontWeight={"800"}
-              fontSize={"10px"}
+              <Text
+                color={"white"}
+                textAlign={"center"}
+                fontWeight={"500"}
+                fontSize={"14px"}
+              >
+                {dataMe?.data?.data?.first_name} {dataMe?.data?.data?.last_name}
+              </Text>
+              <Box
+                as={HStack}
+                alignItems={"center"}
+                justifyContent={"center"}
+                w={"81px"}
+                h={"28px"}
+                border={"1px"}
+                bgColor={"#F96D6F1A"}
+                borderColor={"#F96D6F"}
+                borderRadius={"8px"}
+              >
+                <Icon>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 15 15"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M14.8438 7.41833L13.1974 5.44673L13.4268 2.83684L10.9911 2.25529L9.71591 0L7.42188 1.03545L5.12784 0L3.85263 2.25529L1.4169 2.82975L1.64631 5.43964L0 7.41833L1.64631 9.38993L1.4169 12.0069L3.85263 12.5885L5.12784 14.8438L7.42188 13.8012L9.71591 14.8367L10.9911 12.5814L13.4268 11.9998L13.1974 9.38993L14.8438 7.41833Z"
+                      fill="#F96D6F"
+                    />
+                  </svg>
+                </Icon>
+                <Text
+                  color={"#F96D6F"}
+                  fontSize={"12px"}
+                  fontFamily={"iransans"}
+                  fontWeight={"600"}
+                >
+                  {t("senior_moderator")}
+                </Text>
+              </Box>
+            </HStack>
+            <HStack
+              position={"relative"}
+              cursor={"pointer"}
+              onClick={(e) => handleExit()}
+              w={"100%"}
+              borderRadius={"10px"}
+              bgColor={"#F7F7F71A"}
+              justifyContent={"center"}
+              gap={0}
+              height={"34px"}
             >
-              {t("sign_out")}
-            </Text>
-          </HStack>
+              <IconButton icon={<RxExit />} fontSize={"20px"} />
+              <Text
+                color={"white"}
+                textAlign={"center"}
+                fontWeight={"800"}
+                fontSize={"10px"}
+              >
+                {t("sign_out")}
+              </Text>
+            </HStack>
           </VStack>
         </VStack>
       )}

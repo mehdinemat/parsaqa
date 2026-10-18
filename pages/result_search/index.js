@@ -4340,7 +4340,7 @@ const Index = ({
         </Grid>
       </Box>
 
-      {/* {menuChatId && menuPos?.mobile && (
+      {menuChatId && menuPos?.mobile && (
         <Box
           ref={menuRef}
           position="fixed"
@@ -4443,7 +4443,7 @@ const Index = ({
             </HStack>
           </VStack>
         </Box>
-      )} */}
+      )}
 
       <Modal
         isOpen={confirmOpen}
