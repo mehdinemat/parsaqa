@@ -9,7 +9,7 @@ import { TiInputChecked } from "react-icons/ti";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 
-const UserInfoCard = ({ user, onBlock, isBlocking, onUpdateUser, isUpdating }) => {
+const UserInfoCard = ({ user, onBlock, isBlocking, onUpdateUser, onChangePassword, isUpdating }) => {
   const { i18n } = useTranslation();
   const fa = (key) => i18n.t(key, { lng: "fa" });
 
@@ -73,7 +73,11 @@ const UserInfoCard = ({ user, onBlock, isBlocking, onUpdateUser, isUpdating }) =
       cancelEdit();
       return;
     }
-    onUpdateUser?.(buildFullPayload({ [editingField]: value }));
+    if (editingField === "password") {
+      onChangePassword?.(value);
+    } else {
+      onUpdateUser?.(buildFullPayload({ [editingField]: value }));
+    }
     cancelEdit();
   };
 

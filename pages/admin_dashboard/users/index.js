@@ -96,6 +96,21 @@ const Index = () => {
     }
   };
 
+  const handleChangePassword = async (password) => {
+    if (!selectedUser) return;
+    setIsUpdating(true);
+    try {
+      await axios.patch(baseUrlUser + `admin/client/${selectedUser.id}/change-password`, {
+        password,
+        re_password: password
+      });
+      resetList();
+    } catch (error) {
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
   const handleBlockUser = async () => {
     if (!selectedUser) return;
     setIsBlocking(true);
@@ -116,7 +131,7 @@ const Index = () => {
         <ModalContent borderRadius={'20px'}>
           <ModalCloseButton />
           <ModalBody p={'0px'}>
-            <UserInfoCard user={selectedUser} onBlock={handleBlockUser} isBlocking={isBlocking} onUpdateUser={handleUpdateUser} isUpdating={isUpdating} />
+            <UserInfoCard user={selectedUser} onBlock={handleBlockUser} isBlocking={isBlocking} onUpdateUser={handleUpdateUser} onChangePassword={handleChangePassword} isUpdating={isUpdating} />
           </ModalBody>
         </ModalContent>
       </Modal>
