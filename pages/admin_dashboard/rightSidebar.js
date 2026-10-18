@@ -69,11 +69,11 @@ const RightSidebar = () => {
   const menuList = [
     { title: t("menu_profile"), icon: <RiDashboard3Line />, link: "dashboard" },
     { title: t("menu_qa"), icon: <FaQuestion />, link: "questions" },
-    {
-      title: t("menu_qa_2"),
-      icon: <FaQuestion />,
-      link: "questions2",
-    },
+    // {
+    //   title: t("menu_qa_2"),
+    //   icon: <FaQuestion />,
+    //   link: "questions2",
+    // },
     {
       title: t("admin_menu_tickets"),
       icon: <Icon as={BsReply} transform="scaleX(-1)" />,
