@@ -1,0 +1,16 @@
+{
+  "gender": "Genre",
+  "birthday": "Date de naissance",
+  "country": "Pays",
+  "website": "Site web",
+  "roles": "Rôles",
+  "verify_status": "Statut de vérification",
+  "verified": "Vérifié",
+  "not_verified": "Non vérifié",
+  "registered_at": "Inscrit le",
+  "father_name": "Nom du père",
+  "male": "Masculin",
+  "female": "Féminin",
+  "other": "Autre",
+  "profile_image_url": "URL de l'image de profil"
+}

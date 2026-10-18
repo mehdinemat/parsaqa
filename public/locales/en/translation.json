@@ -449,5 +449,19 @@
   "full_answer": "Full answer",
   "no_data": "No data found",
   "question_label": "Question: ",
-  "answer_label": "Answer: "
+  "answer_label": "Answer: ",
+  "gender": "Gender",
+  "birthday": "Birthday",
+  "country": "Country",
+  "website": "Website",
+  "roles": "Roles",
+  "verify_status": "Verification status",
+  "verified": "Verified",
+  "not_verified": "Not verified",
+  "registered_at": "Registered at",
+  "father_name": "Father name",
+  "male": "Male",
+  "female": "Female",
+  "other": "Other",
+  "profile_image_url": "Profile image URL"
 }

@@ -449,5 +449,19 @@
   "full_answer": "پاسخ کامل",
   "no_data": "داده‌ای یافت نشد!",
   "question_label": "پرسش : ",
-  "answer_label": "پاسخ : "
+  "answer_label": "پاسخ : ",
+  "gender": "جنسیت",
+  "birthday": "تاریخ تولد",
+  "country": "کشور",
+  "website": "وبسایت",
+  "roles": "نقش‌ها",
+  "verify_status": "وضعیت تأیید",
+  "verified": "تأیید شده",
+  "not_verified": "تأیید نشده",
+  "registered_at": "تاریخ عضویت",
+  "father_name": "نام پدر",
+  "male": "مذکر",
+  "female": "مؤنث",
+  "other": "سایر",
+  "profile_image_url": "آدرس تصویر پروفایل"
 }

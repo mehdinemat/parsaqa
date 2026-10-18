@@ -96,7 +96,7 @@ const Index = () => {
   );
   const handleRegisterUser = (e) => {
     if (!phoneValid) return;
-    trigger({ ...e, phone_number: fullNumber });
+    trigger({ ...e, phone_number: fullNumber , gender:'male' });
   };
 
   const GoArrowLeftIcon = () => (
