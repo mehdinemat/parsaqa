@@ -170,7 +170,7 @@ const Index = () => {
           setLoadingTranslate(true);
 
           const resTranslate = await fetch(
-            `https://api.t.parsaqa.com/user/general/translate`,
+            `${process.env.NEXT_PUBLIC_API_BASE_URL}/user/general/translate`,
             {
               method: "POST",
               headers: {
