@@ -127,7 +127,7 @@ export default function ChatBot() {
 
     // make request
     const res = await fetch(
-      `https://api.t.parsaqa.com/api/user/chat/${chatSession}`,
+      `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/user/chat/${chatSession}`,
       {
         method: "POST",
         headers: {

@@ -3,8 +3,8 @@ import { useRouter } from "next/router";
 
 // export const baseUrl = "https://parsa.api.t.etratnet.ir/api/";
 
-export const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL + 'api/'
-export const baseUrlUser = process.env.NEXT_PUBLIC_API_BASE_URL + 'auth-pkg/v1/';
+export const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL + '/api/'
+export const baseUrlUser = process.env.NEXT_PUBLIC_API_BASE_URL + '/auth-pkg/v1/';
 export const adminUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 // export const baseUrl = 'http://192.168.10.161:8000/api';

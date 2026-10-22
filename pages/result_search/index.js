@@ -946,7 +946,7 @@ const Index = ({
 
         try {
           const res = await fetch(
-            `https://api.t.parsaqa.com/api/user/chat/${sessionId}?project_name=parsaqa`,
+            `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/user/chat/${sessionId}?project_name=parsaqa`,
             {
               method: "POST",
               headers: {
@@ -1292,7 +1292,7 @@ const Index = ({
 
     try {
       const res = await fetch(
-        `https://api.t.parsaqa.com/api/user/chat/${chatSession}?project_name=parsaqa${
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/user/chat/${chatSession}?project_name=parsaqa${
           type === "deep" ? `&always_search=false&deeper_search=true` : ""
         }`,
         {
@@ -1608,7 +1608,7 @@ const Index = ({
 
     try {
       const res = await fetch(
-        `https://api.t.parsaqa.com/api/user/chat/anonymous?project_name=parsaqa`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/user/chat/anonymous?project_name=parsaqa`,
         {
           method: "PATCH",
           headers: {
