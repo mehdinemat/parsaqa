@@ -38,7 +38,7 @@ import {
   IoPersonOutline,
   IoPersonSharp,
 } from "react-icons/io5";
-import { RiDashboard3Line } from "react-icons/ri";
+import { RiChatHistoryLine, RiDashboard3Line } from "react-icons/ri";
 import { RxExit } from "react-icons/rx";
 import { useTranslation } from "react-i18next";
 import useSWR from "swr";
@@ -80,6 +80,7 @@ const RightSidebar = () => {
       link: "tickets",
     },
     { title: t("users"), icon: <HiOutlineUsers />, link: "users" },
+    { title: "تاریخچه چت", icon: <RiChatHistoryLine />, link: "chat_history" },
 
     // { title: "حسنات", icon: <BsReply />, link: "users" },
   ];
