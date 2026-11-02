@@ -29,7 +29,12 @@ import _ from "lodash";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { BsReply } from "react-icons/bs";
-import { FaCheck, FaQuestion, FaRegQuestionCircle } from "react-icons/fa";
+import {
+  FaCheck,
+  FaQuestion,
+  FaRegComments,
+  FaRegQuestionCircle,
+} from "react-icons/fa";
 import { GoPencil, GoUpload } from "react-icons/go";
 import { HiOutlineUsers } from "react-icons/hi";
 import {
@@ -80,7 +85,11 @@ const RightSidebar = () => {
       link: "tickets",
     },
     { title: t("users"), icon: <HiOutlineUsers />, link: "users" },
-    { title: "تاریخچه چت", icon: <RiChatHistoryLine />, link: "chat_history" },
+    {
+      title: t("admin_menu_chats"),
+      icon: <FaRegComments />,
+      link: "chats",
+    },
 
     // { title: "حسنات", icon: <BsReply />, link: "users" },
   ];
