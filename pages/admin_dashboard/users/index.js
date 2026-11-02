@@ -30,52 +30,25 @@ import RightSidebar from "../rightSidebar";
 import { IoIosList } from "react-icons/io";
 import DoughnutChart from "@/components/charts/DoughnutChart";
 import axios from "axios";
-import { baseUrlUser } from "@/components/lib/api";
+import { baseUrlUser, adminUrl } from "@/components/lib/api";
 import useSWR from "swr";
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 
-  const authFetcher = (url)=>{
-    return axios.get(baseUrlUser + url)
+  const adminListFetcher = (url)=>{
+    return axios.get(adminUrl + url)
   }
-
-  const PAGE_SIZE = 30;
-  const userUrl = (p) => `admin/client?size=${PAGE_SIZE}&page=${p}`;
 
 const Index = () => {
   const { t } = useTranslation();
 
-  const [refresh, setRefresh] = useState(0);
-  const [page, setPage] = useState(1);
-  const [pagesData, setPagesData] = useState({});
+    const { data: dataAdminList, isLoading: isLoadingAdminList, mutate } = useSWR('api/admin/log/client-list', adminListFetcher)
 
-    const { data: dataAdminList, isLoading: isLoadingAdminList, isValidating } = useSWR([refresh, page], ([, p]) => authFetcher(userUrl(p)))
-
-  useEffect(() => {
-    if (dataAdminList?.data?.data?.users) {
-      setPagesData((prev) => ({ ...prev, [page]: dataAdminList.data.data.users }));
-    }
-  }, [dataAdminList, page]);
-
-  const users = useMemo(
-    () => Object.keys(pagesData).map(Number).sort((a, b) => a - b).flatMap((p) => pagesData[p] || []),
-    [pagesData]
-  );
+  const users = dataAdminList?.data?.data?.users || [];
 
   const totalCount = dataAdminList?.data?.data?.total_count ?? 0;
-  const hasMore = users.length < totalCount;
 
   const resetList = () => {
-    setPagesData({});
-    setPage(1);
-    setRefresh((r) => r + 1);
-  };
-
-  const handleListScroll = (e) => {
-    const el = e.currentTarget;
-    if (!hasMore || isLoadingAdminList || isValidating) return;
-    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 150) {
-      setPage((p) => p + 1);
-    }
+    mutate();
   };
 
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -155,7 +128,7 @@ const Index = () => {
         <GridItem colSpan={1} display={{ base: "none", md: "flex" }} position="sticky" top="20px" alignSelf="start">
           <RightSidebar />
         </GridItem>
-                  <GridItem as={Grid} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(4, 1fr)" }}  gap={'15px'} colSpan={5} pl={"50px"} mr={"8px"} pt={'20px'} overflowY="auto" maxH="calc( 100vh - 30px )" alignSelf="start" onScroll={handleListScroll}>
+                   <GridItem as={Grid} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(4, 1fr)" }}  gap={'15px'} colSpan={5} pl={"50px"} mr={"8px"} pt={'20px'} overflowY="auto" maxH="calc( 100vh - 30px )" alignSelf="start">
                       <GridItem as={Grid} alignItems={'start'} justifyContent={'start'} colSpan={5} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(5, 1fr)" }} maxH="calc( 100vh - 30px )">
                                 <Grid as={GridItem} colSpan={5} color={'#3646B3'} alignItems={'start'} templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(7, 1fr)" }}>
                                  <VStack as={GridItem} colSpan={2}alignItems={'start'}>
@@ -218,10 +191,10 @@ const Index = () => {
                         <VStack fontFamily="iransans" w={'100%'} alignItems={'start'}>
 <Text  fontWeight={800} fontSize="15.94px" lineHeight="100%" letterSpacing="0px" textAlign="right" color="#000000">{item?.username || item?.first_name || item?.phone_number || "-"}</Text>
                             <Text fontWeight={400} fontSize={'11px'} >{item?.email || item?.phone_number || "-"}</Text>
-                           <HStack w={'100%'}>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >234 سوال</Text></Button>
-                            <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >24 پاسخ</Text></Button>
-                           </HStack>
+                            <HStack w={'100%'}>
+                             <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >{item?.question_counts ?? 0} {t("question")}</Text></Button>
+                             <Button bgColor={'#FFFFFFBF'} h={'18px'} w={'100%'}><Text color={'#000000'} fontSize={'6px'} w={'100%'} >{item?.answer_counts ?? 0} {t("answer")}</Text></Button>
+                            </HStack>
                         </VStack>
                         </Box>
                         ))

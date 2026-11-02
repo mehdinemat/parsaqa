@@ -1,13 +1,18 @@
 import { Box, Button, HStack, IconButton, Icon, Image, Input, Text, VStack } from "@chakra-ui/react";
 import { BiSolidPencil } from "react-icons/bi";
-import { CiUser } from "react-icons/ci";
-import { FaBirthdayCake, FaLock, FaMars, FaPhoneAlt } from "react-icons/fa";
-import { IoCalendarOutline, IoCheckmarkCircle, IoClose, IoEarthOutline, IoGlobeOutline, IoPerson, IoPersonOutline } from "react-icons/io5";
-import { MdOutlineEmail, MdOutlineSubject } from "react-icons/md";
+import { FaHeart, FaLock } from "react-icons/fa";
+import { IoCheckmarkCircle, IoClose, IoPerson, IoPersonOutline } from "react-icons/io5";
+import { MdOutlineBookmark, MdOutlineEmail, MdOutlineSubject, MdOutlinePhone } from "react-icons/md";
 import { RiForbid2Line } from "react-icons/ri";
-import { TiInputChecked } from "react-icons/ti";
+import axios from "axios";
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
+import useSWR from "swr";
+import { adminUrl } from "@/components/lib/api";
+
+const activityFetcher = (url) => {
+  return axios.get(adminUrl + url);
+};
 
 const UserInfoCard = ({ user, onBlock, isBlocking, onUpdateUser, onChangePassword, isUpdating }) => {
   const { i18n } = useTranslation();
@@ -21,22 +26,24 @@ const UserInfoCard = ({ user, onBlock, isBlocking, onUpdateUser, onChangePasswor
     setEditValue("");
   }, [user?.id]);
 
+  const { data: dataActivity } = useSWR(
+    user?.id ? `api/admin/log/activity?user_id=${user.id}` : null,
+    activityFetcher
+  );
+
+  const actions = dataActivity?.data?.data?.actions;
+
   const detailRows = [
-    { icon: FaMars, label: fa("gender"), value: user?.gender },
-    { icon: FaBirthdayCake, label: fa("birthday"), value: user?.birthday },
-    { icon: IoEarthOutline, label: fa("country"), value: user?.country },
-    { icon: IoGlobeOutline, label: fa("website"), value: user?.website },
-    { icon: MdOutlineSubject, label: fa("bio"), value: user?.bio },
-    { icon: CiUser, label: fa("roles"), value: user?.roles?.length ? user.roles.join("، ") : null },
-    { icon: TiInputChecked, label: fa("verify_status"), value: user?.is_verify ? fa("verified") : fa("not_verified") },
-    { icon: IoCalendarOutline, label: fa("registered_at"), value: user?.created_at?.split("T")[0] }
+    { icon: MdOutlineBookmark, label: fa("saved_items"), value: actions?.save_count },
+    { icon: MdOutlineSubject, label: fa("comments_count"), value: actions?.comment_count },
+    { icon: FaHeart, label: fa("likes_count"), value: actions?.like_count },
   ];
 
   const editableRows = [
     { key: "first_name", icon: IoPerson, label: fa("first_name"), value: user?.first_name, bold: true },
     { key: "last_name", icon: IoPersonOutline, label: fa("last_name"), value: user?.last_name },
     { key: "email", icon: MdOutlineEmail, label: fa("email"), value: user?.email },
-    { key: "phone_number", icon: FaPhoneAlt, label: fa("phone_number"), value: user?.phone_number },
+    { key: "phone_number", icon: MdOutlinePhone, label: fa("phone_number"), value: user?.phone_number },
     { key: "password", icon: FaLock, label: fa("password"), value: "••••••" },
   ];
 
@@ -152,7 +159,7 @@ const UserInfoCard = ({ user, onBlock, isBlocking, onUpdateUser, onChangePasswor
                   <RowIcon />
                   <Text fontSize={'14px'}>{label}</Text>
                 </HStack>
-                <Text fontSize={'14px'}>{value || "-"}</Text>
+                <Text fontSize={'14px'}>{value ?? "-"}</Text>
               </Box>
             ))}
           </VStack>
