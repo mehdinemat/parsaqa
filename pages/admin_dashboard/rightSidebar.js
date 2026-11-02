@@ -29,7 +29,12 @@ import _ from "lodash";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { BsReply } from "react-icons/bs";
-import { FaCheck, FaQuestion, FaRegQuestionCircle } from "react-icons/fa";
+import {
+  FaCheck,
+  FaQuestion,
+  FaRegComments,
+  FaRegQuestionCircle,
+} from "react-icons/fa";
 import { GoPencil, GoUpload } from "react-icons/go";
 import { HiOutlineUsers } from "react-icons/hi";
 import {
@@ -69,17 +74,22 @@ const RightSidebar = () => {
   const menuList = [
     { title: t("menu_profile"), icon: <RiDashboard3Line />, link: "dashboard" },
     { title: t("menu_qa"), icon: <FaQuestion />, link: "questions" },
-    {
-      title: t("menu_qa_2"),
-      icon: <FaQuestion />,
-      link: "questions2",
-    },
+    // {
+    //   title: t("menu_qa_2"),
+    //   icon: <FaQuestion />,
+    //   link: "questions2",
+    // },
     {
       title: t("admin_menu_tickets"),
       icon: <Icon as={BsReply} transform="scaleX(-1)" />,
       link: "tickets",
     },
     { title: t("users"), icon: <HiOutlineUsers />, link: "users" },
+    {
+      title: t("admin_menu_chats"),
+      icon: <FaRegComments />,
+      link: "chats",
+    },
 
     // { title: "حسنات", icon: <BsReply />, link: "users" },
   ];
