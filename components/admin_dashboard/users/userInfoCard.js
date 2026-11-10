@@ -44,7 +44,7 @@ const UserInfoCard = ({ user, onBlock, isBlocking, onUpdateUser, onChangePasswor
     { key: "last_name", icon: IoPersonOutline, label: fa("last_name"), value: user?.last_name },
     { key: "email", icon: MdOutlineEmail, label: fa("email"), value: user?.email },
     { key: "phone_number", icon: MdOutlinePhone, label: fa("phone_number"), value: user?.phone_number },
-    { key: "password", icon: FaLock, label: fa("password"), value: "••••••" },
+    { key: "password", icon: FaLock, label: fa("password"), value: "" },
   ];
 
   const buildFullPayload = (overrides) => ({
