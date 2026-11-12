@@ -16,6 +16,7 @@ import i18n from "../i18n"; // Assuming i18n.js is in the root directory
 import animationData from "../public/animations/loading.json";
 
 import RouteProgressBar from "@/components/base/RouteProgressBar";
+import AdminAuthGuard from "@/components/base/adminAuthGuard";
 
 import Head from "next/head";
 
@@ -91,7 +92,9 @@ function MyApp({ Component, pageProps }) {
         >
           <SWRConfig value={{ fetcher }}>
             <UserProvider>
-              <AppWrapper Component={Component} pageProps={pageProps} />
+              <AdminAuthGuard>
+                <AppWrapper Component={Component} pageProps={pageProps} />
+              </AdminAuthGuard>
             </UserProvider>
           </SWRConfig>
           <Fonts lang={locale || "en"} />

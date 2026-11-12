@@ -98,10 +98,10 @@ const RightSidebar = () => {
     data: dataMe,
     isLoading: isLoadingMe,
     mutate: mutateMe,
-  } = useSWR(`user/client/my-profile`, fetchUser);
+  } = useSWR(`/user/client/my-profile`, fetchUser);
 
   const { trigger: triggerUpdateProfile, isLoading: isLoadingUpdateProfile } =
-    useSWRMutation(`user/client/update`, patchRequest);
+    useSWRMutation(`/user/client/update`, patchRequest);
 
   const { isOpen, onOpen, onClose } = useDisclosure();
 

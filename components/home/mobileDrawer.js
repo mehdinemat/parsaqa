@@ -81,7 +81,9 @@ const MobileDrawer = ({
                 py="14px"
                 cursor="pointer"
                 _hover={{ bgColor: "#3646B31A" }}
-                onClick={() => closeAnd(() => router.push(buildLoginUrl(router.asPath)))}
+                onClick={() =>
+                  closeAnd(() => router.push(buildLoginUrl(router.asPath)))
+                }
               >
                 {t("log_sub")}
               </Text>

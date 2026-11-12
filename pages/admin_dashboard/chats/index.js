@@ -15,7 +15,7 @@ import {
 } from "@chakra-ui/react";
 import { useTranslation } from "react-i18next";
 import { FaRegComments, FaRobot } from "react-icons/fa";
-import { IoArrowBack, IoPersonOutline } from "react-icons/io5";
+import { IoArrowBack, IoArrowForward, IoPersonOutline } from "react-icons/io5";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
@@ -24,6 +24,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import { adminUrl } from "@/components/lib/api";
 import RightSidebar from "../rightSidebar";
+import MobileAdminHeader from "@/components/admin_dashboard/dashboardMobileHeader";
 
 const urlFetcher = (url) => {
   return axios.get(adminUrl + url);
@@ -31,16 +32,43 @@ const urlFetcher = (url) => {
 
 const markdownComponents = {
   h1: (props) => (
-    <Text as="h1" fontSize="20px" fontWeight="800" mt="16px" mb="8px" {...props} />
+    <Text
+      as="h1"
+      fontSize="20px"
+      fontWeight="800"
+      mt="16px"
+      mb="8px"
+      {...props}
+    />
   ),
   h2: (props) => (
-    <Text as="h2" fontSize="18px" fontWeight="800" mt="16px" mb="8px" {...props} />
+    <Text
+      as="h2"
+      fontSize="18px"
+      fontWeight="800"
+      mt="16px"
+      mb="8px"
+      {...props}
+    />
   ),
   h3: (props) => (
-    <Text as="h3" fontSize="16px" fontWeight="700" mt="12px" mb="6px" {...props} />
+    <Text
+      as="h3"
+      fontSize="16px"
+      fontWeight="700"
+      mt="12px"
+      mb="6px"
+      {...props}
+    />
   ),
   p: (props) => (
-    <Text fontSize="14px" fontWeight="400" lineHeight="190%" my="6px" {...props} />
+    <Text
+      fontSize="14px"
+      fontWeight="400"
+      lineHeight="190%"
+      my="6px"
+      {...props}
+    />
   ),
   strong: (props) => <strong {...props} />,
   a: ({ href, children }) => (
@@ -56,13 +84,34 @@ const markdownComponents = {
     </Link>
   ),
   ul: (props) => (
-    <Box as="ul" listStyleType="disc" listStylePosition="inside" ps="12px" my="6px" {...props} />
+    <Box
+      as="ul"
+      listStyleType="disc"
+      listStylePosition="inside"
+      ps="12px"
+      my="6px"
+      {...props}
+    />
   ),
   ol: (props) => (
-    <Box as="ol" listStyleType="decimal" listStylePosition="inside" ps="12px" my="6px" {...props} />
+    <Box
+      as="ol"
+      listStyleType="decimal"
+      listStylePosition="inside"
+      ps="12px"
+      my="6px"
+      {...props}
+    />
   ),
   li: (props) => (
-    <Box as="li" fontSize="14px" lineHeight="190%" my="3px" overflowWrap="anywhere" {...props} />
+    <Box
+      as="li"
+      fontSize="14px"
+      lineHeight="190%"
+      my="3px"
+      overflowWrap="anywhere"
+      {...props}
+    />
   ),
   blockquote: (props) => (
     <Box
@@ -79,10 +128,22 @@ const markdownComponents = {
     />
   ),
   hr: (props) => (
-    <Box as="hr" border="none" borderTop="1px solid #E5E5E5" my="12px" {...props} />
+    <Box
+      as="hr"
+      border="none"
+      borderTop="1px solid #E5E5E5"
+      my="12px"
+      {...props}
+    />
   ),
   code: (props) => (
-    <code {...props} bgColor="#F0F1F7" borderRadius="4px" px="4px" fontSize="13px" />
+    <code
+      {...props}
+      bgColor="#F0F1F7"
+      borderRadius="4px"
+      px="4px"
+      fontSize="13px"
+    />
   ),
   table: (props) => (
     <Box
@@ -153,7 +214,7 @@ const Index = () => {
       (dataChat?.data?.data?.chats || [])
         .slice()
         .sort((a, b) => (a.level ?? a.id) - (b.level ?? b.id)),
-    [dataChat]
+    [dataChat],
   );
 
   useEffect(() => {
@@ -163,15 +224,26 @@ const Index = () => {
   }, [chats, selected]);
 
   return (
-    <Box w="100%" mx="24px" h="100vh" overflow="hidden">
+    <Box
+      w="100%"
+      m={{ base: "0", md: "17px" }}
+      h={isMobile ? "100%" : "calc(100vh - 34px)"}
+      // overflow="hidden"
+      display={{ base: "flex", md: "block" }}
+      flexDirection="column"
+    >
+      <MobileAdminHeader />
       <Grid
         templateColumns={{ base: "1fr", md: "repeat(6, 1fr)" }}
+        templateRows={{ base: "1fr", md: "auto" }}
         w="100%"
         gap="5px"
+        flex={{ base: "1", md: "unset" }}
+        minH={{ base: "0", md: "unset" }}
       >
         <GridItem
           colSpan={1}
-          display={{ base: "none", md: "flex" }}
+          display={{ base: "none", lg: "flex" }}
           position="sticky"
           top="20px"
           alignSelf="start"
@@ -184,10 +256,11 @@ const Index = () => {
           as={Grid}
           templateColumns={{ base: "1fr", md: "320px 1fr" }}
           gap="15px"
-          pl="50px"
-          mr="8px"
-          pt="20px"
-          h="calc(100vh - 30px)"
+          pl={{ base: "10px", md: "50px" }}
+          pr={{ base: "10px", md: "0" }}
+          mr={{ base: "0", md: "8px" }}
+          py="10px"
+          h={{ base: "100%", md: "calc(100vh - 30px)" }}
           overflow="hidden"
           alignSelf="start"
         >
@@ -204,7 +277,12 @@ const Index = () => {
           >
             <HStack w="100%" gap="8px">
               <Icon as={FaRegComments} color="#3646B3" fontSize="20px" />
-              <Text fontFamily="iransans" fontWeight="800" fontSize="16px" color="#1E1B39">
+              <Text
+                fontFamily="iransans"
+                fontWeight="800"
+                fontSize="16px"
+                color="#1E1B39"
+              >
                 {t("chat_history")}
               </Text>
               <Badge
@@ -263,10 +341,21 @@ const Index = () => {
                           {item.title || "-"}
                         </Text>
                         {item.is_share && (
-                          <Icon as={FaRegComments} color="#3646B3" fontSize="14px" flexShrink={0} />
+                          <Icon
+                            as={FaRegComments}
+                            color="#3646B3"
+                            fontSize="14px"
+                            flexShrink={0}
+                          />
                         )}
                       </HStack>
-                      <HStack mt="6px" gap="6px" color="#00000080" fontSize="12px" fontFamily="iransans">
+                      <HStack
+                        mt="6px"
+                        gap="6px"
+                        color="#00000080"
+                        fontSize="12px"
+                        fontFamily="iransans"
+                      >
                         <Icon as={IoPersonOutline} fontSize="13px" />
                         <Text noOfLines={1}>{getUserName(item.user, t)}</Text>
                       </HStack>
@@ -282,7 +371,7 @@ const Index = () => {
             display={{ base: selected ? "flex" : "none", md: "flex" }}
             bg="#F3F3F3"
             borderRadius="20px"
-            p="18px"
+            p={{ base: "15px 5px", md: "18px" }}
             h="100%"
             overflow="hidden"
             gap="12px"
@@ -292,10 +381,11 @@ const Index = () => {
                 <IconButton
                   display={{ base: selected ? "flex" : "none", md: "none" }}
                   aria-label="back"
-                  icon={<IoArrowBack />}
+                  icon={<IoArrowForward />}
                   variant="ghost"
                   color="#3646B3"
                   onClick={() => setSelected(null)}
+                  fontSize={"22px"}
                 />
                 <VStack alignItems="start" spacing="2px">
                   <Text
@@ -309,7 +399,12 @@ const Index = () => {
                     {selected?.title || t("admin_chats_select_session")}
                   </Text>
                   {selected && (
-                    <HStack gap="4px" fontSize="12px" color="#00000080" fontFamily="iransans">
+                    <HStack
+                      gap="4px"
+                      fontSize="12px"
+                      color="#00000080"
+                      fontFamily="iransans"
+                    >
                       <Icon as={IoPersonOutline} fontSize="12px" />
                       <Text noOfLines={1}>{getUserName(selected.user, t)}</Text>
                     </HStack>
@@ -317,7 +412,14 @@ const Index = () => {
                 </VStack>
               </HStack>
               {selected?.is_share && (
-                <Badge bg="#3646B31A" color="#3646B3" fontWeight="700" fontSize="12px" px="10px" borderRadius="10px">
+                <Badge
+                  bg="#3646B31A"
+                  color="#3646B3"
+                  fontWeight="700"
+                  fontSize="12px"
+                  px="10px"
+                  borderRadius="10px"
+                >
                   {t("admin_chats_shared")}
                 </Badge>
               )}
@@ -337,7 +439,11 @@ const Index = () => {
                 <Center w="100%" flex="1">
                   <VStack spacing="10px">
                     <Icon as={FaRegComments} color="#3646B3" fontSize="40px" />
-                    <Text fontFamily="iransans" color="#00000073" fontSize="14px">
+                    <Text
+                      fontFamily="iransans"
+                      color="#00000073"
+                      fontSize="14px"
+                    >
                       {t("admin_chats_select_session")}
                     </Text>
                   </VStack>
@@ -382,7 +488,12 @@ const Index = () => {
                     >
                       <HStack mb="8px" gap="6px">
                         <Icon as={FaRobot} color="#3646B3" fontSize="16px" />
-                        <Text fontSize="12px" fontWeight="700" color="#3646B3" fontFamily="iransans">
+                        <Text
+                          fontSize="12px"
+                          fontWeight="700"
+                          color="#3646B3"
+                          fontFamily="iransans"
+                        >
                           ParsaQA
                         </Text>
                       </HStack>
@@ -395,7 +506,7 @@ const Index = () => {
                         </ReactMarkdown>
                       </Box>
                     </Box>
-                  )
+                  ),
                 )
               )}
             </VStack>
