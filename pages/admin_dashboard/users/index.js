@@ -169,19 +169,19 @@ const Index = () => {
           </ModalBody>
         </ModalContent>
       </Modal>
+
       <Box
         w="100%"
         maxW="100%"
-        alignItems={"center"}
-        justifyContent={"center"}
-        // maxW="container.xl"
+        alignItems="center"
+        justifyContent="center"
         mx={{ base: "8px", md: "24px" }}
-        // p={{ base: "20px", md: "60px" }}
-        h="100vh"
-        overflow="hidden"
+        minH={{ base: "100dvh", md: "100vh" }}
+        h={{ base: "auto", md: "100vh" }}
+        overflow={{ base: "visible", md: "hidden" }}
         display={{ base: "flex", md: "block" }}
         flexDirection="column"
-        // mt={{ base: "40px", md: "60px" }}
+        pl={{ base: "15px", md: "0px" }}
       >
         <MobileAdminHeader />
         <Grid
