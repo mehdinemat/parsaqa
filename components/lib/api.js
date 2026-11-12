@@ -1,5 +1,6 @@
 import axios from "axios";
 import { useRouter } from "next/router";
+import { buildLoginUrl } from "@/components/lib/redirect";
 
 // export const baseUrl = "https://parsa.api.t.etratnet.ir/api/";
 
@@ -59,6 +60,13 @@ export const useAxiosInterceptors = (showToast) => {
           // })
           // router.push('/login')
           localStorage.removeItem("token");
+          const { pathname } = router;
+          if (
+            pathname.startsWith("/admin_dashboard") &&
+            pathname !== "/admin_dashboard/login"
+          ) {
+            router.replace(buildLoginUrl(pathname));
+          }
         }
         if (error?.response?.status === 400) {
           showToast({

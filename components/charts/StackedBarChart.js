@@ -11,22 +11,28 @@ const defaultSeriesData = [
   { name: "جستجو", data: [150, 232, 201, 154, 190, 330, 410] },
 ];
 
-const StackedBarChart = ({ 
-  title, 
-  showLegend = true, 
+const StackedBarChart = ({
+  title,
+  showLegend = true,
   chartData = null, // Accept chart data as prop
   dates = [], // Accept dates as prop
-  showPercentage = false
+  showPercentage = false,
 }) => {
   // Use provided data or fallback to default
   const seriesData = chartData || defaultSeriesData;
-  
+
   // Use provided dates or fallback to default
-  const xAxisData = dates.length > 0 ? dates : ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر"];
+  const xAxisData =
+    dates.length > 0
+      ? dates
+      : ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر"];
 
   // Calculate total for percentage display
   const totalPerDay = xAxisData.map((_, index) => {
-    return seriesData.reduce((sum, series) => sum + (series.data[index] || 0), 0);
+    return seriesData.reduce(
+      (sum, series) => sum + (series.data[index] || 0),
+      0,
+    );
   });
 
   const option = {
@@ -36,22 +42,24 @@ const StackedBarChart = ({
       formatter: (params) => {
         let tooltipText = `<b>${params[0].axisValue}</b><br/>`;
         let total = 0;
-        params.forEach(param => {
+        params.forEach((param) => {
           tooltipText += `${param.marker} ${param.seriesName}: ${param.value}<br/>`;
           total += param.value;
         });
         tooltipText += `<br/><b>مجموع: ${total}</b>`;
         return tooltipText;
-      }
+      },
     },
     textStyle: { fontFamily: "iransans" },
-    legend: showLegend ? {
-      top: 0,
-      left: 0,
-      icon: "circle",
-      itemWidth: 10,
-      itemHeight: 10,
-    } : undefined,
+    legend: showLegend
+      ? {
+          top: 0,
+          left: 0,
+          icon: "circle",
+          itemWidth: 10,
+          itemHeight: 10,
+        }
+      : undefined,
 
     xAxis: {
       type: "category",
@@ -67,35 +75,49 @@ const StackedBarChart = ({
       type: "bar",
       stack: "total",
       data: s.data,
-      itemStyle: { borderRadius: 8, color: legendColors[i % legendColors.length] },
+      itemStyle: {
+        borderRadius: 8,
+        color: legendColors[i % legendColors.length],
+      },
       label: {
-        show: totalPerDay.some(total => total > 0),
-        position: 'inside',
+        show: totalPerDay.some((total) => total > 0),
+        position: "inside",
         formatter: (params) => {
           const total = totalPerDay[params.dataIndex];
-          if (total === 0) return '';
+          if (total === 0) return "";
           const percentage = ((params.value / total) * 100).toFixed(1);
-          return showPercentage ? `${percentage}%` : '';
+          return showPercentage ? `${percentage}%` : "";
         },
-        color: '#fff',
+        color: "#fff",
         fontSize: 12,
-        fontWeight: 'bold'
-      }
+        fontWeight: "bold",
+      },
     })),
   };
 
   return (
-    <VStack w="100%" align="stretch" h={'100%'}>
+    <VStack w="100%" align="stretch" h={"100%"}>
       {title && (
         <HStack justify="space-between" w="100%" flexWrap="wrap" gap={4}>
           <HStack>
-            <Text fontWeight={900} fontSize="22px" fontFamily="iransans">{title}</Text>
-            {title === 'نمودار کاربران' && (
-              <Text pr={'15px'} fontFamily={'iransans'} fontSize={'21px'} fontWeight={'600'} color={'#39C885'}>
-              </Text>
+            <Text
+              fontWeight={900}
+              fontSize={{ base: "16px", md: "22px" }}
+              fontFamily="iransans"
+            >
+              {title}
+            </Text>
+            {title === "نمودار کاربران" && (
+              <Text
+                pr={"15px"}
+                fontFamily={"iransans"}
+                fontSize={"21px"}
+                fontWeight={"600"}
+                color={"#39C885"}
+              ></Text>
             )}
           </HStack>
-          <HStack gap={'40px'} flexWrap="wrap">
+          <HStack gap={"40px"} flexWrap="wrap">
             {/* {seriesData.map((s, i) => (
               <HStack key={s.name}>
                 <Box w="10px" h="10px" borderRadius="full" bgColor={legendColors[i % legendColors.length]} />
@@ -105,7 +127,12 @@ const StackedBarChart = ({
           </HStack>
         </HStack>
       )}
-      <ReactECharts option={option} style={{ height: '100%', borderRadius: '10px' }} />
+      <Box flex="1" minH="0" w="100%">
+        <ReactECharts
+          option={option}
+          style={{ height: "100%", width: "100%", borderRadius: "10px" }}
+        />
+      </Box>
     </VStack>
   );
 };

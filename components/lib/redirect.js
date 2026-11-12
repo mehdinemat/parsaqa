@@ -1,4 +1,4 @@
-const PROTECTED_PREFIXES = ["/dashboard", "/admin_dashboard"];
+const PROTECTED_PREFIXES = ["/dashboard"];
 
 export const sanitizeRedirectPath = (path) => {
   const target = path || "/";
