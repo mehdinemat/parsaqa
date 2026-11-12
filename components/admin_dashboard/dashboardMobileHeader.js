@@ -289,7 +289,7 @@ const MobileAdminHeader = () => {
                 py="7px"
               >
                 <Text
-                  color="#1E1B39"
+                  color="white"
                   textAlign="right"
                   fontWeight="500"
                   fontSize="14px"
