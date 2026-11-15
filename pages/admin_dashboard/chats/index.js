@@ -217,6 +217,7 @@ const Index = () => {
     [dataChat],
   );
 
+  
   useEffect(() => {
     if (messagesRef.current) {
       messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
