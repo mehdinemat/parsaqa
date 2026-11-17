@@ -30,10 +30,8 @@ steps:
         set -e
 
         REPO_NAME="$${DRONE_REPO_NAME}"
-        API_BASE_URL="https://api.t.parsaqa.com"
         if [ "$${DRONE_BRANCH}" = "stage" ]; then
           REPO_NAME="$${REPO_NAME}_stage"
-          API_BASE_URL="https://stage-api.t.parsaqa.com"
         fi
 
         IMAGE_NAME="registry.hamtaa.org/library/$${REPO_NAME}:$${DRONE_COMMIT_SHA}"
@@ -68,7 +66,6 @@ steps:
           --local=context=. \
           --local=dockerfile=. \
           --secret id=git_token,src="$DRONE_WORKSPACE/.git_token" \
-          --opt build-arg:NEXT_PUBLIC_API_BASE_URL="$API_BASE_URL" \
           --output type=image,\"name=$${IMAGE_NAME},$${LATEST_IMAGE}\",push=true
 
         rm -f "$DRONE_WORKSPACE/.git_token"
