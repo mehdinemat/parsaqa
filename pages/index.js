@@ -261,8 +261,6 @@ export default function Home({ children }) {
       setIsUserLogin={setIsUserLogin}
       isUserLogin={isUserLogin}
       scrollToSection={scrollToSection}
-      // صفحه اصلی هدر ثابت خودش را دارد (components/home/header) پس هدر ثابت
-      // پیش‌فرض غیرفعال می‌شود تا دو هدر روی هم نیفتند
       hideSideHeader
       // lockScroll={shouldLockScroll}
     >
@@ -288,6 +286,7 @@ export default function Home({ children }) {
         setIsUserLogin={setIsUserLogin}
         isUserLogin={isUserLogin}
       />
+
       <Box
         scrollSnapAlign="start"
         w="100%"
