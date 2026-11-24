@@ -17,6 +17,7 @@ import animationData from "../public/animations/loading.json";
 
 import RouteProgressBar from "@/components/base/RouteProgressBar";
 import AdminAuthGuard from "@/components/base/adminAuthGuard";
+import { isNoindexRoute } from "@/components/seo/routePolicy";
 
 import Head from "next/head";
 
@@ -61,22 +62,33 @@ function MyApp({ Component, pageProps }) {
 
   const isLoading = !isLanguageSet || !ready;
 
+  // Route-based indexing policy (centralized in components/seo/routePolicy.js):
+  // public pages render without any robots meta, private pages render
+  // "noindex, nofollow". Emitted in both render branches so the directive is
+  // present in the initial server-rendered HTML of private routes.
+  const robotsHead = isNoindexRoute(router.pathname) ? (
+    <Head>
+      <meta name="robots" content="noindex, nofollow" />
+      <meta name="googlebot" content="noindex, nofollow" />
+    </Head>
+  ) : null;
+
   if (isLoading) {
     return (
-      <Center h={"100vh"}>
-        <Box w="200px" mx="auto">
-          <Lottie animationData={animationData} loop={true} />
-        </Box>
-      </Center>
+      <>
+        {robotsHead}
+        <Center h={"100vh"}>
+          <Box w="200px" mx="auto">
+            <Lottie animationData={animationData} loop={true} />
+          </Box>
+        </Center>
+      </>
     );
   }
 
   return (
     <>
-      <Head>
-        <meta name="robots" content="noindex, nofollow" />
-        <meta name="googlebot" content="noindex, nofollow" />
-      </Head>
+      {robotsHead}
 
       <ChakraProvider
         theme={theme}
