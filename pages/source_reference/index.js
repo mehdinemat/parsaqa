@@ -1,6 +1,14 @@
+import PageSeo from "@/components/seo/PageSeo";
+import { buildPublicPageSeo } from "@/components/seo/publicPageMetadata";
 import IsLogin from "@/components/base/isLogin";
 import MultiSelectComboBox from "@/components/base/multiSelectComboBox";
 import { baseUrl } from "@/components/lib/api";
+import {
+  DEFAULT_LOCALE,
+  SUPPORTED_LOCALES,
+  getLocaleTranslations,
+} from "@/components/lib/ssrTranslations.cjs";
+import { fetchPublicApi } from "@/components/lib/serverApi.cjs";
 import MainLayout from "@/components/mainLayout";
 import {
   Avatar,
@@ -204,6 +212,62 @@ const GroupBox = ({
   </Box>
 );
 
+// Shape guards: a fulfilled HTTP request is not necessarily valid data.
+// A response is only seeded into the SWR fallback when its structure matches
+// what the page renders. Anything else is omitted (never fabricated), so the
+// client simply performs its normal SWR fetch — the pre-migration behavior.
+const isValidPublicFigure = (body) =>
+  body && typeof body === "object" && Array.isArray(body.data?.result);
+const isValidSource = (body) =>
+  body && typeof body === "object" && Array.isArray(body.data);
+
+export async function getStaticProps({ locale }) {
+  const selectedLocale = SUPPORTED_LOCALES.includes(locale)
+    ? locale
+    : DEFAULT_LOCALE;
+
+  // Translation loading is deliberately OUTSIDE the API guard below: a
+  // missing or invalid locale file is a real deployment defect and must fail
+  // the generation visibly, not be silently swallowed.
+  const ssrTranslations = getLocaleTranslations(selectedLocale);
+
+  // The two lists are the page's only indexable content. Both endpoints are
+  // public and take no locale parameter, so each locale variant fetches the
+  // same data without any `lang` query string.
+  //
+  // These are build-time (not user-facing) fetches, and the API has been
+  // measured to take up to ~10s under the concurrent per-locale load a build
+  // produces (4 locales × 2 endpoints). The helper's 8s default would abort
+  // them, so a generous 30s budget is used: a slow-but-valid response must
+  // not be dropped in favor of a client-only fallback.
+  const [refs, sources] = await Promise.allSettled([
+    fetchPublicApi("user/public-figure", { timeoutMs: 30000 }),
+    fetchPublicApi("user/source", { timeoutMs: 30000 }),
+  ]);
+
+  // A failed or malformed request must not fail page generation: the affected
+  // key is simply omitted from ssrFallback and the client falls back to its
+  // normal SWR fetch (current behavior). The SWR keys below must stay
+  // byte-identical to the client `useSWR` keys.
+  const ssrFallback = {};
+  if (refs.status === "fulfilled" && isValidPublicFigure(refs.value)) {
+    ssrFallback["user/public-figure"] = refs.value;
+  }
+  if (sources.status === "fulfilled" && isValidSource(sources.value)) {
+    ssrFallback["user/source"] = sources.value;
+  }
+
+  return {
+    props: {
+      ssrLocale: selectedLocale,
+      ssrTranslations,
+      ssrFallback,
+    },
+    // Lists change rarely; refresh hourly (same cadence as /aboutus).
+    revalidate: 3600,
+  };
+}
+
 const Index = () => {
   const [inputValue, setInputValue] = useState("");
 
@@ -247,10 +311,8 @@ const Index = () => {
 
   return (
     <MainLayout menuDefault={true}>
+      <PageSeo seo={buildPublicPageSeo(locale, "/source_reference", t)} />
       <Head>
-        <title>
-          {t("parsa")} | {t("submit_your_question")}
-        </title>
         <link rel="icon" href="/question.png" />
       </Head>
       <Box
@@ -300,9 +362,15 @@ const Index = () => {
             alignItems="stretch"
             position="relative"
           >
+            {/* Data-based loading condition: with SSR fallback, SWR 2.3.3
+                reports isLoading=true on the initial render even when
+                fallback data is present (revalidateIfStale default). Keying
+                off the data guarantees the list — not a skeleton — in the
+                initial HTML, and keeps the skeleton for the genuine
+                no-data case (omitted ssrFallback). */}
             <GroupBox
               title={t("sources")}
-              isLoading={isLoadingReferences}
+              isLoading={!dataReferences?.data?.result}
               borderColor="#3646B3"
               bgColor="none"
               position="absolute"
@@ -323,9 +391,10 @@ const Index = () => {
               </Flex>
             </GroupBox>
 
+            {/* Data-based loading condition — same rationale as above. */}
             <GroupBox
               title={t("sources_title")}
-              isLoading={isLoadingSource}
+              isLoading={!dataSource?.data}
               bgColor="#F7F7F7"
             >
               <HStack flexWrap="wrap" gap="12px" w="100%">

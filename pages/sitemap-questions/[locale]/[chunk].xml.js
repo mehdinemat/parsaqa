@@ -14,7 +14,6 @@ const EMPTY_URLSET =
 export default function SitemapQuestionsChunk() {}
 
 export async function getServerSideProps({ res, query }) {
-  res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
 
   const { locale, chunk } = query;
@@ -23,6 +22,7 @@ export async function getServerSideProps({ res, query }) {
   const n = Number(String(chunk).replace(/\.xml$/i, ""));
 
   if (!LOCALES.includes(locale) || !Number.isInteger(n) || n < 1) {
+    res.setHeader("Cache-Control", "no-store");
     res.statusCode = 404;
     res.end(EMPTY_URLSET);
     return { props: {} };
@@ -30,6 +30,7 @@ export async function getServerSideProps({ res, query }) {
 
   try {
     const { xml } = await buildQuestionChunkXml(locale, n);
+    res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
     res.statusCode = 200;
     res.end(xml);
   } catch (err) {
@@ -37,6 +38,7 @@ export async function getServerSideProps({ res, query }) {
     // failure (500) so crawlers retry instead of caching empty data.
     const status = Number.isInteger(err.status) ? err.status : 500;
     console.error(`[sitemap] /sitemap-questions/${locale}/${chunk}:`, err.message);
+    res.setHeader("Cache-Control", "no-store");
     res.statusCode = status;
     res.end(EMPTY_URLSET);
   }

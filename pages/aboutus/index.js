@@ -1,5 +1,12 @@
+import PageSeo from "@/components/seo/PageSeo";
+import { buildPublicPageSeo } from "@/components/seo/publicPageMetadata";
 import AboutUsCard from "@/components/aboutus/aboutUsCard";
 import Header from "@/components/aboutus/header";
+import {
+  DEFAULT_LOCALE,
+  SUPPORTED_LOCALES,
+  getLocaleTranslations,
+} from "@/components/lib/ssrTranslations.cjs";
 import MainLayout from "@/components/mainLayout";
 import {
   Box,
@@ -32,11 +39,28 @@ const items = [
   },
 ];
 
+export async function getStaticProps({ locale }) {
+  const selectedLocale = SUPPORTED_LOCALES.includes(locale)
+    ? locale
+    : DEFAULT_LOCALE;
+
+  return {
+    props: {
+      ssrLocale: selectedLocale,
+      ssrTranslations: getLocaleTranslations(selectedLocale),
+    },
+    // Translation bundles change only on content deploys; refresh hourly so
+    // static output can pick up new locale files without a full rebuild.
+    revalidate: 3600,
+  };
+}
+
 const Index = () => {
+  const { locale } = useRouter();
   const { t } = useTranslation();
-  const locale = useRouter();
   return (
     <MainLayout menuDefault={true}>
+      <PageSeo seo={buildPublicPageSeo(locale, "/aboutus", t)} />
       <Header />
       <Box
         scrollSnapAlign="start"

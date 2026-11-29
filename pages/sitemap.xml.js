@@ -9,16 +9,17 @@ import { buildSitemapIndexXml } from "@/components/seo/sitemap";
 export default function SitemapIndex() {}
 
 export async function getServerSideProps({ res }) {
-  res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
   try {
     const xml = await buildSitemapIndexXml();
+    res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
     res.statusCode = 200;
     res.end(xml);
   } catch (err) {
     // Even a total failure must not emit malformed XML: return a valid
     // index containing only the locally-built static sitemap.
     console.error("[sitemap] index failed:", err.message);
+    res.setHeader("Cache-Control", "no-store");
     res.statusCode = 500;
     res.end(
       '<?xml version="1.0" encoding="UTF-8"?>\n' +

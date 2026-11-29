@@ -314,7 +314,7 @@ const QuestionsFilter = () => {
       isUserLogin={isUserLogin}
     >
       <Head>
-        <title>{`${t("parsa")} | ${t("questions")}`}</title>
+        {locale === "fr" && <title>{`${t("parsa")} | ${t("questions")}`}</title>}
         <link rel="icon" href="/question.png" />
       </Head>
       {/* Full width background image, blurred so the content stays readable.

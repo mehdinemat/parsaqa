@@ -37,6 +37,7 @@ import { FaUserCircle, FaUserCog, FaUsers } from "react-icons/fa";
 import { PiBooksFill } from "react-icons/pi";
 import { GoHistory } from "react-icons/go";
 
+import { isRtlLocale } from "@/components/lib/localeDirection";
 import { useChat } from "@/context/ChatContext";
 import useSWR from "swr";
 
@@ -451,7 +452,7 @@ const SideHeader = ({
             position="absolute"
             left="50%"
             transform="translateX(-50%)"
-            dir={locale === "en" ? "ltr" : "rtl"}
+            dir={isRtlLocale(locale) ? "rtl" : "ltr"}
             display={{ base: "none", md: "none", lg: "flex" }}
           >
             {isHomePage
@@ -674,7 +675,7 @@ const SideHeader = ({
                         `}
                     ml={"20px"}
                     borderRadius={"0px 30px 30px 30px"}
-                    dir={locale === "en" ? "ltr" : "rtl"}
+                    dir={isRtlLocale(locale) ? "rtl" : "ltr"}
                   >
                     <MenuItem
                       _hover={{ bgColor: "#3647b318" }}

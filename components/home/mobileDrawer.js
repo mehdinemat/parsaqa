@@ -11,6 +11,7 @@ import {
   Text,
   VStack,
 } from "@chakra-ui/react";
+import { isRtlLocale } from "@/components/lib/localeDirection";
 import { useRouter } from "next/router";
 import { buildLoginUrl } from "@/components/lib/redirect";
 
@@ -35,7 +36,7 @@ const MobileDrawer = ({
   return (
     <Drawer
       isOpen={isOpen}
-      placement={locale === "en" ? "left" : "right"}
+      placement={!isRtlLocale(locale) ? "left" : "right"}
       onClose={onClose}
     >
       <DrawerOverlay bg="blackAlpha.600" />
@@ -43,14 +44,14 @@ const MobileDrawer = ({
         bg="#ffffff"
         maxW="85%"
         w="300px"
-        dir={locale === "en" ? "ltr" : "rtl"}
-        borderRadius={locale === "en" ? "0 25px 25px 0" : "25px 0 0 25px"}
+        dir={!isRtlLocale(locale) ? "ltr" : "rtl"}
+        borderRadius={!isRtlLocale(locale) ? "0 25px 25px 0" : "25px 0 0 25px"}
       >
         <DrawerCloseButton
           color="#3646B3"
           top="16px"
-          right={locale === "en" ? "16px" : "auto"}
-          left={locale === "en" ? "auto" : "16px"}
+          right={!isRtlLocale(locale) ? "16px" : "auto"}
+          left={!isRtlLocale(locale) ? "auto" : "16px"}
         />
         <DrawerBody px="0" py="60px">
           <VStack align="stretch" spacing={0}>
@@ -158,7 +159,7 @@ const MobileDrawer = ({
               <Link
                 href="tel:09139751660"
                 color="#3646B3"
-                fontFamily={locale === "en" ? "sans-serif" : "iransans"}
+                fontFamily={!isRtlLocale(locale) ? "sans-serif" : "iransans"}
                 fontSize="14px"
                 fontWeight="400"
                 _hover={{ color: "#76FFFF" }}
@@ -174,7 +175,7 @@ const MobileDrawer = ({
               fontFamily="iransans"
               fontSize="12px"
               fontWeight="300"
-              textAlign={locale === "en" ? "left" : "right"}
+              textAlign={!isRtlLocale(locale) ? "left" : "right"}
             >
               {t("footer_copyright")}
             </Text>

@@ -427,43 +427,39 @@ const Header = ({
         boxShadow={isScrolled ? "md" : "sm"}
       >
         <HStack>
-          <NextLink href="/" passHref>
-            <Link>
-              <Image
-                src="./headerquestionlogo.png"
-                width={
-                  finalSlidesToShow == 3
-                    ? "18px"
-                    : { base: "16px", md: "22px", lg: "29px" }
-                }
-                height={
-                  finalSlidesToShow == 3
-                    ? "25px"
-                    : { base: "23px", md: "32px", lg: "42px" }
-                }
-                ml={{ base: "0px", md: "5px" }}
-                cursor={"pointer"}
-              />
-            </Link>
-          </NextLink>
-          <NextLink href="/" passHref>
-            <Link>
-              <Image
-                src="/headerparsalogo.png"
-                width={
-                  finalSlidesToShow == 3
-                    ? "70px"
-                    : { base: "56px", md: "80px", lg: "100px" }
-                }
-                height={
-                  finalSlidesToShow == 3
-                    ? "30px"
-                    : { base: "23px", md: "33px", lg: "41px" }
-                }
-                cursor="pointer"
-              />
-            </Link>
-          </NextLink>
+          <Link as={NextLink} href="/">
+            <Image
+              src="./headerquestionlogo.png"
+              width={
+                finalSlidesToShow == 3
+                  ? "18px"
+                  : { base: "16px", md: "22px", lg: "29px" }
+              }
+              height={
+                finalSlidesToShow == 3
+                  ? "25px"
+                  : { base: "23px", md: "32px", lg: "42px" }
+              }
+              ml={{ base: "0px", md: "5px" }}
+              cursor={"pointer"}
+            />
+          </Link>
+          <Link as={NextLink} href="/">
+            <Image
+              src="/headerparsalogo.png"
+              width={
+                finalSlidesToShow == 3
+                  ? "70px"
+                  : { base: "56px", md: "80px", lg: "100px" }
+              }
+              height={
+                finalSlidesToShow == 3
+                  ? "30px"
+                  : { base: "23px", md: "33px", lg: "41px" }
+              }
+              cursor="pointer"
+            />
+          </Link>
 
           <Menu marginRight={{ base: "5px", md: "20px" }}>
             <MenuButton

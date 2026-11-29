@@ -28,8 +28,9 @@
 //   sitemap; a failing locale is omitted from the index; a failing chunk
 //   returns HTTP 500 (crawlers retry). Never partial or fabricated XML.
 
+import { localeUrl, SITE_ORIGIN } from "./siteMetadata.cjs";
+
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE_URL || "").replace(/\/+$/, "");
-const SITE_ORIGIN = "https://parsaqa.com";
 
 // Locales that actually have content. "fa" is the default (unprefixed) locale.
 export const LOCALES = ["fa", "en", "ar"];
@@ -68,13 +69,6 @@ function escapeXml(value) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
-}
-
-// Locale prefix for a URL path. The default locale is unprefixed.
-function localeUrl(locale, path) {
-  const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  if (locale === DEFAULT_LOCALE) return `${SITE_ORIGIN}${cleanPath}`;
-  return `${SITE_ORIGIN}/${locale}${cleanPath}`;
 }
 
 function urlsetXml(urls) {
