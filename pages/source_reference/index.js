@@ -92,6 +92,7 @@ const GroupItem = ({
         maxW="fit-content"
       >
         <Avatar
+          alt={title}
           src={image}
           w={imageSize}
           h={imageSize}
@@ -133,6 +134,7 @@ const GroupItem = ({
     >
       <HStack spacing="10px" minW="0">
         <Avatar
+          alt={title}
           src={image}
           w={imageSize}
           h={imageSize}
@@ -194,6 +196,7 @@ const GroupBox = ({
     position={"relative"}
   >
     <Text
+      as="h2"
       fontWeight="700"
       color="#3646B3"
       fontSize="22px"
@@ -330,6 +333,7 @@ const Index = () => {
       >
         <VStack w={"100%"} pt={"150px"} maxW="container.xl">
           <Text
+            as="h1"
             color={"#333333"}
             fontWeight={"800"}
             fontSize={"33px"}

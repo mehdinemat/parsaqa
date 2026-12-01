@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://parsaqa.com/sitemap.xml
+Sitemap: https://parsaqa.com/sitemap-static.xml

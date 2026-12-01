@@ -17,6 +17,7 @@ import {
 } from "@chakra-ui/react";
 import { isRtlLocale } from "@/components/lib/localeDirection";
 import { useRouter } from "next/router";
+import NextLink from "next/link";
 import { useTranslation } from "react-i18next";
 import { FaTelegram } from "react-icons/fa";
 import {
@@ -73,8 +74,8 @@ const Footer = ({ handleFooterLink }) => {
                 gap={"10px"}
                 alignItems={"center"}
               >
-                <Image src="/question.png" width={"51px"} height={"72px"} />
-                <Image src="/parsaheader.png" width={"118px"} height={"48px"} />
+                <Image src="/question.png" width={"51px"} height={"72px"} alt="" aria-hidden={true} />
+                <Image src="/parsaheader.png" width={"118px"} height={"48px"} alt="" aria-hidden={true} />
               </Flex>
               <Text
                 w={"326px"}
@@ -210,11 +211,10 @@ const Footer = ({ handleFooterLink }) => {
                   },
                 }}
               >
-                <ListItem
-                  cursor="pointer"
-                  onClick={() => handleFooterLink("/")}
-                >
-                  {t("home")}
+                <ListItem>
+                  <Link as={NextLink} href="/">
+                    {t("home")}
+                  </Link>
                 </ListItem>
                 <ListItem
                   cursor="pointer"
@@ -222,11 +222,10 @@ const Footer = ({ handleFooterLink }) => {
                 >
                   {t("header_users")}
                 </ListItem>
-                <ListItem
-                  cursor="pointer"
-                  onClick={() => handleFooterLink("/source_reference")}
-                >
-                  {t("sources_and_references")}
+                <ListItem>
+                  <Link as={NextLink} href="/source_reference">
+                    {t("sources_and_references")}
+                  </Link>
                 </ListItem>
                 <ListItem
                   cursor="pointer"
@@ -234,11 +233,10 @@ const Footer = ({ handleFooterLink }) => {
                 >
                   {t("news")}
                 </ListItem>
-                <ListItem
-                  cursor="pointer"
-                  onClick={() => handleFooterLink("/aboutus")}
-                >
-                  {t("about_us")}
+                <ListItem>
+                  <Link as={NextLink} href="/aboutus">
+                    {t("about_us")}
+                  </Link>
                 </ListItem>
                 {/* add more items */}
               </UnorderedList>

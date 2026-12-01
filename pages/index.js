@@ -368,6 +368,8 @@ export default function Home({ children }) {
             dir={locale === "en" ? "ltr" : "rtl"}
           >
             <Image
+              alt=""
+              aria-hidden={true}
               src="/aboutus.png"
               w={{ base: "391px", md: "450px", lg: "610px" }}
               h={{ base: "391px", md: "450px", lg: "610px" }}
@@ -381,6 +383,7 @@ export default function Home({ children }) {
               gap={"20px"}
             >
               <Text
+                as="h2"
                 color={"#3646B3"}
                 fontSize={{ base: "25px", md: "28px", lg: "33px" }}
                 fontFamily={"morabba"}
@@ -435,6 +438,7 @@ export default function Home({ children }) {
             bgPosition="center"
           >
             <Text
+              as="h2"
               fontSize={{ base: "25px", md: "28px", lg: "33px" }}
               fontFamily={"morabba"}
               fontWeight={"800"}
@@ -468,6 +472,8 @@ export default function Home({ children }) {
             >
               <HStack position={"relative"}>
                 <Image
+                  alt=""
+                  aria-hidden={true}
                   src="/aistarb.png"
                   color={"black"}
                   position={"absolute"}
@@ -475,6 +481,8 @@ export default function Home({ children }) {
                   top={"-10px"}
                 />
                 <Image
+                  alt=""
+                  aria-hidden={true}
                   src="/aistarb.png"
                   color={"black"}
                   w={"20px"}
@@ -483,6 +491,7 @@ export default function Home({ children }) {
                   top={"15px"}
                 />
                 <Text
+                  as="h2"
                   fontSize={{ base: "25px", md: "28px", lg: "33px" }}
                   fontFamily={"morabba"}
                   fontWeight={"800"}
@@ -514,6 +523,8 @@ export default function Home({ children }) {
                     gap={{ base: "10px" }}
                   >
                     <Image
+                      alt=""
+                      aria-hidden={true}
                       src={item?.icon}
                       w={{ base: "70px", md: "110px" }}
                       h={{ base: "70px", md: "110px" }}
@@ -599,6 +610,7 @@ export default function Home({ children }) {
               px={{ base: "20px", md: "0px" }}
             >
               <Text
+                as="h2"
                 color="#3646B3"
                 fontSize={{ base: "25px", md: "28px", lg: "31px" }}
                 fontWeight={"800"}
@@ -704,6 +716,8 @@ export default function Home({ children }) {
               leftIcon={
                 locale != "en" && (
                   <Image
+                    alt=""
+                    aria-hidden={true}
                     src="/aistar.png"
                     w={{ base: "18px", md: "21px" }}
                     h={{ base: "19px", md: "23px" }}
@@ -713,6 +727,8 @@ export default function Home({ children }) {
               rightIcon={
                 locale == "en" && (
                   <Image
+                    alt=""
+                    aria-hidden={true}
                     src="/aistar.png"
                     w={{ base: "18px", md: "21px" }}
                     h={{ base: "19px", md: "23px" }}

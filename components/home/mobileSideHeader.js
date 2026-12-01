@@ -53,28 +53,24 @@ const MobileSideHeader = ({
         {/* لوگوهای نسخه روشن */}
         <HStack spacing="15px">
           <Box display={"flex"} flexDirection={"row"} spacing="8px">
-            <NextLink href="/" passHref>
-              <Link>
-                <Image
-                  src="/headerparsalogo2.png"
-                  width="16px"
-                  height="23px"
-                  cursor="pointer"
-                  onClick={() => router.push("/")}
-                />
-              </Link>
-            </NextLink>
-            <NextLink href="/" passHref>
-              <Link>
-                <Image
-                  src="/headerlogo2.png"
-                  width="56px"
-                  height="23px"
-                  cursor="pointer"
-                  onClick={() => router.push("/")}
-                />
-              </Link>
-            </NextLink>
+            <Link as={NextLink} href="/" aria-label={t("parsa")}>
+              <Image
+                src="/headerparsalogo2.png"
+                alt=""
+                aria-hidden={true}
+                width="16px"
+                height="23px"
+              />
+            </Link>
+            <Link as={NextLink} href="/" aria-label={t("parsa")}>
+              <Image
+                src="/headerlogo2.png"
+                alt=""
+                aria-hidden={true}
+                width="56px"
+                height="23px"
+              />
+            </Link>
           </Box>
           {/* منوی زبان */}
           <Menu>

@@ -12,21 +12,23 @@ export async function getServerSideProps({ res }) {
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
   try {
     const xml = await buildSitemapIndexXml();
+    const hasEveryQuestionLocale = ["fa", "en", "ar"].every((locale) =>
+      xml.includes(`/sitemap-questions/${locale}/`),
+    );
+    if (!hasEveryQuestionLocale) {
+      throw new Error("question sitemap index is missing one or more required locales");
+    }
     res.setHeader("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400");
     res.statusCode = 200;
     res.end(xml);
   } catch (err) {
-    // Even a total failure must not emit malformed XML: return a valid
-    // index containing only the locally-built static sitemap.
+    // Do not serve a partial index as successful XML. A temporary failure
+    // with no-store lets crawlers retry without caching incomplete coverage.
     console.error("[sitemap] index failed:", err.message);
     res.setHeader("Cache-Control", "no-store");
-    res.statusCode = 500;
-    res.end(
-      '<?xml version="1.0" encoding="UTF-8"?>\n' +
-        '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-        "  <sitemap>\n    <loc>https://parsaqa.com/sitemap-static.xml</loc>\n  </sitemap>\n" +
-        "</sitemapindex>",
-    );
+    res.setHeader("Retry-After", "300");
+    res.statusCode = 503;
+    res.end("");
   }
   return { props: {} };
 }

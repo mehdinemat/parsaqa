@@ -24,9 +24,9 @@
 //   pagination overlap means total_count can exceed the unique ids actually
 //   retrievable. Therefore the index never advertises an empty chunk, and
 //   every advertised chunk URL returns at least one <url>.
-// - On backend failure: the index still returns 200 with at least the static
-//   sitemap; a failing locale is omitted from the index; a failing chunk
-//   returns HTTP 500 (crawlers retry). Never partial or fabricated XML.
+// - On backend failure: the index fails as a whole so a partial sitemap is
+//   never advertised as complete; a failing chunk returns HTTP 500 (crawlers
+//   retry). Never partial or fabricated XML.
 
 import { localeUrl, SITE_ORIGIN } from "./siteMetadata.cjs";
 
@@ -37,13 +37,12 @@ export const LOCALES = ["fa", "en", "ar"];
 export const DEFAULT_LOCALE = "fa";
 
 const MAX_URLS_PER_SITEMAP = 50000; // Google limit per sitemap file
-// Page size for the question API. Verified live: `size` is honored up to at
-// least 10000, but at 10000 each page is ~21 MB and 10-wide concurrency
-// saturated the backend connection pool into 60s timeouts. At 5000
-// (~10.5 MB/page, measured 15s avg/25s max at concurrency 5) the full cold
-// fetch completes reliably: fa=57, en=2, ar=14 pages -> 73 requests total
-// (vs ~360 at size 1000), which also cuts pagination-overlap id loss.
-const PAGE_SIZE = 5000;
+// Page size for the question API. A local production-sized probe showed
+// `size=5000` timing out after 90s, while `size=3000` returned ~6.5 MB in
+// about 6s. Keep below the observed large-response timeout. Using the last
+// verified totals (fa=281674, en=8223, ar=69308), this is about 121 page
+// requests, still far fewer than ~360 at size 1000.
+const PAGE_SIZE = 3000;
 const MAX_PAGES_PER_LOCALE = 400; // safety cap (~2M questions) to bound runtime
 const FETCH_CONCURRENCY = 5; // parallel page fetches (measured: 5-wide × ~10MB pages completes reliably; 10-wide × larger pages time out)
 const BATCH_PAUSE_MS = 150; // small pause between batches to stay under the rate limit
@@ -185,10 +184,14 @@ async function fetchQuestionPage(locale, page, opts = {}) {
       if (!json || json.status !== true || !json.data || !Array.isArray(json.data.result)) {
         throw new Error(`question API bad payload (${locale} p${page})`);
       }
-      const total = Number(json.data.total_count) || 0;
-      const ids = json.data.result
-        .map((q) => (q && Number.isInteger(q.id) ? q.id : null))
-        .filter((id) => id !== null && id > 0);
+      const total = Number(json.data.total_count);
+      if (!Number.isSafeInteger(total) || total < 0) {
+        throw new Error(`question API bad total_count (${locale} p${page})`);
+      }
+      const ids = json.data.result.map((q) => q && Number.isInteger(q.id) && q.id > 0 ? q.id : null);
+      if (ids.some((id) => id === null) || (total > 0 && ids.length === 0)) {
+        throw new Error(`question API returned incomplete ids (${locale} p${page})`);
+      }
       return { ids, total };
     } catch (payloadErr) {
       // Truncated body / proxy error page / shape change: retry, it may be
@@ -202,12 +205,17 @@ async function fetchQuestionPage(locale, page, opts = {}) {
 
 // Fetch a set of pages in concurrent batches of FETCH_CONCURRENCY, with a
 // short pause between batches to respect the backend's rate limit.
-async function fetchPagesConcurrently(locale, pages) {
+async function fetchPagesConcurrently(locale, pages, expectedTotal) {
   const allIds = [];
   for (let i = 0; i < pages.length; i += FETCH_CONCURRENCY) {
     const batch = pages.slice(i, i + FETCH_CONCURRENCY);
     const results = await Promise.all(batch.map((p) => fetchQuestionPage(locale, p)));
-    for (const r of results) allIds.push(...r.ids);
+    for (const r of results) {
+      if (r.total !== expectedTotal) {
+        throw new Error(`question API total_count changed during pagination (${locale})`);
+      }
+      allIds.push(...r.ids);
+    }
     if (i + FETCH_CONCURRENCY < pages.length) await sleep(BATCH_PAUSE_MS);
   }
   return allIds;
@@ -224,17 +232,22 @@ async function fetchAllQuestionIds(locale) {
     try {
       const first = await fetchQuestionPage(locale, 1);
       const total = first.total;
-      if (total <= 0 || first.ids.length === 0) {
+      if (total === 0) {
+        if (first.ids.length > 0) {
+          throw new Error(`question API returned ids with zero total (${locale})`);
+        }
         cacheSetIds(locale, []);
         return [];
       }
-      const pageCount = Math.min(
-        Math.ceil(total / PAGE_SIZE),
-        MAX_PAGES_PER_LOCALE,
-      );
+      const pageCount = Math.ceil(total / PAGE_SIZE);
+      if (pageCount > MAX_PAGES_PER_LOCALE) {
+        throw new Error(`question API pagination exceeds safety cap (${locale})`);
+      }
       const rest = [];
       for (let p = 2; p <= pageCount; p++) rest.push(p);
-      const restIds = rest.length > 0 ? await fetchPagesConcurrently(locale, rest) : [];
+      const restIds = rest.length > 0
+        ? await fetchPagesConcurrently(locale, rest, total)
+        : [];
       const ids = Array.from(new Set([...first.ids, ...restIds]));
       cacheSetIds(locale, ids);
       return ids;
@@ -266,7 +279,8 @@ function chunkCountForLocale(ids) {
 }
 
 // Sitemap INDEX. Advertises the static sitemap plus one chunk sitemap per
-// locale per 50,000 deduplicated question ids.
+// locale per 50,000 deduplicated question ids. Every supported locale must
+// be fetched successfully before an index is returned.
 //
 // Chunk counts are computed from the SAME deduplicated id list the chunk
 // routes serve (fetchAllQuestionIds, cached for the TTL with in-flight
@@ -275,25 +289,21 @@ function chunkCountForLocale(ids) {
 // parallel): the question API throttles under concurrent load, and a
 // 5-wide single-locale scan is the measured-reliable operating point. The
 // first cache-cold request pages through the question API once per locale
-// (fa ~57 pages, en 2, ar 14) and then caches every list; the chunk routes
-// reuse that cache, so the backend is never fetched twice for the same
-// locale within the TTL. A failing locale is omitted; the static sitemap is
-// always present.
+// (fa ~94 pages, en 3, ar 24 at PAGE_SIZE=3000) and then caches every list;
+// chunk routes reuse that cache, so the backend is not fetched twice for the
+// same locale within the TTL. A failing or unexpectedly empty locale fails
+// the whole index so crawlers never cache incomplete coverage as success.
 export async function buildSitemapIndexXml() {
   const sitemaps = [`${SITE_ORIGIN}/sitemap-static.xml`];
 
   for (const locale of LOCALES) {
-    try {
-      const ids = await fetchAllQuestionIds(locale);
-      if (ids.length === 0) continue; // e.g. "fr"
-      const chunks = chunkCountForLocale(ids);
-      for (let n = 1; n <= chunks; n++) {
-        sitemaps.push(`${SITE_ORIGIN}/sitemap-questions/${locale}/${n}.xml`);
-      }
-    } catch (err) {
-      // Backend failure: omit this locale's question sitemaps. The static
-      // sitemap remains, and crawlers will retry later.
-      console.error(`[sitemap] index: skipping ${locale}:`, err.message);
+    const ids = await fetchAllQuestionIds(locale);
+    if (ids.length === 0) {
+      throw new Error(`question API returned no ids for required locale ${locale}`);
+    }
+    const chunks = chunkCountForLocale(ids);
+    for (let n = 1; n <= chunks; n++) {
+      sitemaps.push(`${SITE_ORIGIN}/sitemap-questions/${locale}/${n}.xml`);
     }
   }
 

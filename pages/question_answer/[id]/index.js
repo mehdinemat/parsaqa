@@ -32,6 +32,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import axios from "axios";
 import moment from "moment-jalaali";
 import Head from "next/head";
+import NextLink from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -460,9 +461,6 @@ const Index = ({ seo, hasSsrQuestion }) => {
     router.push("/new_question");
   };
 
-  const handleSimilarClick = (id) => {
-    router.push(`/question_answer/${id}`);
-  };
   const { data: dataSource, error: errorSource } = useSWR(
     "user/source?size=10",
   );
@@ -592,6 +590,7 @@ const Index = ({ seo, hasSsrQuestion }) => {
                         >
                           {/* Title */}
                           <Text
+                            as="h1"
                             lineHeight={"taller"}
                             textAlign={"justify"}
                             fontSize={{ base: "14px", md: "16px" }}
@@ -733,7 +732,7 @@ const Index = ({ seo, hasSsrQuestion }) => {
                                     )
                                   }
                                 >
-                                  <Avatar w="28px" h="28px" />
+                                  <Avatar w="28px" h="28px" alt="" aria-hidden={true} />
                                   <Text
                                     fontSize={{ base: "14px", md: "16px" }}
                                     color="#999999"
@@ -1248,6 +1247,7 @@ const Index = ({ seo, hasSsrQuestion }) => {
                           >
                             <HStack>
                               <Text
+                                as="h2"
                                 fontSize={{ base: "20px", md: "33px" }}
                                 fontWeight="800"
                                 color="#333333"
@@ -1292,26 +1292,29 @@ const Index = ({ seo, hasSsrQuestion }) => {
                               {dataQuestionSimilar?.data
                                 ?.slice(5, 10)
                                 ?.map((item, idx) => (
-                                  <HStack
-                                    cursor={"pointer"}
-                                    onClick={(e) =>
-                                      handleSimilarClick(item?.id)
-                                    }
+                                  <NextLink
                                     key={idx}
-                                    bgColor="white"
-                                    padding="10px"
-                                    borderRadius="7px"
-                                    w="100%"
+                                    href={`/question_answer/${item?.id}`}
+                                    style={{ width: "100%" }}
                                   >
-                                    <HStack w="100%" alignItems="start">
-                                      <Text
-                                        fontSize={{ base: "10px", md: "14px" }}
-                                        fontWeight={"400"}
-                                      >
-                                        {item?.content}
-                                      </Text>
+                                    <HStack
+                                      as="a"
+                                      cursor={"pointer"}
+                                      bgColor="white"
+                                      padding="10px"
+                                      borderRadius="7px"
+                                      w="100%"
+                                    >
+                                      <HStack w="100%" alignItems="start">
+                                        <Text
+                                          fontSize={{ base: "10px", md: "14px" }}
+                                          fontWeight={"400"}
+                                        >
+                                          {item?.content}
+                                        </Text>
+                                      </HStack>
                                     </HStack>
-                                  </HStack>
+                                  </NextLink>
                                 ))}
                             </VStack>
                           </Box>

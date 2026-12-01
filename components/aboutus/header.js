@@ -28,6 +28,8 @@ const Header = ({ children }) => {
       >
         {/* Background Image - Mobile */}
         <Image
+          alt=""
+          aria-hidden={true}
           display={{ base: "block", md: "none" }}
           position="absolute"
           top={0}
@@ -43,6 +45,8 @@ const Header = ({ children }) => {
 
         {/* Background Image - Desktop */}
         <Image
+          alt=""
+          aria-hidden={true}
           display={{ base: "none", md: "block" }}
           position="absolute"
           top={0}
@@ -80,7 +84,7 @@ const Header = ({ children }) => {
               textAlign={"start"}
               gap={0}
             >
-              <HStack>
+              <HStack as="h1">
                 <Text
                   fontFamily={"morabba"}
                   fontSize={{ base: "25px", md: "64px" }}
