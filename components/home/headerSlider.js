@@ -222,6 +222,8 @@ const SliderProduct = ({
                     </VStack>
                     <Image
                       src={item?.image}
+                      alt=""
+                      aria-hidden={true}
                       position={"absolute"}
                       right={{ base: "30px", md: "15px", lg: "10px" }}
                       top={{ base: "0px", md: "20px", lg: "30px" }}

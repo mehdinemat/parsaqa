@@ -98,6 +98,8 @@ const PreselectedItem = ({ image, title, link, url }) => {
     >
       <HStack spacing={"10px"} minW={0}>
         <Avatar
+          alt=""
+          aria-hidden={true}
           src={image}
           w={{ base: "28px", md: "89px" }}
           h={{ base: "28px", md: "107px" }}
@@ -314,9 +316,23 @@ const QuestionsFilter = () => {
       isUserLogin={isUserLogin}
     >
       <Head>
-        <title>{`${t("parsa")} | ${t("questions")}`}</title>
+        {locale === "fr" && <title>{`${t("parsa")} | ${t("questions")}`}</title>}
         <link rel="icon" href="/question.png" />
       </Head>
+      {/* Page heading: single semantic H1 for this client-rendered route. It is
+          present after hydration; the initial response is the app shell, so
+          crawlers see it only after JS execution (documented in Step 3). */}
+      <Text
+        as="h1"
+        alignSelf="center"
+        fontFamily="morabba"
+        fontWeight="800"
+        fontSize={{ base: "25px", md: "33px" }}
+        color="#333333"
+        mb="4px"
+      >
+        {t("filter_questions")}
+      </Text>
       {/* Full width background image, blurred so the content stays readable.
           flexShrink must be 0: MainLayout puts pages in a fixed 100vh flex
           column, and because this box is overflow hidden it could otherwise be

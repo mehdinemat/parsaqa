@@ -10,6 +10,7 @@ import {
   Input,
   InputGroup,
   InputRightElement,
+  Link,
   Menu,
   MenuButton,
   MenuItem,
@@ -28,7 +29,7 @@ import { IoIosArrowDown } from "react-icons/io";
 
 import MobileSideHeader from "./mobileSideHeader";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import NextLink from "next/link";
 import { buildAskExpertUrl, buildLoginUrl } from "@/components/lib/redirect";
 import useLocaleSwitch from "@/hooks/useLocaleSwitch";
 import { IoLogOut, IoNewspaper } from "react-icons/io5";
@@ -37,6 +38,7 @@ import { FaUserCircle, FaUserCog, FaUsers } from "react-icons/fa";
 import { PiBooksFill } from "react-icons/pi";
 import { GoHistory } from "react-icons/go";
 
+import { isRtlLocale } from "@/components/lib/localeDirection";
 import { useChat } from "@/context/ChatContext";
 import useSWR from "swr";
 
@@ -185,23 +187,11 @@ const SideHeader = ({
             {/* لوگو + سوییچر زبان (سمت چپ) */}
             <HStack spacing="15px">
               <Box display={"flex"} flexDirection={"row"} alignItems="center">
-                <Link href={"/"}>
-                  <Image
-                    src="/headerparsalogo2.png"
-                    width="16px"
-                    height="23px"
-                    onClick={(e) => router.push("/")}
-                    cursor={"pointer"}
-                  />
+                <Link as={NextLink} href="/" aria-label={t("parsa")}>
+                  <Image src="/headerparsalogo2.png" alt="" aria-hidden={true} width="16px" height="23px" />
                 </Link>
-                <Link href={"/"}>
-                  <Image
-                    src="/headerlogo2.png"
-                    width="56px"
-                    height="23px"
-                    onClick={(e) => router.push("/")}
-                    cursor={"pointer"}
-                  />
+                <Link as={NextLink} href="/" aria-label={t("parsa")}>
+                  <Image src="/headerlogo2.png" alt="" aria-hidden={true} width="56px" height="23px" />
                 </Link>
               </Box>
               <Menu>
@@ -339,9 +329,11 @@ const SideHeader = ({
             alignItems="center"
           >
             <HStack>
-              <Link href={"/"}>
+              <NextLink href={"/"}>
                 <Image
                   src="/headerparsalogo2.png"
+                  alt=""
+                  aria-hidden={true}
                   width={
                     finalSlidesToShow == 3
                       ? "18px"
@@ -356,10 +348,12 @@ const SideHeader = ({
                   onClick={(e) => router.push("/")}
                   cursor={"pointer"}
                 />
-              </Link>
-              <Link href={"/"}>
+              </NextLink>
+              <NextLink href={"/"}>
                 <Image
                   src="/headerlogo2.png"
+                  alt=""
+                  aria-hidden={true}
                   width={
                     finalSlidesToShow == 3
                       ? "70px"
@@ -373,7 +367,7 @@ const SideHeader = ({
                   onClick={(e) => router.push("/")}
                   cursor={"pointer"}
                 />
-              </Link>
+              </NextLink>
               <Menu marginRight={{ base: "5px", md: "20px" }}>
                 <MenuButton
                   zIndex={9999}
@@ -451,7 +445,7 @@ const SideHeader = ({
             position="absolute"
             left="50%"
             transform="translateX(-50%)"
-            dir={locale === "en" ? "ltr" : "rtl"}
+            dir={isRtlLocale(locale) ? "rtl" : "ltr"}
             display={{ base: "none", md: "none", lg: "flex" }}
           >
             {isHomePage
@@ -488,9 +482,41 @@ const SideHeader = ({
               : pagesMenuList?.map((item) => {
                   const isActive = router.pathname === item.path;
 
+                  // `/profile` is a private route (Phase 6 Step 2 policy): it must
+                  // stay a click action, never a crawlable anchor. All other
+                  // entries are public destinations and render as real links.
+                  if (item.path === "/profile") {
+                    return (
+                      <Text
+                        key={item.path}
+                        color={"#3646B3"}
+                        fontFamily={"iransans"}
+                        fontWeight={isActive ? "700" : "400"}
+                        fontSize={
+                          finalSlidesToShow == 3
+                            ? "15px"
+                            : { base: "14px", md: "16px", lg: "20px" }
+                        }
+                        cursor={"pointer"}
+                        borderBottom={
+                          isActive
+                            ? "2px solid #3646B3"
+                            : "2px solid transparent"
+                        }
+                        transition="all 0.3s ease"
+                        whiteSpace={"nowrap"}
+                        onClick={() => router.push(item.path)}
+                      >
+                        {t(item?.titleKey)}
+                      </Text>
+                    );
+                  }
+
                   return (
-                    <Text
+                    <Link
                       key={item.path}
+                      as={NextLink}
+                      href={item.path}
                       color={"#3646B3"}
                       fontFamily={"iransans"}
                       fontWeight={isActive ? "700" : "400"}
@@ -501,14 +527,15 @@ const SideHeader = ({
                       }
                       cursor={"pointer"}
                       borderBottom={
-                        isActive ? "2px solid #3646B3" : "2px solid transparent"
+                        isActive
+                          ? "2px solid #3646B3"
+                          : "2px solid transparent"
                       }
                       transition="all 0.3s ease"
                       whiteSpace={"nowrap"}
-                      onClick={() => router.push(item.path)}
                     >
                       {t(item?.titleKey)}
-                    </Text>
+                    </Link>
                   );
                 })}
           </HStack>
@@ -674,7 +701,7 @@ const SideHeader = ({
                         `}
                     ml={"20px"}
                     borderRadius={"0px 30px 30px 30px"}
-                    dir={locale === "en" ? "ltr" : "rtl"}
+                    dir={isRtlLocale(locale) ? "rtl" : "ltr"}
                   >
                     <MenuItem
                       _hover={{ bgColor: "#3647b318" }}

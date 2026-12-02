@@ -1,5 +1,12 @@
+import PageSeo from "@/components/seo/PageSeo";
+import { buildPublicPageSeo } from "@/components/seo/publicPageMetadata";
 import AboutUsCard from "@/components/aboutus/aboutUsCard";
 import Header from "@/components/aboutus/header";
+import {
+  DEFAULT_LOCALE,
+  SUPPORTED_LOCALES,
+  getLocaleTranslations,
+} from "@/components/lib/ssrTranslations.cjs";
 import MainLayout from "@/components/mainLayout";
 import {
   Box,
@@ -32,11 +39,28 @@ const items = [
   },
 ];
 
+export async function getStaticProps({ locale }) {
+  const selectedLocale = SUPPORTED_LOCALES.includes(locale)
+    ? locale
+    : DEFAULT_LOCALE;
+
+  return {
+    props: {
+      ssrLocale: selectedLocale,
+      ssrTranslations: getLocaleTranslations(selectedLocale),
+    },
+    // Translation bundles change only on content deploys; refresh hourly so
+    // static output can pick up new locale files without a full rebuild.
+    revalidate: 3600,
+  };
+}
+
 const Index = () => {
+  const { locale } = useRouter();
   const { t } = useTranslation();
-  const locale = useRouter();
   return (
     <MainLayout menuDefault={true}>
+      <PageSeo seo={buildPublicPageSeo(locale, "/aboutus", t)} />
       <Header />
       <Box
         scrollSnapAlign="start"
@@ -57,11 +81,15 @@ const Index = () => {
             maxW="container.lg"
           >
             <Stack w="100%" justifyContent="center" alignItems="center">
-              <Image src="/aboutus1.png" w="445px" h="445px" />
+              <Image
+                alt=""
+                aria-hidden={true}
+                src="/aboutus1.png" w="445px" h="445px" />
             </Stack>
 
             <VStack w="100%" alignItems={{ base: "center", md: "start" }}>
               <Text
+                as="h2"
                 fontSize="33px"
                 fontWeight="800"
                 color="#3646B3"
@@ -85,6 +113,7 @@ const Index = () => {
 
         <VStack w={"100%"} alignItems={"center"} mb={"20px"} mt={"100px"}>
           <Text
+            as="h2"
             fontFamily={"morabba"}
             fontWeight={"800"}
             fontSize={"33px"}
@@ -117,6 +146,8 @@ const Index = () => {
             >
               <Box w={"100px"} h={"100px"} bgColor={"white"}>
                 <Image
+                  alt=""
+                  aria-hidden={true}
                   src="/aboutus_list1.png"
                   w={{ base: "50px", md: "121px" }}
                   h={{ base: "50px", md: "121px" }}
@@ -140,6 +171,8 @@ const Index = () => {
             >
               <Box w={"100px"} h={"100px"}>
                 <Image
+                  alt=""
+                  aria-hidden={true}
                   src="/aboutus_list2.png"
                   w={{ base: "50px", md: "121px" }}
                   h={{ base: "50px", md: "121px" }}
@@ -163,6 +196,8 @@ const Index = () => {
             >
               <Box w={"100px"} h={"100px"}>
                 <Image
+                  alt=""
+                  aria-hidden={true}
                   src="/aboutus_list3.png"
                   w={{ base: "50px", md: "121px" }}
                   h={{ base: "50px", md: "121px" }}
@@ -186,6 +221,8 @@ const Index = () => {
             >
               <Box w={"100px"} h={"100px"}>
                 <Image
+                  alt=""
+                  aria-hidden={true}
                   src="/aboutus_list4.png"
                   w={{ base: "50px", md: "121px" }}
                   h={{ base: "50px", md: "121px" }}
@@ -209,6 +246,8 @@ const Index = () => {
             >
               <Box w={"100px"} h={"100px"}>
                 <Image
+                  alt=""
+                  aria-hidden={true}
                   src="/aboutus_list5.png"
                   w={{ base: "50px", md: "121px" }}
                   h={{ base: "50px", md: "121px" }}
@@ -232,6 +271,8 @@ const Index = () => {
             >
               <Box w={"100px"} h={"100px"}>
                 <Image
+                  alt=""
+                  aria-hidden={true}
                   src="/aboutus_list6.png"
                   w={{ base: "50px", md: "121px" }}
                   h={{ base: "50px", md: "121px" }}
@@ -255,6 +296,8 @@ const Index = () => {
             >
               <Box w={"100px"} h={"100px"}>
                 <Image
+                  alt=""
+                  aria-hidden={true}
                   src="/aboutus_list7.png"
                   w={{ base: "50px", md: "121px" }}
                   h={{ base: "50px", md: "121px" }}
@@ -278,6 +321,8 @@ const Index = () => {
             >
               <Box w={"100px"} h={"100px"}>
                 <Image
+                  alt=""
+                  aria-hidden={true}
                   src="/aboutus_list8.png"
                   w={{ base: "50px", md: "121px" }}
                   h={{ base: "50px", md: "121px" }}
@@ -301,6 +346,7 @@ const Index = () => {
         >
           <VStack>
             <Text
+              as="h2"
               fontWeight={"800"}
               fontSize={"33px"}
               color={"#3646B3"}

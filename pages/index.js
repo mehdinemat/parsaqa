@@ -1,4 +1,8 @@
+import PageSeo from "@/components/seo/PageSeo";
+import { buildPublicPageSeo } from "@/components/seo/publicPageMetadata";
 import Header from "@/components/home/header";
+import { fetchPublicApi } from "@/components/lib/serverApi.cjs";
+import { getLocaleTranslations } from "@/components/lib/ssrTranslations.cjs";
 import MainLayout from "@/components/mainLayout";
 import {
   Accordion,
@@ -48,6 +52,43 @@ import { FiMinus } from "react-icons/fi";
 const Lottie = dynamic(() => import("lottie-react"), {
   ssr: false,
 });
+
+export async function getStaticProps({ locale, revalidateReason }) {
+  if (!["fa", "en", "ar"].includes(locale)) {
+    return { props: {} };
+  }
+
+  const ssrTranslations = getLocaleTranslations(locale);
+  const lists = [
+    { key: "user/public-figure", isValid: (body) => Array.isArray(body?.data?.result) },
+    { key: "user/source", isValid: (body) => Array.isArray(body?.data) },
+  ];
+  const results = await Promise.allSettled(
+    lists.map(({ key }) => fetchPublicApi(key, { timeoutMs: 30000 })),
+  );
+
+  const ssrFallback = {};
+  const failedKeys = [];
+  lists.forEach(({ key, isValid }, index) => {
+    const result = results[index];
+    if (result.status === "fulfilled" && isValid(result.value)) {
+      ssrFallback[key] = result.value;
+    } else {
+      failedKeys.push(key);
+    }
+  });
+
+  // A build can publish partial data. Throw during ISR to keep serving the
+  // cached HTML and page data until a later regeneration succeeds.
+  if (failedKeys.length && ["stale", "on-demand"].includes(revalidateReason)) {
+    throw new Error(`Homepage regeneration failed for: ${failedKeys.join(", ")}`);
+  }
+
+  return {
+    props: { ssrLocale: locale, ssrTranslations, ssrFallback },
+    revalidate: 3600,
+  };
+}
 
 const parsaAiList = [
   {
@@ -264,10 +305,8 @@ export default function Home({ children }) {
       hideSideHeader
       // lockScroll={shouldLockScroll}
     >
+      <PageSeo seo={buildPublicPageSeo(locale, "/", t)} />
       <Head>
-        <title>
-          {t("parsa")} | {t("main_page")}
-        </title>
         <link rel="icon" href="/headerparsalogo2.png" />
       </Head>
       <Header
@@ -328,6 +367,8 @@ export default function Home({ children }) {
             dir={locale === "en" ? "ltr" : "rtl"}
           >
             <Image
+              alt=""
+              aria-hidden={true}
               src="/aboutus.png"
               w={{ base: "391px", md: "450px", lg: "610px" }}
               h={{ base: "391px", md: "450px", lg: "610px" }}
@@ -341,6 +382,7 @@ export default function Home({ children }) {
               gap={"20px"}
             >
               <Text
+                as="h2"
                 color={"#3646B3"}
                 fontSize={{ base: "25px", md: "28px", lg: "33px" }}
                 fontFamily={"morabba"}
@@ -395,6 +437,7 @@ export default function Home({ children }) {
             bgPosition="center"
           >
             <Text
+              as="h2"
               fontSize={{ base: "25px", md: "28px", lg: "33px" }}
               fontFamily={"morabba"}
               fontWeight={"800"}
@@ -428,6 +471,8 @@ export default function Home({ children }) {
             >
               <HStack position={"relative"}>
                 <Image
+                  alt=""
+                  aria-hidden={true}
                   src="/aistarb.png"
                   color={"black"}
                   position={"absolute"}
@@ -435,6 +480,8 @@ export default function Home({ children }) {
                   top={"-10px"}
                 />
                 <Image
+                  alt=""
+                  aria-hidden={true}
                   src="/aistarb.png"
                   color={"black"}
                   w={"20px"}
@@ -443,6 +490,7 @@ export default function Home({ children }) {
                   top={"15px"}
                 />
                 <Text
+                  as="h2"
                   fontSize={{ base: "25px", md: "28px", lg: "33px" }}
                   fontFamily={"morabba"}
                   fontWeight={"800"}
@@ -474,6 +522,8 @@ export default function Home({ children }) {
                     gap={{ base: "10px" }}
                   >
                     <Image
+                      alt=""
+                      aria-hidden={true}
                       src={item?.icon}
                       w={{ base: "70px", md: "110px" }}
                       h={{ base: "70px", md: "110px" }}
@@ -559,6 +609,7 @@ export default function Home({ children }) {
               px={{ base: "20px", md: "0px" }}
             >
               <Text
+                as="h2"
                 color="#3646B3"
                 fontSize={{ base: "25px", md: "28px", lg: "31px" }}
                 fontWeight={"800"}
@@ -664,6 +715,8 @@ export default function Home({ children }) {
               leftIcon={
                 locale != "en" && (
                   <Image
+                    alt=""
+                    aria-hidden={true}
                     src="/aistar.png"
                     w={{ base: "18px", md: "21px" }}
                     h={{ base: "19px", md: "23px" }}
@@ -673,6 +726,8 @@ export default function Home({ children }) {
               rightIcon={
                 locale == "en" && (
                   <Image
+                    alt=""
+                    aria-hidden={true}
                     src="/aistar.png"
                     w={{ base: "18px", md: "21px" }}
                     h={{ base: "19px", md: "23px" }}

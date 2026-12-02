@@ -15,7 +15,9 @@ import {
   UnorderedList,
   VStack,
 } from "@chakra-ui/react";
+import { isRtlLocale } from "@/components/lib/localeDirection";
 import { useRouter } from "next/router";
+import NextLink from "next/link";
 import { useTranslation } from "react-i18next";
 import { FaTelegram } from "react-icons/fa";
 import {
@@ -35,7 +37,7 @@ const Footer = ({ handleFooterLink }) => {
       bg="#F7F7F7"
       alignItems={"center"}
       scrollSnapAlign="start"
-      dir={locale === "en" ? "ltr" : "rtl"}
+      dir={!isRtlLocale(locale) ? "ltr" : "rtl"}
     >
       <Box
         maxW="container.xl"
@@ -67,13 +69,13 @@ const Footer = ({ handleFooterLink }) => {
           >
             <VStack alignItems={"start"} gap={"20px"}>
               <Flex
-                flexDir={locale === "en" ? "row-reverse" : "row"}
-                // dir={locale === "en" ? "ltr" : "rtl"}
+                flexDir={!isRtlLocale(locale) ? "row-reverse" : "row"}
+                // dir={!isRtlLocale(locale) ? "ltr" : "rtl"}
                 gap={"10px"}
                 alignItems={"center"}
               >
-                <Image src="/question.png" width={"51px"} height={"72px"} />
-                <Image src="/parsaheader.png" width={"118px"} height={"48px"} />
+                <Image src="/question.png" width={"51px"} height={"72px"} alt="" aria-hidden={true} />
+                <Image src="/parsaheader.png" width={"118px"} height={"48px"} alt="" aria-hidden={true} />
               </Flex>
               <Text
                 w={"326px"}
@@ -101,7 +103,7 @@ const Footer = ({ handleFooterLink }) => {
               }}
               h={"48px"}
               gap={"15px"}
-              p={locale === "en" ? "5px 5px 5px 22px" : "5px 22px 5px 5px"}
+              p={!isRtlLocale(locale) ? "5px 5px 5px 22px" : "5px 22px 5px 5px"}
             >
               <Text
                 color={"#3646B3"}
@@ -175,7 +177,7 @@ const Footer = ({ handleFooterLink }) => {
                 fontWeight={"bold"}
                 fontFamily={"morabba"}
                 // width={{ base: "none", md: "fit-content" }}
-                ms={{ base: "0", md: "0", lg: locale === "en" ? "-130px" : "-80px" }}
+                ms={{ base: "0", md: "0", lg: !isRtlLocale(locale) ? "-130px" : "-80px" }}
               >
                 {t("parsa")}
               </Text>
@@ -190,7 +192,7 @@ const Footer = ({ handleFooterLink }) => {
                 ms={"0%"}
                 textAlign="start"
                 listStyleType={"none"}
-                dir={locale === "en" ? "ltr" : "rtl"}
+                dir={!isRtlLocale(locale) ? "ltr" : "rtl"}
                 sx={{
                   li: {
                     color: "black",
@@ -209,11 +211,10 @@ const Footer = ({ handleFooterLink }) => {
                   },
                 }}
               >
-                <ListItem
-                  cursor="pointer"
-                  onClick={() => handleFooterLink("/")}
-                >
-                  {t("home")}
+                <ListItem>
+                  <Link as={NextLink} href="/">
+                    {t("home")}
+                  </Link>
                 </ListItem>
                 <ListItem
                   cursor="pointer"
@@ -221,11 +222,10 @@ const Footer = ({ handleFooterLink }) => {
                 >
                   {t("header_users")}
                 </ListItem>
-                <ListItem
-                  cursor="pointer"
-                  onClick={() => handleFooterLink("/source_reference")}
-                >
-                  {t("sources_and_references")}
+                <ListItem>
+                  <Link as={NextLink} href="/source_reference">
+                    {t("sources_and_references")}
+                  </Link>
                 </ListItem>
                 <ListItem
                   cursor="pointer"
@@ -233,11 +233,10 @@ const Footer = ({ handleFooterLink }) => {
                 >
                   {t("news")}
                 </ListItem>
-                <ListItem
-                  cursor="pointer"
-                  onClick={() => handleFooterLink("/aboutus")}
-                >
-                  {t("about_us")}
+                <ListItem>
+                  <Link as={NextLink} href="/aboutus">
+                    {t("about_us")}
+                  </Link>
                 </ListItem>
                 {/* add more items */}
               </UnorderedList>
@@ -281,7 +280,7 @@ const Footer = ({ handleFooterLink }) => {
                   icon={<IoLocation color="#29CCCC" fontSize={"20px"} />}
                 />
                 <Text
-                  fontFamily={locale === "en" ? "sans-serif" : "iransans"}
+                  fontFamily={!isRtlLocale(locale) ? "sans-serif" : "iransans"}
                   fontSize={{ base: "16px", md: "18px" }}
                   dir="ltr"
                 >
@@ -345,11 +344,11 @@ const Footer = ({ handleFooterLink }) => {
               alignItems={"start"}
               justifyContent={{
                 base: "space-between",
-                md: locale === "en" ? "end" : "start",
+                md: !isRtlLocale(locale) ? "end" : "start",
               }}
               w={"100%"}
               gap={{ base: "10px", md: "20px" }}
-              dir={locale === "en" ? "ltr" : "rtl"}
+              dir={!isRtlLocale(locale) ? "ltr" : "rtl"}
             >
               <Text
                 color={"#3646B3"}

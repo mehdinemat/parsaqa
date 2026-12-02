@@ -44,6 +44,7 @@ import { IoCall, IoLocation } from "react-icons/io5";
 import { TfiClose } from "react-icons/tfi";
 import { StringParam, useQueryParams, withDefault } from "use-query-params";
 import { installPWA } from "./utils/pwa";
+import { isRtlLocale } from "@/components/lib/localeDirection";
 import { useUser } from "@/context/UserContext";
 import { useCustomToast } from "@/components/toast";
 import Footer from "./home/footer";
@@ -331,7 +332,7 @@ const MainLayout = ({
             flexDirection="column"
             align="stretch" // 👈 allows children to fill width
             justify="stretch"
-            dir={locale === "en" ? "ltr" : "rtl"}
+            dir={isRtlLocale(locale) ? "rtl" : "ltr"}
           >
             {children}
             {footer && <Footer handleFooterLink={handleFooterLink} />}

@@ -1,3 +1,4 @@
+import PageSeo from "@/components/seo/PageSeo";
 import CommentCard from "@/components/commentCard";
 import { baseUrl } from "@/components/lib/api";
 import MainLayout from "@/components/mainLayout";
@@ -31,6 +32,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import axios from "axios";
 import moment from "moment-jalaali";
 import Head from "next/head";
+import NextLink from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -46,6 +48,14 @@ import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 import * as Yup from "yup";
 import DontLogin from "../../../components/dontLogin";
+// buildQuestionAnswerServerProps is referenced ONLY inside
+// getServerSideProps, so Next's next_ssg transform drops it from the client
+// bundle. questionRevalidateOnMount is used in the component below, so it
+// must come from the client-safe module (questionAnswerSsr.cjs pulls
+// node:fs/node:path into the client bundle via ssrTranslations.cjs and
+// would fail the web compilation).
+import { buildQuestionAnswerServerProps } from "@/components/seo/questionAnswerSsr.cjs";
+import { questionRevalidateOnMount } from "@/components/seo/questionRevalidate.cjs";
 import { useCustomToast } from "@/components/toast";
 
 const postRequest = (url, { arg: { id, ...data } }) => {
@@ -80,7 +90,18 @@ const patchRequest = (url, { arg: { action_id, ...data } }) => {
   });
 };
 
-const Index = () => {
+// SSR: the page seeds exactly the three SWR keys the client queries (see
+// components/seo/questionAnswerSsr.cjs). getServerSideProps returns
+// { notFound: true } for unknown ids and sets res.statusCode = 502 (the
+// documented Pages Router mechanism for a custom status code) when the
+// question API fails, so the upstream error is visible instead of rendering
+// a broken question page.
+export async function getServerSideProps(context) {
+  const result = await buildQuestionAnswerServerProps(context);
+  return result;
+}
+
+const Index = ({ seo, hasSsrQuestion }) => {
   const { t } = useTranslation();
 
   const router = useRouter();
@@ -151,11 +172,30 @@ const Index = () => {
     reset: resetSearch,
   } = useForm();
 
+  // revalidateOnMount is conditional on whether getServerSideProps seeded
+  // the question (hasSsrQuestion prop):
+  // - seeded (normal SSR): the server already fetched this question, and the
+  //   GET endpoint increments view_count on every call (verified: a single
+  //   anonymous GET raised view_count by 1), so the client must NOT fetch
+  //   again on mount — revalidating would double every page view.
+  // - not seeded (GSSP 502 → empty props): there is no question data at all,
+  //   so the client must fetch normally on mount. A fixed `false` here would
+  //   be worse than useless: SWR 2.3.3 lets an explicit revalidateOnMount
+  //   override its "no stale data → fetch on mount" default, and the SSR
+  //   fallback is initial data only (never written to the cache) — the
+  //   question would never be fetched and the page would stay empty.
+  // Personalization on the seeded path is preserved because the like/bookmark
+  // state is re-fetched by the existing user/action queries and by the
+  // mutation onSuccess handlers (mutateQuestion) below; the only per-user
+  // field served from the question body itself (is_user_saved) refreshes on
+  // those same mutations.
   const {
     data: dataQuestion,
     isLoading: isLoadingQuestion,
     mutate: mutateQuestion,
-  } = useSWR(query?.id && `user/question?id=${query?.id}`, null, {});
+  } = useSWR(query?.id && `user/question?id=${query?.id}`, null, {
+    revalidateOnMount: questionRevalidateOnMount(hasSsrQuestion),
+  });
 
   const {
     data: dataQuestionAnswer,
@@ -421,9 +461,6 @@ const Index = () => {
     router.push("/new_question");
   };
 
-  const handleSimilarClick = (id) => {
-    router.push(`/question_answer/${id}`);
-  };
   const { data: dataSource, error: errorSource } = useSWR(
     "user/source?size=10",
   );
@@ -489,11 +526,8 @@ const Index = () => {
       setIsUserLogin={setIsUserLogin}
       isUserLogin={isUserLogin}
     >
+      <PageSeo seo={seo} />
       <Head>
-        <title>
-          {dataQuestion?.data?.result?.[0]?.title ||
-            dataQuestion?.data?.result?.[0]?.content}
-        </title>
         <link rel="icon" href="/headerparsalogo2.png" />
       </Head>
       <Box
@@ -521,7 +555,14 @@ const Index = () => {
                 colSpan={"3"}
                 w={"100%"}
               >
-                {isLoadingQuestion ? (
+                {/* Data-aware gate: with the SWR fallback from
+                    getServerSideProps the question data exists on the very
+                    first render, but isLoadingQuestion stays true until the
+                    initial revalidation settles — gating on it alone would
+                    flash a full-page spinner over content that is already
+                    available. Without a fallback this is exactly the old
+                    behavior (spinner while loading, same render on error). */}
+                {isLoadingQuestion && !dataQuestion?.data?.result?.[0] ? (
                   <Center h={"calc( 100vh - 80px )"}>
                     <Spinner boxSize={"60px"} />
                   </Center>
@@ -549,6 +590,7 @@ const Index = () => {
                         >
                           {/* Title */}
                           <Text
+                            as="h1"
                             lineHeight={"taller"}
                             textAlign={"justify"}
                             fontSize={{ base: "14px", md: "16px" }}
@@ -690,7 +732,7 @@ const Index = () => {
                                     )
                                   }
                                 >
-                                  <Avatar w="28px" h="28px" />
+                                  <Avatar w="28px" h="28px" alt="" aria-hidden={true} />
                                   <Text
                                     fontSize={{ base: "14px", md: "16px" }}
                                     color="#999999"
@@ -822,7 +864,14 @@ const Index = () => {
                                       <Text>{t("translating")}</Text>
                                     </HStack>
                                   ) : (
-                                    translate
+                                    // The AI translation streams in after
+                                    // hydration; until the first token arrives
+                                    // `translate` is "" — show the origin
+                                    // content instead so the server HTML and
+                                    // the first client render are never empty.
+                                    translate ||
+                                    dataQuestionAnswer?.data?.[answerPage]
+                                      ?.content
                                   )
                                 ) : (
                                   dataQuestionAnswer?.data?.[answerPage]
@@ -1198,6 +1247,7 @@ const Index = () => {
                           >
                             <HStack>
                               <Text
+                                as="h2"
                                 fontSize={{ base: "20px", md: "33px" }}
                                 fontWeight="800"
                                 color="#333333"
@@ -1242,26 +1292,29 @@ const Index = () => {
                               {dataQuestionSimilar?.data
                                 ?.slice(5, 10)
                                 ?.map((item, idx) => (
-                                  <HStack
-                                    cursor={"pointer"}
-                                    onClick={(e) =>
-                                      handleSimilarClick(item?.id)
-                                    }
+                                  <NextLink
                                     key={idx}
-                                    bgColor="white"
-                                    padding="10px"
-                                    borderRadius="7px"
-                                    w="100%"
+                                    href={`/question_answer/${item?.id}`}
+                                    style={{ width: "100%" }}
                                   >
-                                    <HStack w="100%" alignItems="start">
-                                      <Text
-                                        fontSize={{ base: "10px", md: "14px" }}
-                                        fontWeight={"400"}
-                                      >
-                                        {item?.content}
-                                      </Text>
+                                    <HStack
+                                      as="a"
+                                      cursor={"pointer"}
+                                      bgColor="white"
+                                      padding="10px"
+                                      borderRadius="7px"
+                                      w="100%"
+                                    >
+                                      <HStack w="100%" alignItems="start">
+                                        <Text
+                                          fontSize={{ base: "10px", md: "14px" }}
+                                          fontWeight={"400"}
+                                        >
+                                          {item?.content}
+                                        </Text>
+                                      </HStack>
                                     </HStack>
-                                  </HStack>
+                                  </NextLink>
                                 ))}
                             </VStack>
                           </Box>

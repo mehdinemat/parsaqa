@@ -1,3 +1,4 @@
+import { isRtlLocale } from "@/components/lib/localeDirection";
 import { Box, HStack, Image, Stack, Text, VStack } from "@chakra-ui/react";
 import { useRouter } from "next/router";
 import { useTranslation } from "react-i18next";
@@ -9,7 +10,7 @@ const Header = ({ children }) => {
   const router = useRouter();
   const { t, i18n } = useTranslation();
 
-  const isEnglish = i18n.language?.startsWith("en");
+  const isRtl = isRtlLocale(i18n.language);
 
   return (
     <Box pt={{ base: "60px", md: "80px" }} scrollSnapAlign="start" w={"100%"}>
@@ -27,6 +28,8 @@ const Header = ({ children }) => {
       >
         {/* Background Image - Mobile */}
         <Image
+          alt=""
+          aria-hidden={true}
           display={{ base: "block", md: "none" }}
           position="absolute"
           top={0}
@@ -35,13 +38,15 @@ const Header = ({ children }) => {
           height="100%"
           objectFit="cover"
           src="/aboutusbg2.jpg"
-          transform={isEnglish ? "scaleX(-1)" : "none"}
+          transform={isRtl ? "none" : "scaleX(-1)"}
           zIndex={0}
           pointerEvents="none"
         />
 
         {/* Background Image - Desktop */}
         <Image
+          alt=""
+          aria-hidden={true}
           display={{ base: "none", md: "block" }}
           position="absolute"
           top={0}
@@ -50,7 +55,7 @@ const Header = ({ children }) => {
           height="100%"
           objectFit="cover"
           src="/aboutusbg.jpg"
-          transform={isEnglish ? "scaleX(-1)" : "none"}
+          transform={isRtl ? "none" : "scaleX(-1)"}
           zIndex={0}
           pointerEvents="none"
         />
@@ -79,7 +84,7 @@ const Header = ({ children }) => {
               textAlign={"start"}
               gap={0}
             >
-              <HStack>
+              <HStack as="h1">
                 <Text
                   fontFamily={"morabba"}
                   fontSize={{ base: "25px", md: "64px" }}

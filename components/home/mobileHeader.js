@@ -48,26 +48,24 @@ const MobileHeader = ({
       >
         <HStack spacing="15px">
           <Box display={"flex"} flexDirection={"row"} spacing="5px">
-            <NextLink href="/" passHref>
-              <Link>
-                <Image
-                  src="./headerquestionlogo.png"
-                  width="16px"
-                  height="23px"
-                  cursor="pointer"
-                />
-              </Link>
-            </NextLink>
-            <NextLink href="/" passHref>
-              <Link>
-                <Image
-                  src="/headerparsalogo.png"
-                  width="56px"
-                  height="23px"
-                  cursor="pointer"
-                />
-              </Link>
-            </NextLink>
+            <Link as={NextLink} href="/" aria-label={t("parsa")}>
+              <Image
+                src="/headerquestionlogo.png"
+                alt=""
+                aria-hidden={true}
+                width="16px"
+                height="23px"
+              />
+            </Link>
+            <Link as={NextLink} href="/" aria-label={t("parsa")}>
+              <Image
+                src="/headerparsalogo.png"
+                alt=""
+                aria-hidden={true}
+                width="56px"
+                height="23px"
+              />
+            </Link>
           </Box>
           <Menu>
             <MenuButton>
