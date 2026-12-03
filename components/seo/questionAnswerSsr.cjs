@@ -4,8 +4,9 @@
 // getServerSideProps is a thin wrapper around buildQuestionAnswerServerProps
 // so the tests can drive the whole decision logic with a mocked fetch.
 //
-// The three seeded SWR keys must stay BYTE-IDENTICAL to the client useSWR
-// keys in pages/question_answer/[id]/index.js:
+// SWR keys must stay BYTE-IDENTICAL to the client useSWR keys in
+// pages/question_answer/[id]/index.js. SSR seeds only the primary question;
+// answers and similar questions load through their existing client hooks:
 //   user/question?id={routeId}
 //   user/question/answer?question_id={routeId}
 //   user/question/similar-questions?id={questionId}   (API question id)
@@ -193,19 +194,15 @@ function buildQuestionAnswerSeo({
 }
 
 // ---------------------------------------------------------------------------
-// getServerSideProps logic (two waves, graceful degradation)
+// getServerSideProps logic (question-only SSR)
 // ---------------------------------------------------------------------------
 //
-//   wave 1 (parallel): user/question?id=         (critical)
-//                      user/question/answer?question_id=  (optional)
-//   wave 2 (after question validation):
-//                      user/question/similar-questions?id=  (optional)
+//   SSR: user/question?id= (critical for page content and metadata)
+//   Client after hydration: answer and similar-question SWR requests
 //
 //   question fetch failure / unexpected shape → 502 (upstream failure)
 //   question result empty                     → 404 (notFound)
 //   non-numeric / missing route id            → 404 (no API call)
-//   answers / similar failure or bad shape    → that key omitted from
-//                                               ssrFallback, page still renders
 //
 // No `lang` param is sent to the detail endpoint: it filters by ORIGIN
 // language and returns an empty result for translated questions (verified).
@@ -257,10 +254,12 @@ async function buildQuestionAnswerServerProps(context, options = {}) {
     return { notFound: true };
   }
 
-  const [questionSettled, answersSettled] = await Promise.allSettled([
-    fetchApi("user/question", { params: { id: routeId } }),
-    fetchApi("user/question/answer", { params: { question_id: routeId } }),
-  ]);
+  const questionSettled = await Promise.resolve()
+    .then(() => fetchApi("user/question", { params: { id: routeId } }))
+    .then(
+      (value) => ({ status: "fulfilled", value }),
+      (reason) => ({ status: "rejected", reason }),
+    );
 
   if (questionSettled.status === "rejected") {
     console.error(
@@ -282,53 +281,16 @@ async function buildQuestionAnswerServerProps(context, options = {}) {
   }
 
   const question = questionSettled.value.data.result[0];
-  const questionId = question?.id ?? routeId;
-
-  // Wave 2 only runs for a valid question: the similar-questions key is built
-  // from the API question id, which does not exist before wave 1 resolves.
-  let similarBody;
-  const similarSettled = await fetchApi("user/question/similar-questions", {
-    params: { id: questionId },
-  }).then(
-    (body) => ({ status: "fulfilled", value: body }),
-    (reason) => ({ status: "rejected", reason }),
-  );
-  if (similarSettled.status === "fulfilled") {
-    similarBody = similarSettled.value;
-  } else {
-    console.error(
-      `[question_answer/${routeId}] similar-questions API failed:`,
-      similarSettled.reason?.message,
-    );
-  }
-
-  let answersBody;
-  if (answersSettled.status === "fulfilled") {
-    answersBody = answersSettled.value;
-  } else {
-    console.error(
-      `[question_answer/${routeId}] answers API failed:`,
-      answersSettled.reason?.message,
-    );
-  }
 
   const ssrFallback = buildSsrFallback({
     routeId,
-    questionId,
     questionBody: questionSettled.value,
-    answersBody,
-    similarBody,
   });
 
-  const firstAnswer = Array.isArray(answersBody?.data) ? answersBody.data[0] : undefined;
   const seo = buildQuestionAnswerSeo({
     routeId,
     locale: selectedLocale,
     question,
-    // Use the displayed answer when its known language matches. Otherwise
-    // the question text is a stable description before client translation.
-    firstAnswer: SEO_LOCALES.includes(selectedLocale) && firstAnswer?.lang
-      && firstAnswer.lang !== selectedLocale ? undefined : firstAnswer,
     siteName: ssrTranslations?.parsa,
     platformDescription: ssrTranslations?.footer_parsa_info,
   });

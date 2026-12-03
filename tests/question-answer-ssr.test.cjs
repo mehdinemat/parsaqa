@@ -10,12 +10,10 @@
 //         fallback), single string; description sanitized (tags, entities,
 //         whitespace) and truncated to <= 160 chars, answer-then-title
 //         fallback; canonical per locale (fa unprefixed).
-//      e. buildQuestionAnswerServerProps: two-wave fetch strategy
-//         (question+answers parallel, similar after question validation),
-//         notFound for unknown/non-numeric ids, 502 for question API
-//         failure or unexpected shape, optional-endpoint failures omit only
-//         their own key, no `lang` param on the detail call, translations
-//         outside the API guard (a bad locale file fails visibly).
+//      e. buildQuestionAnswerServerProps: question-only SSR, notFound for
+//         unknown/non-numeric ids, 502 for question API failure or unexpected
+//         shape, no `lang` param on the detail call, translations outside the
+//         API guard (a bad locale file fails visibly).
 //   2. The compiled page module (run `next build` before running this file):
 //      exports getServerSideProps (not getStaticProps), and the end-to-end
 //      GSSP works through the real fetchPublicApi with a mocked fetch.
@@ -422,17 +420,13 @@ test("buildQuestionAnswerSeo: single-string locale-aware title, sanitized descri
 
 const PROPS = { params: { id: "282366" } };
 
-test("GSSP logic: all endpoints valid → 3 seeded keys, seo + translations, no lang param", async () => {
+test("GSSP logic: only question is fetched and seeded for initial HTML", async () => {
   const calls = [];
   const props = await helper.buildQuestionAnswerServerProps(
     { ...PROPS, locale: "fa" },
     {
       fetchApi: makeFetchApi(
-        [
-          { match: /^user\/question$/, body: questionBody() },
-          { match: /question\/answer/, body: answersBody() },
-          { match: /similar-questions/, body: similarBody() },
-        ],
+        [{ match: /^user\/question$/, body: questionBody() }],
         { calls },
       ),
     },
@@ -443,8 +437,6 @@ test("GSSP logic: all endpoints valid → 3 seeded keys, seo + translations, no 
   assert.equal(props.props.ssrLocale, "fa");
   assert.ok(props.props.ssrTranslations && typeof props.props.ssrTranslations === "object");
   assert.deepEqual(Object.keys(props.props.ssrFallback).sort(), [
-    "user/question/answer?question_id=282366",
-    "user/question/similar-questions?id=282366",
     "user/question?id=282366",
   ]);
   assert.deepEqual(
@@ -454,41 +446,31 @@ test("GSSP logic: all endpoints valid → 3 seeded keys, seo + translations, no 
   assert.ok(props.props.seo.title.length > 0);
   assert.equal(props.props.seo.canonical, "https://parsaqa.com/question_answer/282366");
 
-  // Fetch strategy: wave 1 = question + answers, wave 2 = similar (3 calls).
-  assert.equal(calls.length, 3);
+  // Answers and related questions are fetched by the existing client SWR hooks.
+  assert.equal(calls.length, 1);
   const questionCall = calls.find((c) => c.pathname === "user/question");
   assert.ok(questionCall, "question endpoint called");
   // The detail call must NOT send a lang param (it filters by origin language).
   assert.deepEqual(Object.keys(questionCall.options.params).sort(), ["id"]);
   assert.equal(questionCall.options.params.id, "282366");
-  const answersCall = calls.find((c) => c.pathname === "user/question/answer");
-  assert.deepEqual(answersCall.options.params, { question_id: "282366" });
-  const similarCall = calls.find((c) =>
-    c.pathname === "user/question/similar-questions",
-  );
-  assert.deepEqual(similarCall.options.params, { id: 282366 });
 });
 
-test("GSSP logic: unknown id (empty result) → notFound, wave 2 not called", async () => {
+test("GSSP logic: unknown id (empty result) → notFound", async () => {
   const calls = [];
   const result = await helper.buildQuestionAnswerServerProps(
     { ...PROPS, locale: "fa" },
     {
       fetchApi: makeFetchApi(
-        [
-          {
-            match: /^user\/question$/,
-            body: { status: true, data: { total_count: 1, result: [] } },
-          },
-          { match: /question\/answer/, body: answersBody() },
-        ],
+        [{
+          match: /^user\/question$/,
+          body: { status: true, data: { total_count: 1, result: [] } },
+        }],
         { calls },
       ),
     },
   );
   assert.deepEqual(result, { notFound: true });
-  // Only wave 1 ran; similar questions must not be fetched for a dead id.
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 1);
   assert.ok(!calls.some((c) => c.pathname.includes("similar-questions")));
 });
 
@@ -591,64 +573,20 @@ test("GSSP logic: unexpected question shape → 502 (not a valid empty question)
   }
 });
 
-test("GSSP logic: answers failure omits only the answers key, page still renders", async () => {
-  for (const mode of ["reject", "badshape"]) {
-    const result = await helper.buildQuestionAnswerServerProps(
-      { ...PROPS, locale: "fa" },
-      {
-        fetchApi: makeFetchApi([
-          { match: /^user\/question$/, body: questionBody() },
-          mode === "reject"
-            ? { match: /question\/answer/, reject: "boom" }
-            : { match: /question\/answer/, body: { status: true, data: null } },
-          { match: /similar-questions/, body: similarBody() },
-        ]),
-      },
-    );
-    assert.equal(result.notFound, undefined);
-    assert.equal(result.response, undefined);
-    assert.deepEqual(Object.keys(result.props.ssrFallback).sort(), [
-      "user/question/similar-questions?id=282366",
-      "user/question?id=282366",
-    ]);
-    // seo still present, description falls back to the question title
-    assert.ok(result.props.seo.description.length > 0);
-  }
-});
-
-test("GSSP logic: similar failure omits only the similar key", async () => {
+test("GSSP logic: answer and similar endpoints are left to client SWR", async () => {
+  const calls = [];
   const result = await helper.buildQuestionAnswerServerProps(
     { ...PROPS, locale: "fa" },
     {
-      fetchApi: makeFetchApi([
-        { match: /^user\/question$/, body: questionBody() },
-        { match: /question\/answer/, body: answersBody() },
-        { match: /similar-questions/, reject: "boom" },
-      ]),
+      fetchApi: makeFetchApi(
+        [{ match: /^user\/question$/, body: questionBody() }],
+        { calls },
+      ),
     },
   );
-  assert.deepEqual(Object.keys(result.props.ssrFallback).sort(), [
-    "user/question/answer?question_id=282366",
-    "user/question?id=282366",
-  ]);
-});
-
-test("GSSP logic: a valid empty answers array is seeded (not treated as a failed request)", async () => {
-  const result = await helper.buildQuestionAnswerServerProps(
-    { ...PROPS, locale: "fa" },
-    {
-      fetchApi: makeFetchApi([
-        { match: /^user\/question$/, body: questionBody() },
-        { match: /question\/answer/, body: { status: true, data: [] } },
-        { match: /similar-questions/, body: similarBody() },
-      ]),
-    },
-  );
-  assert.ok(result.props.ssrFallback["user/question/answer?question_id=282366"]);
-  assert.deepEqual(
-    result.props.ssrFallback["user/question/answer?question_id=282366"],
-    { status: true, data: [] },
-  );
+  assert.deepEqual(Object.keys(result.props.ssrFallback), ["user/question?id=282366"]);
+  assert.deepEqual(calls.map((call) => call.pathname), ["user/question"]);
+  assert.ok(result.props.seo.description.length > 0);
 });
 
 test("GSSP logic: non-numeric or missing route id → notFound without any API call", async () => {
@@ -753,14 +691,12 @@ test("compiled page exports getServerSideProps (and no getStaticProps)", async (
   assert.equal(page.getStaticPaths, undefined);
 });
 
-test("compiled GSSP end-to-end: valid id → seeded fallback + seo + locale", async () => {
+test("compiled GSSP end-to-end: valid id → question-only fallback + seo + locale", async () => {
   const page = await loadPageModule();
   const restore = mockFetch(async (url) => {
     const u = String(url);
     let body;
-    if (u.includes("similar-questions")) body = similarBody();
-    else if (u.includes("question/answer")) body = answersBody();
-    else if (u.includes("user/question")) body = questionBody();
+    if (u.includes("user/question")) body = questionBody();
     else throw new Error(`unexpected fetch: ${u}`);
     return { ok: true, status: 200, json: async () => body };
   });
@@ -771,8 +707,6 @@ test("compiled GSSP end-to-end: valid id → seeded fallback + seo + locale", as
     });
     assert.equal(props.ssrLocale, "ar");
     assert.deepEqual(Object.keys(props.ssrFallback).sort(), [
-      "user/question/answer?question_id=282366",
-      "user/question/similar-questions?id=282366",
       "user/question?id=282366",
     ]);
     // Successful GSSP always seeds the question → the page must skip its

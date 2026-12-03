@@ -855,7 +855,10 @@ const Index = ({ seo, hasSsrQuestion }) => {
                               color="#333333"
                             >
                               {/* {dataQuestionAnswer?.data?.[answerPage]?.content} */}
-                              {!translateType ? (
+                              {isLoadingQuestionAnswer &&
+                              !dataQuestionAnswer?.data?.[answerPage] ? (
+                                <Spinner />
+                              ) : !translateType ? (
                                 dataQuestionAnswer?.data?.[answerPage]?.lang !=
                                 locale ? (
                                   loadingTranslate ? (
@@ -1289,33 +1292,39 @@ const Index = ({ seo, hasSsrQuestion }) => {
                               minH="0" // important for scroll inside flex container
                               pb="10px"
                             >
-                              {dataQuestionSimilar?.data
-                                ?.slice(5, 10)
-                                ?.map((item, idx) => (
-                                  <NextLink
-                                    key={idx}
-                                    href={`/question_answer/${item?.id}`}
-                                    style={{ width: "100%" }}
-                                  >
-                                    <HStack
-                                      as="a"
-                                      cursor={"pointer"}
-                                      bgColor="white"
-                                      padding="10px"
-                                      borderRadius="7px"
-                                      w="100%"
+                              {isLoadingSimilar && !dataQuestionSimilar?.data ? (
+                                <Center w="100%" py="3">
+                                  <Spinner size="sm" />
+                                </Center>
+                              ) : (
+                                dataQuestionSimilar?.data
+                                  ?.slice(5, 10)
+                                  ?.map((item, idx) => (
+                                    <NextLink
+                                      key={idx}
+                                      href={`/question_answer/${item?.id}`}
+                                      style={{ width: "100%" }}
                                     >
-                                      <HStack w="100%" alignItems="start">
-                                        <Text
-                                          fontSize={{ base: "10px", md: "14px" }}
-                                          fontWeight={"400"}
-                                        >
-                                          {item?.content}
-                                        </Text>
+                                      <HStack
+                                        as="a"
+                                        cursor={"pointer"}
+                                        bgColor="white"
+                                        padding="10px"
+                                        borderRadius="7px"
+                                        w="100%"
+                                      >
+                                        <HStack w="100%" alignItems="start">
+                                          <Text
+                                            fontSize={{ base: "10px", md: "14px" }}
+                                            fontWeight={"400"}
+                                          >
+                                            {item?.content}
+                                          </Text>
+                                        </HStack>
                                       </HStack>
-                                    </HStack>
-                                  </NextLink>
-                                ))}
+                                    </NextLink>
+                                  ))
+                              )}
                             </VStack>
                           </Box>
                         </VStack>
