@@ -77,7 +77,7 @@ const RightSidebar = () => {
     {
       title: t("menu_qa_2"),
       icon: <FaQuestion />,
-      link: "questions2",
+      link: "questions-management",
     },
     {
       title: t("admin_menu_tickets"),

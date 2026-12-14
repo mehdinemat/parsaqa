@@ -288,7 +288,7 @@ const QuestionComments = ({ question, locale, onBack }) => {
       display="flex"
       flexDirection="column"
     >
-      <Box w="100%" flex="1" minH="0" px="23px" pt="23px">
+      <Box w="100%" flex="1" minH="0" px={{ base: "12px", lg: "23px" }} pt={{ base: "12px", lg: "23px" }}>
         <Box
           w="100%"
           maxW="742px"
@@ -317,7 +317,7 @@ const QuestionComments = ({ question, locale, onBack }) => {
             </Box>
             <Text
               fontWeight="700"
-              fontSize="25px"
+              fontSize={{ base: "18px", lg: "25px" }}
               color="#3646B3"
               fontFamily="iransans"
               noOfLines={1}

@@ -6,7 +6,7 @@
   "menu_features": "Features",
   "menu_resources": "References & Sources",
   "menu_questions": "FAQ",
-  "menu_qa": "Q&A",
+  "menu_qa": "Q&A Chart",
   "menu_chatbot": "Chatbot",
   "menu_contacts": "Contact Us",
   "about_parsa_title": "ََAbout Parsa",
@@ -443,7 +443,7 @@
   "activity_tab_comments": "Comments",
   "activity_tab_likes": "Likes",
   "Linking_based_on": "Link based on",
-  "menu_qa_2": "Q&A 2",
+  "menu_qa_2": "Q&A Management",
   "questions_title": "Questions",
   "item_count": "items",
   "edit": "Edit",
@@ -469,5 +469,7 @@
   "male": "Male",
   "female": "Female",
   "other": "Other",
-  "profile_image_url": "Profile image URL"
+  "profile_image_url": "Profile image URL",
+
+  "admin_questions_answers_management": "Question & Answer Management"
 }

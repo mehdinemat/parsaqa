@@ -6,7 +6,15 @@ const ClockDate = () => {
   const { t } = useTranslation();
 
   return (
-    <VStack alignItems={"start"} fontFamily={"iransans"}>
+    <VStack
+      w={{ base: "100%", lg: "auto" }}
+      flexDirection={{ base: "row", lg: "column" }}
+      justifyContent="space-between"
+      alignItems={{ base: "center", lg: "start" }}
+      px={{ base: "8px", lg: 0 }}
+      mb={{ base: "12px", lg: 0 }}
+      fontFamily="iransans"
+    >
       <Text color={"#3646B3"}>
         {moment().format("h:mm")}{" "}
         {moment().format("A") === "AM" ? t("am_abbr") : t("pm_abbr")}

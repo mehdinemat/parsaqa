@@ -1,8 +1,9 @@
-import ClockDate from "@/components/admin_dashboard/questions2/clockDate";
+import MobileAdminHeader from "@/components/admin_dashboard/dashboardMobileHeader";
+import ClockDate from "@/components/admin_dashboard/questions-management/clockDate";
 import {
   USE_MOCK,
   mockQuestions,
-} from "@/components/admin_dashboard/questions2/mockData";
+} from "@/components/admin_dashboard/questions-management/mockData";
 import { fetcher, baseUrl } from "@/components/lib/api";
 import { pickAdminText } from "@/components/lib/localize";
 import {
@@ -25,7 +26,8 @@ import RightSidebar from "../rightSidebar";
 import Head from "next/head";
 
 const QuestionAnswerPanel = dynamic(
-  () => import("@/components/admin_dashboard/questions2/questionAnswerPanel"),
+  () =>
+    import("@/components/admin_dashboard/questions-management/questionAnswerPanel"),
   {
     ssr: false,
     loading: () => (
@@ -123,22 +125,32 @@ const Index = () => {
   };
 
   return (
-    <Box w="100%" mx="24px" height={"calc( 100vh - 15px )"} overflow="hidden">
+    <Box
+      w="100%"
+      mx={{ base: 0, lg: "24px" }}
+      height={"calc( 100vh - 15px )"}
+      overflow="hidden"
+      display={{ base: "flex", lg: "block" }}
+      flexDirection="column"
+    >
       <Head>
         <title>
-          {t("parsa")} | {t("faq")}
+          {t("parsa")} | {t("admin_questions_answers_management")}
         </title>
         <link rel="icon" href="/logoheader.png" />
       </Head>
+      <MobileAdminHeader />
       <Grid
-        templateColumns={{ base: "repeat(1, 1fr)", md: "repeat(6, 1fr)" }}
+        templateColumns={{ base: "minmax(0, 1fr)", lg: "repeat(6, 1fr)" }}
         w="100%"
         gap="5px"
-        h="100%"
+        h={{ base: 0, lg: "100%" }}
+        flex={{ base: 1, lg: "initial" }}
+        templateRows={{ base: "minmax(0, 1fr)", lg: "none" }}
       >
         <GridItem
           colSpan={1}
-          display={{ base: "none", md: "flex" }}
+          display={{ base: "none", lg: "flex" }}
           position="sticky"
           top="20px"
           alignSelf="start"
@@ -146,94 +158,107 @@ const Index = () => {
           <RightSidebar />
         </GridItem>
         <GridItem
-          colSpan={5}
-          pl="50px"
-          mr="8px"
-          pt="20px"
+          colSpan={{ base: 1, lg: 5 }}
+          px={{ base: "12px", lg: undefined }}
+          pl={{ lg: "50px" }}
+          mr={{ base: 0, lg: "8px" }}
+          pt={{ base: "12px", lg: "20px" }}
+          pb={{ base: "16px", lg: 0 }}
+          minW={0}
           h="100%"
-          overflow="hidden"
+          overflowX="hidden"
+          overflowY={{ base: "auto", lg: "hidden" }}
         >
           <Box
             w="100%"
-            h="100%"
+            h={{ base: "auto", lg: "100%" }}
+            overflowWrap={{ base: "anywhere", lg: "normal" }}
             display="flex"
             flexDirection="column"
             gap="20px"
           >
             <HStack
               w="100%"
+              flexDirection={{ base: "column", lg: "row" }}
               justifyContent="space-between"
               alignItems="center"
-              gap="20px"
-              flexWrap="wrap"
+              gap={{ base: "12px", lg: "20px" }}
+              flexWrap={{ base: "nowrap", lg: "wrap" }}
             >
-              <HStack gap="20px" alignItems="center" flexWrap="wrap">
+              <HStack display={{ base: "contents", lg: "flex" }} gap="20px" alignItems="center" flexWrap="wrap">
                 <ClockDate />
-                <HStack gap="8px">
+                <HStack w={{ base: "100%", lg: "auto" }} order={{ base: 2, lg: 0 }} mt={{ base: "12px", lg: 0 }} justifyContent="space-between" gap="8px">
                   <Text
                     fontFamily="Morabba"
-                    fontSize="30px"
+                    fontSize={{ base: "21px", sm: "24px", lg: "30px" }}
                     fontWeight="700"
                     color="#000000"
                   >
-                    {t("questions_title")}
+                    {t("admin_questions_answers_management")}
                   </Text>
-                  <Text
-                    color={"#1E1B39"}
-                    opacity={"0.3"}
-                    fontSize="20px"
-                    fontWeight="800"
-                  >
-                    {totalCount}
-                  </Text>
-                  <Text
-                    color={"#1E1B39"}
-                    opacity={"0.3"}
-                    fontSize="14px"
-                    fontWeight="700"
-                  >
-                    {t("item_count")}
-                  </Text>
+                  <HStack gap="8px" flexShrink={0}>
+                    <Text
+                      color="#1E1B39"
+                      opacity={0.3}
+                      fontSize={{ base: "18px", lg: "20px" }}
+                      fontWeight="800"
+                    >
+                      {totalCount}
+                    </Text>
+                    <Text
+                      color="#1E1B39"
+                      opacity={0.3}
+                      fontSize={{ base: "12px", lg: "14px" }}
+                      fontWeight="700"
+                    >
+                      {t("item_count")}
+                    </Text>
+                  </HStack>
                 </HStack>
               </HStack>
               <HStack
+                display={{ base: "grid", lg: "flex" }}
+                w={{ base: "100%", lg: "auto" }}
+                gridTemplateColumns="repeat(2, minmax(0, max-content))"
+                justifyContent={{ base: "center", lg: "normal" }}
+                gap={{ base: "8px 12px", lg: "8px" }}
                 color="#3646B3"
                 fontFamily="iransans"
                 flexWrap="wrap"
                 alignItems="center"
               >
-                <HStack px="20px" gap="5px">
-                  <Text fontSize="22px" fontWeight="700">
+                <HStack px={{ base: "8px", lg: "20px" }} gap="5px">
+                  <Text fontSize={{ base: "18px", lg: "22px" }} fontWeight="700">
                     {dataGlobal?.data?.questions_count}
                   </Text>
-                  <Text fontSize="14px" fontWeight="700">
+                  <Text fontSize={{ base: "12px", lg: "14px" }} fontWeight="700">
                     {t("count_questions")}
                   </Text>
                 </HStack>
-                <Divider orientation="vertical" h="50px" />
-                <HStack px="20px" gap="5px">
-                  <Text fontSize="22px" fontWeight="700">
+                <Divider orientation="vertical" h="50px" display={{ base: "none", lg: "block" }} />
+                <HStack px={{ base: "8px", lg: "20px" }} gap="5px">
+                  <Text fontSize={{ base: "18px", lg: "22px" }} fontWeight="700">
                     {dataGlobal?.data?.answers_count}
                   </Text>
-                  <Text fontSize="14px" fontWeight="700">
+                  <Text fontSize={{ base: "12px", lg: "14px" }} fontWeight="700">
                     {t("count_answers")}
                   </Text>
                 </HStack>
-                <Divider orientation="vertical" h="50px" />
-                <HStack px="20px" gap="5px">
-                  <Text fontSize="22px" fontWeight="700">
+                <Divider orientation="vertical" h="50px" display={{ base: "none", lg: "block" }} />
+                <HStack px={{ base: "8px", lg: "20px" }} gap="5px">
+                  <Text fontSize={{ base: "18px", lg: "22px" }} fontWeight="700">
                     {dataGlobal?.data?.comments_count}
                   </Text>
-                  <Text fontSize="14px" fontWeight="700">
+                  <Text fontSize={{ base: "12px", lg: "14px" }} fontWeight="700">
                     {t("count_comments")}
                   </Text>
                 </HStack>
-                <Divider orientation="vertical" h="50px" />
-                <HStack px="20px" gap="5px">
-                  <Text fontSize="22px" fontWeight="700">
+                <Divider orientation="vertical" h="50px" display={{ base: "none", lg: "block" }} />
+                <HStack px={{ base: "8px", lg: "20px" }} gap="5px">
+                  <Text fontSize={{ base: "18px", lg: "22px" }} fontWeight="700">
                     {dataGlobal?.data?.users_count}
                   </Text>
-                  <Text fontSize="14px" fontWeight="700">
+                  <Text fontSize={{ base: "12px", lg: "14px" }} fontWeight="700">
                     {t("user")}
                   </Text>
                 </HStack>
@@ -242,11 +267,12 @@ const Index = () => {
 
             <Box
               w="100%"
-              flex={1}
+              flex={{ base: "none", lg: 1 }}
               minH={0}
               bgColor="#F3F3F3"
               borderRadius="25px"
-              px="13px"
+              px={{ base: "8px", lg: "13px" }}
+              py={{ base: "8px", lg: 0 }}
               overflow="hidden"
               boxShadow="
         0px 1.02px 1.02px 0px #0000000D,

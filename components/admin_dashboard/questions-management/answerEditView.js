@@ -205,7 +205,7 @@ const AnswerEditView = ({
             </Box>
             <Text
               fontWeight="700"
-              fontSize="25px"
+              fontSize={{ base: "18px", lg: "25px" }}
               color="#3646B3"
               fontFamily="iransans"
               noOfLines={1}

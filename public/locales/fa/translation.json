@@ -6,7 +6,7 @@
   "menu_features": "ویژگی‌ها",
   "menu_resources": "مراجع و منابع",
   "menu_questions": "سوالات متداول",
-  "menu_qa": "پرسش و پاسخ",
+  "menu_qa": "نمودار پرسش و پاسخ",
   "menu_chatbot": "چت‌بات",
   "menu_contacts": "راه‌های ارتباطی",
   "about_parsa_title": "درباره پارسا",
@@ -443,7 +443,7 @@
   "activity_tab_comments": "دیدگاه‌ها",
   "activity_tab_likes": "پسندها",
   "Linking_based_on": "مرتبط سازی بر اساس",
-  "menu_qa_2": "پرسش و پاسخ 2",
+  "menu_qa_2": "مدیریت پرسش و پاسخ",
   "questions_title": "پرسش ها",
   "item_count": "مورد",
   "edit": "ویرایش",
@@ -469,5 +469,7 @@
   "male": "مذکر",
   "female": "مؤنث",
   "other": "سایر",
-  "profile_image_url": "آدرس تصویر پروفایل"
+  "profile_image_url": "آدرس تصویر پروفایل",
+
+  "admin_questions_answers_management": "مدیریت پرسش و پاسخ"
 }
