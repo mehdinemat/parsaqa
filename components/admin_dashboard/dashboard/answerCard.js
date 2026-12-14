@@ -13,7 +13,7 @@ import {
 } from "@chakra-ui/react";
 import { pickAdminText } from "@/components/lib/localize";
 import { useTranslation } from "react-i18next";
-import UserBox from "../questions2/userBox";
+import UserBox from "../questions-management/userBox";
 
 const CARD_SHADOW = `
   0px 1.02px 1.02px 0px #0000000D,

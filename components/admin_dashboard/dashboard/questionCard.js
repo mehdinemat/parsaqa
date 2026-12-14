@@ -2,8 +2,8 @@ import { Box, Divider, HStack, Icon, Text, VStack } from "@chakra-ui/react";
 import { pickAdminText, pickLocalizedField } from "@/components/lib/localize";
 import { useTranslation } from "react-i18next";
 import { IoChatbubbleEllipsesOutline, IoEyeOutline } from "react-icons/io5";
-import TagChip from "../questions2/tagChip";
-import UserBox from "../questions2/userBox";
+import TagChip from "../questions-management/tagChip";
+import UserBox from "../questions-management/userBox";
 
 const LikeIcon = ({ color = "#999999" }) => (
   <svg
@@ -30,7 +30,7 @@ const LikeIcon = ({ color = "#999999" }) => (
   </svg>
 );
 
-const QuestionCard = ({ data, locale, selected, onSelect }) => {
+const QuestionCard = ({ data, locale, selected, onSelect, mobileCompact }) => {
   const { t } = useTranslation();
 
   const text = pickAdminText(data, locale);
@@ -45,7 +45,7 @@ const QuestionCard = ({ data, locale, selected, onSelect }) => {
       maxW="735px"
       bgColor={selected ? "#EBEDF8" : "#FFFFFF"}
       borderRadius="10px"
-      p="23.63px"
+      p={mobileCompact ? { base: "12px", lg: "23.63px" } : "23.63px"}
       gap="18.9px"
       alignItems="stretch"
       justifyContent={"space-between"}
@@ -56,7 +56,7 @@ const QuestionCard = ({ data, locale, selected, onSelect }) => {
       <Text
         noOfLines={2}
         fontWeight="500"
-        fontSize="19.02px"
+        fontSize={mobileCompact ? { base: "15px", lg: "19.02px" } : "19.02px"}
         lineHeight="150%"
         fontFamily="iransans"
       >
@@ -71,8 +71,13 @@ const QuestionCard = ({ data, locale, selected, onSelect }) => {
         bg={selected ? "#FFFFFF" : "#EBEDF8"}
       />
       <Divider w="100%" borderColor="#3646B333" />
-      <HStack w="100%" alignItems="center" justifyContent="space-between">
-        <Box w="189px" maxW="189px" flexShrink={0}>
+      <HStack
+        w="100%"
+        flexDirection={mobileCompact ? { base: "column", lg: "row" } : "row"}
+        alignItems={mobileCompact ? { base: "start", lg: "center" } : "center"}
+        justifyContent="space-between"
+      >
+        <Box w={mobileCompact ? { base: "100%", lg: "189px" } : "189px"} maxW={mobileCompact ? { base: "100%", lg: "189px" } : "189px"} flexShrink={0}>
           <HStack flexWrap="wrap" gap="4.73px">
             {data?.tags?.map((tag) => (
               <TagChip
@@ -82,7 +87,7 @@ const QuestionCard = ({ data, locale, selected, onSelect }) => {
             ))}
           </HStack>
         </Box>
-        <HStack gap="14px" color="#999999" flexShrink={0}>
+        <HStack gap="14px" flexWrap={mobileCompact ? { base: "wrap", lg: "nowrap" } : "nowrap"} color="#999999" flexShrink={0}>
           <HStack gap="5px">
             <LikeIcon />
             <Text fontWeight="400" fontSize="12px" whiteSpace="nowrap">
@@ -106,7 +111,7 @@ const QuestionCard = ({ data, locale, selected, onSelect }) => {
       {sourceName && (
         <Text
           w="100%"
-          textAlign="end"
+          textAlign={mobileCompact ? { base: "right", lg: "end" } : "end"}
           fontWeight="300"
           fontSize="14.93px"
           color="#999999"

@@ -144,6 +144,11 @@ const MobileAdminHeader = () => {
     { title: t("menu_profile"), IconComp: RiDashboard3Line, link: "dashboard" },
     { title: t("menu_qa"), IconComp: FaQuestion, link: "questions" },
     {
+      title: t("menu_qa_2"),
+      IconComp: FaQuestion,
+      link: "questions-management",
+    },
+    {
       title: t("admin_menu_tickets"),
       IconComp: BsReply,
       flip: true,

@@ -2,7 +2,7 @@
 // دیتای MOCK — فقط برای پیش‌نمایش UI (کارت پرسش/پاسخ، تگ‌ها، مراجع)
 // برای حذف: USE_MOCK را false کنید یا کل فایل و 2 import آن را پاک کنید
 // =====================================================================
-export const USE_MOCK = false;
+export const USE_MOCK = true;
 
 const u = (username) => ({
   id: username,

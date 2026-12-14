@@ -1,6 +1,6 @@
 import { Box, HStack, Text, VStack } from "@chakra-ui/react";
-import { ReplyIcon } from "../questions2/shared";
-import UserBox from "../questions2/userBox";
+import { ReplyIcon } from "../questions-management/shared";
+import UserBox from "../questions-management/userBox";
 import { useTranslation } from "react-i18next";
 import moment from "moment-jalaali";
 

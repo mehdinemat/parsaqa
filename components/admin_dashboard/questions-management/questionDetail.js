@@ -129,7 +129,7 @@ const QuestionDetail = ({
       maxH="100%"
       bgColor="white"
       borderRadius="20px"
-      p="23px 23px 15px 23px"
+      p={{ base: "12px", lg: "23px 23px 15px 23px" }}
       gap="20px"
       position="relative"
       alignItems="stretch"
@@ -139,7 +139,7 @@ const QuestionDetail = ({
       <HStack
         w="100%"
         alignItems="center"
-        justifyContent="flex-start"
+        justifyContent="space-between"
         gap="10px"
       >
         <Text
@@ -151,7 +151,7 @@ const QuestionDetail = ({
         >
           {t("question_label")}
         </Text>
-        <UserBox user={question?.user} variant="large" />
+        <UserBox user={question?.user} variant="large" showFullName />
       </HStack>
 
       <Box w="100%">
@@ -166,7 +166,7 @@ const QuestionDetail = ({
           <Text
             w="100%"
             fontWeight="400"
-            fontSize="20px"
+            fontSize={{ base: "16px", lg: "20px" }}
             lineHeight="184%"
             textAlign="justify"
             fontFamily="iransans"
@@ -254,7 +254,7 @@ const QuestionDetail = ({
         {moment(question?.created_at).format("jYYYY/jMM/jDD")}
       </Text>
 
-      <HStack w="100%" gap="10px" flexWrap={{ base: "wrap", md: "nowrap" }}>
+      <HStack w="100%" gap="10px" flexWrap={{ base: "wrap", lg: "nowrap" }}>
         <TabPill
           active={activeTab === "answer"}
           icon={

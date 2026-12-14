@@ -113,10 +113,10 @@ const QuestionAnswerPanel = ({
 
   return (
     <HStack
-      direction={{ base: "column", xl: "row" }}
+      flexDirection={{ base: "column", lg: "row" }}
       w="100%"
-      h="100%"
-      gap="20px"
+      h={{ base: "auto", lg: "100%" }}
+      gap={{ base: "24px", lg: "20px" }}
       alignItems={{ base: "stretch", xl: "center" }}
     >
       <Box
@@ -149,6 +149,7 @@ const QuestionAnswerPanel = ({
                   data={q}
                   locale={locale}
                   selected={q.id === selectedId}
+                  mobileCompact
                   onSelect={onSelectQuestion}
                 />
               ))
@@ -168,9 +169,16 @@ const QuestionAnswerPanel = ({
         )}
       </Box>
 
-      <Box flex={1} minW={0} w="100%" maxH="97%" h={{ xl: "97%" }}>
+      <Box flex={{ base: "none", lg: 1 }} minW={0} w="100%" maxH={{ base: "none", lg: "97%" }} h={{ xl: "97%" }}>
         {!selectedQuestion ? (
-          <Center h="100%" w="100%" bgColor="white" borderRadius="20px">
+          <Center
+            h="100%"
+            w="100%"
+            minH={{ base: "104px", lg: 0 }}
+            px={{ base: "12px", lg: 0 }}
+            bgColor="white"
+            borderRadius="20px"
+          >
             <Text
               fontSize="15px"
               fontWeight="500"

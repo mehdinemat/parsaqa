@@ -7,7 +7,8 @@
   "menu_features": "الميزات",
   "menu_resources": "المراجع والمصادر",
   "menu_questions": "الأسئلة الشائعة",
-  "menu_qa": "سؤال وجواب",
+  "menu_qa": "مخطط الأسئلة والأجوبة",
+  "menu_qa_2": "إدارة الأسئلة والأجوبة",
   "menu_chatbot": "روبوت المحادثة",
   "menu_contacts": "طرق التواصل",
 
@@ -476,5 +477,7 @@
   "male": "ذكر",
   "female": "أنثى",
   "other": "أخرى",
-  "profile_image_url": "رابط صورة الملف الشخصي"
+  "profile_image_url": "رابط صورة الملف الشخصي",
+
+  "admin_questions_answers_management": "إدارة الأسئلة والأجوبة"
 }
