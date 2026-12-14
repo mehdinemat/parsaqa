@@ -373,6 +373,8 @@
   "daily": "روزانه",
   "user": "کاربر",
   "users_level_chart": "نمودار سطح کاربران",
+  "active_users": "کاربران فعال",
+  "blocked_users": "کاربران مسدودشده",
   "am_abbr": "ق.ظ",
   "pm_abbr": "ب.ظ",
   "count_questions": "پرسش",

@@ -393,6 +393,8 @@
   "daily": "يوميًا",
   "user": "مستخدم",
   "users_level_chart": "مخطط مستوى المستخدمين",
+  "active_users": "المستخدمون النشطون",
+  "blocked_users": "المستخدمون المحظورون",
   "am_abbr": "ص",
   "pm_abbr": "م",
   "count_questions": "أسئلة",

@@ -4,6 +4,8 @@
   "country": "Pays",
   "website": "Site web",
   "roles": "Rôles",
+  "active_users": "Utilisateurs actifs",
+  "blocked_users": "Utilisateurs bloqués",
   "verify_status": "Statut de vérification",
   "verified": "Vérifié",
   "not_verified": "Non vérifié",

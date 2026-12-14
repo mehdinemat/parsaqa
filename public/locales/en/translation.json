@@ -373,6 +373,8 @@
   "daily": "Daily",
   "user": "User",
   "users_level_chart": "Users Level Chart",
+  "active_users": "Active users",
+  "blocked_users": "Blocked users",
   "am_abbr": "AM",
   "pm_abbr": "PM",
   "count_questions": "Questions",

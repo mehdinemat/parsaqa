@@ -38,19 +38,33 @@ import DoughnutChart from "@/components/charts/DoughnutChart";
 import axios from "axios";
 import { baseUrlUser, adminUrl } from "@/components/lib/api";
 import useSWR from "swr";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import moment from "moment-jalaali";
 import { CiSearch } from "react-icons/ci";
 import { motion } from "framer-motion";
 
 const MotionBox = motion(Box);
 
+const persianRoleLabels = new Map([
+  ["admin", "مدیر"],
+  ["user", "کاربر"],
+  ["client", "کاربر سامانه"],
+]);
+
 const adminListFetcher = (url) => {
-  return axios.get(adminUrl + url);
+  return axios.get(new URL(url, adminUrl).href);
 };
 
 const Index = () => {
   const { t } = useTranslation();
+  const [searchText, setSearchText] = useState("");
+  const [usernameFilter, setUsernameFilter] = useState("");
+  const searchTerm = searchText.trim();
+
+  useEffect(() => {
+    const timer = setTimeout(() => setUsernameFilter(searchTerm), 300);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
 
   // اندازه‌های ریسپانسیو نمودارهای دونات (مقادیر md همان پیش‌فرض‌های DoughnutChart هستند)
   const doughnutHeight = useBreakpointValue({
@@ -63,13 +77,66 @@ const Index = () => {
     md: "calc(clamp(130px, calc((100vh - 420px) / 2), 270px) * 0.41)",
   });
 
+  const listPath = "/api/admin/log/client-list";
+  const listKey = searchTerm && usernameFilter
+    ? `${listPath}?${new URLSearchParams({ username__icontains: usernameFilter })}`
+    : listPath;
   const {
     data: dataAdminList,
+    error: adminListError,
     isLoading: isLoadingAdminList,
     mutate,
-  } = useSWR("/api/admin/log/client-list", adminListFetcher);
+  } = useSWR(listKey, adminListFetcher);
+
+  const {
+    data: levelResponse,
+    error: levelError,
+    isLoading: isLoadingLevels,
+    mutate: refreshUserLevels,
+  } = useSWR("api/admin/log/client-grouping-by-level", adminListFetcher);
+
+  const levels = levelResponse?.data;
+  const hasValidLevels = levels?.status === true && Array.isArray(levels.data);
+  const levelChartData = hasValidLevels
+    ? levels.data
+        .filter((level) =>
+          typeof level?.roles__name === "string" && level.roles__name.trim() &&
+          Number.isInteger(level.user_count) && level.user_count > 0,
+        )
+        .map(({ roles__name, user_count }) => {
+          const role = roles__name.trim();
+          return {
+            name: persianRoleLabels.get(role.toLowerCase()) ?? role,
+            value: user_count,
+          };
+        })
+    : [];
+
+  const {
+    data: activityResponse,
+    isLoading: isLoadingActivity,
+    mutate: refreshUserActivity,
+  } = useSWR("api/admin/log/client-active-status", adminListFetcher);
+
+  const activity = activityResponse?.data;
+  const activeCount = activity?.data?.users?.active_client_count;
+  const blockedCount = activity?.data?.users?.baned_client_count;
+  const hasValidActivity = activity?.status === true &&
+    Number.isInteger(activeCount) && activeCount >= 0 &&
+    Number.isInteger(blockedCount) && blockedCount >= 0;
+  const activityChartData = hasValidActivity ? [
+    {
+      name: t("active_users", { lng: "fa", defaultValue: "کاربران فعال" }),
+      value: activeCount,
+    },
+    {
+      name: t("blocked_users", { lng: "fa", defaultValue: "کاربران مسدودشده" }),
+      value: blockedCount,
+    },
+  ] : [];
 
   const users = dataAdminList?.data?.data?.users || [];
+  const isSearching = Boolean(searchTerm && searchTerm !== usernameFilter);
 
   const totalCount = dataAdminList?.data?.data?.total_count ?? 0;
 
@@ -79,26 +146,7 @@ const Index = () => {
 
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [viewMode, setViewMode] = useState("grid");
-  const [searchText, setSearchText] = useState("");
   const [selectedUser, setSelectedUser] = useState(null);
-
-  const filteredUsers = useMemo(() => {
-    const q = searchText.trim().toLowerCase();
-    if (!q) return users;
-    return users.filter((u) =>
-      [
-        u?.username,
-        u?.first_name,
-        u?.last_name,
-        u?.email,
-        u?.phone_number,
-      ].some((v) =>
-        String(v ?? "")
-          .toLowerCase()
-          .includes(q),
-      ),
-    );
-  }, [users, searchText]);
   const [isBlocking, setIsBlocking] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
 
@@ -114,6 +162,8 @@ const Index = () => {
         u ? { ...u, ...(res?.data?.data ?? updates) } : u,
       );
       resetList();
+      refreshUserLevels();
+      refreshUserActivity();
     } catch (error) {
     } finally {
       setIsUpdating(false);
@@ -145,6 +195,8 @@ const Index = () => {
       await axios.delete(baseUrlUser + `/admin/client/${selectedUser.id}`);
       onClose();
       resetList();
+      refreshUserLevels();
+      refreshUserActivity();
     } catch (error) {
     } finally {
       setIsBlocking(false);
@@ -297,6 +349,8 @@ const Index = () => {
                         </InputRightElement>
                         <Input
                           placeholder={t("search_user")}
+                          aria-label={t("username")}
+                          value={searchText}
                           _placeholder={{
                             fontSize: "13px",
                           }}
@@ -309,7 +363,11 @@ const Index = () => {
                           fontSize={"10px"}
                           p={"26px 10px"}
                           pl={"22px"}
-                          onChange={(e) => setSearchText(e.target.value)}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            setSearchText(value);
+                            if (!value.trim()) setUsernameFilter("");
+                          }}
                           border="none"
                           _focus={{
                             bg: "white",
@@ -517,7 +575,8 @@ const Index = () => {
                 bgColor="#F3F3F3"
                 h={{ base: "auto", md: "100%" }}
                 minH={0}
-                overflow="hidden"
+                overflowY="auto"
+                overflowX="hidden"
                 w="100%"
                 minW={{ base: 0, md: "auto" }}
                 boxShadow="0px 0.69px 0.69px 0px #0000000D, 0px 2.07px 2.07px 0px #0000000A, 0px 4.14px 2.07px 0px #00000008"
@@ -535,22 +594,49 @@ const Index = () => {
                 </Text>
 
                 <VStack spacing={0} w="100%" minH={0}>
-                  <DoughnutChart
-                    col={false}
-                    heightBox="fit-content"
-                    height={doughnutHeight}
-                    width={doughnutWidth}
-                    widthCenter={doughnutCenter}
-                    heightCenter={doughnutCenter}
-                  />
+                  {levelChartData.length > 0 ? (
+                    <DoughnutChart
+                      col={false}
+                      chartData={levelChartData}
+                      heightBox="fit-content"
+                      height={doughnutHeight}
+                      width={doughnutWidth}
+                      widthCenter={doughnutCenter}
+                      heightCenter={doughnutCenter}
+                    />
+                  ) : (
+                    <Center w="100%" minH={doughnutHeight} role="status">
+                      {isLoadingLevels ? (
+                        <Spinner label={t("loading")} />
+                      ) : (
+                        <Text fontSize="sm" color="gray.600">
+                          {t(levelError || !hasValidLevels ? "error_fetching_data" : "no_data")}
+                        </Text>
+                      )}
+                    </Center>
+                  )}
 
-                  <DoughnutChart
-                    col={false}
-                    height={doughnutHeight}
-                    width={doughnutWidth}
-                    widthCenter={doughnutCenter}
-                    heightCenter={doughnutCenter}
-                  />
+                  {hasValidActivity ? (
+                    <DoughnutChart
+                      col={false}
+                      chartData={activityChartData}
+                      heightBox="fit-content"
+                      height={doughnutHeight}
+                      width={doughnutWidth}
+                      widthCenter={doughnutCenter}
+                      heightCenter={doughnutCenter}
+                    />
+                  ) : (
+                    <Center w="100%" minH={doughnutHeight} role="status">
+                      {isLoadingActivity ? (
+                        <Spinner label={t("loading")} />
+                      ) : (
+                        <Text fontSize="sm" color="gray.600">
+                          {t("error_fetching_data")}
+                        </Text>
+                      )}
+                    </Center>
+                  )}
                 </VStack>
               </Box>
             </GridItem>
@@ -603,7 +689,7 @@ const Index = () => {
                   msOverflowStyle: "none",
                 }}
               >
-                {filteredUsers?.map((item, index) =>
+                {users.map((item, index) =>
                   viewMode === "list" ? (
                     <MotionBox
                       key={item?.id ?? index}
@@ -820,9 +906,15 @@ const Index = () => {
                     </MotionBox>
                   ),
                 )}
-                {isLoadingAdminList && users.length > 0 && (
-                  <Center py="10px" colSpan={4}>
-                    <Spinner color="#3646B3" />
+                {users.length === 0 && (
+                  <Center py="10px" gridColumn="1 / -1" role="status">
+                    {isSearching || isLoadingAdminList ? (
+                      <Spinner color="#3646B3" label={t("loading")} />
+                    ) : (
+                      <Text fontSize="sm" color="gray.600">
+                        {t(adminListError ? "error_fetching_data" : "no_data")}
+                      </Text>
+                    )}
                   </Center>
                 )}
               </GridItem>

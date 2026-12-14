@@ -23,6 +23,7 @@ const DoughnutChart = ({
     textStyle: { fontFamily: "iransans" },
     tooltip: {
       trigger: "item",
+      renderMode: "richText",
       formatter: (params) => {
         return `${params.name}: ${params.value} (${Math.round(params.percent)}%)`;
       },
@@ -31,10 +32,11 @@ const DoughnutChart = ({
     series: [
       {
         type: "pie",
+        stillShowZeroSum: false,
         radius: ["40%", "70%"],
         label: {
           show: true,
-          formatter: (p) => `${Math.round(p.percent)}%`,
+          formatter: (p) => p.value > 0 ? `${Math.round(p.percent)}%` : "",
           position: "inside",
         },
         data: chartData,
