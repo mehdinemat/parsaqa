@@ -1,5 +1,7 @@
 import {
+  Avatar,
   Badge,
+  Button,
   Box,
   Center,
   Grid,
@@ -21,14 +23,29 @@ import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 import axios from "axios";
 import { useEffect, useMemo, useRef, useState } from "react";
-import useSWR from "swr";
+import useSWRInfinite from "swr/infinite";
+import ChatUserSearch, { getChatUserName } from "@/components/admin_dashboard/chatUserSearch";
 import { adminUrl } from "@/components/lib/api";
 import RightSidebar from "../rightSidebar";
 import MobileAdminHeader from "@/components/admin_dashboard/dashboardMobileHeader";
 
-const urlFetcher = (url) => {
-  return axios.get(adminUrl + url);
-};
+const PAGE_SIZE = 10;
+const paginationOptions = { revalidateOnFocus: false, revalidateFirstPage: false, shouldRetryOnError: false };
+
+async function fetchPage(url) {
+  const { data } = await axios.get(new URL(url, adminUrl).href);
+  if (!(data.status ?? data.success) || !data.data) throw new Error("Admin chat request failed");
+  return data.data;
+}
+
+function pageKey(path, index, previous, itemsKey, filters = {}) {
+  if (previous && (!previous[itemsKey].length || index * PAGE_SIZE >= previous.total_count)) return null;
+  return `${path}?${new URLSearchParams({ page: index + 1, size: PAGE_SIZE, ...filters })}`;
+}
+
+function uniqueItems(pages, key) {
+  return [...new Map((pages || []).flatMap((page) => page[key]).map((item) => [item.id, item])).values()];
+}
 
 const markdownComponents = {
   h1: (props) => (
@@ -184,63 +201,97 @@ const markdownComponents = {
   ),
 };
 
-const getUserName = (user, t) =>
-  [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
-  user?.email ||
-  user?.username ||
-  t("user");
-
 const Index = () => {
   const { t } = useTranslation();
-  const isMobile = useBreakpointValue({ base: true, md: false }) ?? true;
-
+  const isMobile = useBreakpointValue({ base: true, lg: false }) ?? true;
   const [selected, setSelected] = useState(null);
+  const [user, setUser] = useState(null);
   const messagesRef = useRef(null);
+  const archiveRef = useRef(null);
+  const sentinelRef = useRef(null);
+  const archiveOffset = useRef(0);
 
-  const { data: dataSessions, isLoading: isLoadingSessions } = useSWR(
-    "api/admin/chat/session",
-    urlFetcher
+  const sessionsRequest = useSWRInfinite(
+    (index, previous) => pageKey("api/admin/chat/session", index, previous, "chat_sessions",
+      user ? { user_id: user.id } : {}),
+    fetchPage,
+    paginationOptions,
   );
-
-  const { data: dataChat, isLoading: isLoadingChat } = useSWR(
-    selected ? `api/admin/chat/${selected.id}` : null,
-    urlFetcher
-  );
-
-  const sessions = dataSessions?.data?.data?.chat_sessions || [];
-
-  const chats = useMemo(
-    () =>
-      (dataChat?.data?.data?.chats || [])
-        .slice()
-        .sort((a, b) => (a.level ?? a.id) - (b.level ?? b.id)),
-    [dataChat],
-  );
-
-  
-  useEffect(() => {
-    if (messagesRef.current) {
-      messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
+  const { data: sessionPages, size, setSize, error: archiveError, isLoading: isLoadingSessions } = sessionsRequest;
+  const sessions = useMemo(() => uniqueItems(sessionPages, "chat_sessions"), [sessionPages]);
+  const groups = useMemo(() => {
+    const byUser = new Map();
+    for (const session of sessions) {
+      const id = session.user?.id;
+      if (!byUser.has(id)) byUser.set(id, { user: session.user, sessions: [] });
+      byUser.get(id).sessions.push(session);
     }
-  }, [chats, selected]);
+    return [...byUser.values()];
+  }, [sessions]);
+  const lastPage = sessionPages?.at(-1);
+  const hasMore = Boolean(lastPage?.chat_sessions.length && sessionPages.length * PAGE_SIZE < lastPage.total_count);
+  const loadingMore = Boolean(sessionPages && sessionPages.length < size && !archiveError);
+
+  useEffect(() => {
+    const root = archiveRef.current;
+    const target = sentinelRef.current;
+    if (!root || !target || !hasMore || loadingMore || archiveError || (isMobile && selected)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      setSize((count) => count + 1);
+    }, { root, rootMargin: "0px 0px 160px" });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [hasMore, loadingMore, archiveError, isMobile, selected, sessionPages, setSize]);
+
+  const messagesRequest = useSWRInfinite(
+    (index, previous) => selected ? pageKey(`api/admin/chat/${selected.id}`, index, previous, "chats") : null,
+    fetchPage,
+    paginationOptions,
+  );
+  const { data: messagePages, isLoading: isLoadingChat } = messagesRequest;
+  const chats = useMemo(() => uniqueItems(messagePages, "chats")
+    .sort((a, b) => (a.level ?? a.id) - (b.level ?? b.id)), [messagePages]);
+  const firstMessagePage = messagePages?.[0];
+  const lastMessagePage = messagePages?.at(-1);
+  const hasMoreMessages = Boolean(lastMessagePage?.chats.length && messagePages.length * PAGE_SIZE < lastMessagePage.total_count);
+  const selectedId = selected?.id;
+
+  useEffect(() => {
+    const panel = messagesRef.current;
+    if (panel && firstMessagePage) panel.scrollTop = panel.scrollHeight;
+  }, [selectedId, firstMessagePage]);
+
+  useEffect(() => {
+    if (!selected && archiveRef.current) archiveRef.current.scrollTop = archiveOffset.current;
+  }, [selected, user]);
+
+  function selectUser(candidate) {
+    archiveOffset.current = 0;
+    setUser(candidate);
+    setSelected(null);
+  }
 
   return (
     <Box
       w="100%"
-      m={{ base: "0", md: "17px" }}
-      h={isMobile ? "100%" : "calc(100vh - 34px)"}
-      // overflow="hidden"
-      display={{ base: "flex", md: "block" }}
+      maxW="100%"
+      mx={{ base: "0", lg: "24px" }}
+      h={{ base: "100dvh", lg: "100vh" }}
+      overflow="hidden"
+      display={{ base: "flex", lg: "block" }}
       flexDirection="column"
     >
       <MobileAdminHeader />
       <Grid
-        templateColumns={{ base: "1fr", md: "repeat(6, 1fr)" }}
-        templateRows={{ base: "1fr", md: "auto" }}
+        templateColumns={{ base: "minmax(0, 1fr)", lg: "repeat(6, 1fr)" }}
+        templateRows="minmax(0, 1fr)"
+        h={{ lg: "100%" }}
         w="100%"
         gap="5px"
-        flex={{ base: "1", md: "unset" }}
-        minH={{ base: "0", md: "unset" }}
+        flex={{ base: "1", lg: "unset" }}
+        minH={0}
       >
         <GridItem
           colSpan={1}
@@ -253,25 +304,32 @@ const Index = () => {
         </GridItem>
 
         <GridItem
-          colSpan={5}
+          colSpan={{ base: 1, lg: 5 }}
+          minW={0}
+          minH={0}
           as={Grid}
-          templateColumns={{ base: "1fr", md: "320px 1fr" }}
+          templateColumns={{ base: "minmax(0, 1fr)", lg: "minmax(230px, 320px) minmax(0, 1fr)" }}
           gap="15px"
-          pl={{ base: "10px", md: "50px" }}
-          pr={{ base: "10px", md: "0" }}
-          mr={{ base: "0", md: "8px" }}
-          py="10px"
-          h={{ base: "100%", md: "calc(100vh - 30px)" }}
+          pl={{ base: "10px", lg: "50px" }}
+          pr={{ base: "10px", lg: "0" }}
+          mr={{ base: "0", lg: "8px" }}
+          pt={{ base: "10px", lg: "20px" }}
+          pb={{ base: "10px", lg: 0 }}
+          templateRows="minmax(0, 1fr)"
+          h={{ base: "100%", lg: "calc(100vh - 10px)" }}
           overflow="hidden"
           alignSelf="start"
         >
           <Box
             as={VStack}
-            display={{ base: selected ? "none" : "flex", md: "flex" }}
+            display={{ base: selected ? "none" : "flex", lg: "flex" }}
             alignItems="start"
             bg="#F3F3F3"
             borderRadius="20px"
-            p="18px"
+            p={{ base: "12px", lg: "18px" }}
+            fontFamily="iransans"
+            minH={0}
+            minW={0}
             h="100%"
             overflow="hidden"
             gap="12px"
@@ -294,85 +352,62 @@ const Index = () => {
                 fontWeight="700"
                 fontSize="12px"
               >
-                {sessions.length}
+                {lastPage?.total_count ?? 0}
               </Badge>
             </HStack>
 
-            <VStack
-              w="100%"
-              flex="1"
-              alignItems="start"
-              gap="10px"
-              overflowY="auto"
-              pb="8px"
-              spacing={0}
-            >
-              {isLoadingSessions ? (
-                <Center w="100%" py="40px">
-                  <Spinner color="#3646B3" />
-                </Center>
-              ) : sessions.length === 0 ? (
-                <Center w="100%" py="40px">
-                  <Text fontFamily="iransans" color="#00000073" fontSize="14px">
-                    {t("admin_chats_empty")}
-                  </Text>
-                </Center>
-              ) : (
-                sessions.map((item) => {
-                  const isActive = selected?.id === item.id;
-                  return (
-                    <Box
-                      key={item.id}
-                      w="100%"
-                      cursor="pointer"
-                      bgColor={isActive ? "#D2D7FF" : "white"}
-                      borderRadius="14px"
-                      p="14px"
-                      onClick={() => setSelected(item)}
-                    >
-                      <HStack w="100%" justifyContent="space-between" gap="8px">
-                        <Text
-                          fontWeight="800"
-                          fontSize="14px"
-                          fontFamily="iransans"
-                          color="#1E1B39"
-                          noOfLines={2}
-                          flex="1"
-                        >
-                          {item.title || "-"}
+            <ChatUserSearch user={user} onSelect={selectUser} fetchPage={fetchPage} />
+            <VStack ref={archiveRef} w="100%" flex="1" minH={0} alignItems="stretch"
+              gap="12px" overflowY="auto" pb="8px" spacing={0}>
+              {isLoadingSessions && <Center py="32px"><Spinner color="#3646B3" /></Center>}
+              {!isLoadingSessions && !archiveError && !sessions.length && (
+                <Center py="32px"><Text color="gray.600" fontSize="14px">{t("admin_chats_empty")}</Text></Center>
+              )}
+              {groups.map((group) => (
+                <VStack key={group.user?.id ?? "unknown"} alignItems="stretch" gap="6px">
+                  <HStack gap="8px" px="4px" pt="6px">
+                    <Avatar size="xs" name={getChatUserName(group.user, t("user"))} />
+                    <Text as="h3" minW={0} isTruncated color="#3646B3" fontSize="13px" fontWeight="800">
+                      {getChatUserName(group.user, t("user"))}
+                    </Text>
+                  </HStack>
+                  {group.sessions.map((session) => (
+                    <Box as="button" type="button" key={session.id}
+                      aria-pressed={selectedId === session.id} textAlign="start"
+                      bg={selectedId === session.id ? "#D2D7FF" : "white"}
+                      _hover={{ bg: "#EBEDF8" }} borderRadius="12px" px="12px" py="10px"
+                      onClick={() => {
+                        archiveOffset.current = archiveRef.current?.scrollTop ?? 0;
+                        setSelected(session);
+                      }}>
+                      <HStack justifyContent="space-between" gap="8px">
+                        <Text noOfLines={2} overflowWrap="anywhere" fontSize="14px" fontWeight="700">
+                          {session.title || t("admin_chats_untitled")}
                         </Text>
-                        {item.is_share && (
-                          <Icon
-                            as={FaRegComments}
-                            color="#3646B3"
-                            fontSize="14px"
-                            flexShrink={0}
-                          />
-                        )}
-                      </HStack>
-                      <HStack
-                        mt="6px"
-                        gap="6px"
-                        color="#00000080"
-                        fontSize="12px"
-                        fontFamily="iransans"
-                      >
-                        <Icon as={IoPersonOutline} fontSize="13px" />
-                        <Text noOfLines={1}>{getUserName(item.user, t)}</Text>
+                        {session.is_share && <Icon as={FaRegComments} color="#3646B3" flexShrink={0} title={t("admin_chats_shared")} />}
                       </HStack>
                     </Box>
-                  );
-                })
+                  ))}
+                </VStack>
+              ))}
+              {archiveError && (
+                <Button size="sm" variant="outline" onClick={() => sessionsRequest.mutate()}>
+                  {t("error_fetching_data")} · {t("admin_chats_retry")}
+                </Button>
               )}
+              {loadingMore && <Center py="8px"><Spinner size="sm" color="#3646B3" /></Center>}
+              {hasMore && <Box ref={sentinelRef} minH="1px" aria-hidden="true" />}
             </VStack>
           </Box>
 
           <Box
             as={VStack}
-            display={{ base: selected ? "flex" : "none", md: "flex" }}
+            display={{ base: selected ? "flex" : "none", lg: "flex" }}
             bg="#F3F3F3"
             borderRadius="20px"
-            p={{ base: "15px 5px", md: "18px" }}
+            p={{ base: "12px", lg: "18px" }}
+            minH={0}
+            minW={0}
             h="100%"
             overflow="hidden"
             gap="12px"
@@ -380,7 +415,7 @@ const Index = () => {
             <HStack w="100%" justifyContent="space-between">
               <HStack gap="8px">
                 <IconButton
-                  display={{ base: selected ? "flex" : "none", md: "none" }}
+                  display={{ base: selected ? "flex" : "none", lg: "none" }}
                   aria-label="back"
                   icon={<IoArrowForward />}
                   variant="ghost"
@@ -397,7 +432,7 @@ const Index = () => {
                     noOfLines={1}
                     maxW="100%"
                   >
-                    {selected?.title || t("admin_chats_select_session")}
+                    {selected ? selected.title || t("admin_chats_untitled") : t("admin_chats_select_session")}
                   </Text>
                   {selected && (
                     <HStack
@@ -407,7 +442,7 @@ const Index = () => {
                       fontFamily="iransans"
                     >
                       <Icon as={IoPersonOutline} fontSize="12px" />
-                      <Text noOfLines={1}>{getUserName(selected.user, t)}</Text>
+                      <Text noOfLines={1}>{getChatUserName(selected.user, t("user"))}</Text>
                     </HStack>
                   )}
                 </VStack>
@@ -428,6 +463,8 @@ const Index = () => {
 
             <VStack
               ref={messagesRef}
+              minH={0}
+              overflowWrap="anywhere"
               w="100%"
               flex="1"
               overflowY="auto"
@@ -436,6 +473,13 @@ const Index = () => {
               gap="12px"
               pb="8px"
             >
+              {selected && (hasMoreMessages || messagesRequest.error) && (
+                <Button alignSelf="center" size="sm" variant="outline"
+                  isLoading={messagesRequest.isValidating && messagesRequest.size > (messagePages?.length ?? 0)}
+                  onClick={() => messagesRequest.error ? messagesRequest.mutate() : messagesRequest.setSize((count) => count + 1)}>
+                  {t(messagesRequest.error ? "admin_chats_retry" : "admin_chats_more_messages")}
+                </Button>
+              )}
               {!selected ? (
                 <Center w="100%" flex="1">
                   <VStack spacing="10px">
@@ -453,6 +497,8 @@ const Index = () => {
                 <Center w="100%" flex="1">
                   <Spinner color="#3646B3" />
                 </Center>
+              ) : !chats.length ? (
+                <Center flex="1"><Text color="gray.600">{t(messagesRequest.error ? "error_fetching_data" : "admin_chats_empty")}</Text></Center>
               ) : (
                 chats.map((chat) =>
                   chat.role === 2 ? (

@@ -1,4 +1,8 @@
 {
+  "admin_chats_clear_filter": "Clear user filter",
+  "admin_chats_untitled": "Untitled conversation",
+  "admin_chats_retry": "Retry",
+  "admin_chats_more_messages": "Load more messages",
   "home_parsa_header_title": "Parsa; Intelligent Q&A Network",
   "home_parsa_placeholder_input": "Search through thousands of questions and answers...",
   "menu_home": "Home",

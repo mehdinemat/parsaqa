@@ -1,4 +1,8 @@
 {
+  "admin_chats_clear_filter": "مسح تصفية المستخدم",
+  "admin_chats_untitled": "محادثة بلا عنوان",
+  "admin_chats_retry": "إعادة المحاولة",
+  "admin_chats_more_messages": "عرض المزيد من الرسائل",
   "home_parsa_header_title": "بارسا؛ شبكة ذكية للأسئلة والأجوبة",
   "home_parsa_placeholder_input": "ابحث بين آلاف الأسئلة والأجوبة...",
 

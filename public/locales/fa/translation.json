@@ -1,4 +1,8 @@
 {
+  "admin_chats_clear_filter": "پاک کردن فیلتر کاربر",
+  "admin_chats_untitled": "گفتگوی بدون عنوان",
+  "admin_chats_retry": "تلاش دوباره",
+  "admin_chats_more_messages": "نمایش پیام‌های بیشتر",
   "home_parsa_header_title": "پارسا؛ شبکه هوشمند پرسش و پاسخ",
   "home_parsa_placeholder_input": "در میان هزاران پرسش و پاسخ جستجو کنید...",
   "menu_home": "خانه",

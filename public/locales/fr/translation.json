@@ -1,4 +1,8 @@
 {
+  "admin_chats_clear_filter": "Effacer le filtre utilisateur",
+  "admin_chats_untitled": "Conversation sans titre",
+  "admin_chats_retry": "Réessayer",
+  "admin_chats_more_messages": "Afficher plus de messages",
   "gender": "Genre",
   "birthday": "Date de naissance",
   "country": "Pays",

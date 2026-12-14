@@ -98,7 +98,7 @@ const RightSidebar = () => {
     data: dataMe,
     isLoading: isLoadingMe,
     mutate: mutateMe,
-  } = useSWR(`/user/client/my-profile`, fetchUser);
+  } = useSWR(`user/client/my-profile`, fetchUser);
 
   const { trigger: triggerUpdateProfile, isLoading: isLoadingUpdateProfile } =
     useSWRMutation(`/user/client/update`, patchRequest);
@@ -314,6 +314,8 @@ const RightSidebar = () => {
                 textAlign={"center"}
                 fontWeight={"500"}
                 fontSize={"14px"}
+                minW={0}
+                noOfLines={1}
               >
                 {dataMe?.data?.data?.first_name} {dataMe?.data?.data?.last_name}
               </Text>
@@ -323,6 +325,7 @@ const RightSidebar = () => {
                 justifyContent={"center"}
                 w={"81px"}
                 h={"28px"}
+                flexShrink={0}
                 border={"1px"}
                 bgColor={"#F96D6F1A"}
                 borderColor={"#F96D6F"}
