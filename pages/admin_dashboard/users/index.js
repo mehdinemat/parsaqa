@@ -2,6 +2,7 @@ import Header from "@/components/admin_dashboard/header";
 import MobileAdminHeader from "@/components/admin_dashboard/dashboardMobileHeader";
 import UserCard from "@/components/admin_dashboard/users/userCard";
 import UserInfoCard from "@/components/admin_dashboard/users/userInfoCard";
+import UserLikedAnswers from "@/components/admin_dashboard/users/userLikedAnswers";
 import {
   Avatar,
   Box,
@@ -25,6 +26,11 @@ import {
   Select,
   Spinner,
   Stack,
+  Tab,
+  TabList,
+  TabPanel,
+  TabPanels,
+  Tabs,
   Text,
   useBreakpointValue,
   useDisclosure,
@@ -205,19 +211,32 @@ const Index = () => {
 
   return (
     <>
-      <Modal isOpen={isOpen} onClose={onClose} size="md">
+      <Modal isOpen={isOpen} onClose={onClose} size="md" scrollBehavior="inside">
         <ModalOverlay />
         <ModalContent borderRadius={"20px"}>
           <ModalCloseButton />
           <ModalBody p={"0px"}>
-            <UserInfoCard
-              user={selectedUser}
-              onBlock={handleBlockUser}
-              isBlocking={isBlocking}
-              onUpdateUser={handleUpdateUser}
-              onChangePassword={handleChangePassword}
-              isUpdating={isUpdating}
-            />
+            <Tabs key={selectedUser?.id} isLazy lazyBehavior="keepMounted" dir="rtl">
+              <TabList px="10" pt="2">
+                <Tab>{t("profile", { lng: "fa" })}</Tab>
+                <Tab>پاسخ‌های پسندیده‌شده</Tab>
+              </TabList>
+              <TabPanels>
+                <TabPanel p={0}>
+                  <UserInfoCard
+                    user={selectedUser}
+                    onBlock={handleBlockUser}
+                    isBlocking={isBlocking}
+                    onUpdateUser={handleUpdateUser}
+                    onChangePassword={handleChangePassword}
+                    isUpdating={isUpdating}
+                  />
+                </TabPanel>
+                <TabPanel>
+                  <UserLikedAnswers userId={selectedUser?.id} />
+                </TabPanel>
+              </TabPanels>
+            </Tabs>
           </ModalBody>
         </ModalContent>
       </Modal>

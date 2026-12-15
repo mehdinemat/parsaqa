@@ -114,6 +114,9 @@ const Index = () => {
   const { data: dataChat, isLoading: isLoadingChat } = useSWR(
     `admin/log/chat-survey?created_days_ago=${query.date}`,
   );
+  const { data: chatbotResults, isLoading: isLoadingChatbotResults } = useSWR(
+    "admin/log/chatbot-result-status",
+  );
   const { data: dataAdminList, isLoading: isLoadingAdminList } = useSWR(
     `admin/client?is_pkg_admin=true`,
     authFetcher,
@@ -168,6 +171,13 @@ const Index = () => {
 
     return items.filter((item) => item.value > 0);
   }, [dataChat]);
+
+  const successCount = chatbotResults?.data?.success_count;
+  const failedCount = chatbotResults?.data?.failed_count;
+  const hasChatbotResults =
+    chatbotResults?.status === true &&
+    Number.isInteger(successCount) && successCount >= 0 &&
+    Number.isInteger(failedCount) && failedCount >= 0;
 
   const clientBarData = React.useMemo(() => {
     if (!dataClient?.data) return null;
@@ -523,7 +533,6 @@ const Index = () => {
             }}
             gap={"15px"}
             colSpan={{ base: 1, lg: 2 }}
-            maxH={{ base: "unset", lg: "calc( 100vh - 135px )" }}
           >
             <Box
               w={"100%"}
@@ -623,38 +632,41 @@ const Index = () => {
               </VStack>
               <Box w={"100%"}></Box>
             </Box>
-            <Box
-              w={"100%"}
-              minW={{ base: 0, lg: "auto" }}
-              display={{ base: "none", lg: "block" }}
-              height={"calc( 100% - 0px )"}
-              // bgColor={"#F3F3F3"}
-              borderRadius={"15px"}
+            <GridItem
+              w="100%"
+              minW={0}
               order={{ base: 5, lg: 0 }}
-              // padding={'15px'}
-              //         boxShadow="
-              //   0px 1.02px 1.02px 0px #0000000D,
-              //   0px 3.07px 3.07px 0px #0000000A,
-              //   0px 6.14px 3.07px 0px #00000008,
-              //   0px 10.24px 4.1px 0px #00000003,
-              //   0px 16.38px 5.12px 0px #00000000
-              // "
-              as={GridItem}
-              alignItems={"start"}
+              bgColor="#F3F3F3"
+              borderRadius={{ base: "12px", lg: "15px" }}
+              p="12px"
             >
-              <VStack w={"100%"} alignItems={"start"}>
-                {/* <Text fontWeight={'900'} fontSize={'22px'}  fontFamily={'iransans'}></Text> */}
-                <Box
-                  w={"100%"}
-                  as={Stack}
-                  justifyContent={"start"}
-                  // height={'200px'} mt={'20px'} width={'100%'} bgColor={'white'} borderRadius={'12px'}
-                >
-                  {/* <DoughnutChart title={'نمودار نتایج جستجو'} col={isUnder1700 ? false : true}    heightBox="200px"/> */}
-                </Box>
-              </VStack>
-              <Box w={"100%"}></Box>
-            </Box>
+              {hasChatbotResults ? (
+                <DoughnutChart
+                  title="نتیجهٔ چت‌بات"
+                  chartData={[
+                    { name: "چت‌های موفق", value: successCount },
+                    { name: "چت‌های ناموفق", value: failedCount },
+                  ]}
+                  col={!isUnder1700}
+                  height={doughnutHeight}
+                  width={doughnutWidth}
+                  widthCenter={doughnutCenter}
+                  heightCenter={doughnutCenter}
+                  heightBox="fit-content"
+                />
+              ) : (
+                <VStack align="stretch" spacing="3">
+                  <Text fontWeight="bold">نتیجهٔ چت‌بات</Text>
+                  <Center minH={doughnutHeight} role="status">
+                    {isLoadingChatbotResults ? (
+                      <Spinner color="blue.500" label={t("loading")} />
+                    ) : (
+                      <Text fontSize="sm">{t("error_fetching_data")}</Text>
+                    )}
+                  </Center>
+                </VStack>
+              )}
+            </GridItem>
           </GridItem>
           <GridItem
             colSpan={{ base: 1, lg: 3 }}
